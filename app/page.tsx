@@ -3,6 +3,7 @@ import {
   HeroContainer,
   FeatureSection,
   PromoSection,
+  SpecialistSection,
 } from "./components/shared";
 
 export default function Home() {
@@ -11,6 +12,7 @@ export default function Home() {
       <HeroContainer />
       <FeatureSection />
       <PromoSection />
+      <SpecialistSection />
     </MainLayout>
   );
 }

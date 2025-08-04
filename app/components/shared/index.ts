@@ -24,3 +24,10 @@ export { default as PromoSection } from "./promo-section";
 export { default as PromoHeadline } from "./promo-headline";
 export { default as PromoContent } from "./promo-content";
 export { default as PromoButton } from "./promo-button";
+
+// Specialist Components
+export { default as SpecialistSection } from "./specialist-section";
+export { default as SpecialistHeadline } from "./specialist-headline";
+export { default as SpecialistGrid } from "./specialist-grid";
+export { default as SpecialistCard } from "./specialist-card";
+export { default as SpecialistButton } from "./specialist-button";
