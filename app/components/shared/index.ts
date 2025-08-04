@@ -18,3 +18,9 @@ export { default as FeatureSection } from "./feature-section";
 export { default as FeatureHeadline } from "./feature-headline";
 export { default as FeatureGrid } from "./feature-grid";
 export { default as FeatureCard } from "./feature-card";
+
+// Promo Components
+export { default as PromoSection } from "./promo-section";
+export { default as PromoHeadline } from "./promo-headline";
+export { default as PromoContent } from "./promo-content";
+export { default as PromoButton } from "./promo-button";
