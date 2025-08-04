@@ -38,7 +38,7 @@ const avatarWrapper = css`
 const badge = css`
   width: 40px;
   height: 40px;
-  background-color: #a78bfa;
+  background: linear-gradient(to right, #7c61a5, #cfb4f9);
   color: white;
   font-weight: 600;
   font-size: 14px;

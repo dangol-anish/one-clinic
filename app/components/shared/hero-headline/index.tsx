@@ -39,7 +39,7 @@ const PrimaryDarkSpan = styled.span`
 const Description = styled.p`
   font-size: 1.125rem;
   color: #8b8b8b;
-  width: 80%;
+  width: 100%;
   line-height: 1.6;
 `;
 

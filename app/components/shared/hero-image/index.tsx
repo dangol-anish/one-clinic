@@ -25,7 +25,7 @@ export default function CircularImage() {
         priority
         style={{
           objectFit: "contain",
-          transform: "scale(1.0)",
+          transform: "scale(1.05)",
           objectPosition: "right",
         }}
       />

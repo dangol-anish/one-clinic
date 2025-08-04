@@ -12,3 +12,9 @@ export { default as HeroHeadline } from "./hero-headline";
 export { default as CTAButtons } from "./cta-buttons";
 export { default as CircularImage } from "./circular-image";
 export { default as OverlayCard } from "./overlay-card";
+
+// Feature Components
+export { default as FeatureSection } from "./feature-section";
+export { default as FeatureHeadline } from "./feature-headline";
+export { default as FeatureGrid } from "./feature-grid";
+export { default as FeatureCard } from "./feature-card";
