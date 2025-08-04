@@ -4,6 +4,7 @@ import {
   FeatureSection,
   PromoSection,
   SpecialistSection,
+  TestimonialSection,
 } from "./components/shared";
 
 export default function Home() {
@@ -13,6 +14,7 @@ export default function Home() {
       <FeatureSection />
       <PromoSection />
       <SpecialistSection />
+      <TestimonialSection />
     </MainLayout>
   );
 }

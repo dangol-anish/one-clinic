@@ -31,3 +31,10 @@ export { default as SpecialistHeadline } from "./specialist-headline";
 export { default as SpecialistGrid } from "./specialist-grid";
 export { default as SpecialistCard } from "./specialist-card";
 export { default as SpecialistButton } from "./specialist-button";
+
+// Testimonial Components
+export { default as TestimonialSection } from "./testimonial-section";
+export { default as TestimonialHeadline } from "./testimonial-headline";
+export { default as TestimonialGrid } from "./testimonial-grid";
+export { default as LargeTestimonialCard } from "./large-testimonial-card";
+export { default as SmallTestimonialCard } from "./small-testimonial-card";
