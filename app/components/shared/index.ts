@@ -25,6 +25,10 @@ export { default as PromoHeadline } from "./promo-headline";
 export { default as PromoContent } from "./promo-content";
 export { default as PromoButton } from "./promo-button";
 
+// Promo Banner Components
+export { default as PromoBannerSection } from "./promo-banner-section";
+export { default as PromoBanner } from "./promo-banner";
+
 // Specialist Components
 export { default as SpecialistSection } from "./specialist-section";
 export { default as SpecialistHeadline } from "./specialist-headline";
