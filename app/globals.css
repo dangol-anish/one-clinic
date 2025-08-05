@@ -8,6 +8,12 @@
   --soft-peach: #f7cac9;
   --cream: #fff8f1;
   --lavender: #e6e6fa;
+
+  /* auth pages */
+  --primary-color: #7c61a5;
+  --border-color: #e9e9e9;
+
+  --violet-linear: linear-gradient(to right, #7c61a5, #cfb4f9);
 }
 
 @theme inline {
