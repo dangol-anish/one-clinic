@@ -389,9 +389,14 @@ export default function PromoContent() {
       <LeftColumn>
         <HeadlineContainer>
           <MainHeadline>
-            <SoftPeachSpan>Our Promise to you -</SoftPeachSpan>
+            <SoftPeachSpan>Our Promise </SoftPeachSpan>
+
+            <PrimaryDarkSpan> to you -</PrimaryDarkSpan>
             <br />
-            <PrimaryDarkSpan>Why Trust Our Dermatology Clinic?</PrimaryDarkSpan>
+            <PrimaryDarkSpan>
+              {" "}
+              Why Trust Our Dermatology Clinic?
+            </PrimaryDarkSpan>
           </MainHeadline>
           <Description>
             Lorem ipsum dolor sit amet consectetur. Platea sed in velit

@@ -27,7 +27,7 @@ const PrimaryButton = styled.button`
   font-size: 16px;
   background: linear-gradient(90deg, #7c61a5 0%, #cfb4f9 100%);
   color: white;
-  border-radius: 20px;
+  border-radius: 16px;
   padding: 10px 16px;
   font-weight: 500;
   border: none;
