@@ -47,6 +47,11 @@ const Description = styled.p`
   color: rgba(255, 255, 255, 0.95);
 `;
 
+const ItemsText = styled.div`
+  font-size: 12px;
+  font-weight: 600;
+`;
+
 export default function FeatureCard({
   image,
   title,
@@ -86,7 +91,7 @@ export default function FeatureCard({
               fill="white"
             />
           </svg>
-          <span>{time}</span>
+          <ItemsText>{time}</ItemsText>
         </InfoItem>
 
         <InfoItem>
@@ -106,7 +111,7 @@ export default function FeatureCard({
             />
           </svg>
 
-          <span>{price}</span>
+          <ItemsText>{price}</ItemsText>
         </InfoItem>
 
         <InfoItem>
@@ -136,7 +141,7 @@ export default function FeatureCard({
             </defs>
           </svg>
 
-          <span>{rating.toFixed(1)} / 5</span>
+          <ItemsText>{rating.toFixed(1)} / 5</ItemsText>
         </InfoItem>
       </MetaRow>
 

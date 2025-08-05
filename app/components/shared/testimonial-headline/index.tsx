@@ -45,6 +45,17 @@ const Description = styled.p`
   line-height: 1.6;
   max-width: 60%;
   margin: 0 auto;
+
+  @media (max-width: 768px) {
+    font-size: 16px;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
 `;
 
 export default function TestimonialHeadline({
@@ -54,8 +65,8 @@ export default function TestimonialHeadline({
     <HeadlineContainer className={className}>
       <ContentContainer>
         <MainHeadline>
-          <SoftPeachSpan>Life -</SoftPeachSpan>
-          <PrimaryDarkSpan> Changing Results, Real Stories</PrimaryDarkSpan>
+          <SoftPeachSpan>Life - Changing Results,</SoftPeachSpan>
+          <PrimaryDarkSpan> Real Stories</PrimaryDarkSpan>
         </MainHeadline>
 
         <Description>

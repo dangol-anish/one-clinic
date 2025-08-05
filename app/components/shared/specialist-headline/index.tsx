@@ -27,7 +27,7 @@ const MainHeadline = styled.h2`
   font-weight: bold;
 
   @media (min-width: 1024px) {
-    font-size: 2.5rem;
+    font-size: rem;
   }
 `;
 

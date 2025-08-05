@@ -236,7 +236,7 @@ const FooterLinks = styled.div`
 
 const FooterLink = styled.a`
   color: white;
-  text-decoration: none;
+  text-decoration: underline;
   font-size: 14px;
   opacity: 0.7;
   font-weight: 400;

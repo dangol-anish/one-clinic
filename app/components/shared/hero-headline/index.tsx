@@ -19,7 +19,7 @@ const ContentContainer = styled.div`
 `;
 
 const MainHeadline = styled.h1`
-  font-size: 2.5rem;
+  font-size: 54px;
   line-height: 1.2;
   font-weight: bold;
 

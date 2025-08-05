@@ -25,17 +25,6 @@ const CTAText = styled.h1`
   font-weight: 700;
   text-align: center;
   margin-bottom: 20px;
-
-  @media (max-width: 768px) {
-    font-size: 28px;
-    margin-bottom: 16px;
-    line-height: 1.2;
-  }
-
-  @media (max-width: 480px) {
-    font-size: 24px;
-    margin-bottom: 12px;
-  }
 `;
 
 const HighlightText = styled.span`

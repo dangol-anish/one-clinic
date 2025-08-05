@@ -10,6 +10,7 @@ const Wrapper = styled.div`
   background: linear-gradient(to right, #7c61a5, #cfb4f9);
   margin: 44px 0;
   border-radius: 16px;
+  margin-top: 60px;
 `;
 
 const Container = styled.div`

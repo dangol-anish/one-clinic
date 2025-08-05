@@ -21,18 +21,39 @@ const LeftColumn = styled.div`
   display: flex;
   flex-direction: column;
   gap: 32px;
+
+  @media (max-width: 640px) {
+    gap: 24px;
+  }
 `;
 
 const HeadlineContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  @media (max-width: 640px) {
+    gap: 12px;
+  }
 `;
 
 const MainHeadline = styled.h2`
   font-size: 34px;
   line-height: 1.3;
   font-weight: bold;
+
+  @media (max-width: 768px) {
+    font-size: 28px;
+  }
+
+  @media (max-width: 640px) {
+    font-size: 24px;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 22px;
+  }
 `;
 
 const SoftPeachSpan = styled.span`
@@ -47,6 +68,15 @@ const Description = styled.p`
   font-size: 16px;
   color: #8b8b8b;
   line-height: 1.6;
+
+  @media (max-width: 640px) {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 14px;
+  }
 `;
 
 const FeatureList = styled.ul`
@@ -56,6 +86,10 @@ const FeatureList = styled.ul`
   display: flex;
   flex-direction: column;
   gap: 16px;
+
+  @media (max-width: 640px) {
+    gap: 12px;
+  }
 `;
 
 const FeatureItem = styled.li`
@@ -66,6 +100,16 @@ const FeatureItem = styled.li`
   color: #352944;
   line-height: 1.5;
   font-weight: 600;
+
+  @media (max-width: 640px) {
+    font-size: 15px;
+    gap: 10px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 14px;
+    font-weight: 500;
+  }
 `;
 
 const CheckIcon = styled.div`
@@ -77,6 +121,11 @@ const CheckIcon = styled.div`
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+
+  @media (max-width: 640px) {
+    width: 18px;
+    height: 18px;
+  }
 `;
 
 const ButtonContainer = styled.div`
@@ -105,6 +154,16 @@ const StyledButton = styled.button`
   &:active {
     transform: translateY(0);
   }
+
+  @media (max-width: 640px) {
+    padding: 14px 28px;
+    font-size: 15px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 12px 24px;
+    font-size: 14px;
+  }
 `;
 
 // === UPDATED RIGHT COLUMN ===
@@ -112,6 +171,25 @@ const RightColumn = styled.div`
   display: flex;
   height: 480px; /* fixed height to demo, adjust as needed */
   gap: 16px;
+
+  @media (max-width: 1023px) {
+    height: 400px;
+    gap: 12px;
+  }
+
+  @media (max-width: 768px) {
+    height: 350px;
+  }
+
+  @media (max-width: 640px) {
+    height: 300px;
+    gap: 10px;
+  }
+
+  @media (max-width: 480px) {
+    height: 250px;
+    gap: 8px;
+  }
 `;
 
 // Bento box container splits right column horizontally 50%/50%
@@ -120,6 +198,18 @@ const BentoContainer = styled.div`
   width: 100%;
   height: 100%;
   gap: 16px;
+
+  @media (max-width: 1023px) {
+    gap: 12px;
+  }
+
+  @media (max-width: 640px) {
+    gap: 10px;
+  }
+
+  @media (max-width: 480px) {
+    gap: 8px;
+  }
 `;
 
 // Left side: first image full height and 50% width
@@ -129,6 +219,11 @@ const LeftImageWrapper = styled.div`
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+  @media (max-width: 640px) {
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
 `;
 
 const LeftImage = styled.img`
@@ -144,6 +239,18 @@ const RightSide = styled.div`
   flex-direction: column;
   gap: 16px;
   height: 100%;
+
+  @media (max-width: 1023px) {
+    gap: 12px;
+  }
+
+  @media (max-width: 640px) {
+    gap: 10px;
+  }
+
+  @media (max-width: 480px) {
+    gap: 8px;
+  }
 `;
 
 // Top right image 70% height
@@ -152,6 +259,11 @@ const TopRightImageWrapper = styled.div`
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+  @media (max-width: 640px) {
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
 `;
 
 const TopRightImage = styled.img`
@@ -167,12 +279,44 @@ const BottomStatsContainer = styled.div`
   display: flex;
   align-items: center;
   gap: 16px;
+
+  @media (max-width: 1023px) {
+    gap: 12px;
+  }
+
+  @media (max-width: 640px) {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  @media (max-width: 480px) {
+    gap: 6px;
+    padding: 6px;
+  }
 `;
 
 const ProgressCircle = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+
+  svg {
+    @media (max-width: 1023px) {
+      width: 60px;
+      height: 60px;
+    }
+
+    @media (max-width: 640px) {
+      width: 50px;
+      height: 50px;
+    }
+
+    @media (max-width: 480px) {
+      width: 40px;
+      height: 40px;
+    }
+  }
 `;
 
 const StatsText = styled.div`
@@ -180,6 +324,11 @@ const StatsText = styled.div`
   flex-direction: column;
   gap: 4px;
   width: 60%;
+  min-width: 0;
+
+  @media (max-width: 640px) {
+    gap: 2px;
+  }
 `;
 
 const StatsTitle = styled.h4`
@@ -187,6 +336,19 @@ const StatsTitle = styled.h4`
   font-weight: 600;
   color: #352944;
   margin: 0;
+
+  @media (max-width: 1023px) {
+    font-size: 14px;
+  }
+
+  @media (max-width: 640px) {
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 11px;
+  }
 `;
 
 const StatsDescription = styled.p`
@@ -194,6 +356,23 @@ const StatsDescription = styled.p`
   color: #8b8b8b;
   margin: 0;
   line-height: 1.4;
+
+  @media (max-width: 1023px) {
+    font-size: 11px;
+  }
+
+  @media (max-width: 640px) {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 9px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
 `;
 
 const features = [
