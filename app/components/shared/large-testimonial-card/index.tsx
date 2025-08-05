@@ -12,6 +12,8 @@ const Card = styled.div`
   height: 400px;
   border: 1px solid #dee0ed;
   border-radius: 20px;
+  width: 100%;
+  min-width: 0;
 `;
 
 const ImageWrapper = styled.div`
@@ -49,6 +51,7 @@ const InfoSection = styled.div`
   justify-content: space-between;
   padding: 0 12px;
   font-size: 14px;
+  align-items: center;
 `;
 
 const Name = styled.div`

@@ -16,9 +16,8 @@ const Card = styled.div`
   background: #fff;
   border: 1px solid #dee0ed;
   border-radius: 20px;
-
-  width: 320px;
-  height: 200px;
+  width: 380px;
+  height: 220px;
   padding: 20px;
   user-select: none;
   cursor: grab;
@@ -27,8 +26,16 @@ const Card = styled.div`
   flex-direction: column;
   justify-content: space-between;
 
-  &:hover {
-    transform: scale(1.05);
+  @media (max-width: 768px) {
+    width: 340px;
+    height: 200px;
+    padding: 16px;
+  }
+
+  @media (max-width: 480px) {
+    width: 300px;
+    height: 180px;
+    padding: 12px;
   }
 `;
 

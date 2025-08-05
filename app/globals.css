@@ -37,3 +37,33 @@ body {
   margin: 0;
   padding: 0;
 }
+
+/* Keen Slider Custom Styles */
+.keen-slider {
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+
+.keen-slider__slide {
+  position: relative;
+  overflow: visible;
+  width: 100%;
+  height: auto;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 2px;
+}
+
+/* Ensure slides don't get cut off */
+.keen-slider__slide > * {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  display: flex;
+  justify-content: center;
+}

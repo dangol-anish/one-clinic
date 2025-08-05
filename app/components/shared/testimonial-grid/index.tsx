@@ -29,34 +29,32 @@ const GridContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 16px;
-  width: 80%;
-  margin: 0 auto; /* Centers the whole container */
-  box-sizing: border-box;
+  min-width: 100%;
 `;
 
 const TopRow = styled.div`
   display: grid;
-  grid-template-columns: repeat(4, 280px);
-  gap: 24px;
-  justify-content: center; /* centers grid items */
-
-  @media (max-width: 1024px) {
-    grid-template-columns: repeat(2, 280px);
-  }
-
-  @media (max-width: 600px) {
-    grid-template-columns: 1fr;
-    justify-content: stretch;
-  }
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  width: 100%;
 `;
 
 const SmallCardWrapper = styled.div`
-  width: 320px;
-  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 100%;
+  box-sizing: border-box;
 `;
 
 const CarouselWrapper = styled.div`
+  width: 100%;
+  overflow: hidden;
   position: relative;
+  max-width: 100%;
+
+  box-sizing: border-box;
 `;
 
 const ArrowButton = styled.button<{ position: "left" | "right" }>`
@@ -153,17 +151,26 @@ const smallTestimonials: SmallTestimonial[] = [
 export default function TestimonialGrid() {
   const [sliderRef, slider] = useKeenSlider<HTMLDivElement>({
     loop: true,
-    mode: "snap",
+    mode: "free",
     slides: {
-      perView: 1.2,
-      spacing: 8, // smaller gap here
+      perView: 1.1,
+      spacing: 12,
     },
     breakpoints: {
       "(min-width: 600px)": {
-        slides: { perView: 2.2, spacing: 8 }, // smaller gap here
+        slides: { perView: 1.7, spacing: 12 },
+      },
+      "(min-width: 768px)": {
+        slides: { perView: 1.8, spacing: 12 },
       },
       "(min-width: 1024px)": {
-        slides: { perView: 3.6, spacing: 1 }, // smaller gap here
+        slides: { perView: 2.2, spacing: 12 },
+      },
+      "(min-width: 1200px)": {
+        slides: { perView: 3.1, spacing: 12 },
+      },
+      "(min-width: 1400px)": {
+        slides: { perView: 3.5, spacing: 10 },
       },
     },
   });
