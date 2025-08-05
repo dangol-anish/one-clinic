@@ -62,11 +62,11 @@ const Butterfly = ({ size = 25, opacity = 1 }) => (
   </svg>
 );
 
-// Animation variants
+// More subtle animation variants
 const containerVariants = {
   hidden: {
     opacity: 0,
-    y: 100,
+    y: 30, // Reduced from 100
   },
   visible: {
     opacity: 1,
@@ -77,8 +77,8 @@ const containerVariants = {
 const imageVariants = {
   hidden: {
     opacity: 0,
-    x: 50,
-    scale: 0.9,
+    x: 20, // Reduced from 50
+    scale: 0.95, // Reduced from 0.9
   },
   visible: {
     opacity: 1,
@@ -90,8 +90,8 @@ const imageVariants = {
 const badgeVariants = {
   hidden: {
     opacity: 0,
-    scale: 0.5,
-    rotate: -10,
+    scale: 0.9, // Reduced from 0.5
+    rotate: -5, // Reduced from -10
   },
   visible: {
     opacity: 1,
@@ -103,7 +103,7 @@ const badgeVariants = {
 const butterflyVariants = {
   hidden: {
     opacity: 0,
-    scale: 0.8,
+    scale: 0.95, // Reduced from 0.8
   },
   visible: {
     opacity: 1,
@@ -117,7 +117,7 @@ export default function HeroContainer() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      transition={{ duration: 0.8, ease: "easeOut" }}
+      transition={{ duration: 0.6, ease: "easeOut" }} // Reduced duration from 0.8
     >
       {/* Butterflies positioned to match the reference image */}
 
@@ -127,7 +127,7 @@ export default function HeroContainer() {
         variants={butterflyVariants}
         initial="hidden"
         animate="visible"
-        transition={{ delay: 0.3, duration: 0.6 }}
+        transition={{ delay: 0.2, duration: 0.4 }} // Reduced delays and duration
       >
         <Butterfly size={18} opacity={0.4} />
       </ButterflyWrapper>
@@ -138,7 +138,7 @@ export default function HeroContainer() {
         variants={butterflyVariants}
         initial="hidden"
         animate="visible"
-        transition={{ delay: 0.4, duration: 0.6 }}
+        transition={{ delay: 0.25, duration: 0.4 }}
       >
         <Butterfly size={16} opacity={0.3} />
       </ButterflyWrapper>
@@ -149,7 +149,7 @@ export default function HeroContainer() {
         variants={butterflyVariants}
         initial="hidden"
         animate="visible"
-        transition={{ delay: 0.5, duration: 0.6 }}
+        transition={{ delay: 0.3, duration: 0.4 }}
       >
         <Butterfly size={22} opacity={0.5} />
       </ButterflyWrapper>
@@ -160,7 +160,7 @@ export default function HeroContainer() {
         variants={butterflyVariants}
         initial="hidden"
         animate="visible"
-        transition={{ delay: 0.6, duration: 0.6 }}
+        transition={{ delay: 0.35, duration: 0.4 }}
       >
         <Butterfly size={20} opacity={0.6} />
       </ButterflyWrapper>
@@ -171,7 +171,7 @@ export default function HeroContainer() {
         variants={butterflyVariants}
         initial="hidden"
         animate="visible"
-        transition={{ delay: 0.7, duration: 0.6 }}
+        transition={{ delay: 0.4, duration: 0.4 }}
       >
         <Butterfly size={17} opacity={0.4} />
       </ButterflyWrapper>
@@ -182,7 +182,7 @@ export default function HeroContainer() {
         variants={butterflyVariants}
         initial="hidden"
         animate="visible"
-        transition={{ delay: 0.8, duration: 0.6 }}
+        transition={{ delay: 0.45, duration: 0.4 }}
       >
         <Butterfly size={19} opacity={0.5} />
       </ButterflyWrapper>
@@ -193,7 +193,7 @@ export default function HeroContainer() {
         variants={butterflyVariants}
         initial="hidden"
         animate="visible"
-        transition={{ delay: 0.9, duration: 0.6 }}
+        transition={{ delay: 0.5, duration: 0.4 }}
       >
         <Butterfly size={21} opacity={0.4} />
       </ButterflyWrapper>
@@ -204,7 +204,7 @@ export default function HeroContainer() {
         variants={butterflyVariants}
         initial="hidden"
         animate="visible"
-        transition={{ delay: 1.0, duration: 0.6 }}
+        transition={{ delay: 0.55, duration: 0.4 }}
       >
         <Butterfly size={15} opacity={0.3} />
       </ButterflyWrapper>
@@ -215,14 +215,14 @@ export default function HeroContainer() {
           variants={imageVariants}
           initial="hidden"
           animate="visible"
-          transition={{ delay: 0.4, duration: 0.8 }}
+          transition={{ delay: 0.3, duration: 0.6 }} // Reduced delay and duration
         >
           <HeroImage />
           <BadgeWrapper
             variants={badgeVariants}
             initial="hidden"
             animate="visible"
-            transition={{ delay: 1.2, duration: 0.6 }}
+            transition={{ delay: 0.8, duration: 0.4 }} // Reduced delay and duration
           >
             <HeroBadge />
           </BadgeWrapper>

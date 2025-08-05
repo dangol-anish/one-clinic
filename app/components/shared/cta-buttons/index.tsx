@@ -32,8 +32,8 @@ const PrimaryButton = styled(motion.button)`
   transition: all 0.3s ease;
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(107, 70, 193, 0.3);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(107, 70, 193, 0.15);
   }
 `;
 
@@ -56,7 +56,7 @@ const OutlineButton = styled(motion.button)`
   &:hover {
     background: var(--primary-purple);
     color: white;
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
 
   /* Tablet styles */
@@ -85,15 +85,15 @@ const OutlineButton = styled(motion.button)`
   }
 `;
 
-// Animation variants
+// Simplified animation variants
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
     transition: {
-      duration: 0.6,
-      staggerChildren: 0.2,
-      delayChildren: 0.6,
+      duration: 0.4,
+      staggerChildren: 0.15,
+      delayChildren: 0.3,
     },
   },
 };
@@ -101,13 +101,11 @@ const containerVariants = {
 const buttonVariants = {
   hidden: {
     opacity: 0,
-    y: 30,
-    scale: 0.9,
+    y: 10,
   },
   visible: {
     opacity: 1,
     y: 0,
-    scale: 1,
   },
 };
 
@@ -119,10 +117,8 @@ export default function CTAButtons({ className = "" }: CTAButtonsProps) {
       initial="hidden"
       animate="visible"
     >
-      <PrimaryButton variants={buttonVariants}>Contact Us</PrimaryButton>
-      <OutlineButton variants={buttonVariants}>
-        Book Consultation Now
-      </OutlineButton>
+      <PrimaryButton>Contact Us</PrimaryButton>
+      <OutlineButton>Book Consultation Now</OutlineButton>
     </ButtonContainer>
   );
 }
