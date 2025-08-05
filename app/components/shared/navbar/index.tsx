@@ -14,7 +14,7 @@ const NavContainer = styled(motion.nav)`
   border-radius: 16px;
   margin: 2rem auto 1rem;
   width: 80%;
-  padding: 1rem 1.5rem;
+  padding: 0 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
