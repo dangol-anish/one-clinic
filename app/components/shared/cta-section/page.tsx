@@ -7,14 +7,15 @@ const Wrapper = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 50vh;
+  min-height: 60vh;
   background-color: #fff;
   margin: 0;
-  padding: 20px;
 
+  padding-bottom: 40px;
   @media (max-width: 768px) {
-    min-height: 40vh;
-    padding: 16px;
+    min-height: 60vh;
+
+    padding-bottom: 40px;
   }
 `;
 
@@ -98,15 +99,18 @@ const CTAMessage = styled.div`
   font-size: 14px;
   margin-top: 9px;
   text-align: center;
+  padding-bottom: 16px;
 
   @media (max-width: 768px) {
     font-size: 13px;
     margin-top: 12px;
+    padding-bottom: 16px;
   }
 
   @media (max-width: 480px) {
     font-size: 12px;
     margin-top: 8px;
+    padding-bottom: 16px;
   }
 `;
 
