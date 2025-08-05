@@ -12,11 +12,13 @@ const Container = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  @media (max-width: 768px) {
+    width: 80vw;
+  }
 `;
 
 const Title = styled.div`
   font-weight: 600;
-  margin-top: 16px;
 `;
 
 const Description = styled.div`

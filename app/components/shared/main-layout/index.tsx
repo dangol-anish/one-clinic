@@ -11,8 +11,8 @@ interface MainLayoutProps {
 const LayoutContainer = styled.div`
   background: linear-gradient(45deg, #fff8f1 0%, #fff8f1 60%, #ffffff 100%);
   position: relative;
-  overflow: hidden;
   min-height: 100vh;
+  overflow-x: hidden; /* prevents horizontal scroll, but allows vertical */
 
   &::before {
     content: "";
@@ -21,6 +21,7 @@ const LayoutContainer = styled.div`
     left: 0;
     right: 0;
     bottom: 0;
+    z-index: 0; /* Make sure it's behind content */
     background-image: radial-gradient(
         circle at 20% 30%,
         rgba(167, 139, 250, 0.1) 2px,
@@ -43,6 +44,11 @@ const LayoutContainer = styled.div`
       );
     background-size: 100px 100px, 150px 150px, 200px 200px, 120px 120px;
     pointer-events: none;
+  }
+
+  > * {
+    position: relative; /* ensures children render above the ::before */
+    z-index: 1;
   }
 `;
 

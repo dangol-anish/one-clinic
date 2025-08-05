@@ -2,12 +2,13 @@
 import React from "react";
 import styled from "@emotion/styled";
 import FAQContainer from "../faq-container";
+import CallNow from "../call-now-banner";
 
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column; /* stack children vertically */
   align-items: center;
-  height: 100vh;
+  min-height: 100vh;
   background-color: #fff;
   margin: 0;
 `;
@@ -42,6 +43,7 @@ const FAQSection = () => {
         </FAQHeader>
       </Container>
       <FAQContainer />
+      <CallNow />
     </Wrapper>
   );
 };
