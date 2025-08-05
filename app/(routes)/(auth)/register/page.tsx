@@ -58,34 +58,36 @@ const AuthInputText = styled.div`
 
 const RegisterPage = () => {
   return (
-    <Wrapper>
-      <Container>
-        <AuthHeader>
-          Create an account to{" "}
-          <AuthHeaderHighlight>Continue</AuthHeaderHighlight>
-        </AuthHeader>
+    <div>
+      <Wrapper>
+        <Container>
+          <AuthHeader>
+            Create an account to{" "}
+            <AuthHeaderHighlight>Continue</AuthHeaderHighlight>
+          </AuthHeader>
 
-        <AuthBody>
-          <AuthInputText>Mobile Number</AuthInputText>
-          <AuthInput
-            leftIcon={<NepalFlag>🇳🇵</NepalFlag>}
-            placeholder="Enter phone number"
+          <AuthBody>
+            <AuthInputText>Mobile Number</AuthInputText>
+            <AuthInput
+              leftIcon={<NepalFlag>🇳🇵</NepalFlag>}
+              placeholder="Enter phone number"
+            />
+            <AuthInputText>Email Address</AuthInputText>
+
+            <AuthInput placeholder="Enter Email Address" />
+            <AuthInputText>Your Clinic Name</AuthInputText>
+
+            <AuthInput placeholder="Enter business name" />
+          </AuthBody>
+          <AuthButtons />
+          <AuthRedirection
+            text="Already have an account?"
+            linkText="Login Now"
+            linkHref="/login"
           />
-          <AuthInputText>Email Address</AuthInputText>
-
-          <AuthInput placeholder="Enter Email Address" />
-          <AuthInputText>Your Clinic Name</AuthInputText>
-
-          <AuthInput placeholder="Enter business name" />
-        </AuthBody>
-        <AuthButtons />
-        <AuthRedirection
-          text="Already have an account?"
-          linkText="Login Now"
-          linkHref="/login"
-        />
-      </Container>
-    </Wrapper>
+        </Container>
+      </Wrapper>
+    </div>
   );
 };
 
