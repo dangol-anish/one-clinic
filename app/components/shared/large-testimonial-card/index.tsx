@@ -10,7 +10,8 @@ const Card = styled.div`
   display: flex;
   flex-direction: column;
   height: 400px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border: 1px solid #dee0ed;
+  border-radius: 20px;
 `;
 
 const ImageWrapper = styled.div`

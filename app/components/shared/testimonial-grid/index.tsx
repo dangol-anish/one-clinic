@@ -2,6 +2,8 @@
 
 import React from "react";
 import styled from "@emotion/styled";
+import { useKeenSlider } from "keen-slider/react";
+import "keen-slider/keen-slider.min.css";
 import LargeTestimonialCard from "../large-testimonial-card";
 import SmallTestimonialCard from "../small-testimonial-card";
 
@@ -26,16 +28,17 @@ interface SmallTestimonial {
 const GridContainer = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  width: 100%;
+  gap: 16px;
+  width: 80%;
+  margin: 0 auto; /* Centers the whole container */
   box-sizing: border-box;
 `;
 
 const TopRow = styled.div`
   display: grid;
   grid-template-columns: repeat(4, 280px);
-  gap: 16px;
-  justify-content: center;
+  gap: 24px;
+  justify-content: center; /* centers grid items */
 
   @media (max-width: 1024px) {
     grid-template-columns: repeat(2, 280px);
@@ -47,27 +50,29 @@ const TopRow = styled.div`
   }
 `;
 
-const CarouselContainer = styled.div`
-  overflow-x: auto;
-  white-space: nowrap;
-  padding: 16px 8px;
-  scrollbar-width: thin;
-  scrollbar-color: #888 transparent;
-
-  &::-webkit-scrollbar {
-    height: 8px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background-color: #888;
-    border-radius: 4px;
-  }
+const SmallCardWrapper = styled.div`
+  width: 320px;
+  margin-top: 20px;
 `;
 
-const SmallCardWrapper = styled.div`
-  display: inline-block;
-  margin-right: 20px;
-  vertical-align: top;
-  width: 320px;
+const CarouselWrapper = styled.div`
+  position: relative;
+`;
+
+const ArrowButton = styled.button<{ position: "left" | "right" }>`
+  display: none; /* Hide arrows */
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  ${({ position }) => (position === "left" ? "left: -10px;" : "right: -10px;")}
+  background-color: white;
+  border: none;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.15);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  z-index: 10;
 `;
 
 const largeTestimonials: LargeTestimonial[] = [
@@ -146,26 +151,59 @@ const smallTestimonials: SmallTestimonial[] = [
 ];
 
 export default function TestimonialGrid() {
+  const [sliderRef, slider] = useKeenSlider<HTMLDivElement>({
+    loop: true,
+    mode: "snap",
+    slides: {
+      perView: 1.2,
+      spacing: 8, // smaller gap here
+    },
+    breakpoints: {
+      "(min-width: 600px)": {
+        slides: { perView: 2.2, spacing: 8 }, // smaller gap here
+      },
+      "(min-width: 1024px)": {
+        slides: { perView: 3.6, spacing: 1 }, // smaller gap here
+      },
+    },
+  });
+
   return (
     <GridContainer>
-      {/* Large testimonials grid */}
+      {/* Large testimonials */}
       <TopRow>
         {largeTestimonials.map((testimonial) => (
           <LargeTestimonialCard key={testimonial.id} {...testimonial} />
         ))}
       </TopRow>
 
-      {/* Small testimonials carousel */}
-      <CarouselContainer>
-        {/* Duplicate testimonials for infinite effect */}
-        {[...smallTestimonials, ...smallTestimonials].map(
-          (testimonial, index) => (
-            <SmallCardWrapper key={`${testimonial.id}-${index}`}>
-              <SmallTestimonialCard {...testimonial} />
-            </SmallCardWrapper>
-          )
-        )}
-      </CarouselContainer>
+      {/* Small testimonial carousel */}
+      <CarouselWrapper>
+        <ArrowButton
+          onClick={() => slider.current?.prev()}
+          position="left"
+          aria-label="Previous"
+        >
+          ←
+        </ArrowButton>
+        <ArrowButton
+          onClick={() => slider.current?.next()}
+          position="right"
+          aria-label="Next"
+        >
+          →
+        </ArrowButton>
+
+        <div ref={sliderRef} className="keen-slider">
+          {smallTestimonials.map((testimonial) => (
+            <div key={testimonial.id} className="keen-slider__slide">
+              <SmallCardWrapper>
+                <SmallTestimonialCard {...testimonial} />
+              </SmallCardWrapper>
+            </div>
+          ))}
+        </div>
+      </CarouselWrapper>
     </GridContainer>
   );
 }
