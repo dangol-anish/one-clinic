@@ -78,7 +78,6 @@ const SectionTitle = styled.h3`
   font-size: 16px;
   font-weight: 600;
   margin: 0 0 25px 0;
-  opacity: 0.9;
 `;
 
 const LinkList = styled.ul`
@@ -95,8 +94,8 @@ const Link = styled.a`
   color: white;
   text-decoration: none;
   font-size: 16px;
-  opacity: 0.8;
-  font-weight: 400;
+
+  font-weight: 600;
   transition: opacity 0.2s ease;
 
   &:hover {
@@ -121,8 +120,8 @@ const ContactItem = styled.div`
   align-items: center;
   margin-bottom: 12px;
   font-size: 0.9rem;
-  opacity: 0.8;
-  font-weight: 300;
+
+  font-weight: 600;
 `;
 
 const ContactIcon = styled.span`
@@ -221,8 +220,8 @@ const Footer = styled.div`
 
 const Copyright = styled.div`
   font-size: 14px;
-  opacity: 0.7;
-  font-weight: 400;
+
+  font-weight: 600;
 `;
 
 const FooterLinks = styled.div`
@@ -238,8 +237,8 @@ const FooterLink = styled.a`
   color: white;
   text-decoration: underline;
   font-size: 14px;
-  opacity: 0.7;
-  font-weight: 400;
+
+  font-weight: 600;
   transition: opacity 0.2s ease;
 
   &:hover {
