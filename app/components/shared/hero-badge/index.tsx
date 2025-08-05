@@ -111,6 +111,7 @@ const HeroBadge = () => {
                   fill
                   style={{ objectFit: "cover" }}
                   priority
+                  sizes=""
                 />
               </motion.div>
             ))}

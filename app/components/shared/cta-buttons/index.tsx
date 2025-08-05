@@ -39,7 +39,7 @@ const PrimaryButton = styled(motion.button)`
 
 const OutlineButton = styled(motion.button)`
   width: 120%;
-  border: 2px solid var(--primary-purple);
+  border: 2px solid #cfb4f9;
   color: var(--primary-purple);
   background: white;
   border-radius: 20px;
@@ -54,7 +54,7 @@ const OutlineButton = styled(motion.button)`
   text-overflow: ellipsis;
 
   &:hover {
-    background: var(--primary-purple);
+    background: #cfb4f9;
     color: white;
     transform: translateY(-1px);
   }
