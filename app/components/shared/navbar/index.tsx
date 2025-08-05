@@ -3,10 +3,11 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import styled from "@emotion/styled";
+import { motion } from "framer-motion";
 import { IoChevronDown } from "react-icons/io5";
 // import { shouldForwardProp } from "@emotion/react";
 
-const NavContainer = styled.nav`
+const NavContainer = styled(motion.nav)`
   background: #d6cee333;
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -19,13 +20,13 @@ const NavContainer = styled.nav`
   justify-content: space-between;
 `;
 
-const Logo = styled.div`
+const Logo = styled(motion.div)`
   font-size: 48px;
   font-weight: bold;
   color: #000000;
 `;
 
-const NavLinks = styled.div`
+const NavLinks = styled(motion.div)`
   display: none;
   align-items: center;
   gap: 2rem;
@@ -35,7 +36,7 @@ const NavLinks = styled.div`
   }
 `;
 
-const NavLink = styled(Link)`
+const NavLink = styled(motion(Link))`
   color: #342945;
   text-decoration: none;
   transition: color 0.3s ease;
@@ -49,7 +50,7 @@ const ServicesDropdown = styled.div`
   position: relative;
 `;
 
-const ServicesButton = styled.button`
+const ServicesButton = styled(motion.button)`
   color: #342945;
   background: none;
   border: none;
@@ -76,7 +77,7 @@ const DropdownIcon = styled(IoChevronDown, {
   justify-content: center;
 `;
 
-const DropdownMenu = styled.div`
+const DropdownMenu = styled(motion.div)`
   position: absolute;
   top: 100%;
   left: 0;
@@ -102,13 +103,13 @@ const DropdownLink = styled(Link)`
   }
 `;
 
-const RightSection = styled.div`
+const RightSection = styled(motion.div)`
   display: flex;
   align-items: center;
   gap: 1.5rem;
 `;
 
-const ContactInfo = styled.div`
+const ContactInfo = styled(motion.div)`
   display: none;
   flex-direction: column;
   align-items: flex-start;
@@ -128,7 +129,7 @@ const PhoneNumber = styled.span`
   font-weight: 500;
 `;
 
-const BookButton = styled.button`
+const BookButton = styled(motion.button)`
   background: linear-gradient(90deg, #7c61a5 0%, #cfb4f9 100%);
   color: white;
   border-radius: 20px;
@@ -144,24 +145,107 @@ const BookButton = styled.button`
   }
 `;
 
+// Animation variants
+const navVariants = {
+  hidden: {
+    opacity: 0,
+    y: -50,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+  },
+};
+
+const logoVariants = {
+  hidden: {
+    opacity: 0,
+    x: -30,
+  },
+  visible: {
+    opacity: 1,
+    x: 0,
+  },
+};
+
+const navLinksVariants = {
+  hidden: {
+    opacity: 0,
+    y: -20,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+  },
+};
+
+const rightSectionVariants = {
+  hidden: {
+    opacity: 0,
+    x: 30,
+  },
+  visible: {
+    opacity: 1,
+    x: 0,
+  },
+};
+
+const dropdownVariants = {
+  hidden: {
+    opacity: 0,
+    y: -10,
+    scale: 0.95,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+  },
+};
+
 export default function Navbar() {
   const [isServicesOpen, setIsServicesOpen] = useState(false);
 
   return (
-    <NavContainer>
-      <Logo>Logo.</Logo>
+    <NavContainer
+      variants={navVariants}
+      initial="hidden"
+      animate="visible"
+      transition={{ duration: 0.6 }}
+    >
+      <Logo
+        variants={logoVariants}
+        initial="hidden"
+        animate="visible"
+        transition={{ duration: 0.6, delay: 0.1 }}
+      >
+        Logo.
+      </Logo>
 
-      <NavLinks>
+      <NavLinks
+        variants={navLinksVariants}
+        initial="hidden"
+        animate="visible"
+        transition={{ duration: 0.6, delay: 0.2 }}
+      >
         <NavLink href="/">Home</NavLink>
 
         <ServicesDropdown>
-          <ServicesButton onClick={() => setIsServicesOpen(!isServicesOpen)}>
+          <ServicesButton
+            onClick={() => setIsServicesOpen(!isServicesOpen)}
+            whileHover={{ scale: 1.05 }}
+          >
             Services
             <DropdownIcon isOpen={isServicesOpen} />
           </ServicesButton>
 
           {isServicesOpen && (
-            <DropdownMenu>
+            <DropdownMenu
+              variants={dropdownVariants}
+              initial="hidden"
+              animate="visible"
+              exit="hidden"
+            >
               <DropdownLink href="/services/dermatology">
                 Dermatology
               </DropdownLink>
@@ -176,13 +260,20 @@ export default function Navbar() {
         <NavLink href="/contact">Contact Us</NavLink>
       </NavLinks>
 
-      <RightSection>
+      <RightSection
+        variants={rightSectionVariants}
+        initial="hidden"
+        animate="visible"
+        transition={{ duration: 0.6, delay: 0.3 }}
+      >
         <ContactInfo>
           <CallText>Call Now</CallText>
           <PhoneNumber>+977 9876543212</PhoneNumber>
         </ContactInfo>
 
-        <BookButton>Book Appointment</BookButton>
+        <BookButton whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+          Book Appointment
+        </BookButton>
       </RightSection>
     </NavContainer>
   );

@@ -207,17 +207,16 @@ export default function PromoBanner({
   buttonText,
   imageSrc,
 }: PromoBannerProps) {
-  // Generate 4 random positions on mount (useMemo for stability)
-  const svgPositions = useMemo(() => {
-    const positions = [];
-    for (let i = 0; i < 4; i++) {
-      positions.push({
-        top: Math.random() * 90 + 5, // between 5% and 95% to avoid edges
-        left: Math.random() * 90 + 5,
-      });
-    }
-    return positions;
-  }, []);
+  // Use predefined positions to avoid hydration mismatches
+  const svgPositions = useMemo(
+    () => [
+      { top: 15, left: 10 },
+      { top: 25, left: 85 },
+      { top: 75, left: 15 },
+      { top: 85, left: 80 },
+    ],
+    []
+  );
 
   return (
     <BannerContainer>

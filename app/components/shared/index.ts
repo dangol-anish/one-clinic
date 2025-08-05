@@ -2,6 +2,10 @@
 export { default as MainLayout } from "./main-layout";
 export { default as Navbar } from "./navbar";
 
+// Animation Components
+export { default as ScrollAnimation } from "./scroll-animation";
+export { AnimationProvider, useAnimation } from "./animation-context";
+
 // Hero Components
 export { default as HeroContainer } from "./hero-container";
 export { default as HeroSection } from "./hero-section";

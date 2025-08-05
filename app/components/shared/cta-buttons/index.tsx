@@ -2,12 +2,13 @@
 
 import React from "react";
 import styled from "@emotion/styled";
+import { motion } from "framer-motion";
 
 interface CTAButtonsProps {
   className?: string;
 }
 
-const ButtonContainer = styled.div`
+const ButtonContainer = styled(motion.div)`
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -18,7 +19,7 @@ const ButtonContainer = styled.div`
   }
 `;
 
-const PrimaryButton = styled.button`
+const PrimaryButton = styled(motion.button)`
   width: 100%;
   font-size: 16px;
   background: linear-gradient(90deg, #7c61a5 0%, #cfb4f9 100%);
@@ -36,7 +37,7 @@ const PrimaryButton = styled.button`
   }
 `;
 
-const OutlineButton = styled.button`
+const OutlineButton = styled(motion.button)`
   width: 120%;
   border: 2px solid var(--primary-purple);
   color: var(--primary-purple);
@@ -84,11 +85,44 @@ const OutlineButton = styled.button`
   }
 `;
 
+// Animation variants
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: 0.6,
+      staggerChildren: 0.2,
+      delayChildren: 0.6,
+    },
+  },
+};
+
+const buttonVariants = {
+  hidden: {
+    opacity: 0,
+    y: 30,
+    scale: 0.9,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+  },
+};
+
 export default function CTAButtons({ className = "" }: CTAButtonsProps) {
   return (
-    <ButtonContainer className={className}>
-      <PrimaryButton>Contact Us</PrimaryButton>
-      <OutlineButton>Book Consultation Now</OutlineButton>
+    <ButtonContainer
+      className={className}
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <PrimaryButton variants={buttonVariants}>Contact Us</PrimaryButton>
+      <OutlineButton variants={buttonVariants}>
+        Book Consultation Now
+      </OutlineButton>
     </ButtonContainer>
   );
 }

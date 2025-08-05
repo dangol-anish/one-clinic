@@ -2,12 +2,13 @@
 
 import React from "react";
 import styled from "@emotion/styled";
+import { motion } from "framer-motion";
 
 interface HeroHeadlineProps {
   className?: string;
 }
 
-const HeadlineContainer = styled.div`
+const HeadlineContainer = styled(motion.div)`
   display: flex;
   flex-direction: column;
 `;
@@ -18,7 +19,7 @@ const ContentContainer = styled.div`
   gap: 24px;
 `;
 
-const MainHeadline = styled.h1`
+const MainHeadline = styled(motion.h1)`
   font-size: 54px;
   line-height: 1.2;
   font-weight: bold;
@@ -36,25 +37,67 @@ const PrimaryDarkSpan = styled.span`
   color: #352944 !important;
 `;
 
-const Description = styled.p`
+const Description = styled(motion.p)`
   font-size: 1.125rem;
   color: #8b8b8b;
   width: 100%;
   line-height: 1.6;
 `;
 
+// Animation variants
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      duration: 0.6,
+      staggerChildren: 0.2,
+      delayChildren: 0.3,
+    },
+  },
+};
+
+const headlineVariants = {
+  hidden: {
+    opacity: 0,
+    y: 50,
+    scale: 0.95,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+  },
+};
+
+const descriptionVariants = {
+  hidden: {
+    opacity: 0,
+    y: 30,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+  },
+};
+
 export default function HeroHeadline({ className = "" }: HeroHeadlineProps) {
   return (
-    <HeadlineContainer className={className}>
+    <HeadlineContainer
+      className={className}
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
       <ContentContainer>
-        <MainHeadline>
+        <MainHeadline variants={headlineVariants}>
           <SoftPeachSpan>Expert Care</SoftPeachSpan>
           <PrimaryDarkSpan> for Your</PrimaryDarkSpan>
           <br />
           <PrimaryDarkSpan>Skin, Hair & Nails</PrimaryDarkSpan>
         </MainHeadline>
 
-        <Description>
+        <Description variants={descriptionVariants}>
           Trust board-certified specialists for personalized, evidence-based
           treatments.
         </Description>

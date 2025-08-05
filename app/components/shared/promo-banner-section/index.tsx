@@ -8,32 +8,12 @@ const SectionContainer = styled.section`
   width: 100%;
   padding: 80px 0;
   background: #ffffff;
-
-  /* Tablet styles */
-  @media (max-width: 768px) {
-    padding: 60px 0;
-  }
-
-  /* Mobile styles */
-  @media (max-width: 480px) {
-    padding: 40px 0;
-  }
 `;
 
 const ContentWrapper = styled.div`
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
-
-  /* Tablet styles */
-  @media (max-width: 768px) {
-    padding: 0 20px;
-  }
-
-  /* Mobile styles */
-  @media (max-width: 480px) {
-    padding: 0 16px;
-  }
 `;
 
 export default function PromoBannerSection() {

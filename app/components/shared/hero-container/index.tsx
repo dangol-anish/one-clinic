@@ -2,11 +2,12 @@
 
 import React from "react";
 import styled from "@emotion/styled";
+import { motion } from "framer-motion";
 import HeroSection from "../hero-section";
 import HeroImage from "../hero-image";
 import HeroBadge from "../hero-badge";
 
-const Container = styled.div`
+const Container = styled(motion.div)`
   width: 80%;
   margin: 0 auto;
   padding: 0 1rem;
@@ -25,20 +26,20 @@ const GridContainer = styled.div`
   }
 `;
 
-const ImageWrapper = styled.div`
+const ImageWrapper = styled(motion.div)`
   position: relative;
   display: flex;
   justify-content: flex-end;
 `;
 
-const BadgeWrapper = styled.div`
+const BadgeWrapper = styled(motion.div)`
   position: absolute;
   left: -40px;
   top: 150px;
   z-index: 10;
 `;
 
-const ButterflyWrapper = styled.div`
+const ButterflyWrapper = styled(motion.div)`
   position: absolute;
   z-index: 1;
   pointer-events: none;
@@ -61,56 +62,168 @@ const Butterfly = ({ size = 25, opacity = 1 }) => (
   </svg>
 );
 
+// Animation variants
+const containerVariants = {
+  hidden: {
+    opacity: 0,
+    y: 100,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+  },
+};
+
+const imageVariants = {
+  hidden: {
+    opacity: 0,
+    x: 50,
+    scale: 0.9,
+  },
+  visible: {
+    opacity: 1,
+    x: 0,
+    scale: 1,
+  },
+};
+
+const badgeVariants = {
+  hidden: {
+    opacity: 0,
+    scale: 0.5,
+    rotate: -10,
+  },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    rotate: 0,
+  },
+};
+
+const butterflyVariants = {
+  hidden: {
+    opacity: 0,
+    scale: 0.8,
+  },
+  visible: {
+    opacity: 1,
+    scale: 1,
+  },
+};
+
 export default function HeroContainer() {
   return (
-    <Container>
+    <Container
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      transition={{ duration: 0.8, ease: "easeOut" }}
+    >
       {/* Butterflies positioned to match the reference image */}
 
       {/* Top left area - small butterfly */}
-      <ButterflyWrapper style={{ top: "50px", left: "8%" }}>
+      <ButterflyWrapper
+        style={{ top: "50px", left: "8%" }}
+        variants={butterflyVariants}
+        initial="hidden"
+        animate="visible"
+        transition={{ delay: 0.3, duration: 0.6 }}
+      >
         <Butterfly size={18} opacity={0.4} />
       </ButterflyWrapper>
 
       {/* Top center-left */}
-      <ButterflyWrapper style={{ top: "80px", left: "25%" }}>
+      <ButterflyWrapper
+        style={{ top: "80px", left: "25%" }}
+        variants={butterflyVariants}
+        initial="hidden"
+        animate="visible"
+        transition={{ delay: 0.4, duration: 0.6 }}
+      >
         <Butterfly size={16} opacity={0.3} />
       </ButterflyWrapper>
 
       {/* Right side - top area near the image */}
-      <ButterflyWrapper style={{ top: "40px", right: "12%" }}>
+      <ButterflyWrapper
+        style={{ top: "40px", right: "12%" }}
+        variants={butterflyVariants}
+        initial="hidden"
+        animate="visible"
+        transition={{ delay: 0.5, duration: 0.6 }}
+      >
         <Butterfly size={22} opacity={0.5} />
       </ButterflyWrapper>
 
       {/* Right side - middle area */}
-      <ButterflyWrapper style={{ top: "45%", right: "5%" }}>
+      <ButterflyWrapper
+        style={{ top: "45%", right: "5%" }}
+        variants={butterflyVariants}
+        initial="hidden"
+        animate="visible"
+        transition={{ delay: 0.6, duration: 0.6 }}
+      >
         <Butterfly size={20} opacity={0.6} />
       </ButterflyWrapper>
 
       {/* Left side - middle area */}
-      <ButterflyWrapper style={{ top: "55%", left: "3%" }}>
+      <ButterflyWrapper
+        style={{ top: "55%", left: "3%" }}
+        variants={butterflyVariants}
+        initial="hidden"
+        animate="visible"
+        transition={{ delay: 0.7, duration: 0.6 }}
+      >
         <Butterfly size={17} opacity={0.4} />
       </ButterflyWrapper>
 
       {/* Bottom area - scattered */}
-      <ButterflyWrapper style={{ bottom: "25%", left: "15%" }}>
+      <ButterflyWrapper
+        style={{ bottom: "25%", left: "15%" }}
+        variants={butterflyVariants}
+        initial="hidden"
+        animate="visible"
+        transition={{ delay: 0.8, duration: 0.6 }}
+      >
         <Butterfly size={19} opacity={0.5} />
       </ButterflyWrapper>
 
       {/* Bottom right area */}
-      <ButterflyWrapper style={{ bottom: "15%", right: "25%" }}>
+      <ButterflyWrapper
+        style={{ bottom: "15%", right: "25%" }}
+        variants={butterflyVariants}
+        initial="hidden"
+        animate="visible"
+        transition={{ delay: 0.9, duration: 0.6 }}
+      >
         <Butterfly size={21} opacity={0.4} />
       </ButterflyWrapper>
 
       {/* Additional butterfly in the center-right area */}
-      <ButterflyWrapper style={{ top: "65%", right: "18%" }}>
+      <ButterflyWrapper
+        style={{ top: "65%", right: "18%" }}
+        variants={butterflyVariants}
+        initial="hidden"
+        animate="visible"
+        transition={{ delay: 1.0, duration: 0.6 }}
+      >
         <Butterfly size={15} opacity={0.3} />
       </ButterflyWrapper>
 
       <GridContainer>
         <HeroSection />
-        <ImageWrapper>
+        <ImageWrapper
+          variants={imageVariants}
+          initial="hidden"
+          animate="visible"
+          transition={{ delay: 0.4, duration: 0.8 }}
+        >
           <HeroImage />
-          <BadgeWrapper>
+          <BadgeWrapper
+            variants={badgeVariants}
+            initial="hidden"
+            animate="visible"
+            transition={{ delay: 1.2, duration: 0.6 }}
+          >
             <HeroBadge />
           </BadgeWrapper>
         </ImageWrapper>

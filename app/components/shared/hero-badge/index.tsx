@@ -1,8 +1,10 @@
 /** @jsxImportSource @emotion/react */
 import { css } from "@emotion/react";
 import React from "react";
+import { motion } from "framer-motion";
 import Image from "next/image";
 
+// Styles
 const containerStyle = css`
   background: rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(16px);
@@ -27,9 +29,9 @@ const avatarWrapper = css`
   height: 40px;
   border-radius: 50%;
   overflow: hidden;
-  object-fit: cover;
   margin-left: -12px;
   position: relative;
+
   &:first-of-type {
     margin-left: 0;
   }
@@ -57,28 +59,88 @@ const textLine = css`
   line-height: 1.4;
 `;
 
+// Animation Variants
+const containerVariants = {
+  hidden: {
+    opacity: 0,
+    y: 30,
+    scale: 0.8,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+  },
+};
+
 const HeroBadge = () => {
   return (
-    <div css={containerStyle}>
-      <div css={avatarGroup}>
-        {Array(4)
-          .fill(0)
-          .map((_, index) => (
-            <div key={index} css={avatarWrapper}>
-              <Image
-                src={`/hero-badge/person${index + 1}.jpg`}
-                alt={`Person ${index + 1}`}
-                layout="fill"
-                objectFit="cover"
-                priority
-              />
-            </div>
-          ))}
-        <div css={badge}>8K+</div>
-      </div>
-      <div css={textLine}>Satisfied Patients</div>
-      <div css={textLine}>globally</div>
-    </div>
+    <motion.div
+      css={containerStyle}
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      whileHover={{ scale: 1.05 }}
+    >
+      <motion.div
+        animate={{
+          y: [0, -10, 0],
+        }}
+        transition={{
+          duration: 3,
+          repeat: Infinity, // ✅ Will still throw type error!
+          // ❌ Fix this below!
+          repeatType: "loop", // ✅ Correct way for infinite loop
+          ease: "easeInOut",
+        }}
+      >
+        <div css={avatarGroup}>
+          {Array(4)
+            .fill(0)
+            .map((_, index) => (
+              <motion.div
+                key={index}
+                css={avatarWrapper}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Image
+                  src={`/hero-badge/person${index + 1}.jpg`}
+                  alt={`Person ${index + 1}`}
+                  fill
+                  style={{ objectFit: "cover" }}
+                  priority
+                />
+              </motion.div>
+            ))}
+          <motion.div
+            css={badge}
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.4 }}
+          >
+            8K+
+          </motion.div>
+        </div>
+        <motion.div
+          css={textLine}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+        >
+          Satisfied Patients
+        </motion.div>
+        <motion.div
+          css={textLine}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+        >
+          globally
+        </motion.div>
+      </motion.div>
+    </motion.div>
   );
 };
 

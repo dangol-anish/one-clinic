@@ -2,13 +2,15 @@
 
 import React from "react";
 import styled from "@emotion/styled";
+import { motion } from "framer-motion";
 import Navbar from "../navbar";
+import { AnimationProvider } from "../animation-context";
 
 interface MainLayoutProps {
   children: React.ReactNode;
 }
 
-const LayoutContainer = styled.div`
+const LayoutContainer = styled(motion.div)`
   background: linear-gradient(45deg, #fff8f1 0%, #fff8f1 60%, #ffffff 100%);
   position: relative;
   min-height: 100vh;
@@ -52,11 +54,34 @@ const LayoutContainer = styled.div`
   }
 `;
 
+// Page animation variants
+const pageVariants = {
+  initial: {
+    opacity: 0,
+    y: 50,
+  },
+  animate: {
+    opacity: 1,
+    y: 0,
+  },
+  exit: {
+    opacity: 0,
+    y: -50,
+  },
+};
+
 export default function MainLayout({ children }: MainLayoutProps) {
   return (
-    <LayoutContainer>
-      <Navbar />
-      {children}
-    </LayoutContainer>
+    <AnimationProvider>
+      <LayoutContainer
+        variants={pageVariants}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+      >
+        <Navbar />
+        {children}
+      </LayoutContainer>
+    </AnimationProvider>
   );
 }
