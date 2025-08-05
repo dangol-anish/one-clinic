@@ -46,11 +46,41 @@ const OutlineButton = styled.button`
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
+  min-height: 48px;
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 
   &:hover {
     background: var(--primary-purple);
     color: white;
     transform: translateY(-2px);
+  }
+
+  /* Tablet styles */
+  @media (max-width: 768px) {
+    width: 100%;
+    padding: 0.75rem 1.25rem;
+    font-size: 15px;
+    min-height: 44px;
+  }
+
+  /* Mobile styles */
+  @media (max-width: 480px) {
+    width: 100%;
+    padding: 0.625rem 1rem;
+    font-size: 14px;
+    min-height: 40px;
+    border-radius: 20px;
+  }
+
+  /* Extra small mobile */
+  @media (max-width: 320px) {
+    padding: 0.5rem 0.75rem;
+    font-size: 13px;
+    min-height: 36px;
+    border-radius: 20px;
   }
 `;
 
