@@ -1,5 +1,12 @@
+"use client";
+
+import dynamic from "next/dynamic";
+
+const MainLayout = dynamic(() => import("./components/shared/main-layout"), {
+  ssr: false,
+});
+
 import {
-  MainLayout,
   HeroContainer,
   FeatureSection,
   PromoSection,

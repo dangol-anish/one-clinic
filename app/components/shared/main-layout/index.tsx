@@ -1,3 +1,5 @@
+// app/components/shared/main-layout/index.tsx
+
 "use client";
 
 import React from "react";
@@ -14,7 +16,7 @@ const LayoutContainer = styled(motion.div)`
   background: linear-gradient(45deg, #fff8f1 0%, #fff8f1 60%, #ffffff 100%);
   position: relative;
   min-height: 100vh;
-  overflow-x: hidden; /* prevents horizontal scroll, but allows vertical */
+  overflow-x: hidden;
 
   &::before {
     content: "";
@@ -23,7 +25,7 @@ const LayoutContainer = styled(motion.div)`
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 0; /* Make sure it's behind content */
+    z-index: 0;
     background-image: radial-gradient(
         circle at 20% 30%,
         rgba(167, 139, 250, 0.1) 2px,
@@ -49,12 +51,11 @@ const LayoutContainer = styled(motion.div)`
   }
 
   > * {
-    position: relative; /* ensures children render above the ::before */
+    position: relative;
     z-index: 1;
   }
 `;
 
-// Page animation variants
 const pageVariants = {
   initial: {
     opacity: 0,
