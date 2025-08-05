@@ -8,6 +8,7 @@ import {
   PromoBannerSection,
   FAQSection,
 } from "./components/shared";
+import CTASection from "./components/shared/cta-section/page";
 
 export default function Home() {
   return (
@@ -19,6 +20,7 @@ export default function Home() {
       <TestimonialSection />
       <PromoBannerSection />
       <FAQSection />
+      <CTASection />
     </MainLayout>
   );
 }
