@@ -6,19 +6,27 @@ import SpecialistCard from "../specialist-card";
 
 const GridContainer = styled.div`
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr; /* 1 card on very small screens */
   gap: 18px;
   width: 80%;
   margin: 0 auto;
   padding: 0 16px;
 
+  @media (min-width: 480px) {
+    grid-template-columns: repeat(2, 1fr); /* 2 cards on small screens */
+  }
+
   @media (min-width: 768px) {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, 1fr); /* Still 2 cards on medium screens */
     gap: 32px;
   }
 
   @media (min-width: 1024px) {
-    gap: 18px;
+    grid-template-columns: repeat(
+      4,
+      1fr
+    ); /* 4 cards on large screens - original */
+    gap: 18px; /* Original gap */
   }
 `;
 
@@ -66,7 +74,6 @@ const specialists = [
     name: "Dr. Michael Chen",
     specialization: "Pediatric Dermatologist",
     image: "/specialists/specialist6.png",
-
     bgColor: "#FEEDDE",
   },
   {
