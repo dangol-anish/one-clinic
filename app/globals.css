@@ -15,7 +15,6 @@
 
   --violet-linear: linear-gradient(to right, #7c61a5, #cfb4f9);
   --text: #3a3a3a;
-  --placeholder: #b9b9b9;
 }
 
 @theme inline {
@@ -38,7 +37,7 @@
 }
 
 body {
-  /* background: linear-gradient(135deg, #fff8f1 0%, #fff8f1 60%, #e6e6fa 100%); */
+  background: linear-gradient(135deg, #fff8f1 0%, #fff8f1 60%, #e6e6fa 100%);
   color: var(--foreground);
   font-family: "Urbanist", Arial, Helvetica, sans-serif;
   min-height: 100vh;
