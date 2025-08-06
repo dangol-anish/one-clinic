@@ -14,6 +14,8 @@
   --border-color: #e9e9e9;
 
   --violet-linear: linear-gradient(to right, #7c61a5, #cfb4f9);
+  --text: #3a3a3a;
+  --placeholder: #b9b9b9;
 }
 
 @theme inline {

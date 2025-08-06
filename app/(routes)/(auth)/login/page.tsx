@@ -32,6 +32,7 @@ const Container = styled.div`
 
 const AuthHeader = styled.div`
   font-size: 24px;
+  color: var(--text);
 `;
 const AuthHeaderHighlight = styled.div`
   color: var(--primary-color);
@@ -54,6 +55,7 @@ const NepalFlag = styled.span`
 
 const AuthInputText = styled.div`
   font-size: 14px;
+  color: var(--text);
 `;
 
 const LoginPage = () => {

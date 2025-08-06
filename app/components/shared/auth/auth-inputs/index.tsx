@@ -27,7 +27,7 @@ const StyledInput = styled.input<StyledInputProps>`
   border-radius: 8px;
   outline: none;
   box-sizing: border-box;
-
+  color: var(--text);
   &:focus {
     border-color: var(--primary-color, #6200ee);
   }
