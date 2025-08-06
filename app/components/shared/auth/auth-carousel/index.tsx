@@ -6,7 +6,7 @@ import Image from "next/image";
 const CarouselContainer = styled.div`
   position: relative;
   width: 80%;
-  height: 20%;
+  height: 30%;
   overflow: hidden;
 `;
 

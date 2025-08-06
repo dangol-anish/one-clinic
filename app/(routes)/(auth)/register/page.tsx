@@ -82,7 +82,7 @@ const Container = styled.div`
 const AuthHeader = styled.div`
   font-size: 24px;
   color: var(--text);
-  font-weight: 600;
+  font-weight: 500;
 `;
 
 const AuthHeaderHighlight = styled.div`
