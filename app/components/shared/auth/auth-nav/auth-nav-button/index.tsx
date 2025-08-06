@@ -1,0 +1,53 @@
+/** @jsxImportSource @emotion/react */
+import { css } from "@emotion/react";
+import React, { ReactNode } from "react";
+
+interface AuthNavButtonProps {
+  children: ReactNode;
+  onClick?: () => void;
+  className?: string;
+  type?: "button" | "submit" | "reset";
+  disabled?: boolean;
+}
+
+const buttonStyle = css`
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  background: var(--violet-linear);
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border-radius: 18px;
+
+  &:hover {
+    background-color: #1d4ed8; /* blue-700 */
+  }
+
+  &:disabled {
+    background-color: #9ca3af; /* gray-400 */
+    cursor: not-allowed;
+  }
+`;
+
+const AuthNavButton: React.FC<AuthNavButtonProps> = ({
+  children,
+  onClick,
+  className = "",
+  type = "button",
+  disabled = false,
+}) => {
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      className={className}
+      css={buttonStyle}
+    >
+      {children}
+    </button>
+  );
+};
+
+export default AuthNavButton;

@@ -4,8 +4,9 @@ import styled from "@emotion/styled";
 import AuthInput from "@/app/components/shared/auth/auth-inputs";
 import AuthButtons from "@/app/components/shared/auth/auth-buttons";
 import AuthRedirection from "@/app/components/shared/auth/auth-redirection";
+import AuthNavbar from "@/app/components/shared/auth/auth-nav";
 
-const Wrapper = styled.div`
+const InputWrapper = styled.div`
   min-height: 100vh;
   background-color: #fff;
   display: flex;
@@ -32,6 +33,7 @@ const Container = styled.div`
 
 const AuthHeader = styled.div`
   font-size: 24px;
+  color: var(--text);
 `;
 const AuthHeaderHighlight = styled.div`
   color: var(--primary-color);
@@ -52,41 +54,55 @@ const NepalFlag = styled.span`
   user-select: none;
 `;
 
+const CarouselWrapper = styled.span``;
+const MainWrapper = styled.span`
+  background: var(--background);
+`;
+const ContentWrapper = styled.span``;
+
 const AuthInputText = styled.div`
   font-size: 14px;
+  color: var(--text);
 `;
 
 const RegisterPage = () => {
   return (
     <div>
-      <Wrapper>
-        <Container>
-          <AuthHeader>
-            Create an account to{" "}
-            <AuthHeaderHighlight>Continue</AuthHeaderHighlight>
-          </AuthHeader>
+      <MainWrapper>
+        <AuthNavbar />
 
-          <AuthBody>
-            <AuthInputText>Mobile Number</AuthInputText>
-            <AuthInput
-              leftIcon={<NepalFlag>🇳🇵</NepalFlag>}
-              placeholder="Enter phone number"
-            />
-            <AuthInputText>Email Address</AuthInputText>
+        <ContentWrapper>
+          <CarouselWrapper></CarouselWrapper>
+          <InputWrapper>
+            <Container>
+              <AuthHeader>
+                Create an account to{" "}
+                <AuthHeaderHighlight>Continue</AuthHeaderHighlight>
+              </AuthHeader>
 
-            <AuthInput placeholder="Enter Email Address" />
-            <AuthInputText>Your Clinic Name</AuthInputText>
+              <AuthBody>
+                <AuthInputText>Mobile Number</AuthInputText>
+                <AuthInput
+                  leftIcon={<NepalFlag>🇳🇵</NepalFlag>}
+                  placeholder="Enter phone number"
+                />
+                <AuthInputText>Email Address</AuthInputText>
 
-            <AuthInput placeholder="Enter business name" />
-          </AuthBody>
-          <AuthButtons />
-          <AuthRedirection
-            text="Already have an account?"
-            linkText="Login Now"
-            linkHref="/login"
-          />
-        </Container>
-      </Wrapper>
+                <AuthInput placeholder="Enter Email Address" />
+                <AuthInputText>Your Clinic Name</AuthInputText>
+
+                <AuthInput placeholder="Enter business name" />
+              </AuthBody>
+              <AuthButtons />
+              <AuthRedirection
+                text="Already have an account?"
+                linkText="Login Now"
+                linkHref="/login"
+              />
+            </Container>
+          </InputWrapper>
+        </ContentWrapper>
+      </MainWrapper>
     </div>
   );
 };
