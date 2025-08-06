@@ -1,11 +1,11 @@
 services:
-  iclinic-web:
+  one-clinic-web:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: iclinic-web
+    container_name: one-clinic-web
     ports:
-      - '8118:3000'
+      - '8119:3000'
     env_file:
       - .env
     environment:
@@ -17,8 +17,8 @@ services:
       timeout: 10s
       retries: 3
     networks:
-      - iclinic_network
+      - one-clinic_network
 
 networks:
-  iclinic_network:
+  one-clinic_network:
     driver: bridge
