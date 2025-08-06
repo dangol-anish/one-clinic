@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import styled from "@emotion/styled";
 import AuthInput from "@/app/components/shared/auth/auth-inputs";
 import AuthButtons from "@/app/components/shared/auth/auth-buttons";
@@ -8,6 +8,7 @@ import AuthNavbar from "@/app/components/shared/auth/auth-nav";
 import AuthCarousel from "@/app/components/shared/auth/auth-carousel";
 import Image from "next/image";
 import OtpInput from "@/app/components/shared/auth/auth-otp-input";
+import { useRouter } from "next/navigation";
 
 // ================= Styled Components =================
 
@@ -189,6 +190,18 @@ const BlurredColorBlobs: React.FC = () => (
 // ================= Main Component =================
 
 const VerifyPage: React.FC = () => {
+  const router = useRouter();
+  const [otp, setOtp] = useState("");
+  const [error, setError] = useState("");
+
+  const handleVerify = () => {
+    if (otp === "123456") {
+      setError("");
+      router.push("/register/password"); // Redirect on success
+    } else {
+      setError("Invalid OTP. Please enter 123456 to continue.");
+    }
+  };
   return (
     <MainWrapper>
       <AuthNavbar />
@@ -223,7 +236,7 @@ const VerifyPage: React.FC = () => {
                   inflancer@gmail.com
                 </AuthInputTextHighlight>
 
-                <OtpInput length={6} />
+                <OtpInput length={6} onChangeOtp={setOtp} />
 
                 <AuthInputTextSmall>
                   Didn't receive OTP?{" "}
@@ -234,7 +247,7 @@ const VerifyPage: React.FC = () => {
                 </AuthInputTextSmall>
               </AuthBody>
 
-              <AuthButtons text={"Verify"} />
+              <AuthButtons text={"Verify"} onClick={handleVerify} />
               <AuthRedirection
                 text="Already have an account?"
                 linkText="Login Now"

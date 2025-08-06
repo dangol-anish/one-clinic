@@ -20,11 +20,16 @@ const AuthButtonText = styled.div`
 interface AuthButtonsProps {
   text: string;
   type?: "button" | "submit" | "reset";
+  onClick?: React.MouseEventHandler<HTMLButtonElement>; // Added onClick prop
 }
 
-const AuthButtons: React.FC<AuthButtonsProps> = ({ text, type = "button" }) => {
+const AuthButtons: React.FC<AuthButtonsProps> = ({
+  text,
+  type = "button",
+  onClick,
+}) => {
   return (
-    <AuthButton type={type}>
+    <AuthButton type={type} onClick={onClick}>
       <AuthButtonText>{text}</AuthButtonText>
     </AuthButton>
   );
