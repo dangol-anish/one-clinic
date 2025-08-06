@@ -178,7 +178,7 @@ const RegisterPage: React.FC = () => {
             <Image
               src="/auth/auth-carousel1.png"
               alt="Static Image Above Carousel"
-              width={600}
+              width={500}
               height={200}
               style={{}}
             />
