@@ -8,6 +8,7 @@ import AuthNavbar from "@/app/components/shared/auth/auth-nav";
 import AuthCarousel from "@/app/components/shared/auth/auth-carousel";
 import Image from "next/image";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import RememberMe from "@/app/components/shared/auth/auth-remember-me";
 
 // Main wrappers
 const MainWrapper = styled.div`
@@ -205,6 +206,7 @@ const LoginPage: React.FC = () => {
                   passwordIcon={{ show: <FaEye />, hide: <FaEyeSlash /> }}
                   placeholder="Enter your password"
                 />
+                <RememberMe />
               </AuthBody>
 
               <AuthButtons text={"Login"} />
