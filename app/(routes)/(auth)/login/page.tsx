@@ -83,6 +83,7 @@ const Container = styled.div`
 const AuthHeader = styled.div`
   font-size: 24px;
   color: var(--text);
+  font-weight: 600;
 `;
 
 const AuthHeaderHighlight = styled.div`
@@ -188,8 +189,8 @@ const LoginPage: React.FC = () => {
           <InputWrapper>
             <Container>
               <AuthHeader>
-                Create an account to{" "}
-                <AuthHeaderHighlight>Continue</AuthHeaderHighlight>
+                Login to your{" "}
+                <AuthHeaderHighlight>One Clinic</AuthHeaderHighlight> Account
               </AuthHeader>
 
               <AuthBody>
