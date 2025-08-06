@@ -7,8 +7,10 @@ import AuthRedirection from "@/app/components/shared/auth/auth-redirection";
 import AuthNavbar from "@/app/components/shared/auth/auth-nav";
 import AuthCarousel from "@/app/components/shared/auth/auth-carousel";
 import Image from "next/image";
+import BlurredColorBlobs from "@/app/components/shared/blurred-color-blobs";
 
-// Main wrappers
+// === Styled Components ===
+
 const MainWrapper = styled.div`
   background: #fff;
 `;
@@ -25,13 +27,11 @@ const FlexWrapper = styled.div`
 
   @media (max-width: 768px) {
     flex-direction: column;
-    justify-content: center; /* Add this */
-
-    min-height: 100vh; /* Optional: make sure it fills viewport height */
+    justify-content: center;
+    min-height: 100vh;
   }
 `;
 
-// Carousel wrapper with relative positioning and fixed height
 const CarouselWrapper = styled.div`
   width: 50%;
   position: relative;
@@ -43,11 +43,22 @@ const CarouselWrapper = styled.div`
   padding: 20px 0;
 
   @media (max-width: 768px) {
-    display: none; /* Hide on medium and smaller screens */
+    display: none;
   }
 `;
 
-// Input side wrapper
+const ImageContainer = styled.div`
+  position: relative;
+  width: fit-content;
+  height: fit-content;
+`;
+
+const StyledImage = styled(Image)`
+  position: relative;
+  z-index: 999; /* Bring the image above the blobs */
+`;
+
+// Input side
 const InputWrapper = styled.div`
   min-height: 90vh;
   overflow-y: auto;
@@ -58,7 +69,7 @@ const InputWrapper = styled.div`
   width: 50%;
 
   @media (max-width: 768px) {
-    width: 100%; /* Expand full width when carousel hidden */
+    width: 100%;
     min-height: auto;
   }
 `;
@@ -75,7 +86,7 @@ const Container = styled.div`
   flex-direction: column;
 
   @media (max-width: 768px) {
-    width: 90%; /* Expand full width when carousel hidden */
+    width: 90%;
   }
 `;
 
@@ -109,64 +120,7 @@ const AuthInputText = styled.div`
   color: var(--text);
 `;
 
-// ============ Blurred 4-color background =============
-
-// Container holds the absolute blurred color layers
-const BackgroundContainer = styled.div`
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: -1;
-`;
-
-// Base for each blurred layer
-const ColorLayer = styled.div`
-  position: absolute;
-  width: 150%;
-  height: 150%;
-  filter: blur(80px);
-  opacity: 0.6;
-`;
-
-// Yellow on top fading downward
-const YellowTop = styled(ColorLayer)`
-  top: -50%;
-  left: -25%;
-  background: linear-gradient(to bottom, yellow 0%, transparent 90%);
-`;
-
-// Cyan on right fading left
-const CyanRight = styled(ColorLayer)`
-  top: -25%;
-  right: -50%;
-  background: linear-gradient(to left, cyan 0%, transparent 90%);
-`;
-
-// Orange on left fading right
-const OrangeLeft = styled(ColorLayer)`
-  top: -25%;
-  left: -50%;
-  background: linear-gradient(to right, orange 0%, transparent 90%);
-`;
-
-// Purple on bottom fading up
-const PurpleBottom = styled(ColorLayer)`
-  bottom: -50%;
-  left: -25%;
-  background: linear-gradient(to top, purple 0%, transparent 90%);
-`;
-
-const BlurredFourColorBackground: React.FC = () => (
-  <BackgroundContainer>
-    <YellowTop />
-    <CyanRight />
-    <OrangeLeft />
-    <PurpleBottom />
-  </BackgroundContainer>
-);
-
-// ============ Main Component ==============
+// === Component ===
 
 const RegisterPage: React.FC = () => {
   return (
@@ -175,13 +129,16 @@ const RegisterPage: React.FC = () => {
       <ContentWrapper>
         <FlexWrapper>
           <CarouselWrapper>
-            <Image
-              src="/auth/auth-carousel1.png"
-              alt="Static Image Above Carousel"
-              width={500}
-              height={200}
-              style={{}}
-            />
+            <ImageContainer>
+              <BlurredColorBlobs /> {/* z-index 1 */}
+              <StyledImage
+                src="/auth/auth-carousel1.png"
+                alt="Static Image Above Carousel"
+                width={500}
+                height={200}
+              />
+            </ImageContainer>
+
             <AuthCarousel />
           </CarouselWrapper>
 

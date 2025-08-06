@@ -7,11 +7,10 @@ import AuthRedirection from "@/app/components/shared/auth/auth-redirection";
 import AuthNavbar from "@/app/components/shared/auth/auth-nav";
 import AuthCarousel from "@/app/components/shared/auth/auth-carousel";
 import Image from "next/image";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
-import RememberMe from "@/app/components/shared/auth/auth-remember-me";
 import OtpInput from "@/app/components/shared/auth/auth-otp-input";
 
-// Main wrappers
+// ================= Styled Components =================
+
 const MainWrapper = styled.div`
   background: #fff;
 `;
@@ -28,13 +27,11 @@ const FlexWrapper = styled.div`
 
   @media (max-width: 768px) {
     flex-direction: column;
-    justify-content: center; /* Add this */
-
-    min-height: 100vh; /* Optional: make sure it fills viewport height */
+    justify-content: center;
+    min-height: 100vh;
   }
 `;
 
-// Carousel wrapper with relative positioning and fixed height
 const CarouselWrapper = styled.div`
   width: 50%;
   position: relative;
@@ -46,11 +43,10 @@ const CarouselWrapper = styled.div`
   padding: 20px 0;
 
   @media (max-width: 768px) {
-    display: none; /* Hide on medium and smaller screens */
+    display: none;
   }
 `;
 
-// Input side wrapper
 const InputWrapper = styled.div`
   min-height: 90vh;
   overflow-y: auto;
@@ -61,7 +57,7 @@ const InputWrapper = styled.div`
   width: 50%;
 
   @media (max-width: 768px) {
-    width: 100%; /* Expand full width when carousel hidden */
+    width: 100%;
     min-height: auto;
   }
 `;
@@ -78,7 +74,7 @@ const Container = styled.div`
   flex-direction: column;
 
   @media (max-width: 768px) {
-    width: 90%; /* Expand full width when carousel hidden */
+    width: 90%;
   }
 `;
 
@@ -88,34 +84,31 @@ const AuthHeader = styled.div`
   font-weight: 600;
 `;
 
-const AuthHeaderHighlight = styled.div`
-  color: var(--primary-color);
-  display: inline;
+const AuthInputText = styled.div`
+  font-size: 18px;
+  color: var(--text);
+  letter-spacing: 1px;
 `;
 
 const AuthInputTextHighlight = styled.div`
   color: var(--primary-color);
-  display: inline;
   font-size: 18px;
 `;
 
 const AuthInputTextSmall = styled.div`
   color: black;
-  display: inline;
   font-size: 16px;
   letter-spacing: 0.5px;
 `;
 
 const AuthInputHighlightTextSmall = styled.div`
   color: var(--primary-color);
-  display: inline;
   font-size: 16px;
   letter-spacing: 0.5px;
 `;
 
 const AuthBody = styled.div`
   width: 100%;
-
   margin-top: 24px;
   display: flex;
   flex-direction: column;
@@ -130,75 +123,69 @@ const NepalFlag = styled.span`
   user-select: none;
 `;
 
-const AuthInputText = styled.div`
-  font-size: 18px;
-  color: var(--text);
-  letter-spacing: 1px;
+const ImageContainer = styled.div`
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 `;
 
-// ============ Blurred 4-color background =============
+// ================= Blobs =================
 
-// Container holds the absolute blurred color layers
 const BackgroundContainer = styled.div`
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  overflow: visible;
   pointer-events: none;
-  z-index: -1;
+  z-index: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 `;
 
-// Base for each blurred layer
 const ColorLayer = styled.div`
   position: absolute;
-  width: 150%;
-  height: 150%;
-  filter: blur(80px);
-  opacity: 0.6;
+  width: 220px;
+  height: 220px;
+  filter: blur(100px);
+  opacity: 0.5;
+  border-radius: 50%;
 `;
 
-// Yellow on top fading downward
-const YellowTop = styled(ColorLayer)`
-  top: -50%;
-  left: -25%;
-  background: linear-gradient(to bottom, yellow 0%, transparent 90%);
+const YellowBlob = styled(ColorLayer)`
+  top: 20%;
+  left: 40%;
+  background: radial-gradient(circle, yellow 30%, transparent 80%);
 `;
 
-// Cyan on right fading left
-const CyanRight = styled(ColorLayer)`
-  top: -25%;
-  right: -50%;
-  background: linear-gradient(to left, cyan 0%, transparent 90%);
+const CyanBlob = styled(ColorLayer)`
+  top: 10%;
+  right: 35%;
+  background: radial-gradient(circle, cyan 40%, transparent 85%);
 `;
 
-// Orange on left fading right
-const OrangeLeft = styled(ColorLayer)`
-  top: -25%;
-  left: -50%;
-  background: linear-gradient(to right, orange 0%, transparent 90%);
+const OrangeBlob = styled(ColorLayer)`
+  bottom: 15%;
+  left: 35%;
+  background: radial-gradient(circle, orange 40%, transparent 85%);
 `;
 
-// Purple on bottom fading up
-const PurpleBottom = styled(ColorLayer)`
-  bottom: -50%;
-  left: -25%;
-  background: linear-gradient(to top, purple 0%, transparent 90%);
+const PurpleBlob = styled(ColorLayer)`
+  bottom: 10%;
+  right: 40%;
+  background: radial-gradient(circle, purple 40%, transparent 85%);
 `;
 
-const AuthInputHighlightText = styled(ColorLayer)`
-  color: var(--primary-color);
-  font-size: 24px;
-`;
-
-const BlurredFourColorBackground: React.FC = () => (
+const BlurredColorBlobs: React.FC = () => (
   <BackgroundContainer>
-    <YellowTop />
-    <CyanRight />
-    <OrangeLeft />
-    <PurpleBottom />
+    <YellowBlob />
+    <CyanBlob />
+    <OrangeBlob />
+    <PurpleBlob />
   </BackgroundContainer>
 );
 
-// ============ Main Component ==============
+// ================= Main Component =================
 
 const VerifyPage: React.FC = () => {
   return (
@@ -207,13 +194,19 @@ const VerifyPage: React.FC = () => {
       <ContentWrapper>
         <FlexWrapper>
           <CarouselWrapper>
-            <Image
-              src="/auth/auth-carousel1.png"
-              alt="Static Image Above Carousel"
-              width={500}
-              height={200}
-              style={{}}
-            />
+            <ImageContainer>
+              <BlurredColorBlobs />
+              <Image
+                src="/auth/auth-carousel1.png"
+                alt="Static Image Above Carousel"
+                width={500}
+                height={200}
+                style={{
+                  position: "relative", // 👈 required for z-index to apply
+                  zIndex: 2, // 👈 image is now above the blobs
+                }}
+              />
+            </ImageContainer>
             <AuthCarousel />
           </CarouselWrapper>
 
@@ -228,9 +221,11 @@ const VerifyPage: React.FC = () => {
                 <AuthInputTextHighlight>
                   inflancer@gmail.com
                 </AuthInputTextHighlight>
+
                 <OtpInput length={6} />
+
                 <AuthInputTextSmall>
-                  Didnt receive OTP?{" "}
+                  Didn't receive OTP?{" "}
                   <AuthInputHighlightTextSmall>
                     Resend it
                   </AuthInputHighlightTextSmall>{" "}
