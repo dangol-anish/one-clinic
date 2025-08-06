@@ -9,13 +9,14 @@ const Wrapper = styled.div`
   text-align: center;
 `;
 
-const StyledAnchor = styled.a`
+const StyledLink = styled(Link)`
   background: var(--violet-linear);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  background-clip: text; /* optional fallback for non-webkit browsers */
+  background-clip: text; /* fallback for non-webkit browsers */
   text-decoration: none;
   margin-left: 5px;
+  cursor: pointer;
 
   &:hover {
     text-decoration: underline;
@@ -36,9 +37,7 @@ const AuthRedirection: React.FC<AuthRedirectionProps> = ({
   return (
     <Wrapper>
       {text}
-      <Link href={linkHref} passHref>
-        <StyledAnchor>{linkText}</StyledAnchor>
-      </Link>
+      <StyledLink href={linkHref}>{linkText}</StyledLink>
     </Wrapper>
   );
 };

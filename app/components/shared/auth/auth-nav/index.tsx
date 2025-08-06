@@ -2,11 +2,13 @@
 
 import React, { useState } from "react";
 import styled from "@emotion/styled";
-import { navItems } from "./nav-items";
-import AuthNavButton from "./auth-nav-button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, Variants } from "framer-motion";
+import { navItems } from "./nav-items";
+import AuthNavButton from "./auth-nav-button";
+
+// Styled components
 
 const Navbar = styled.nav`
   color: var(--text);
@@ -32,7 +34,6 @@ const Logo = styled.div`
   font-size: 24px;
 `;
 
-// Desktop NavItems (horizontal, always visible on desktop, hidden on mobile)
 const DesktopNavItems = styled.ul`
   display: flex;
   list-style: none;
@@ -47,12 +48,11 @@ const DesktopNavItems = styled.ul`
   }
 `;
 
-// Mobile NavItems (animated, full screen, visible only when open)
 const MobileNavItems = styled(motion.ul)`
   list-style: none;
   padding: 0;
   margin: 0;
-  gap: 1rem;
+  gap: 1.5rem;
   justify-content: center;
   align-items: center;
 
@@ -66,23 +66,27 @@ const MobileNavItems = styled(motion.ul)`
   padding-top: 80px;
   overflow-y: auto;
   z-index: 150;
-  gap: 1.5rem;
 
   @media (min-width: 769px) {
     display: none;
   }
 `;
 
-const StyledLink = styled(Link)<{ $active: boolean }>`
-  color: ${(props) => (props.$active ? "#7C61A5" : "inherit")};
-  text-decoration: ${(props) => (props.$active ? "underline" : "none")};
-  font-size: 14px;
-  padding: 0 10px;
-  display: block;
+// Prevent $active from being passed to the DOM with shouldForwardProp
+const StyledLink = styled(Link, {
+  shouldForwardProp: (prop) => prop !== "$active",
+})<{ $active?: boolean }>`
+  & > a {
+    color: ${(props) => (props.$active ? "#7C61A5" : "inherit")};
+    text-decoration: ${(props) => (props.$active ? "underline" : "none")};
+    font-size: 14px;
+    padding: 0 10px;
+    display: block;
 
-  @media (max-width: 768px) {
-    font-size: 20px;
-    padding: 12px 0;
+    @media (max-width: 768px) {
+      font-size: 20px;
+      padding: 12px 0;
+    }
   }
 `;
 
@@ -150,7 +154,7 @@ const navVariants: Variants = {
 
 const AuthNavbar: React.FC = () => {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <Navbar>
@@ -200,7 +204,7 @@ const AuthNavbar: React.FC = () => {
                 <StyledLink
                   href={item.path}
                   $active={pathname === item.path}
-                  onClick={() => setMenuOpen(false)} // close menu on nav click
+                  onClick={() => setMenuOpen(false)}
                 >
                   {item.label}
                 </StyledLink>

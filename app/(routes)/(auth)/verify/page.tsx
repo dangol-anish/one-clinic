@@ -102,6 +102,7 @@ const AuthInputTextSmall = styled.div`
 `;
 
 const AuthInputHighlightTextSmall = styled.div`
+  display: inline;
   color: var(--primary-color);
   font-size: 16px;
   letter-spacing: 0.5px;
