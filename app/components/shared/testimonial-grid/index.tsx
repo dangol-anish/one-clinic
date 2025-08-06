@@ -140,7 +140,7 @@ export default function TestimonialGrid() {
   const trackRef = React.useRef<HTMLDivElement>(null);
   const speed = 0.5; // pixels per frame (adjust for smoothness)
 
-  useAnimationFrame((_, delta) => {
+  useAnimationFrame(() => {
     if (!trackRef.current || !containerRef.current) return;
 
     const trackWidth = trackRef.current.scrollWidth / 2; // since duplicated

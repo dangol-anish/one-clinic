@@ -53,19 +53,6 @@ const SocialLogos = styled.div`
   align-items: center;
 `;
 
-const LogoCircle = styled.div`
-  width: 45px;
-  height: 45px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.8rem;
-  font-weight: bold;
-  color: white;
-`;
-
 const MiddleSection = styled.div`
   flex: 0 0 200px;
 

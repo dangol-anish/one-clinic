@@ -125,7 +125,8 @@ export default function SmallTestimonialCard({
         </Rating>
       </Header>
       <Separator />
-      <Quote>"{quote}"</Quote>
+
+      <Quote>&quot;{quote}&quot;</Quote>
     </Card>
   );
 }

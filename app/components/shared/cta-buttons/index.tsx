@@ -98,17 +98,6 @@ const containerVariants = {
   },
 };
 
-const buttonVariants = {
-  hidden: {
-    opacity: 0,
-    y: 10,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-  },
-};
-
 export default function CTAButtons({ className = "" }: CTAButtonsProps) {
   return (
     <ButtonContainer

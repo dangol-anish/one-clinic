@@ -19,6 +19,7 @@ const Container = styled.div`
 
 const Title = styled.div`
   font-weight: 600;
+  color: black;
 `;
 
 const Description = styled.div`

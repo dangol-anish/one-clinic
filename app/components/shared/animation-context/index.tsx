@@ -34,6 +34,7 @@ export const AnimationProvider: React.FC<AnimationProviderProps> = ({
     // Simulate page load with a slight delay for smooth animation
     const timer = setTimeout(() => {
       setIsPageLoaded(true);
+      setAnimationDelay(50);
     }, 100);
 
     return () => clearTimeout(timer);

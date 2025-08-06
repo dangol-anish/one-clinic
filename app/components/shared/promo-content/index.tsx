@@ -141,44 +141,6 @@ const CheckIcon = styled.div`
   }
 `;
 
-const ButtonContainer = styled.div`
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-`;
-
-const StyledButton = styled.button`
-  background: linear-gradient(135deg, #7c61a5 0%, #cfb4f9 100%);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 16px 32px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(124, 97, 165, 0.3);
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(124, 97, 165, 0.4);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
-
-  @media (max-width: 640px) {
-    padding: 14px 28px;
-    font-size: 15px;
-  }
-
-  @media (max-width: 480px) {
-    padding: 12px 24px;
-    font-size: 14px;
-  }
-`;
-
 // === UPDATED RIGHT COLUMN ===
 const RightColumn = styled.div`
   display: flex;

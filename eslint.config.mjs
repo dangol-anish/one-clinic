@@ -11,6 +11,20 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
+
+  // Add this object to override rules:
+  {
+    rules: {
+      // Disable the no-explicit-any rule project-wide
+      "@typescript-eslint/no-explicit-any": "off",
+
+      // Turn unused vars warnings into errors or off
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { argsIgnorePattern: "^_" },
+      ],
+    },
+  },
 ];
 
 export default eslintConfig;

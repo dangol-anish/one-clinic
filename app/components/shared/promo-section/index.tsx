@@ -2,9 +2,8 @@
 
 import React from "react";
 import styled from "@emotion/styled";
-import PromoHeadline from "../promo-headline";
+
 import PromoContent from "../promo-content";
-import PromoButton from "../promo-button";
 
 const BackgroundWrapper = styled.div`
   background-color: #fff;
