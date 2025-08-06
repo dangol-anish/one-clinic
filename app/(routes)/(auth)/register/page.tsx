@@ -10,6 +10,9 @@ import AuthNavbar from "@/app/components/shared/auth/auth-nav";
 import AuthCarousel from "@/app/components/shared/auth/auth-carousel";
 import Image from "next/image";
 import BlurredColorBlobs from "@/app/components/shared/blurred-color-blobs";
+import { useDispatch } from "react-redux";
+import { setBasicInfo } from "../../../store/slices/registrationSlice";
+import { useRouter } from "next/navigation";
 
 // === Styled Components ===
 
@@ -131,6 +134,8 @@ interface RegisterFormValues {
 // === Component ===
 
 const RegisterPage: React.FC = () => {
+  const dispatch = useDispatch();
+  const router = useRouter();
   const {
     control,
     handleSubmit,
@@ -144,7 +149,8 @@ const RegisterPage: React.FC = () => {
   });
 
   const onSubmit = (data: RegisterFormValues) => {
-    alert(JSON.stringify(data, null, 2));
+    dispatch(setBasicInfo(data));
+    router.push("/verify"); // move user to next step
   };
 
   return (

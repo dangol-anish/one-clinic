@@ -1,6 +1,9 @@
-import type { Metadata } from "next";
+"use client";
+
 import { Geist, Geist_Mono } from "next/font/google";
 import { Urbanist } from "next/font/google";
+import { Provider } from "react-redux";
+import { store } from "./store/store";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,23 +21,17 @@ const urbanist = Urbanist({
   variable: "--font-urbanist",
 });
 
-export const metadata: Metadata = {
-  title: "One Clinic - Expert Care for Your Skin, Hair & Nails",
-  description:
-    "Trust board-certified specialists for personalized, evidence-based treatments.",
-};
-
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${urbanist.variable} antialiased`}
       >
-        {children}
+        <Provider store={store}>{children}</Provider>
       </body>
     </html>
   );
