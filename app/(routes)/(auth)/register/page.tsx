@@ -1,6 +1,8 @@
 "use client";
+
 import React from "react";
 import styled from "@emotion/styled";
+import { useForm, Controller } from "react-hook-form";
 import AuthInput from "@/app/components/shared/auth/auth-inputs";
 import AuthButtons from "@/app/components/shared/auth/auth-buttons";
 import AuthRedirection from "@/app/components/shared/auth/auth-redirection";
@@ -55,10 +57,9 @@ const ImageContainer = styled.div`
 
 const StyledImage = styled(Image)`
   position: relative;
-  z-index: 999; /* Bring the image above the blobs */
+  z-index: 999;
 `;
 
-// Input side
 const InputWrapper = styled.div`
   min-height: 90vh;
   overflow-y: auto;
@@ -120,9 +121,32 @@ const AuthInputText = styled.div`
   color: var(--text);
 `;
 
+// === Types ===
+interface RegisterFormValues {
+  phone: string;
+  email: string;
+  clinicName: string;
+}
+
 // === Component ===
 
 const RegisterPage: React.FC = () => {
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<RegisterFormValues>({
+    defaultValues: {
+      phone: "",
+      email: "",
+      clinicName: "",
+    },
+  });
+
+  const onSubmit = (data: RegisterFormValues) => {
+    alert(JSON.stringify(data, null, 2));
+  };
+
   return (
     <MainWrapper>
       <AuthNavbar />
@@ -130,7 +154,7 @@ const RegisterPage: React.FC = () => {
         <FlexWrapper>
           <CarouselWrapper>
             <ImageContainer>
-              <BlurredColorBlobs /> {/* z-index 1 */}
+              <BlurredColorBlobs />
               <StyledImage
                 src="/auth/auth-carousel1.png"
                 alt="Static Image Above Carousel"
@@ -149,19 +173,46 @@ const RegisterPage: React.FC = () => {
                 <AuthHeaderHighlight>Continue</AuthHeaderHighlight>
               </AuthHeader>
 
-              <AuthBody>
-                <AuthInputText>Mobile Number</AuthInputText>
-                <AuthInput
-                  leftIcon={<NepalFlag>🇳🇵</NepalFlag>}
-                  placeholder="Enter phone number"
-                />
-                <AuthInputText>Email Address</AuthInputText>
-                <AuthInput placeholder="Enter Email Address" />
-                <AuthInputText>Your Clinic Name</AuthInputText>
-                <AuthInput placeholder="Enter business name" />
-              </AuthBody>
+              <form onSubmit={handleSubmit(onSubmit)} style={{ width: "100%" }}>
+                <AuthBody>
+                  <AuthInputText>Mobile Number</AuthInputText>
+                  <Controller
+                    control={control}
+                    name="phone"
+                    rules={{ required: "Phone is required" }}
+                    render={({ field }) => (
+                      <AuthInput
+                        {...field}
+                        leftIcon={<NepalFlag>🇳🇵</NepalFlag>}
+                        placeholder="Enter phone number"
+                      />
+                    )}
+                  />
 
-              <AuthButtons text={"Register"} />
+                  <AuthInputText>Email Address</AuthInputText>
+                  <Controller
+                    control={control}
+                    name="email"
+                    rules={{ required: "Email is required" }}
+                    render={({ field }) => (
+                      <AuthInput {...field} placeholder="Enter Email Address" />
+                    )}
+                  />
+
+                  <AuthInputText>Your Clinic Name</AuthInputText>
+                  <Controller
+                    control={control}
+                    name="clinicName"
+                    rules={{ required: "Clinic name is required" }}
+                    render={({ field }) => (
+                      <AuthInput {...field} placeholder="Enter business name" />
+                    )}
+                  />
+                </AuthBody>
+
+                <AuthButtons text="Register" type="submit" />
+              </form>
+
               <AuthRedirection
                 text="Already have an account?"
                 linkText="Login Now"

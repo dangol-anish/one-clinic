@@ -1,12 +1,14 @@
 import React from "react";
 import styled from "@emotion/styled";
 
-const AuthButton = styled.div`
+const AuthButton = styled.button`
   background: var(--violet-linear);
   width: 100%;
   display: flex;
   justify-content: center;
   border-radius: 18px;
+  border: none;
+  cursor: pointer;
 `;
 
 const AuthButtonText = styled.div`
@@ -17,11 +19,12 @@ const AuthButtonText = styled.div`
 
 interface AuthButtonsProps {
   text: string;
+  type?: "button" | "submit" | "reset";
 }
 
-const AuthButtons: React.FC<AuthButtonsProps> = ({ text }) => {
+const AuthButtons: React.FC<AuthButtonsProps> = ({ text, type = "button" }) => {
   return (
-    <AuthButton>
+    <AuthButton type={type}>
       <AuthButtonText>{text}</AuthButtonText>
     </AuthButton>
   );
