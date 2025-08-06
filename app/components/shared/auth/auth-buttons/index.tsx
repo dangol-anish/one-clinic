@@ -15,10 +15,14 @@ const AuthButtonText = styled.div`
   padding: 10px 0;
 `;
 
-const AuthButtons = () => {
+interface AuthButtonsProps {
+  text: string;
+}
+
+const AuthButtons: React.FC<AuthButtonsProps> = ({ text }) => {
   return (
     <AuthButton>
-      <AuthButtonText>Register</AuthButtonText>
+      <AuthButtonText>{text}</AuthButtonText>
     </AuthButton>
   );
 };

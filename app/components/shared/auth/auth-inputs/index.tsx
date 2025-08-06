@@ -57,6 +57,7 @@ const IconButton = styled.button<Pick<IconWrapperProps, "position">>`
   padding: 0;
   display: flex;
   align-items: center;
+  color: var(--text);
 `;
 
 interface PasswordIconSet {

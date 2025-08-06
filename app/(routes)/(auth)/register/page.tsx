@@ -203,7 +203,7 @@ const RegisterPage: React.FC = () => {
                 <AuthInput placeholder="Enter business name" />
               </AuthBody>
 
-              <AuthButtons />
+              <AuthButtons text={"Register"} />
               <AuthRedirection
                 text="Already have an account?"
                 linkText="Login Now"
