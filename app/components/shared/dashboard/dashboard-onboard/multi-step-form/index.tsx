@@ -1,25 +1,24 @@
 "use client";
-import React from "react";
+
+import React, { useState } from "react";
 import styled from "@emotion/styled";
 import Image from "next/image";
 import AuthButtons from "../../../auth/auth-buttons";
+import MultiStepFormSteps from "../multi-step-form-fill"; // import your multi-step form component
 
 const MultistepForm = styled.div`
   background: var(--background-color);
   color: var(--text);
-
   padding: 24px 16px;
   min-height: 70vh;
   min-width: 90vw;
   border-radius: 20px;
-
   display: flex;
   flex-direction: column;
 
   @media (min-width: 640px) {
     min-height: 70vh;
     min-width: 50vw;
-
     padding: 48px 28px;
   }
 `;
@@ -29,6 +28,7 @@ const HeadingText = styled.div`
   flex-direction: column;
   font-weight: 600;
 `;
+
 const TitleText = styled.div`
   font-size: 36px;
 `;
@@ -37,6 +37,7 @@ const TitleTextHighlight = styled.div`
   display: inline;
   color: var(--highlight);
 `;
+
 const WelcomeText = styled.div`
   font-size: 20px;
 `;
@@ -60,6 +61,7 @@ const CongratulatoryHeadingMessage = styled.div`
   font-size: 16px;
   color: #7f8c8d;
 `;
+
 const CongratulatoryMessageTextContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -68,6 +70,7 @@ const CongratulatoryMessageTextContainer = styled.div`
   gap: 4px;
   text-align: center;
 `;
+
 const CongratulatoryMessageInnerContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -86,38 +89,50 @@ const CongratulatoryMessageInnerContainer = styled.div`
   }
 `;
 
-const index = () => {
+const IndexPage: React.FC = () => {
+  // State to track whether to show congrats or form
+  const [showForm, setShowForm] = useState(false);
+
   return (
     <MultistepForm>
-      <HeadingText>
-        <TitleText>
-          <TitleTextHighlight>One</TitleTextHighlight> Clinic!
-        </TitleText>
-        <WelcomeText>Welcome Inflancer!</WelcomeText>
-      </HeadingText>
+      {!showForm ? (
+        <>
+          <HeadingText>
+            <TitleText>
+              <TitleTextHighlight>One</TitleTextHighlight> Clinic!
+            </TitleText>
+            <WelcomeText>Welcome Inflancer!</WelcomeText>
+          </HeadingText>
 
-      <CongratulatoryMessage>
-        <CongratulatoryMessageInnerContainer>
-          <CongratulatoryMessageTextContainer>
-            <Image
-              src="/auth/onboard/congratulations.svg"
-              alt="Congratulations"
-              width={100}
-              height={100}
-            />
-            <CongratulatoryHeadingText>
-              Congratulations
-            </CongratulatoryHeadingText>
-            <CongratulatoryHeadingMessage>
-              Your account has been successfully created
-            </CongratulatoryHeadingMessage>
-          </CongratulatoryMessageTextContainer>
+          <CongratulatoryMessage>
+            <CongratulatoryMessageInnerContainer>
+              <CongratulatoryMessageTextContainer>
+                <Image
+                  src="/auth/onboard/congratulations.svg"
+                  alt="Congratulations"
+                  width={100}
+                  height={100}
+                />
+                <CongratulatoryHeadingText>
+                  Congratulations
+                </CongratulatoryHeadingText>
+                <CongratulatoryHeadingMessage>
+                  Your account has been successfully created
+                </CongratulatoryHeadingMessage>
+              </CongratulatoryMessageTextContainer>
 
-          <AuthButtons text="Set up Clinic" />
-        </CongratulatoryMessageInnerContainer>
-      </CongratulatoryMessage>
+              <AuthButtons
+                text="Set up Clinic"
+                onClick={() => setShowForm(true)}
+              />
+            </CongratulatoryMessageInnerContainer>
+          </CongratulatoryMessage>
+        </>
+      ) : (
+        <MultiStepFormSteps />
+      )}
     </MultistepForm>
   );
 };
 
-export default index;
+export default IndexPage;
