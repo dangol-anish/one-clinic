@@ -22,24 +22,6 @@ const Section = styled.div`
   gap: 12px;
 `;
 
-const OptionsGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 16px;
-`;
-
-const OptionBox = styled.div<{ selected: boolean }>`
-  padding: 16px;
-  border: 2px solid
-    ${({ selected }) => (selected ? "var(--primary-color)" : "#ccc")};
-  border-radius: 12px;
-  text-align: center;
-  cursor: pointer;
-  background: ${({ selected }) =>
-    selected ? "var(--primary-fade)" : "transparent"};
-  user-select: none;
-`;
-
 const StepTitle = styled.div`
   font-size: 24px;
   font-weight: 600;
@@ -75,12 +57,27 @@ interface FormValues {
   plan: string;
 }
 
+const roles = [
+  {
+    label: "I am a Clinic Owner",
+    image: "/auth/onboard/hospital.svg",
+  },
+  {
+    label: "I am a Medical Staff",
+    image: "/auth/onboard/nurse.svg",
+  },
+  {
+    label: "I am a Receptionist",
+    image: "/auth/onboard/receptionist.svg",
+  },
+];
+
 const MultiStepFormSteps: React.FC = () => {
   const dispatch = useDispatch();
   const reduxData = useSelector((state: RootState) => state.clinicOnboarding);
 
   const [step, setStep] = useState(1);
-  const [submitted, setSubmitted] = useState(false);
+  // const [submitted, setSubmitted] = useState(false);
 
   const {
     control,
@@ -135,38 +132,136 @@ const MultiStepFormSteps: React.FC = () => {
     }
   };
 
+  const OptionsGrid = styled.div`
+    display: flex;
+    flex-wrap: wrap; /* or nowrap if you want scrolling */
+    justify-content: center; /* center horizontally */
+    align-items: center; /* center vertically */
+    gap: 1rem;
+    width: 100%;
+    font-size: 12px;
+
+    @media (min-width: 640px) {
+      font-size: 20px;
+    }
+  `;
+
+  const OptionBox = styled.div<{ selected: boolean }>`
+    position: relative;
+    width: clamp(120px, 20vw, 300px);
+    height: clamp(80px, 10vw, 120px);
+    border-radius: 12px;
+    cursor: pointer;
+    user-select: none;
+    text-align: center;
+    font-weight: 500;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: ${({ selected }) =>
+      selected ? "var(--p-light)" : "transparent"};
+    box-shadow: ${({ selected }) =>
+      selected ? "0 0 10px 2px #D6C9F9" : "none"};
+    z-index: 1;
+
+    border: ${({ selected }) =>
+      selected ? "none" : "0.5px solid var(--border-color)"};
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      padding: 2px; /* border thickness */
+      background: ${({ selected }) =>
+        selected ? "var(--violet-linear)" : "transparent"};
+      -webkit-mask: linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 0;
+    }
+  `;
+
+  const FormWrapper = styled.div`
+    font-size: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 1;
+    gap: 32px;
+  `;
+
+  const OptionBoxText = styled.div<{ selected: boolean }>`
+    font-weight: 600;
+    display: inline-block;
+    ${({ selected }) =>
+      selected &&
+      `
+    background: var(--violet-linear);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  `}
+  `;
+
+  const MSFOne = styled.div`
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    flex-grow: 1;
+    width: 100%;
+    height: 100%;
+
+    @media (min-width: 640px) {
+      padding: 48px 28px;
+    }
+  `;
+
   return (
     <FormWrapper>
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         {step === 1 && (
           <>
-            <StepTitle>Select Your Role</StepTitle>
-            <Controller
-              name="role"
-              control={control}
-              rules={{ required: "Please select a role" }}
-              render={({ field }) => (
-                <OptionsGrid>
-                  {[
-                    "I am a Clinic Owner",
-                    "I am a Medical Staff",
-                    "I am a Receptionist",
-                  ].map((role) => (
-                    <OptionBox
-                      key={role}
-                      selected={field.value === role}
-                      onClick={() => field.onChange(role)}
-                    >
-                      {role}
-                    </OptionBox>
-                  ))}
-                </OptionsGrid>
-              )}
-            />
-            {errors.role && (
-              <p style={{ color: "red" }}>{errors.role.message}</p>
-            )}
-            <AuthButtons text="Next" type="submit" />
+            <FormWrapper>
+              <MSFOne>
+                <Controller
+                  name="role"
+                  control={control}
+                  rules={{ required: "Please select a role" }}
+                  render={({ field }) => (
+                    <OptionsGrid>
+                      {roles.map(({ label, image }) => (
+                        <OptionBox
+                          key={label}
+                          selected={field.value === label}
+                          onClick={() => field.onChange(label)}
+                        >
+                          <img
+                            src={image}
+                            alt={label}
+                            style={{ width: 32, height: 32, marginRight: 8 }}
+                          />
+                          <OptionBoxText selected={field.value === label}>
+                            {label}
+                          </OptionBoxText>
+                        </OptionBox>
+                      ))}
+                    </OptionsGrid>
+                  )}
+                />
+                {errors.role && (
+                  <p style={{ color: "red" }}>{errors.role.message}</p>
+                )}
+                <AuthButtons text="Next" type="submit" />
+              </MSFOne>
+            </FormWrapper>
           </>
         )}
 

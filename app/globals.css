@@ -17,8 +17,10 @@
   --highlight: #f59080;
 
   --violet-linear: linear-gradient(to right, #7c61a5, #cfb4f9);
+  --light-purple-shade: #a78bfa;
   --text: #3a3a3a;
   --text-light: #7f8c8d;
+  --p-light: #f9f5ff;
 }
 
 @theme inline {

@@ -10,7 +10,7 @@ const MultistepForm = styled.div`
   background: var(--background-color);
   color: var(--text);
   padding: 24px 16px;
-  min-height: 70vh;
+  height: 70vh;
   min-width: 90vw;
   border-radius: 20px;
   display: flex;
@@ -20,6 +20,7 @@ const MultistepForm = styled.div`
     min-height: 70vh;
     min-width: 50vw;
     padding: 48px 28px;
+    max-width: 95%;
   }
 `;
 
@@ -27,10 +28,12 @@ const HeadingText = styled.div`
   display: flex;
   flex-direction: column;
   font-weight: 600;
+  flex-shrink: 0;
 `;
 
 const TitleText = styled.div`
   font-size: 36px;
+  font-weight: 600;
 `;
 
 const TitleTextHighlight = styled.div`
@@ -129,7 +132,12 @@ const IndexPage: React.FC = () => {
           </CongratulatoryMessage>
         </>
       ) : (
-        <MultiStepFormSteps />
+        <>
+          <TitleText>
+            <TitleTextHighlight>One</TitleTextHighlight> Clinic!
+          </TitleText>
+          <MultiStepFormSteps />
+        </>
       )}
     </MultistepForm>
   );
