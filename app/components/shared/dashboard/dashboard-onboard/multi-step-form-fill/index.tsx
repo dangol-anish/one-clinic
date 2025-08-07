@@ -8,6 +8,8 @@ import { RootState } from "@/app/store/store";
 import { setField } from "../../../../../store/slices/clinicOnboardSlice";
 import AuthInput from "../../../auth/auth-inputs";
 import AuthButtons from "../../../auth/auth-buttons";
+import Image from "next/image";
+import DashboardButtons from "../../dashboard-button";
 
 const FormWrapper = styled.div`
   display: flex;
@@ -137,19 +139,19 @@ const MultiStepFormSteps: React.FC = () => {
     flex-wrap: wrap; /* or nowrap if you want scrolling */
     justify-content: center; /* center horizontally */
     align-items: center; /* center vertically */
-    gap: 1rem;
+    gap: 16px;
     width: 100%;
     font-size: 12px;
 
     @media (min-width: 640px) {
-      font-size: 20px;
+      font-size: 14px;
     }
   `;
 
   const OptionBox = styled.div<{ selected: boolean }>`
     position: relative;
-    width: clamp(120px, 20vw, 300px);
-    height: clamp(80px, 10vw, 120px);
+    width: clamp(120px, 20vw, 230px);
+    height: clamp(80px, 10vw, 100px);
     border-radius: 12px;
     cursor: pointer;
     user-select: none;
@@ -160,7 +162,7 @@ const MultiStepFormSteps: React.FC = () => {
     align-items: center;
     justify-content: center;
     background: ${({ selected }) =>
-      selected ? "var(--p-light)" : "transparent"};
+      selected ? "var(--foundation)" : "transparent"};
     box-shadow: ${({ selected }) =>
       selected ? "0 0 10px 2px #D6C9F9" : "none"};
     z-index: 1;
@@ -192,11 +194,10 @@ const MultiStepFormSteps: React.FC = () => {
     align-items: center;
     justify-content: center;
     flex-grow: 1;
-    gap: 32px;
   `;
 
   const OptionBoxText = styled.div<{ selected: boolean }>`
-    font-weight: 600;
+    font-weight: 400;
     display: inline-block;
     ${({ selected }) =>
       selected &&
@@ -209,19 +210,57 @@ const MultiStepFormSteps: React.FC = () => {
   `;
 
   const MSFOne = styled.div`
+    width: 90%;
     border-radius: 20px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-
+    gap: 36px;
     flex-grow: 1;
     width: 100%;
-    height: 100%;
+    min-height: 100%;
 
     @media (min-width: 640px) {
       padding: 48px 28px;
     }
+  `;
+
+  const ImageContainer = styled.div`
+    width: 120px;
+    height: 120px;
+    background: var(--foundation);
+    border-radius: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  `;
+
+  const InformationText = styled.div`
+    width: 70%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  `;
+
+  const InformationTitleText = styled.div`
+    font-size: 28px;
+    text-align: center;
+    font-weight: 600;
+  `;
+  const InformationDescriptionText = styled.div`
+    font-size: 14px;
+    text-align: center;
+  `;
+
+  const InformationHighlightText = styled.div`
+    display: inline;
+    font-size: 14px;
+    text-align: center;
+    color: var(--primary-color);
   `;
 
   return (
@@ -256,10 +295,37 @@ const MultiStepFormSteps: React.FC = () => {
                     </OptionsGrid>
                   )}
                 />
-                {errors.role && (
-                  <p style={{ color: "red" }}>{errors.role.message}</p>
-                )}
-                <AuthButtons text="Next" type="submit" />
+                <ImageContainer>
+                  <Image
+                    src="/auth/onboard/hospital-fill.svg"
+                    alt="Hospital Fill Icon"
+                    width={40}
+                    height={40}
+                  />
+                </ImageContainer>
+
+                <InformationText>
+                  <InformationTitleText>
+                    Hey Inflancer, Let’s make your clinic digital!
+                  </InformationTitleText>
+                  <InformationDescriptionText>
+                    From{" "}
+                    <InformationHighlightText>
+                      appointments
+                    </InformationHighlightText>{" "}
+                    to
+                    <InformationHighlightText>
+                      {" "}
+                      lab tests
+                    </InformationHighlightText>{" "}
+                    appointments, manage your Empower doctors, streamline
+                    services, and coordinate your team—
+                    <InformationHighlightText>
+                      all in one smart platform.
+                    </InformationHighlightText>
+                  </InformationDescriptionText>
+                </InformationText>
+                <DashboardButtons text="Next" type="submit" />
               </MSFOne>
             </FormWrapper>
           </>

@@ -10,7 +10,7 @@ const MultistepForm = styled.div`
   background: var(--background-color);
   color: var(--text);
   padding: 24px 16px;
-  height: 70vh;
+  min-height: 70vh;
   min-width: 90vw;
   border-radius: 20px;
   display: flex;
@@ -88,7 +88,7 @@ const CongratulatoryMessageInnerContainer = styled.div`
 
   @media (min-width: 768px) {
     gap: 32px;
-    width: 80%;
+    width: 70%;
   }
 `;
 
@@ -134,7 +134,7 @@ const IndexPage: React.FC = () => {
       ) : (
         <>
           <TitleText>
-            <TitleTextHighlight>One</TitleTextHighlight> Clinic!
+            <TitleTextHighlight>One</TitleTextHighlight> Clinic.
           </TitleText>
           <MultiStepFormSteps />
         </>
