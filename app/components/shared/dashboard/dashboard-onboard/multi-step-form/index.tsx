@@ -7,20 +7,39 @@ import AuthButtons from "../../../auth/auth-buttons";
 import MultiStepFormSteps from "../multi-step-form-fill"; // import your multi-step form component
 
 const MultistepForm = styled.div`
-  background: var(--background-color);
-  color: var(--text);
-  padding: 24px 16px;
-  min-height: 80vh;
-  width: 90vw;
-  border-radius: 20px;
+  background: white;
   display: flex;
   flex-direction: column;
 
+  color: var(--text);
+  padding: 24px 16px;
+  border-radius: 20px;
+  width: 90vw;
+  height: 100%; // important for flex-grow and full height in parent
+  min-height: 80vh; // fallback minimum height for small screens
+  max-height: 100vh; // prevent it from growing too tall
+
   @media (min-width: 640px) {
     min-height: 70vh;
-    min-width: 50vw;
-    padding: 48px 28px;
+    min-width: 90vw;
     max-width: 60vw;
+    padding: 48px 28px;
+  }
+
+  @media (min-width: 768px) {
+    /* Medium screens and up */
+    min-height: 75vh;
+    min-width: 80vw;
+    max-width: 55vw;
+    padding: 48px 32px;
+  }
+
+  @media (min-width: 1024px) {
+    /* Larger desktops */
+    min-height: 80vh;
+    min-width: 0vw;
+    max-width: 50vw;
+    padding: 64px 48px;
   }
 `;
 
@@ -132,9 +151,7 @@ const IndexPage: React.FC = () => {
           </CongratulatoryMessage>
         </>
       ) : (
-        <>
-          <MultiStepFormSteps />
-        </>
+        <MultiStepFormSteps />
       )}
     </MultistepForm>
   );

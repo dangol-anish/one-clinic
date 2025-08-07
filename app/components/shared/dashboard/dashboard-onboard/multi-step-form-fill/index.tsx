@@ -12,6 +12,36 @@ import Image from "next/image";
 import DashboardButtons from "../../dashboard-button";
 import { FaCamera } from "react-icons/fa";
 
+const clinicIcons: Record<string, string> = {
+  brain: "/auth/onboard/multi-option/brain.svg",
+  cardio: "/auth/onboard/multi-option/cardio.svg",
+  dental: "/auth/onboard/multi-option/dental.svg",
+  derma: "/auth/onboard/multi-option/derma.svg",
+  ent: "/auth/onboard/multi-option/ent.svg",
+  eye: "/auth/onboard/multi-option/eye.svg",
+  fertility: "/auth/onboard/multi-option/fertility.svg",
+  gastro: "/auth/onboard/multi-option/gastro.svg",
+  gyno: "/auth/onboard/multi-option/gyno.svg",
+  homeo: "/auth/onboard/multi-option/homeo.svg",
+  ortho: "/auth/onboard/multi-option/ortho.svg",
+  other: "/auth/onboard/multi-option/other.svg",
+};
+
+const clinicTypeToIconKey: Record<string, string> = {
+  Dental: "dental",
+  Gynecology: "gyno",
+  Cardiology: "cardio",
+  Pediatrics: "ortho",
+  ENT: "ent",
+  Orthopedics: "ortho",
+  Dermatology: "derma",
+  Neurology: "brain",
+  Oncology: "other",
+  Psychiatry: "other",
+  General: "other",
+  Urology: "other",
+};
+
 const FormWrapper = styled.div`
   display: flex;
   flex-direction: column;
@@ -22,6 +52,7 @@ const FormWrapper = styled.div`
   justify-content: center;
   flex-grow: 1;
   position: relative;
+  height: 100%;
 `;
 
 const Section = styled.div`
@@ -54,7 +85,7 @@ const ProgressBarWrapper = styled.div`
 
 const ProgressBarFill = styled.div<{ width: number }>`
   height: 100%;
-  background-color: var(--foundation);
+  background-color: var(--primary-color);
   width: ${({ width }) => width}%;
   transition: width 0.3s ease-in-out;
 `;
@@ -105,23 +136,19 @@ const roles = [
 ];
 
 const OptionsGrid = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
-  width: 100%;
-  font-size: 12px;
-
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px; /* optional spacing between items */
+  font: 8px;
   @media (min-width: 640px) {
-    font-size: 14px;
+    font-size: 16px;
   }
 `;
 
 const OptionBox = styled.div<{ selected: boolean }>`
   position: relative;
-  width: clamp(120px, 20vw, 230px);
-  height: clamp(80px, 10vw, 100px);
+  width: clamp(110px, 18vw, 230px);
+  height: clamp(70px, 9vw, 100px);
   border-radius: 12px;
   cursor: pointer;
   user-select: none;
@@ -153,9 +180,22 @@ const OptionBox = styled.div<{ selected: boolean }>`
     pointer-events: none;
     z-index: 0;
   }
+
+  @media (min-width: 640px) {
+    width: clamp(120px, 15vw, 220px);
+    height: clamp(80px, 8vw, 90px);
+    padding: 10px;
+  }
+
+  @media (min-width: 1024px) {
+    width: clamp(140px, 12vw, 200px);
+    height: clamp(90px, 7vw, 100px);
+    padding: 12px;
+  }
 `;
 
 const OptionBoxText = styled.div<{ selected: boolean }>`
+  font-size: clamp(12px, 2vw, 12px);
   font-weight: 400;
   display: inline-block;
   ${({ selected }) =>
@@ -166,6 +206,14 @@ const OptionBoxText = styled.div<{ selected: boolean }>`
     -webkit-text-fill-color: transparent;
     color: transparent;
   `}
+
+  @media (min-width: 640px) {
+    font-size: clamp(10px, 1.5vw, 14px);
+  }
+
+  @media (min-width: 1024px) {
+    font-size: clamp(12px, 1vw, 16px);
+  }
 `;
 
 const MSFOne = styled.div`
@@ -236,7 +284,18 @@ const TitleText = styled.div`
   width: 100%;
 
   @media (min-width: 640px) {
-    font-size: 36px;
+    font-size: 32px;
+  }
+`;
+
+const TitleTextCenter = styled.div`
+  font-size: 28px;
+  font-weight: 600;
+  text-align: center;
+  width: 100%;
+
+  @media (min-width: 640px) {
+    font-size: 32px;
   }
 `;
 
@@ -323,8 +382,8 @@ const MultiStepFormSteps: React.FC = () => {
           onClick={goBack}
           style={{
             position: "absolute",
-            top: 0,
-            left: 0,
+            top: -10,
+            left: -10,
             cursor: "pointer",
             zIndex: 999,
           }}
@@ -445,6 +504,7 @@ const MultiStepFormSteps: React.FC = () => {
                   fontSize: 24,
                   color: "white",
                   backgroundColor: "var(--foundation)",
+
                   borderRadius: "50%",
                   padding: 6,
                 }}
@@ -504,95 +564,88 @@ const MultiStepFormSteps: React.FC = () => {
             />
             <AuthButtons text="Next" type="submit" />
           </FormWrapperInner>
-          // <>
-          //   <StepTitle>Clinic Information</StepTitle>
-
-          //   <input
-          //     type="file"
-          //     accept="image/*"
-          //     onChange={onPhotoChange}
-          //     style={{ marginBottom: 12 }}
-          //   />
-
-          //   <Controller
-          //     name="clinicName"
-          //     control={control}
-          //     rules={{ required: "Clinic name is required" }}
-          //     render={({ field }) => (
-          //       <AuthInput
-          //         placeholder="Clinic Name"
-          //         value={field.value}
-          //         onChange={field.onChange}
-          //       />
-          //     )}
-          //   />
-          //   {errors.clinicName && (
-          //     <p style={{ color: "red" }}>{errors.clinicName.message}</p>
-          //   )}
-
-          //   <Controller
-          //     name="clinicContact"
-          //     control={control}
-          //     rules={{ required: "Contact number is required" }}
-          //     render={({ field }) => (
-          //       <AuthInput
-          //         placeholder="Clinic Contact Number"
-          //         value={field.value}
-          //         onChange={field.onChange}
-          //       />
-          //     )}
-          //   />
-          //   {errors.clinicContact && (
-          //     <p style={{ color: "red" }}>{errors.clinicContact.message}</p>
-          //   )}
-
-          //   <Controller
-          //     name="address"
-          //     control={control}
-          //     rules={{ required: "Address is required" }}
-          //     render={({ field }) => (
-          //       <AuthInput
-          //         placeholder="Address"
-          //         value={field.value}
-          //         onChange={field.onChange}
-          //       />
-          //     )}
-          //   />
-          //   {errors.address && (
-          //     <p style={{ color: "red" }}>{errors.address.message}</p>
-          //   )}
-
-          //   <AuthButtons text="Next" type="submit" />
-          // </>
         )}
 
         {step === 3 && (
           <>
-            <StepTitle>Select Clinic Type</StepTitle>
-            <Controller
-              name="clinicType"
-              control={control}
-              rules={{ required: "Please select a clinic type" }}
-              render={({ field }) => (
-                <OptionsGrid>
-                  {clinicTypes.map((type) => (
-                    <OptionBox
-                      key={type}
-                      selected={field.value === type}
-                      onClick={() => field.onChange(type)}
-                    >
-                      {type}
-                    </OptionBox>
-                  ))}
-                </OptionsGrid>
+            <FormWrapperInner>
+              <TitleTextCenter>What clinic do you run?</TitleTextCenter>
+              {step >= 2 && (
+                <ProgressBarWrapper>
+                  <ProgressBarFill width={getProgress(step)} />
+                </ProgressBarWrapper>
               )}
-            />
-            {errors.clinicType && (
-              <p style={{ color: "red" }}>{errors.clinicType.message}</p>
-            )}
-            <AuthButtons text="Next" type="submit" />
+              <Controller
+                name="clinicType"
+                control={control}
+                rules={{ required: "Please select a clinic type" }}
+                render={({ field }) => (
+                  <div
+                    style={{
+                      width: "100%",
+                      display: "flex",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <OptionsGrid>
+                      {clinicTypes.map((type) => (
+                        <OptionBox
+                          key={type}
+                          selected={field.value === type}
+                          onClick={() => field.onChange(type)}
+                        >
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "8px",
+                            }}
+                          >
+                            <Image
+                              src={clinicIcons[clinicTypeToIconKey[type]]}
+                              alt={`${type} icon`}
+                              width={18}
+                              height={18}
+                            />
+                            <OptionBoxText selected={field.value === type}>
+                              {type}
+                            </OptionBoxText>
+                          </div>
+                        </OptionBox>
+                      ))}
+                    </OptionsGrid>
+                  </div>
+                )}
+              />
+              <AuthButtons text="Next" type="submit" />
+            </FormWrapperInner>
           </>
         )}
+        {/* 
+        <FormWrapperInner>
+          <TitleText>What clinic do you run?</TitleText>
+          
+          <Controller
+            name="clinicType"
+            control={control}
+            rules={{ required: "Please select a clinic type" }}
+            render={({ field }) => (
+              <OptionsGrid>
+                {clinicTypes.map((type) => (
+                  <OptionBox
+                    key={type}
+                    selected={field.value === type}
+                    onClick={() => field.onChange(type)}
+                  >
+                    {type}
+                  </OptionBox>
+                ))}
+              </OptionsGrid>
+            )}
+          />
+
+          <AuthButtons text="Next" type="submit" />
+        </FormWrapperInner> */}
 
         {step === 4 && (
           <>
