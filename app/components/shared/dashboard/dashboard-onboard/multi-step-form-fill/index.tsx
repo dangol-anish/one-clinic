@@ -10,6 +10,7 @@ import AuthInput from "../../../auth/auth-inputs";
 import AuthButtons from "../../../auth/auth-buttons";
 import Image from "next/image";
 import DashboardButtons from "../../dashboard-button";
+import { FaCamera } from "react-icons/fa";
 
 const FormWrapper = styled.div`
   display: flex;
@@ -20,12 +21,17 @@ const FormWrapper = styled.div`
   align-items: center;
   justify-content: center;
   flex-grow: 1;
+  position: relative;
 `;
 
 const Section = styled.div`
   display: flex;
   flex-direction: column;
   gap: 12px;
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 0 16px;
 `;
 
 const StepTitle = styled.div`
@@ -33,7 +39,6 @@ const StepTitle = styled.div`
   font-weight: 600;
 `;
 
-// Progress Bar styles
 const ProgressBarWrapper = styled.div`
   width: 80%;
   background-color: #eee;
@@ -43,7 +48,7 @@ const ProgressBarWrapper = styled.div`
   overflow: hidden;
 
   @media (min-width: 640px) {
-    width: 40%;
+    width: 100%;
   }
 `;
 
@@ -99,10 +104,158 @@ const roles = [
   },
 ];
 
+const OptionsGrid = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  font-size: 12px;
+
+  @media (min-width: 640px) {
+    font-size: 14px;
+  }
+`;
+
+const OptionBox = styled.div<{ selected: boolean }>`
+  position: relative;
+  width: clamp(120px, 20vw, 230px);
+  height: clamp(80px, 10vw, 100px);
+  border-radius: 12px;
+  cursor: pointer;
+  user-select: none;
+  text-align: center;
+  font-weight: 500;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: ${({ selected }) =>
+    selected ? "var(--foundation)" : "transparent"};
+  box-shadow: ${({ selected }) => (selected ? "0 0 10px 2px #D6C9F9" : "none")};
+  z-index: 1;
+  border: ${({ selected }) =>
+    selected ? "none" : "0.5px solid var(--border-color)"};
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    padding: 2px;
+    background: ${({ selected }) =>
+      selected ? "var(--violet-linear)" : "transparent"};
+    -webkit-mask: linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: destination-out;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 0;
+  }
+`;
+
+const OptionBoxText = styled.div<{ selected: boolean }>`
+  font-weight: 400;
+  display: inline-block;
+  ${({ selected }) =>
+    selected &&
+    `
+    background: var(--violet-linear);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  `}
+`;
+
+const MSFOne = styled.div`
+  width: 90%;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  flex-grow: 1;
+  width: 100%;
+  min-height: 100%;
+
+  @media (min-width: 640px) {
+    padding: 48px 28px;
+    gap: 36px;
+  }
+`;
+
+const ImageContainer = styled.div`
+  width: 120px;
+  height: 120px;
+  background: var(--foundation);
+  border-radius: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+`;
+
+const InformationText = styled.div`
+  width: 70%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+`;
+
+const InformationTitleText = styled.div`
+  font-size: 28px;
+  text-align: center;
+  font-weight: 600;
+`;
+
+const InformationDescriptionText = styled.div`
+  font-size: 14px;
+  text-align: center;
+`;
+
+const InformationDescriptionTextLeft = styled.div`
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+`;
+
+const InformationHighlightText = styled.div`
+  display: inline;
+  font-size: 14px;
+  text-align: center;
+  color: var(--primary-color);
+`;
+
+const TitleText = styled.div`
+  font-size: 28px;
+  font-weight: 600;
+  text-align: left;
+  width: 100%;
+
+  @media (min-width: 640px) {
+    font-size: 36px;
+  }
+`;
+
+const TitleTextHighlight = styled.div`
+  display: inline;
+  color: var(--highlight);
+`;
+
+const FormWrapperInner = styled.div`
+  display: flex;
+  flex-direction: column;
+  justify-cotent: center;
+  align-items: center;
+  gap: 16px;
+`;
+
 const MultiStepFormSteps: React.FC = () => {
   const dispatch = useDispatch();
   const reduxData = useSelector((state: RootState) => state.clinicOnboarding);
-
   const [step, setStep] = useState(1);
 
   const {
@@ -127,7 +280,6 @@ const MultiStepFormSteps: React.FC = () => {
     },
   });
 
-  // Sync form values to redux on each change
   React.useEffect(() => {
     const subscription = watch((value) => {
       Object.entries(value).forEach(([key, val]) => {
@@ -141,8 +293,7 @@ const MultiStepFormSteps: React.FC = () => {
     if (step < 6) {
       setStep((prev) => prev + 1);
     } else {
-      alert(JSON.stringify(data, null, 2)); // Show data in alert
-      // Optionally reset or stay on last step
+      alert(JSON.stringify(data, null, 2));
     }
   };
 
@@ -150,7 +301,6 @@ const MultiStepFormSteps: React.FC = () => {
     if (step > 1) setStep((prev) => prev - 1);
   };
 
-  // Handle photo input manually since RHF doesn't manage FileList well by default
   const onPhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       setValue("photo", e.target.files);
@@ -158,139 +308,6 @@ const MultiStepFormSteps: React.FC = () => {
     }
   };
 
-  const OptionsGrid = styled.div`
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 16px;
-    width: 100%;
-    font-size: 12px;
-
-    @media (min-width: 640px) {
-      font-size: 14px;
-    }
-  `;
-
-  const OptionBox = styled.div<{ selected: boolean }>`
-    position: relative;
-    width: clamp(120px, 20vw, 230px);
-    height: clamp(80px, 10vw, 100px);
-    border-radius: 12px;
-    cursor: pointer;
-    user-select: none;
-    text-align: center;
-    font-weight: 500;
-    padding: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: ${({ selected }) =>
-      selected ? "var(--foundation)" : "transparent"};
-    box-shadow: ${({ selected }) =>
-      selected ? "0 0 10px 2px #D6C9F9" : "none"};
-    z-index: 1;
-
-    border: ${({ selected }) =>
-      selected ? "none" : "0.5px solid var(--border-color)"};
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 12px;
-      padding: 2px; /* border thickness */
-      background: ${({ selected }) =>
-        selected ? "var(--violet-linear)" : "transparent"};
-      -webkit-mask: linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-      -webkit-mask-composite: destination-out;
-      mask-composite: exclude;
-      pointer-events: none;
-      z-index: 0;
-    }
-  `;
-
-  const OptionBoxText = styled.div<{ selected: boolean }>`
-    font-weight: 400;
-    display: inline-block;
-    ${({ selected }) =>
-      selected &&
-      `
-    background: var(--violet-linear);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-  `}
-  `;
-
-  const MSFOne = styled.div`
-    width: 90%;
-    border-radius: 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 24px;
-    flex-grow: 1;
-    width: 100%;
-    min-height: 100%;
-
-    @media (min-width: 640px) {
-      padding: 48px 28px;
-      gap: 36px;
-    }
-  `;
-
-  const ImageContainer = styled.div`
-    width: 120px;
-    height: 120px;
-    background: var(--foundation);
-    border-radius: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  `;
-
-  const InformationText = styled.div`
-    width: 70%;
-    height: 100%;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-  `;
-
-  const InformationTitleText = styled.div`
-    font-size: 28px;
-    text-align: center;
-    font-weight: 600;
-  `;
-  const InformationDescriptionText = styled.div`
-    font-size: 14px;
-    text-align: center;
-  `;
-
-  const InformationHighlightText = styled.div`
-    display: inline;
-    font-size: 14px;
-    text-align: center;
-    color: var(--primary-color);
-  `;
-
-  const TitleText = styled.div`
-    font-size: 36px;
-    font-weight: 600;
-    text-align: left;
-    width: 100%;
-  `;
-
-  const TitleTextHighlight = styled.div`
-    display: inline;
-    color: var(--highlight);
-  `;
-  // Progress calculation from step 2 to 6 (5 steps)
   const totalSteps = 5;
   const getProgress = (currentStep: number) => {
     if (currentStep < 2) return 0;
@@ -299,142 +316,254 @@ const MultiStepFormSteps: React.FC = () => {
 
   return (
     <FormWrapper>
-      {/* Show progress bar starting from step 2 */}
-      {step >= 2 && (
-        <ProgressBarWrapper>
-          <ProgressBarFill width={getProgress(step)} />
-        </ProgressBarWrapper>
+      {/* Back button shows from step 2 onward */}
+      {step > 1 && (
+        <button
+          type="button"
+          onClick={goBack}
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            cursor: "pointer",
+            zIndex: 999,
+          }}
+        >
+          <Image
+            src="/auth/onboard/back-button.svg"
+            alt="Back"
+            width={32}
+            height={32}
+            priority
+          />
+        </button>
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         {step === 1 && (
           <>
-            <FormWrapper>
-              <TitleText>
-                <TitleTextHighlight>One</TitleTextHighlight> Clinic.
-              </TitleText>
-              <MSFOne>
-                <Controller
-                  name="role"
-                  control={control}
-                  rules={{ required: "Please select a role" }}
-                  render={({ field }) => (
-                    <OptionsGrid>
-                      {roles.map(({ label, image }) => (
-                        <OptionBox
-                          key={label}
-                          selected={field.value === label}
-                          onClick={() => field.onChange(label)}
-                        >
-                          <img
-                            src={image}
-                            alt={label}
-                            style={{ width: 32, height: 32, marginRight: 8 }}
-                          />
-                          <OptionBoxText selected={field.value === label}>
-                            {label}
-                          </OptionBoxText>
-                        </OptionBox>
-                      ))}
-                    </OptionsGrid>
-                  )}
+            <TitleText>
+              <TitleTextHighlight>One</TitleTextHighlight> Clinic.
+            </TitleText>
+            <MSFOne>
+              <Controller
+                name="role"
+                control={control}
+                rules={{ required: "Please select a role" }}
+                render={({ field }) => (
+                  <OptionsGrid>
+                    {roles.map(({ label, image }) => (
+                      <OptionBox
+                        key={label}
+                        selected={field.value === label}
+                        onClick={() => field.onChange(label)}
+                      >
+                        <img
+                          src={image}
+                          alt={label}
+                          style={{ width: 32, height: 32, marginRight: 8 }}
+                        />
+                        <OptionBoxText selected={field.value === label}>
+                          {label}
+                        </OptionBoxText>
+                      </OptionBox>
+                    ))}
+                  </OptionsGrid>
+                )}
+              />
+              <ImageContainer>
+                <Image
+                  src="/auth/onboard/hospital-fill.svg"
+                  alt="Hospital Fill Icon"
+                  width={40}
+                  height={40}
                 />
-                <ImageContainer>
-                  <Image
-                    src="/auth/onboard/hospital-fill.svg"
-                    alt="Hospital Fill Icon"
-                    width={40}
-                    height={40}
-                  />
-                </ImageContainer>
-
-                <InformationText>
-                  <InformationTitleText>
-                    Hey Inflancer, Let’s make your clinic digital!
-                  </InformationTitleText>
-                  <InformationDescriptionText>
-                    From{" "}
-                    <InformationHighlightText>
-                      appointments
-                    </InformationHighlightText>{" "}
-                    to
-                    <InformationHighlightText>
-                      {" "}
-                      lab tests
-                    </InformationHighlightText>{" "}
-                    appointments, manage your Empower doctors, streamline
-                    services, and coordinate your team—
-                    <InformationHighlightText>
-                      all in one smart platform.
-                    </InformationHighlightText>
-                  </InformationDescriptionText>
-                </InformationText>
-                <DashboardButtons text="Next" type="submit" />
-              </MSFOne>
-            </FormWrapper>
+              </ImageContainer>
+              <InformationText>
+                <InformationTitleText>
+                  Hey Inflancer, Let’s make your clinic digital!
+                </InformationTitleText>
+                <InformationDescriptionText>
+                  From{" "}
+                  <InformationHighlightText>
+                    appointments
+                  </InformationHighlightText>{" "}
+                  to{" "}
+                  <InformationHighlightText>lab tests</InformationHighlightText>
+                  , manage doctors, streamline services, and coordinate your
+                  team—
+                  <InformationHighlightText>
+                    all in one smart platform.
+                  </InformationHighlightText>
+                </InformationDescriptionText>
+              </InformationText>
+              <DashboardButtons text="Next" type="submit" />
+            </MSFOne>
           </>
         )}
 
         {step === 2 && (
-          <>
-            <StepTitle>Clinic Information</StepTitle>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={onPhotoChange}
-              style={{ marginBottom: 12 }}
+          <FormWrapperInner>
+            <TitleText>Complete your profile setup</TitleText>
+            {step >= 2 && (
+              <ProgressBarWrapper>
+                <ProgressBarFill width={getProgress(step)} />
+              </ProgressBarWrapper>
+            )}
+
+            <div
+              style={{
+                position: "relative",
+                width: 120,
+                height: 120,
+                borderRadius: "50%",
+                backgroundColor: "var(--foundation)",
+                color: "var(--light-purple)",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+                fontWeight: "600",
+                fontSize: 16,
+                cursor: "pointer",
+
+                userSelect: "none",
+              }}
+              onClick={() =>
+                document.getElementById("photoUploadInput")?.click()
+              }
+            >
+              Upload photo
+              <Image
+                src="/auth/onboard/camera.svg"
+                width="30"
+                height="30"
+                alt="Camera"
+                style={{
+                  position: "absolute",
+                  bottom: 10,
+                  right: 10,
+                  fontSize: 24,
+                  color: "white",
+                  backgroundColor: "var(--foundation)",
+                  borderRadius: "50%",
+                  padding: 6,
+                }}
+              />
+              <input
+                type="file"
+                id="photoUploadInput"
+                accept="image/*"
+                style={{ display: "none" }}
+                onChange={onPhotoChange}
+              />
+            </div>
+            <InformationDescriptionTextLeft>
+              Clinic Name
+            </InformationDescriptionTextLeft>
+            <Controller
+              name="clinicName"
+              control={control}
+              rules={{ required: "Clinic name is required" }}
+              render={({ field }) => (
+                <AuthInput
+                  placeholder="Clinic Name"
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
             />
-            <Section>
-              <Controller
-                name="clinicName"
-                control={control}
-                rules={{ required: "Clinic name is required" }}
-                render={({ field }) => (
-                  <AuthInput
-                    placeholder="Clinic Name"
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-              {errors.clinicName && (
-                <p style={{ color: "red" }}>{errors.clinicName.message}</p>
+            <InformationDescriptionTextLeft>
+              Clinic Contact Number{" "}
+            </InformationDescriptionTextLeft>
+            <Controller
+              name="clinicContact"
+              control={control}
+              rules={{ required: "Contact number is required" }}
+              render={({ field }) => (
+                <AuthInput
+                  placeholder="Clinic Contact Number"
+                  value={field.value}
+                  onChange={field.onChange}
+                />
               )}
-
-              <Controller
-                name="clinicContact"
-                control={control}
-                rules={{ required: "Contact number is required" }}
-                render={({ field }) => (
-                  <AuthInput
-                    placeholder="Clinic Contact Number"
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-              {errors.clinicContact && (
-                <p style={{ color: "red" }}>{errors.clinicContact.message}</p>
+            />
+            <InformationDescriptionTextLeft>
+              Address
+            </InformationDescriptionTextLeft>
+            <Controller
+              name="address"
+              control={control}
+              rules={{ required: "Address is required" }}
+              render={({ field }) => (
+                <AuthInput
+                  placeholder="Address"
+                  value={field.value}
+                  onChange={field.onChange}
+                />
               )}
-
-              <Controller
-                name="address"
-                control={control}
-                rules={{ required: "Address is required" }}
-                render={({ field }) => (
-                  <AuthInput
-                    placeholder="Address"
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-              {errors.address && (
-                <p style={{ color: "red" }}>{errors.address.message}</p>
-              )}
-            </Section>
+            />
             <AuthButtons text="Next" type="submit" />
-          </>
+          </FormWrapperInner>
+          // <>
+          //   <StepTitle>Clinic Information</StepTitle>
+
+          //   <input
+          //     type="file"
+          //     accept="image/*"
+          //     onChange={onPhotoChange}
+          //     style={{ marginBottom: 12 }}
+          //   />
+
+          //   <Controller
+          //     name="clinicName"
+          //     control={control}
+          //     rules={{ required: "Clinic name is required" }}
+          //     render={({ field }) => (
+          //       <AuthInput
+          //         placeholder="Clinic Name"
+          //         value={field.value}
+          //         onChange={field.onChange}
+          //       />
+          //     )}
+          //   />
+          //   {errors.clinicName && (
+          //     <p style={{ color: "red" }}>{errors.clinicName.message}</p>
+          //   )}
+
+          //   <Controller
+          //     name="clinicContact"
+          //     control={control}
+          //     rules={{ required: "Contact number is required" }}
+          //     render={({ field }) => (
+          //       <AuthInput
+          //         placeholder="Clinic Contact Number"
+          //         value={field.value}
+          //         onChange={field.onChange}
+          //       />
+          //     )}
+          //   />
+          //   {errors.clinicContact && (
+          //     <p style={{ color: "red" }}>{errors.clinicContact.message}</p>
+          //   )}
+
+          //   <Controller
+          //     name="address"
+          //     control={control}
+          //     rules={{ required: "Address is required" }}
+          //     render={({ field }) => (
+          //       <AuthInput
+          //         placeholder="Address"
+          //         value={field.value}
+          //         onChange={field.onChange}
+          //       />
+          //     )}
+          //   />
+          //   {errors.address && (
+          //     <p style={{ color: "red" }}>{errors.address.message}</p>
+          //   )}
+
+          //   <AuthButtons text="Next" type="submit" />
+          // </>
         )}
 
         {step === 3 && (
@@ -606,26 +735,6 @@ const MultiStepFormSteps: React.FC = () => {
             )}
             <AuthButtons text="Submit" type="submit" />
           </>
-        )}
-
-        {/* Back Button for steps > 1 */}
-        {step > 1 && (
-          <button
-            type="button"
-            onClick={goBack}
-            style={{
-              marginTop: 16,
-              padding: "8px 16px",
-              borderRadius: 8,
-              border: "none",
-              cursor: "pointer",
-              backgroundColor: "var(--foundation)",
-              color: "white",
-              fontWeight: "bold",
-            }}
-          >
-            Back
-          </button>
         )}
       </form>
     </FormWrapper>
