@@ -16,6 +16,10 @@ const FormWrapper = styled.div`
   flex-direction: column;
   gap: 24px;
   width: 100%;
+  font-size: 20px;
+  align-items: center;
+  justify-content: center;
+  flex-grow: 1;
 `;
 
 const Section = styled.div`
@@ -27,6 +31,27 @@ const Section = styled.div`
 const StepTitle = styled.div`
   font-size: 24px;
   font-weight: 600;
+`;
+
+// Progress Bar styles
+const ProgressBarWrapper = styled.div`
+  width: 80%;
+  background-color: #eee;
+  border-radius: 8px;
+  height: 10px;
+  margin-bottom: 24px;
+  overflow: hidden;
+
+  @media (min-width: 640px) {
+    width: 40%;
+  }
+`;
+
+const ProgressBarFill = styled.div<{ width: number }>`
+  height: 100%;
+  background-color: var(--foundation);
+  width: ${({ width }) => width}%;
+  transition: width 0.3s ease-in-out;
 `;
 
 const clinicTypes = [
@@ -79,7 +104,6 @@ const MultiStepFormSteps: React.FC = () => {
   const reduxData = useSelector((state: RootState) => state.clinicOnboarding);
 
   const [step, setStep] = useState(1);
-  // const [submitted, setSubmitted] = useState(false);
 
   const {
     control,
@@ -136,9 +160,9 @@ const MultiStepFormSteps: React.FC = () => {
 
   const OptionsGrid = styled.div`
     display: flex;
-    flex-wrap: wrap; /* or nowrap if you want scrolling */
-    justify-content: center; /* center horizontally */
-    align-items: center; /* center vertically */
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
     gap: 16px;
     width: 100%;
     font-size: 12px;
@@ -185,15 +209,6 @@ const MultiStepFormSteps: React.FC = () => {
       pointer-events: none;
       z-index: 0;
     }
-  `;
-
-  const FormWrapper = styled.div`
-    font-size: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex-grow: 1;
   `;
 
   const OptionBoxText = styled.div<{ selected: boolean }>`
@@ -264,12 +279,40 @@ const MultiStepFormSteps: React.FC = () => {
     color: var(--primary-color);
   `;
 
+  const TitleText = styled.div`
+    font-size: 36px;
+    font-weight: 600;
+    text-align: left;
+    width: 100%;
+  `;
+
+  const TitleTextHighlight = styled.div`
+    display: inline;
+    color: var(--highlight);
+  `;
+  // Progress calculation from step 2 to 6 (5 steps)
+  const totalSteps = 5;
+  const getProgress = (currentStep: number) => {
+    if (currentStep < 2) return 0;
+    return ((currentStep - 2) / (totalSteps - 1)) * 100;
+  };
+
   return (
     <FormWrapper>
+      {/* Show progress bar starting from step 2 */}
+      {step >= 2 && (
+        <ProgressBarWrapper>
+          <ProgressBarFill width={getProgress(step)} />
+        </ProgressBarWrapper>
+      )}
+
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         {step === 1 && (
           <>
             <FormWrapper>
+              <TitleText>
+                <TitleTextHighlight>One</TitleTextHighlight> Clinic.
+              </TitleText>
               <MSFOne>
                 <Controller
                   name="role"
@@ -431,60 +474,67 @@ const MultiStepFormSteps: React.FC = () => {
               rules={{ required: "Please select a domain option" }}
               render={({ field }) => (
                 <OptionsGrid>
-                  {[
-                    "I have a domain",
-                    "I want to register domain",
-                    "I want to use subdomain",
-                  ].map((opt) => (
-                    <OptionBox
-                      key={opt}
-                      selected={field.value === opt}
-                      onClick={() => field.onChange(opt)}
-                    >
-                      {opt}
-                    </OptionBox>
-                  ))}
+                  {["Use default clinic domain", "Enter my own domain"].map(
+                    (option) => (
+                      <OptionBox
+                        key={option}
+                        selected={field.value === option}
+                        onClick={() => field.onChange(option)}
+                      >
+                        {option}
+                      </OptionBox>
+                    )
+                  )}
                 </OptionsGrid>
               )}
             />
             {errors.domainOption && (
               <p style={{ color: "red" }}>{errors.domainOption.message}</p>
             )}
-            <Controller
-              name="preferredDomain"
-              control={control}
-              rules={{ required: "Please enter your preferred domain" }}
-              render={({ field }) => (
-                <AuthInput
-                  placeholder="Your preferred domain"
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
+
+            {watch("domainOption") === "Enter my own domain" && (
+              <Controller
+                name="preferredDomain"
+                control={control}
+                rules={{
+                  required:
+                    watch("domainOption") === "Enter my own domain"
+                      ? "Please enter your preferred domain"
+                      : false,
+                }}
+                render={({ field }) => (
+                  <AuthInput
+                    placeholder="Preferred Domain"
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+            )}
             {errors.preferredDomain && (
               <p style={{ color: "red" }}>{errors.preferredDomain.message}</p>
             )}
+
             <AuthButtons text="Next" type="submit" />
           </>
         )}
 
         {step === 5 && (
           <>
-            <StepTitle>Clinic Size & Colors</StepTitle>
+            <StepTitle>Clinic Size and Colors</StepTitle>
             <Controller
               name="size"
               control={control}
-              rules={{ required: "Please select your clinic size" }}
+              rules={{ required: "Please select a size" }}
               render={({ field }) => (
                 <OptionsGrid>
-                  {["1-25", "25-50", "50-100", "100+"].map((size) => (
+                  {["Small", "Medium", "Large"].map((size) => (
                     <OptionBox
                       key={size}
                       selected={field.value === size}
                       onClick={() => field.onChange(size)}
                     >
-                      {size} Members
+                      {size}
                     </OptionBox>
                   ))}
                 </OptionsGrid>
@@ -532,14 +582,14 @@ const MultiStepFormSteps: React.FC = () => {
 
         {step === 6 && (
           <>
-            <StepTitle>Select Plan</StepTitle>
+            <StepTitle>Select a Plan</StepTitle>
             <Controller
               name="plan"
               control={control}
               rules={{ required: "Please select a plan" }}
               render={({ field }) => (
                 <OptionsGrid>
-                  {["Free", "Pro", "Enterprise"].map((plan) => (
+                  {["Basic", "Standard", "Premium"].map((plan) => (
                     <OptionBox
                       key={plan}
                       selected={field.value === plan}
@@ -554,23 +604,25 @@ const MultiStepFormSteps: React.FC = () => {
             {errors.plan && (
               <p style={{ color: "red" }}>{errors.plan.message}</p>
             )}
-
-            <AuthButtons text="Finish" type="submit" />
+            <AuthButtons text="Submit" type="submit" />
           </>
         )}
 
+        {/* Back Button for steps > 1 */}
         {step > 1 && (
           <button
             type="button"
+            onClick={goBack}
             style={{
               marginTop: 16,
               padding: "8px 16px",
-              backgroundColor: "#eee",
-              border: "none",
               borderRadius: 8,
+              border: "none",
               cursor: "pointer",
+              backgroundColor: "var(--foundation)",
+              color: "white",
+              fontWeight: "bold",
             }}
-            onClick={goBack}
           >
             Back
           </button>

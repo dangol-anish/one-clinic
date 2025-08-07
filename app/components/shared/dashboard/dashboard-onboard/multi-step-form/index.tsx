@@ -133,9 +133,6 @@ const IndexPage: React.FC = () => {
         </>
       ) : (
         <>
-          <TitleText>
-            <TitleTextHighlight>One</TitleTextHighlight> Clinic.
-          </TitleText>
           <MultiStepFormSteps />
         </>
       )}
