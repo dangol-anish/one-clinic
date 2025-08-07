@@ -10,11 +10,15 @@
   --lavender: #e6e6fa;
 
   /* auth pages */
+
+  --background-color: #ffffff;
   --primary-color: #7c61a5;
   --border-color: #e9e9e9;
+  --highlight: #f59080;
 
   --violet-linear: linear-gradient(to right, #7c61a5, #cfb4f9);
   --text: #3a3a3a;
+  --text-light: #7f8c8d;
 }
 
 @theme inline {
