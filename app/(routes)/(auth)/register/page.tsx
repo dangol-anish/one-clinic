@@ -65,7 +65,7 @@ const StyledImage = styled(Image)`
 
 const InputWrapper = styled.div`
   min-height: 90vh;
-  overflow-y: auto;
+
   background-color: #fff;
   display: flex;
   justify-content: center;

@@ -61,7 +61,7 @@ const ImageBackgroundWrapper = styled.div`
 // Input side wrapper
 const InputWrapper = styled.div`
   min-height: 90vh;
-  overflow-y: auto;
+
   background-color: #fff;
   display: flex;
   justify-content: center;
@@ -70,7 +70,6 @@ const InputWrapper = styled.div`
 
   @media (max-width: 768px) {
     width: 100%;
-    min-height: auto;
   }
 `;
 
