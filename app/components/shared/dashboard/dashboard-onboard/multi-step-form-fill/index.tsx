@@ -11,6 +11,7 @@ import AuthButtons from "../../../auth/auth-buttons";
 import Image from "next/image";
 import DashboardButtons from "../../dashboard-button";
 import { FaCamera } from "react-icons/fa";
+import { IoInformationCircleOutline } from "react-icons/io5";
 
 const clinicIcons: Record<string, string> = {
   brain: "/auth/onboard/multi-option/brain.svg",
@@ -194,6 +195,55 @@ const OptionBox = styled.div<{ selected: boolean }>`
   }
 `;
 
+const OptionBoxLong = styled.div<{ selected: boolean }>`
+  position: relative;
+  width: clamp(110px, 18vw, 230px);
+  height: clamp(70px, 9vw, 100px);
+  border-radius: 12px;
+  cursor: pointer;
+  user-select: none;
+  text-align: center;
+  font-weight: 500;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: ${({ selected }) =>
+    selected ? "var(--foundation)" : "transparent"};
+  box-shadow: ${({ selected }) => (selected ? "0 0 10px 2px #D6C9F9" : "none")};
+  z-index: 1;
+  border: ${({ selected }) =>
+    selected ? "none" : "0.5px solid var(--border-color)"};
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    padding: 2px;
+    background: ${({ selected }) =>
+      selected ? "var(--violet-linear)" : "transparent"};
+    -webkit-mask: linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: destination-out;
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @media (min-width: 640px) {
+    width: clamp(120px, 15vw, 220px);
+    height: clamp(80px, 8vw, 90px);
+    padding: 10px;
+  }
+
+  @media (min-width: 1024px) {
+    width: clamp(150px, 12vw, 200px);
+    height: clamp(90px, 7vw, 100px);
+    padding: 12px;
+  }
+`;
+
 const OptionBoxText = styled.div<{ selected: boolean }>`
   font-size: clamp(12px, 2vw, 12px);
   font-weight: 400;
@@ -268,6 +318,7 @@ const InformationDescriptionTextLeft = styled.div`
   width: 100%;
   font-size: 14px;
   text-align: left;
+  padding-left: 4px;
 `;
 
 const InformationHighlightText = styled.div`
@@ -310,6 +361,42 @@ const FormWrapperInner = styled.div`
   justify-cotent: center;
   align-items: center;
   gap: 16px;
+`;
+
+const InformationBox = styled.div`
+  width: 100%;
+  background: #fffbf6;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 12px;
+`;
+const InformationBoxTitle = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+`;
+
+const InformationBoxTitleHighlight = styled.div`
+  display: flex;
+  justify-content: center;
+  color: var(--highlight);
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+`;
+const InformationBoxDescription = styled.div`
+  font-size: 11px;
+`;
+
+const FormContent = styled.div`
+  background: beige;
+  height: 100%;
+  width: 100%;
 `;
 
 const MultiStepFormSteps: React.FC = () => {
@@ -401,9 +488,9 @@ const MultiStepFormSteps: React.FC = () => {
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         {step === 1 && (
           <>
-            <TitleText>
+            {/* <TitleText>
               <TitleTextHighlight>One</TitleTextHighlight> Clinic.
-            </TitleText>
+            </TitleText> */}
             <MSFOne>
               <Controller
                 name="role"
@@ -621,60 +708,53 @@ const MultiStepFormSteps: React.FC = () => {
             </FormWrapperInner>
           </>
         )}
-        {/* 
-        <FormWrapperInner>
-          <TitleText>What clinic do you run?</TitleText>
-          
-          <Controller
-            name="clinicType"
-            control={control}
-            rules={{ required: "Please select a clinic type" }}
-            render={({ field }) => (
-              <OptionsGrid>
-                {clinicTypes.map((type) => (
-                  <OptionBox
-                    key={type}
-                    selected={field.value === type}
-                    onClick={() => field.onChange(type)}
-                  >
-                    {type}
-                  </OptionBox>
-                ))}
-              </OptionsGrid>
-            )}
-          />
-
-          <AuthButtons text="Next" type="submit" />
-        </FormWrapperInner> */}
 
         {step === 4 && (
           <>
-            <StepTitle>Domain Preference</StepTitle>
-            <Controller
-              name="domainOption"
-              control={control}
-              rules={{ required: "Please select a domain option" }}
-              render={({ field }) => (
-                <OptionsGrid>
-                  {["Use default clinic domain", "Enter my own domain"].map(
-                    (option) => (
-                      <OptionBox
+            <FormWrapperInner>
+              <TitleTextCenter>Setup Domain</TitleTextCenter>
+              {step >= 2 && (
+                <ProgressBarWrapper>
+                  <ProgressBarFill width={getProgress(step)} />
+                </ProgressBarWrapper>
+              )}
+              <Controller
+                name="domainOption"
+                control={control}
+                rules={{ required: "Please select a domain option" }}
+                render={({ field }) => (
+                  <OptionsGrid>
+                    {[
+                      "I have my own domain",
+                      "I want to register domain",
+                      "I want to use sub-domain",
+                    ].map((option) => (
+                      <OptionBoxLong
                         key={option}
                         selected={field.value === option}
                         onClick={() => field.onChange(option)}
                       >
-                        {option}
-                      </OptionBox>
-                    )
-                  )}
-                </OptionsGrid>
+                        <Image
+                          src="/auth/onboard/domain.svg"
+                          alt="Back"
+                          width={32}
+                          height={32}
+                          priority
+                        />
+                        <OptionBoxText selected={field.value === option}>
+                          {option}
+                        </OptionBoxText>
+                      </OptionBoxLong>
+                    ))}
+                  </OptionsGrid>
+                )}
+              />
+              {errors.domainOption && (
+                <p style={{ color: "red" }}>{errors.domainOption.message}</p>
               )}
-            />
-            {errors.domainOption && (
-              <p style={{ color: "red" }}>{errors.domainOption.message}</p>
-            )}
-
-            {watch("domainOption") === "Enter my own domain" && (
+              <InformationDescriptionTextLeft>
+                Your Preferred Domain
+              </InformationDescriptionTextLeft>
               <Controller
                 name="preferredDomain"
                 control={control}
@@ -692,12 +772,23 @@ const MultiStepFormSteps: React.FC = () => {
                   />
                 )}
               />
-            )}
-            {errors.preferredDomain && (
-              <p style={{ color: "red" }}>{errors.preferredDomain.message}</p>
-            )}
 
-            <AuthButtons text="Next" type="submit" />
+              <InformationBox>
+                <InformationBoxTitle>
+                  <IoInformationCircleOutline />
+                  Add a record with IP{" "}
+                  <InformationBoxTitleHighlight>
+                    192.168.1.1
+                  </InformationBoxTitleHighlight>
+                  in your domain
+                </InformationBoxTitle>
+                <InformationBoxDescription>
+                  It will take around some time for IP Propagation
+                </InformationBoxDescription>
+              </InformationBox>
+
+              <AuthButtons text="Next" type="submit" />
+            </FormWrapperInner>
           </>
         )}
 
