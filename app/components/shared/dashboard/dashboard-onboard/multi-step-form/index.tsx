@@ -10,8 +10,8 @@ const MultistepForm = styled.div`
   background: var(--background-color);
   color: var(--text);
   padding: 24px 16px;
-  min-height: 70vh;
-  min-width: 90vw;
+  min-height: 80vh;
+  width: 90vw;
   border-radius: 20px;
   display: flex;
   flex-direction: column;
@@ -20,7 +20,7 @@ const MultistepForm = styled.div`
     min-height: 70vh;
     min-width: 50vw;
     padding: 48px 28px;
-    max-width: 95%;
+    max-width: 60vw;
   }
 `;
 

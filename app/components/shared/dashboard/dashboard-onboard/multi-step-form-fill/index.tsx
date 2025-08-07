@@ -216,13 +216,14 @@ const MultiStepFormSteps: React.FC = () => {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 36px;
+    gap: 24px;
     flex-grow: 1;
     width: 100%;
     min-height: 100%;
 
     @media (min-width: 640px) {
       padding: 48px 28px;
+      gap: 36px;
     }
   `;
 
