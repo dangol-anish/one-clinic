@@ -152,3 +152,4 @@ The application respects the browser's `Accept-Language` header and will automat
 
 To debug locale routing, check the browser's network tab and console for redirect information.
 
+
