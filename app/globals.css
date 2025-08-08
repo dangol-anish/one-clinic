@@ -21,6 +21,17 @@
   --text: #3a3a3a;
   --text-light: #7f8c8d;
   --foundation: #f9f5ff;
+
+  /* home */
+  --main-linear: linear-gradient(
+    to right,
+    rgba(71, 118, 230, 0.2),
+    rgba(76, 116, 230, 0.2),
+    rgba(142, 84, 233, 0.2)
+  );
+  --heading: #7c61a5;
+  --description: #3a3a3a;
+  --primary-color: #7c61a5;
 }
 
 @theme inline {
