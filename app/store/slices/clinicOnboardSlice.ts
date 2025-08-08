@@ -14,6 +14,7 @@ interface ClinicOnboardingState {
   primaryColor: string;
   secondaryColor: string;
   plan: string;
+  appointmentExpectation: string;
 }
 
 const initialState: ClinicOnboardingState = {
@@ -29,6 +30,7 @@ const initialState: ClinicOnboardingState = {
   primaryColor: "",
   secondaryColor: "",
   plan: "",
+  appointmentExpectation: "",
 };
 
 const clinicOnboardingSlice = createSlice({

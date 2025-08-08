@@ -20,26 +20,23 @@ const MultistepForm = styled.div`
   max-height: 100vh; // prevent it from growing too tall
 
   @media (min-width: 640px) {
-    min-height: 70vh;
+    min-height: 90vh;
     min-width: 90vw;
     max-width: 60vw;
-    padding: 48px 28px;
   }
 
   @media (min-width: 768px) {
     /* Medium screens and up */
-    min-height: 75vh;
-    min-width: 80vw;
+    min-height: 90vh;
+    min-width: 90vw;
     max-width: 55vw;
-    padding: 48px 32px;
   }
 
   @media (min-width: 1024px) {
     /* Larger desktops */
-    min-height: 80vh;
-    min-width: 0vw;
+    min-height: 70vh;
+    min-width: 60vw;
     max-width: 50vw;
-    padding: 64px 48px;
   }
 `;
 

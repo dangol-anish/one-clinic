@@ -53,7 +53,6 @@ const FormWrapper = styled.div`
   justify-content: center;
   flex-grow: 1;
   position: relative;
-  height: 100%;
 `;
 
 const Section = styled.div`
@@ -72,23 +71,20 @@ const StepTitle = styled.div`
 `;
 
 const ProgressBarWrapper = styled.div`
-  width: 80%;
-  background-color: #eee;
-  border-radius: 8px;
-  height: 10px;
-  margin-bottom: 24px;
+  width: 100%;
+  max-width: 600px; /* fixed max width so it doesn’t change per step */
+  height: 8px;
+  background: #e0e0e0;
+  border-radius: 4px;
   overflow: hidden;
-
-  @media (min-width: 640px) {
-    width: 100%;
-  }
+  margin: 0 auto 24px; /* center it */
 `;
 
 const ProgressBarFill = styled.div<{ width: number }>`
   height: 100%;
-  background-color: var(--primary-color);
+  background: var(--primary-color);
   width: ${({ width }) => width}%;
-  transition: width 0.3s ease-in-out;
+  transition: width 0.4s ease-in-out; /* smooth animation */
 `;
 
 const clinicTypes = [
@@ -119,7 +115,10 @@ interface FormValues {
   primaryColor: string;
   secondaryColor: string;
   plan: string;
+  appointmentExpectation: string;
 }
+
+const appointmentOptions = ["1-25", "25-50", "50-100", "100+"];
 
 const roles = [
   {
@@ -284,6 +283,21 @@ const MSFOne = styled.div`
   }
 `;
 
+const AppointmentOptionsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (min-width: 1100px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  gap: 16px;
+`;
+
 const ImageContainer = styled.div`
   width: 120px;
   height: 120px;
@@ -312,6 +326,10 @@ const InformationTitleText = styled.div`
 const InformationDescriptionText = styled.div`
   font-size: 14px;
   text-align: center;
+`;
+
+const InputBoxWrapper = styled.div`
+  width: 100%;
 `;
 
 const InformationDescriptionTextLeft = styled.div`
@@ -350,6 +368,47 @@ const TitleTextCenter = styled.div`
   }
 `;
 
+const PlansGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr; /* default mobile: 1 per row */
+  gap: 16px;
+  flex-grow: 1;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, 1fr); /* tablet: 2 per row */
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, 1fr); /* desktop: 3 per row */
+  }
+`;
+
+const PlanBox = styled.div<{ selected: boolean }>`
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px;
+  border-radius: 12px;
+  background: ${({ selected }) => (selected ? "var(--foundation)" : "white")};
+  border: ${({ selected }) =>
+    selected
+      ? "2px solid var(--primary-color)"
+      : "1px solid var(--border-color)"};
+  box-shadow: ${({ selected }) =>
+    selected ? "0 0 10px rgba(0,0,0,0.1)" : "none"};
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+`;
+
+const InnerBottomBox = styled.div`
+  margin-top: 16px;
+  padding: 8px;
+  border-radius: 8px;
+  background: #f5f5f5;
+  font-size: 12px;
+  text-align: center;
+`;
+
 const TitleTextHighlight = styled.div`
   display: inline;
   color: var(--highlight);
@@ -358,9 +417,26 @@ const TitleTextHighlight = styled.div`
 const FormWrapperInner = styled.div`
   display: flex;
   flex-direction: column;
-  justify-cotent: center;
+  width: 80vw; /* default to 90% width of parent */
+  max-width: 500px; /* max width to avoid getting too wide on large screens */
+  height: 70vh;
+  max-height: 100vh; /* max height relative to viewport height */
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
+  margin: 0 auto; /* center horizontally */
+
+  @media (min-width: 768px) {
+    width: 100%;
+    min-width: 40vw;
+    min-height: 80vh;
+  }
+
+  @media (min-width: 1200px) {
+    width: 90%;
+    max-width: 100vw;
+    max-height: 100vh;
+  }
 `;
 
 const InformationBox = styled.div`
@@ -397,6 +473,11 @@ const FormContent = styled.div`
   background: beige;
   height: 100%;
   width: 100%;
+`;
+
+const OptionBoxResponsive = styled(OptionBox)`
+  width: 100%; /* ignore clamp for this section */
+  height: 80px;
 `;
 
 const MultiStepFormSteps: React.FC = () => {
@@ -550,7 +631,7 @@ const MultiStepFormSteps: React.FC = () => {
 
         {step === 2 && (
           <FormWrapperInner>
-            <TitleText>Complete your profile setup</TitleText>
+            <TitleTextCenter>Complete your profile setup</TitleTextCenter>
             {step >= 2 && (
               <ProgressBarWrapper>
                 <ProgressBarFill width={getProgress(step)} />
@@ -752,27 +833,28 @@ const MultiStepFormSteps: React.FC = () => {
               {errors.domainOption && (
                 <p style={{ color: "red" }}>{errors.domainOption.message}</p>
               )}
-              <InformationDescriptionTextLeft>
-                Your Preferred Domain
-              </InformationDescriptionTextLeft>
-              <Controller
-                name="preferredDomain"
-                control={control}
-                rules={{
-                  required:
-                    watch("domainOption") === "Enter my own domain"
-                      ? "Please enter your preferred domain"
-                      : false,
-                }}
-                render={({ field }) => (
-                  <AuthInput
-                    placeholder="Preferred Domain"
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-
+              <InputBoxWrapper>
+                <InformationDescriptionTextLeft>
+                  Your Preferred Domain
+                </InformationDescriptionTextLeft>
+                <Controller
+                  name="preferredDomain"
+                  control={control}
+                  rules={{
+                    required:
+                      watch("domainOption") === "Enter my own domain"
+                        ? "Please enter your preferred domain"
+                        : false,
+                  }}
+                  render={({ field }) => (
+                    <AuthInput
+                      placeholder="Preferred Domain"
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  )}
+                />
+              </InputBoxWrapper>
               <InformationBox>
                 <InformationBoxTitle>
                   <IoInformationCircleOutline />
@@ -793,92 +875,168 @@ const MultiStepFormSteps: React.FC = () => {
         )}
 
         {step === 5 && (
-          <>
-            <StepTitle>Clinic Size and Colors</StepTitle>
-            <Controller
-              name="size"
-              control={control}
-              rules={{ required: "Please select a size" }}
-              render={({ field }) => (
-                <OptionsGrid>
-                  {["Small", "Medium", "Large"].map((size) => (
-                    <OptionBox
-                      key={size}
-                      selected={field.value === size}
-                      onClick={() => field.onChange(size)}
-                    >
-                      {size}
-                    </OptionBox>
-                  ))}
-                </OptionsGrid>
-              )}
-            />
-            {errors.size && (
-              <p style={{ color: "red" }}>{errors.size.message}</p>
+          <FormWrapperInner>
+            <TitleTextCenter>Personalize your clinic</TitleTextCenter>
+            {step >= 2 && (
+              <ProgressBarWrapper>
+                <ProgressBarFill width={getProgress(step)} />
+              </ProgressBarWrapper>
             )}
 
+            {/* Appointment Expectation */}
+            <InformationDescriptionTextLeft>
+              Expectation of appointment per month
+            </InformationDescriptionTextLeft>
+            <Controller
+              name="appointmentExpectation"
+              control={control}
+              rules={{ required: "Please select an option" }}
+              render={({ field }) => (
+                <AppointmentOptionsGrid>
+                  {appointmentOptions.map((opt) => (
+                    <OptionBox
+                      key={opt}
+                      selected={field.value === opt}
+                      onClick={() => field.onChange(opt)}
+                    >
+                      {opt}
+                    </OptionBox>
+                  ))}
+                </AppointmentOptionsGrid>
+              )}
+            />
+            {errors.appointmentExpectation && (
+              <p style={{ color: "red" }}>
+                {errors.appointmentExpectation.message}
+              </p>
+            )}
+
+            {/* Primary Color */}
+            <InformationDescriptionTextLeft>
+              Choose your primary color
+            </InformationDescriptionTextLeft>
             <Controller
               name="primaryColor"
               control={control}
               rules={{ required: "Primary color is required" }}
               render={({ field }) => (
-                <AuthInput
-                  placeholder="Primary Color"
-                  value={field.value}
-                  onChange={field.onChange}
-                />
+                <div style={{ position: "relative", width: "100%" }}>
+                  <AuthInput
+                    placeholder="Primary Color"
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                  <input
+                    type="color"
+                    value={field.value || "#000000"}
+                    onChange={(e) => field.onChange(e.target.value)}
+                    style={{
+                      position: "absolute",
+                      right: 8,
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      border: "none",
+                      background: "transparent",
+                      cursor: "pointer",
+                      height: 24,
+                      width: 24,
+                    }}
+                  />
+                </div>
               )}
             />
             {errors.primaryColor && (
               <p style={{ color: "red" }}>{errors.primaryColor.message}</p>
             )}
 
+            {/* Secondary Color */}
+            <InformationDescriptionTextLeft>
+              Choose your secondary color
+            </InformationDescriptionTextLeft>
             <Controller
               name="secondaryColor"
               control={control}
               rules={{ required: "Secondary color is required" }}
               render={({ field }) => (
-                <AuthInput
-                  placeholder="Secondary Color"
-                  value={field.value}
-                  onChange={field.onChange}
-                />
+                <div style={{ position: "relative", width: "100%" }}>
+                  <AuthInput
+                    placeholder="Secondary Color"
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                  <input
+                    type="color"
+                    value={field.value || "#000000"}
+                    onChange={(e) => field.onChange(e.target.value)}
+                    style={{
+                      position: "absolute",
+                      right: 8,
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      border: "none",
+                      background: "transparent",
+                      cursor: "pointer",
+                      height: 24,
+                      width: 24,
+                    }}
+                  />
+                </div>
               )}
             />
             {errors.secondaryColor && (
               <p style={{ color: "red" }}>{errors.secondaryColor.message}</p>
             )}
 
+            {/* Next Button */}
             <AuthButtons text="Next" type="submit" />
-          </>
+          </FormWrapperInner>
         )}
-
         {step === 6 && (
-          <>
-            <StepTitle>Select a Plan</StepTitle>
-            <Controller
-              name="plan"
-              control={control}
-              rules={{ required: "Please select a plan" }}
-              render={({ field }) => (
-                <OptionsGrid>
-                  {["Basic", "Standard", "Premium"].map((plan) => (
-                    <OptionBox
-                      key={plan}
-                      selected={field.value === plan}
-                      onClick={() => field.onChange(plan)}
+          <FormWrapperInner style={{ flexGrow: 1 }}>
+            <TitleTextCenter>Choose your plan</TitleTextCenter>
+            {step >= 2 && (
+              <ProgressBarWrapper>
+                <ProgressBarFill width={getProgress(step)} />
+              </ProgressBarWrapper>
+            )}
+
+            <PlansGrid>
+              {["Basic Plan", "Standard Plan", "Premium Plan"].map((plan) => (
+                <PlanBox
+                  key={plan}
+                  selected={watch("plan") === plan}
+                  onClick={() => setValue("plan", plan)} // just select on box click, no step change
+                >
+                  <div style={{ flexGrow: 1 }}>
+                    <h3
+                      style={{
+                        fontSize: "18px",
+                        fontWeight: "600",
+                        marginBottom: "8px",
+                      }}
                     >
                       {plan}
-                    </OptionBox>
-                  ))}
-                </OptionsGrid>
-              )}
-            />
-            {errors.plan && (
-              <p style={{ color: "red" }}>{errors.plan.message}</p>
-            )}
-            <AuthButtons text="Submit" type="submit" />
-          </>
+                    </h3>
+                    <p style={{ fontSize: "14px", color: "#555" }}>
+                      This is some basic plan content. You can change this
+                      later.
+                    </p>
+                  </div>
+
+                  {/* Your existing styled button */}
+                  <AuthButtons
+                    text="Select & Continue"
+                    type="button" // prevent form submit
+                    onClick={(e) => {
+                      e.stopPropagation(); // prevent PlanBox onClick from firing
+                      setValue("plan", plan); // select plan
+                      setStep(step + 1); // go to next step
+                    }}
+                  />
+                </PlanBox>
+              ))}
+            </PlansGrid>
+          </FormWrapperInner>
         )}
       </form>
     </FormWrapper>
