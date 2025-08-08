@@ -15,7 +15,7 @@ const Navbar = styled.nav`
   width: 100%;
   background: white;
   justify-content: center;
-  height: 6vh;
+  height: 9vh;
 `;
 
 const NavbarContent = styled.div`

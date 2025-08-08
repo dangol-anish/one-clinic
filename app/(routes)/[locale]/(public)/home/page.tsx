@@ -1,6 +1,7 @@
 "use client";
 import { Navbar } from "@/app/components/shared";
 import HomeBanner from "@/app/components/shared/home/home-banner";
+import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";
 import HomeNavbar from "@/app/components/shared/home/navbar";
 import styled from "@emotion/styled";
 import React from "react";
@@ -15,6 +16,7 @@ const page = () => {
     <LandingHome>
       <HomeNavbar />
       <HomeBanner />
+      <HomeCallNow />
     </LandingHome>
   );
 };
