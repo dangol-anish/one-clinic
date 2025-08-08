@@ -71,14 +71,14 @@ const TopRightStill = styled.div`
 
 const BottomLeftStill = styled.div`
   position: absolute;
-  bottom: -100px;
-  left: -120px;
+  bottom: -90px;
+  left: -0px;
 `;
 
 const BottomRightStill = styled.div`
   position: absolute;
-  bottom: -100px;
-  right: -120px;
+  bottom: -90px;
+  right: -0px;
 `;
 
 const MainText = () => {
