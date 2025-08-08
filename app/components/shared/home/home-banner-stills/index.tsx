@@ -11,6 +11,7 @@ const Still = styled.div`
   display: flex;
   justify-content: center;
   gap: 12px;
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.15); /* no offset, just blur */
 `;
 
 interface HomeBannerStillsProps {
