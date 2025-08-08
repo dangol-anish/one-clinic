@@ -8,7 +8,7 @@ const CarouselContainer = styled.div`
   position: relative;
   width: 100%;
   max-width: 800px;
-  margin: 2rem auto;
+
   padding: 2rem 3rem 3rem;
 
   border-radius: 12px;
