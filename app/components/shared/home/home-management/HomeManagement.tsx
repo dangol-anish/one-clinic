@@ -4,9 +4,9 @@ import React from "react";
 
 import Image from "next/image";
 import HomeBannerStills from "../home-banner-stills";
+import HomeCarousel from "../home-carousel";
 
 const Wrapper = styled.div`
-  min-height: 100vh;
   margin: 0 2vw;
   border-radius: 50px;
   display: flex;
@@ -120,6 +120,27 @@ const RightStills = styled.div`
   z-index: 10; /* above image */
 `;
 
+const CarouselWrapper = styled.div`
+  width: 50%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  max-height: 90%;
+  padding: 20px 0;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+`;
+
+const ImageContainer = styled.div`
+  position: relative;
+  width: fit-content;
+  height: fit-content;
+`;
+
 const HomeManagement = () => {
   return (
     <Wrapper>
@@ -150,6 +171,7 @@ const HomeManagement = () => {
           <HomeBannerStills text="Staff Management" />
         </RightStills>
       </BannerImage>
+      <HomeCarousel />
     </Wrapper>
   );
 };
