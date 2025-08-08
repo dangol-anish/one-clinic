@@ -1,5 +1,6 @@
 "use client";
 import { Navbar } from "@/app/components/shared";
+import HomeAppointment from "@/app/components/shared/home/home-appointment/HomeAppointment";
 import HomeBanner from "@/app/components/shared/home/home-banner";
 import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";
 import FeaturesSection from "@/app/components/shared/home/home-features/HomeFeatures";
@@ -23,6 +24,7 @@ const page = () => {
       <HomeImpact />
       <FeaturesSection />
       <HomeManagement />
+      <HomeAppointment />
     </LandingHome>
   );
 };
