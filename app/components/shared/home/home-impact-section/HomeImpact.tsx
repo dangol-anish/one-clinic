@@ -4,7 +4,7 @@ import React from "react";
 import HomeImpactCards from "./home-impact-cards/HomeImpactCards";
 
 const Wrapper = styled.div`
-  min-height: 80vh;
+  min-height: 70vh;
   margin: 0 2vw;
   border-radius: 50px;
   display: flex;
