@@ -32,6 +32,7 @@
   --heading: #7c61a5;
   --description: #3a3a3a;
   --primary-color: #7c61a5;
+  --sec-color: #feedde;
 }
 
 @theme inline {

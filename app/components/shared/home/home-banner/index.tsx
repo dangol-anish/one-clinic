@@ -36,7 +36,6 @@ const HomeBanner = () => {
   return (
     <Wrapper>
       <MainText />
-
       <BannerImage />
     </Wrapper>
   );

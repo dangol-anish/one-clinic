@@ -2,6 +2,7 @@
 import { Navbar } from "@/app/components/shared";
 import HomeBanner from "@/app/components/shared/home/home-banner";
 import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";
+import HomeImpact from "@/app/components/shared/home/home-impact-section/HomeImpact";
 import HomeNavbar from "@/app/components/shared/home/navbar";
 import styled from "@emotion/styled";
 import React from "react";
@@ -17,6 +18,7 @@ const page = () => {
       <HomeNavbar />
       <HomeBanner />
       <HomeCallNow />
+      <HomeImpact />
     </LandingHome>
   );
 };
