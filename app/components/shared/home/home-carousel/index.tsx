@@ -7,14 +7,11 @@ import styled from "@emotion/styled";
 const CarouselContainer = styled.div`
   position: relative;
   width: 100%;
-  max-width: 800px;
-
-  padding: 2rem 3rem 3rem;
+  max-width: 800px;a
 
   border-radius: 12px;
   box-sizing: border-box;
   user-select: none;
-  height: 200px;
   overflow: hidden;
 `;
 
@@ -75,7 +72,7 @@ const ArrowButton = styled.button<{ left?: boolean }>`
 `;
 
 const DotsContainer = styled.div`
-  margin-top: 140px;
+  margin-top: 200px;
   display: flex;
   justify-content: center;
   gap: 14px;

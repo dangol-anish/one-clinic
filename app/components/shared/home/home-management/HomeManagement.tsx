@@ -15,6 +15,7 @@ const Wrapper = styled.div`
   position: relative;
   color: black;
   gap: 1rem;
+  margin-bottom: 10vh;
 `;
 
 const Text = styled.div`
