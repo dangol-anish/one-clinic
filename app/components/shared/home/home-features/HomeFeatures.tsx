@@ -2,14 +2,14 @@
 import styled from "@emotion/styled";
 import React from "react";
 import FeatureBadge from "./feature-badges/FeatureBadge";
+import Image from "next/image";
 
 const Wrapper = styled.div`
-  min-height: 80vh;
+  min-height: 100vh;
   margin: 0 2vw;
   border-radius: 50px;
   display: flex;
   flex-direction: column;
-
   align-items: center;
   position: relative;
   color: black;
@@ -18,7 +18,6 @@ const Wrapper = styled.div`
 
 const Text = styled.div`
   color: white;
-
   width: 60%;
   height: 100%;
   z-index: 999;
@@ -38,16 +37,77 @@ const Description = styled.p`
   color: var(--description);
 `;
 
-const ButtonRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  width: 380px;
-`;
-
 const FeatureContainer = styled.div`
   display: flex;
   gap: 20px;
+`;
+
+const FeaturesDescription = styled.div`
+  display: flex;
+  margin-top: 3vh;
+  height: 60vh;
+  width: 90%;
+  position: relative; /* container for absolute children */
+`;
+
+const FeaturesDescriptionText = styled.div`
+  position: relative;
+  z-index: 10; /* in front */
+  width: 60vw;
+  padding: 2rem;
+  color: black; /* adjust for visibility */
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+`;
+
+const FeaturesDescriptionImage = styled.div`
+  position: absolute; /* behind text */
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 60vw; /* fill right 40vw */
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 20px;
+`;
+
+const FeatureHeading = styled.div`
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 1rem;
+`;
+
+const FeatureDescription = styled.div`
+  color: var(--text-light);
+  font-size: 18px;
+  line-height: 1.4;
+`;
+
+const FeatureList = styled.ul`
+  list-style: none;
+  margin-top: 1rem;
+`;
+
+const FeatureListItem = styled.li`
+  position: relative;
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 18px;
+  line-height: 1.4;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 10px;
+    height: 10px;
+    background-color: var(--primary-color);
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
 `;
 
 const Content = styled.div`
@@ -62,6 +122,21 @@ const Content = styled.div`
   min-width: 80vw;
   max-height: 45vh;
 `;
+
+const StyledImage = styled(Image)`
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+`;
+
+const featureList = [
+  "Track daily appointments, cancellations, and no-shows instantly",
+  "Monitor revenue, outstanding payments, and transactions in real time",
+  "View lab test activity and report readiness status live",
+  "Measure doctor availability, workload, and consultation history",
+  " Identify peak hours and optimize clinic scheduling accordingly",
+];
 
 const FeaturesSection = () => {
   return (
@@ -82,6 +157,28 @@ const FeaturesSection = () => {
         <FeatureBadge variant="outline" />
         <FeatureBadge variant="outline" />
       </FeatureContainer>
+      <FeaturesDescription>
+        <FeaturesDescriptionText>
+          <FeatureHeading>Built for seamless clinic management</FeatureHeading>
+          <FeatureDescription>
+            Designed to simplify operations elevat patient care and empower your
+            clinic team - all with ease and precision.
+          </FeatureDescription>
+          <FeatureList>
+            {featureList.map((feature, index) => (
+              <FeatureListItem key={index}>{feature}</FeatureListItem>
+            ))}
+          </FeatureList>
+        </FeaturesDescriptionText>
+        <FeaturesDescriptionImage>
+          <StyledImage
+            src="/home/mobile.png"
+            width={2000}
+            height={2000}
+            alt="mobile"
+          />
+        </FeaturesDescriptionImage>
+      </FeaturesDescription>
     </Wrapper>
   );
 };
