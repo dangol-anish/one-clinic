@@ -417,6 +417,7 @@ const TitleTextHighlight = styled.div`
 const FormWrapperInner = styled.div`
   display: flex;
   flex-direction: column;
+
   width: 80vw; /* default to 90% width of parent */
   max-width: 500px; /* max width to avoid getting too wide on large screens */
   height: 70vh;
@@ -428,7 +429,7 @@ const FormWrapperInner = styled.div`
 
   @media (min-width: 768px) {
     width: 100%;
-    min-width: 40vw;
+    min-width: 55vw;
     min-height: 80vh;
   }
 
@@ -436,6 +437,26 @@ const FormWrapperInner = styled.div`
     width: 90%;
     max-width: 100vw;
     max-height: 100vh;
+  }
+`;
+
+const FormWrapperInnerFinal = styled.div`
+  display: flex;
+  flex-direction: column;
+
+  width: 80vw; /* default to 90% width of parent */
+  max-width: 500px; /* max width to avoid getting too wide on large screens */
+  height: 70vh;
+  max-height: 100vh; /* max height relative to viewport height */
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 auto; /* center horizontally */
+
+  @media (min-width: 768px) {
+    width: 100%;
+    min-width: 55vw;
+    min-height: 60vh;
   }
 `;
 
@@ -479,6 +500,72 @@ const OptionBoxResponsive = styled(OptionBox)`
   width: 100%; /* ignore clamp for this section */
   height: 80px;
 `;
+
+const FinalStep = styled(OptionBox)`
+  width: %; /* ignore clamp for this section */
+  height: 100%;
+  background: black;
+`;
+
+const HeadingText = styled.div`
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  justify-content: flex-start;
+  align-items: flex-start;
+
+  /* Make sure it stretches the full width available */
+  align-self: stretch;
+`;
+
+const CongratulatoryMessage = styled.div`
+  font-size: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-grow: 1;
+  gap: 32px;
+`;
+
+const CongratulatoryHeadingText = styled.div`
+  font-size: 20px;
+  font-weight: 600;
+`;
+
+const CongratulatoryHeadingMessage = styled.div`
+  font-size: 16px;
+  color: #7f8c8d;
+`;
+
+const CongratulatoryMessageTextContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+`;
+
+const CongratulatoryMessageInnerContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 90%;
+
+  @media (min-width: 640px) {
+    gap: 24px;
+    width: 70%;
+  }
+
+  @media (min-width: 768px) {
+    gap: 32px;
+    width: 70%;
+  }
+`;
+
+const WelcomeText = styled.div``;
 
 const MultiStepFormSteps: React.FC = () => {
   const dispatch = useDispatch();
@@ -544,27 +631,28 @@ const MultiStepFormSteps: React.FC = () => {
   return (
     <FormWrapper>
       {/* Back button shows from step 2 onward */}
-      {step > 1 && (
-        <button
-          type="button"
-          onClick={goBack}
-          style={{
-            position: "absolute",
-            top: -10,
-            left: -10,
-            cursor: "pointer",
-            zIndex: 999,
-          }}
-        >
-          <Image
-            src="/auth/onboard/back-button.svg"
-            alt="Back"
-            width={32}
-            height={32}
-            priority
-          />
-        </button>
-      )}
+      {step > 1 ||
+        (step < 7 && (
+          <button
+            type="button"
+            onClick={goBack}
+            style={{
+              position: "absolute",
+              top: -10,
+              left: -10,
+              cursor: "pointer",
+              zIndex: 999,
+            }}
+          >
+            <Image
+              src="/auth/onboard/back-button.svg"
+              alt="Back"
+              width={32}
+              height={32}
+              priority
+            />
+          </button>
+        ))}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         {step === 1 && (
@@ -1037,6 +1125,40 @@ const MultiStepFormSteps: React.FC = () => {
               ))}
             </PlansGrid>
           </FormWrapperInner>
+        )}
+
+        {step === 7 && (
+          <>
+            <FormWrapperInnerFinal>
+              <HeadingText>
+                <TitleText>
+                  <TitleTextHighlight>One</TitleTextHighlight> Clinic!
+                </TitleText>
+                <WelcomeText>Welcome Inflancer!</WelcomeText>
+              </HeadingText>
+              <CongratulatoryMessage>
+                <CongratulatoryMessageInnerContainer>
+                  <CongratulatoryMessageTextContainer>
+                    <Image
+                      src="/auth/onboard/congratulations.svg"
+                      alt="Congratulations"
+                      width={100}
+                      height={100}
+                    />
+                    <CongratulatoryHeadingText>
+                      All Set Up
+                    </CongratulatoryHeadingText>
+                    <CongratulatoryHeadingMessage>
+                      Your profile is successfully set up — start managing your
+                      clinic with ease and confidence.
+                    </CongratulatoryHeadingMessage>
+                  </CongratulatoryMessageTextContainer>
+
+                  <AuthButtons text="Go to dashboard" />
+                </CongratulatoryMessageInnerContainer>
+              </CongratulatoryMessage>
+            </FormWrapperInnerFinal>
+          </>
         )}
       </form>
     </FormWrapper>
