@@ -16,27 +16,53 @@ const Wrapper = styled.div`
   gap: 1rem;
 `;
 
-const Text = styled.div`
-  color: white;
-
-  width: 60%;
-  height: 100%;
-  z-index: 999;
-  display: flex;
-  flex-direction: column;
-`;
-
 const Heading = styled.h1`
   font-size: 28px;
   font-weight: 600;
   color: var(--heading);
+
+  @media (max-width: 900px) {
+    font-size: 24px;
+  }
+
+  @media (max-width: 500px) {
+    font-size: 20px;
+  }
 `;
 
 const Description = styled.p`
   font-size: 20px;
   font-weight: 400;
   color: var(--description);
+
+  @media (max-width: 900px) {
+    font-size: 18px;
+  }
+
+  @media (max-width: 500px) {
+    font-size: 16px;
+  }
 `;
+
+const Text = styled.div`
+  color: white;
+  width: 60%;
+  height: 100%;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+
+  @media (max-width: 900px) {
+    width: 80%;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  @media (max-width: 500px) {
+    width: 95%;
+  }
+`;
+
 
 const ButtonRow = styled.div`
   display: flex;

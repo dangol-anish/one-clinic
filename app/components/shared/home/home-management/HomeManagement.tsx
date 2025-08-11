@@ -18,7 +18,7 @@ const Wrapper = styled.div`
   margin-bottom: 10vh;
 
   @media (max-width: 768px) {
-    margin: 1rem 1rem 10vh 1rem;
+    margin-top:
     border-radius: 20px;
   }
 `;
@@ -40,6 +40,38 @@ const Content = styled.div`
   }
 `;
 
+const Heading = styled.h1`
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--heading);
+  margin-bottom: 0.5rem;
+  text-align: center;
+
+  @media (max-width: 768px) {
+    font-size: 24px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 22px;
+  }
+`;
+
+const Description = styled.p`
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--description);
+  text-align: center;
+
+  @media (max-width: 768px) {
+    font-size: 18px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 16px;
+  }
+`;
+
+
 const Text = styled.div`
   color: black;
   width: 100%;
@@ -53,26 +85,6 @@ const Text = styled.div`
   }
 `;
 
-const Heading = styled.h1`
-  font-size: 28px;
-  font-weight: 600;
-  color: var(--heading);
-  margin-bottom: 0.5rem;
-
-  @media (max-width: 480px) {
-    font-size: 22px;
-  }
-`;
-
-const Description = styled.p`
-  font-size: 20px;
-  font-weight: 400;
-  color: var(--description);
-
-  @media (max-width: 480px) {
-    font-size: 16px;
-  }
-`;
 
 const BannerImage = styled.div`
   height: 60vh;

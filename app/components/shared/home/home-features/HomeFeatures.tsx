@@ -21,26 +21,14 @@ const Wrapper = styled.div`
   }
 `;
 
-const Text = styled.div`
-  color: white;
-  width: 60%;
-  height: 100%;
-  z-index: 999;
-  display: flex;
-  flex-direction: column;
-  margin-top: 2em;
-
-  @media (max-width: 768px) {
-    width: 100%;
-    align-items: center;
-    text-align: center;
-  }
-`;
-
 const Heading = styled.h1`
   font-size: 28px;
   font-weight: 600;
   color: var(--heading);
+
+  @media (max-width: 768px) {
+    font-size: 24px;
+  }
 
   @media (max-width: 480px) {
     font-size: 22px;
@@ -52,10 +40,104 @@ const Description = styled.p`
   font-weight: 400;
   color: var(--description);
 
+  @media (max-width: 768px) {
+    font-size: 18px;
+  }
+
   @media (max-width: 480px) {
     font-size: 16px;
   }
 `;
+
+const Text = styled.div`
+  color: white;
+  width: 60%;
+  height: 100%;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  margin-top: 2em;
+
+  @media (max-width: 768px) {
+    width: 80%;
+    align-items: center;
+    text-align: center;
+  }
+
+  @media (max-width: 480px) {
+    width: 95%;
+  }
+`;
+
+const FeatureHeading = styled.div`
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 1rem;
+
+  @media (max-width: 768px) {
+    font-size: 22px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 20px;
+  }
+`;
+
+const FeatureDescription = styled.div`
+  color: var(--text-light);
+  font-size: 18px;
+  line-height: 1.4;
+
+  @media (max-width: 768px) {
+    font-size: 17px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 16px;
+  }
+`;
+
+const FeatureListItem = styled.li`
+  position: relative;
+  padding-left: 1.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 18px;
+  line-height: 1.4;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 10px;
+    height: 10px;
+    background-color: var(--primary-color);
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
+
+  @media (max-width: 768px) {
+    font-size: 17px;
+    padding-left: 1.3rem;
+
+    &::before {
+      width: 9px;
+      height: 9px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    font-size: 16px;
+    padding-left: 1.2rem;
+
+    &::before {
+      width: 8px;
+      height: 8px;
+    }
+  }
+`;
+
+
 
 const FeatureContainer = styled.div`
   display: flex;
@@ -120,60 +202,14 @@ const FeaturesDescriptionImage = styled.div`
   }
 `;
 
-const FeatureHeading = styled.div`
-  font-size: 24px;
-  font-weight: 600;
-  margin-bottom: 1rem;
 
-  @media (max-width: 480px) {
-    font-size: 20px;
-  }
-`;
-
-const FeatureDescription = styled.div`
-  color: var(--text-light);
-  font-size: 18px;
-  line-height: 1.4;
-
-  @media (max-width: 480px) {
-    font-size: 16px;
-  }
-`;
 
 const FeatureList = styled.ul`
   list-style: none;
   margin-top: 1rem;
 `;
 
-const FeatureListItem = styled.li`
-  position: relative;
-  padding-left: 1.5rem;
-  margin-bottom: 0.75rem;
-  font-size: 18px;
-  line-height: 1.4;
 
-  &::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.7em;
-    width: 10px;
-    height: 10px;
-    background-color: var(--primary-color);
-    border-radius: 50%;
-    transform: translateY(-50%);
-  }
-
-  @media (max-width: 480px) {
-    font-size: 16px;
-    padding-left: 1.2rem;
-
-    &::before {
-      width: 8px;
-      height: 8px;
-    }
-  }
-`;
 
 const Content = styled.div`
   z-index: 1;
@@ -208,6 +244,7 @@ const featureList = [
   "Measure doctor availability, workload, and consultation history",
   " Identify peak hours and optimize clinic scheduling accordingly",
 ];
+
 
 const FeaturesSection = () => {
   return (

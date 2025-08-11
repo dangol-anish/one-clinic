@@ -61,12 +61,13 @@ const ContentLeft = styled.div`
   position: relative;
   overflow: hidden;
 `;
+
 const ContentRight = styled.div`
   width: 60vw;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: right;
+  align-items: right; /* invalid CSS, replaced in media query */
   padding: 2rem;
 `;
 
@@ -135,79 +136,246 @@ const StepDescription = styled.p<{ isActive?: boolean }>`
   color: ${(props) => (props.isActive ? "#4b5563" : "#d1d5db")};
   line-height: 1.5;
 `;
+
 const StyledImage = styled(Image)`
   object-fit: cover;
 `;
 
+/* --- Responsive Styles --- */
+const ResponsiveWrapper = styled(Wrapper)`
+  @media (max-width: 900px) {
+    min-height: 200vh;
+    padding: 2rem 1rem;
+  }
+`;
+
+const ResponsiveText = styled(Text)`
+  width: 60%;
+
+  @media (max-width: 900px) {
+    width: 80%;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  @media (max-width: 500px) {
+    width: 95%;
+  }
+`;
+
+const ResponsiveHeading = styled(Heading)`
+  @media (max-width: 900px) {
+    font-size: 24px;
+  }
+
+  @media (max-width: 500px) {
+    font-size: 20px;
+  }
+`;
+
+const ResponsiveDescription = styled(Description)`
+  @media (max-width: 900px) {
+    font-size: 16px;
+  }
+
+  @media (max-width: 500px) {
+    font-size: 14px;
+  }
+`;
+
+const ResponsiveContent = styled(Content)`
+  padding: 2rem 1rem;
+  min-width: auto;
+  max-height: none;
+`;
+
+const ResponsiveMainContent = styled(MainContent)`
+  @media (max-width: 900px) {
+    flex-direction: column;
+    height: auto;
+    padding: 1rem 0;
+  }
+`;
+
+const ResponsiveContentLeft = styled(ContentLeft)`
+  width: 35vw;
+  height: 100vh;
+
+  @media (max-width: 900px) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 2rem;
+    height: auto; /* remove fixed height */
+  }
+
+  @media (max-width: 500px) {
+    aspect-ratio: 16 / 9; /* keep aspect ratio for smaller screens */
+  }
+`;
+
+
+const ResponsiveContentRight = styled(ContentRight)`
+  width: 60vw;
+  align-items: flex-end;
+
+  @media (max-width: 900px) {
+    width: 100%;
+    padding: 0 1rem;
+    align-items: center;
+  }
+`;
+
+const ResponsiveRightHeading = styled(RightHeading)`
+  @media (max-width: 900px) {
+    font-size: 28px;
+  }
+
+  @media (max-width: 500px) {
+    font-size: 22px;
+  }
+`;
+
+const ResponsiveRightDescription = styled(RightDescription)`
+  @media (max-width: 900px) {
+    font-size: 14px;
+    margin-bottom: 1rem;
+  }
+
+  @media (max-width: 500px) {
+    font-size: 12px;
+  }
+`;
+
+const ResponsiveStepCard = styled(StepCard)`
+  padding: 1rem 1.2rem;
+  gap: 1rem;
+
+  @media (max-width: 900px) {
+    padding: 1rem;
+  }
+
+  @media (max-width: 500px) {
+    padding: 0.75rem;
+  }
+`;
+
+const ResponsiveStepNumber = styled(StepNumber)`
+  font-size: 48px;
+
+  @media (max-width: 900px) {
+    font-size: 36px;
+    top: 0.5rem;
+    left: 0.5rem;
+  }
+
+  @media (max-width: 500px) {
+    font-size: 28px;
+    top: 0.25rem;
+    left: 0.25rem;
+  }
+`;
+
+const ResponsiveStepTitle = styled(StepTitle)`
+  @media (max-width: 900px) {
+    font-size: 16px;
+  }
+
+  @media (max-width: 500px) {
+    font-size: 14px;
+  }
+`;
+
+const ResponsiveStepDescription = styled(StepDescription)`
+  @media (max-width: 900px) {
+    font-size: 12px;
+  }
+
+  @media (max-width: 500px) {
+    font-size: 11px;
+  }
+`;
+
+const ResponsiveStepContent = styled(StepContent)`
+  margin-left: 4rem;
+
+  @media (max-width: 900px) {
+    margin-left: 3rem;
+  }
+
+  @media (max-width: 500px) {
+    margin-left: 2.5rem;
+  }
+`;
+
 const HomeAppointment = () => {
   return (
-    <Wrapper>
-      <Content>
-        <Text>
-          <Heading>Built for seamless clinic management</Heading>
-          <Description>
+    <ResponsiveWrapper>
+      <ResponsiveContent>
+        <ResponsiveText>
+          <ResponsiveHeading>Built for seamless clinic management</ResponsiveHeading>
+          <ResponsiveDescription>
             Designed to simplify operations elevat patient care and empower your
             clinic team - all with ease and precision.
-          </Description>
-        </Text>
-      </Content>
+          </ResponsiveDescription>
+        </ResponsiveText>
+      </ResponsiveContent>
 
-      <MainContent>
-        <ContentLeft>
+      <ResponsiveMainContent>
+        <ResponsiveContentLeft>
           <StyledImage
             src="/home/appointment.png"
             alt="mobile"
             fill
             style={{ objectFit: "cover" }}
           />
-        </ContentLeft>
-        <ContentRight>
+        </ResponsiveContentLeft>
+        <ResponsiveContentRight>
           <StepsContainer>
-            <StepCard isActive={true}>
-              <StepNumber isActive={true}>01</StepNumber>
-              <StepContent>
-                <StepTitle isActive={true}>1. Select a Procedure</StepTitle>
-                <StepDescription isActive={true}>
+            <ResponsiveStepCard isActive={true}>
+              <ResponsiveStepNumber isActive={true}>01</ResponsiveStepNumber>
+              <ResponsiveStepContent>
+                <ResponsiveStepTitle isActive={true}>1. Select a Procedure</ResponsiveStepTitle>
+                <ResponsiveStepDescription isActive={true}>
                   Choose the treatment, test, or service you're looking for.
-                </StepDescription>
-              </StepContent>
-            </StepCard>
+                </ResponsiveStepDescription>
+              </ResponsiveStepContent>
+            </ResponsiveStepCard>
 
-            <StepCard isActive={false}>
-              <StepNumber isActive={false}>02</StepNumber>
-              <StepContent>
-                <StepTitle isActive={false}>Choose a Doctor</StepTitle>
-                <StepDescription isActive={false}>
+            <ResponsiveStepCard isActive={false}>
+              <ResponsiveStepNumber isActive={false}>02</ResponsiveStepNumber>
+              <ResponsiveStepContent>
+                <ResponsiveStepTitle isActive={false}>Choose a Doctor</ResponsiveStepTitle>
+                <ResponsiveStepDescription isActive={false}>
                   Pick from a list of available specialists for your selected
                   procedure.
-                </StepDescription>
-              </StepContent>
-            </StepCard>
+                </ResponsiveStepDescription>
+              </ResponsiveStepContent>
+            </ResponsiveStepCard>
 
-            <StepCard isActive={false}>
-              <StepNumber isActive={false}>03</StepNumber>
-              <StepContent>
-                <StepTitle isActive={false}>Pick a Time Slot</StepTitle>
-                <StepDescription isActive={false}>
+            <ResponsiveStepCard isActive={false}>
+              <ResponsiveStepNumber isActive={false}>03</ResponsiveStepNumber>
+              <ResponsiveStepContent>
+                <ResponsiveStepTitle isActive={false}>Pick a Time Slot</ResponsiveStepTitle>
+                <ResponsiveStepDescription isActive={false}>
                   Select a convenient date and time from the doctor's calendar.
-                </StepDescription>
-              </StepContent>
-            </StepCard>
+                </ResponsiveStepDescription>
+              </ResponsiveStepContent>
+            </ResponsiveStepCard>
 
-            <StepCard isActive={false}>
-              <StepNumber isActive={false}>04</StepNumber>
-              <StepContent>
-                <StepTitle isActive={false}>Confirm & Pay</StepTitle>
-                <StepDescription isActive={false}>
+            <ResponsiveStepCard isActive={false}>
+              <ResponsiveStepNumber isActive={false}>04</ResponsiveStepNumber>
+              <ResponsiveStepContent>
+                <ResponsiveStepTitle isActive={false}>Confirm & Pay</ResponsiveStepTitle>
+                <ResponsiveStepDescription isActive={false}>
                   Review your appointment details and complete the booking
                   process.
-                </StepDescription>
-              </StepContent>
-            </StepCard>
+                </ResponsiveStepDescription>
+              </ResponsiveStepContent>
+            </ResponsiveStepCard>
           </StepsContainer>
-        </ContentRight>
-      </MainContent>
-    </Wrapper>
+        </ResponsiveContentRight>
+      </ResponsiveMainContent>
+    </ResponsiveWrapper>
   );
 };
 

@@ -15,6 +15,9 @@ const Wrapper = styled.div`
   margin-bottom: 10vh;
   height: 100vh;
 
+  @media (max-width: 768px) {
+    margin-top: 5vh;  /* adjust this value as needed */
+  }
 `;
 
 
@@ -28,20 +31,41 @@ const Text = styled.div`
   text-align: center;
   flex-shrink: 0; /* don’t shrink heading area */
   padding-top: 5%;
+
+  @media (max-width: 768px) {
+    width: 90%;
+    padding-top: 3%;
+  }
 `;
 
 const Heading = styled.h1`
   font-size: 28px;
   font-weight: 600;
   color: var(--heading);
+
+  @media (max-width: 768px) {
+    font-size: 22px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 18px;
+  }
 `;
 
 const Description = styled.p`
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 400;
   color: var(--text-light);
   max-width: 600px;
-  
+
+  @media (max-width: 768px) {
+    font-size: 16px;
+    max-width: 100%;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 14px;
+  }
 `;
 
 const Content = styled.div`
@@ -55,7 +79,6 @@ const Content = styled.div`
   height: 100%; /* take all Wrapper height */
 `;
 
-
 const PlansGrid = styled.div`
   display: grid;
   grid-template-columns: 1fr;
@@ -64,7 +87,7 @@ const PlansGrid = styled.div`
   max-width: 1000px;
   flex-grow: 1; /* this will fill remaining space */
   align-content: start;
-  
+
   /* optional: make all boxes equal height */
   grid-auto-rows: 1fr;
 
