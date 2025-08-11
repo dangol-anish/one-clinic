@@ -10,9 +10,18 @@ const ImageWrapper = styled.div`
   justify-content: center;
   width: 100%;
   height: 70%;
-  overflow: hidden; /* hides the unused top part */
+  overflow: hidden;
   z-index: 0;
+
+  @media (max-width: 768px) {
+    height: 50%; /* smaller height */
+  }
+
+  @media (max-width: 480px) {
+    height: 40%; /* even smaller */
+  }
 `;
+
 
 const StyledImage = styled(Image)`
   height: 100%;

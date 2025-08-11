@@ -13,7 +13,18 @@ const Wrapper = styled.div`
   display: flex;
   justify-content: center;
   position: relative;
+
+  @media (max-width: 768px) {
+    margin: 1vh 1vw;
+  }
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    border-radius: 30px;
+    margin: 1vh 0.5vw;
+  }
 `;
+
 
 const ImageWrapper = styled.div`
   position: absolute;
@@ -22,8 +33,18 @@ const ImageWrapper = styled.div`
   justify-content: center;
   width: 100%;
   height: 70%;
-  overflow: hidden; /* hides the unused top part */
+  overflow: hidden;
+  z-index: 0;
+
+  @media (max-width: 768px) {
+    height: 50%;
+  }
+
+  @media (max-width: 480px) {
+    height: 40%;
+  }
 `;
+
 
 const StyledImage = styled(Image)`
   height: 100%;

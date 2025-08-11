@@ -7,17 +7,17 @@ const HomeButton = styled.button`
   display: flex;
   justify-content: center;
   border-radius: 18px;
-  border: none;
+
   cursor: pointer;
+  min-height: 48px;
+  padding: 10px 0;
 `;
 
 const OutlineButton = styled.button`
   width: 100%;
   border: 2px solid var(--primary-color);
   color: var(--primary-color);
-
   border-radius: 20px;
-  padding: 0rem 1.5rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -26,6 +26,7 @@ const OutlineButton = styled.button`
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  padding: 10px 0;
 
   &:hover {
     background: #cfb4f9;
@@ -35,16 +36,12 @@ const OutlineButton = styled.button`
 
   /* Tablet styles */
   @media (max-width: 768px) {
-    width: 100%;
-    padding: 0.75rem 1.25rem;
     font-size: 15px;
     min-height: 44px;
   }
 
   /* Mobile styles */
   @media (max-width: 480px) {
-    width: 100%;
-    padding: 0.625rem 1rem;
     font-size: 14px;
     min-height: 40px;
     border-radius: 20px;
@@ -52,7 +49,6 @@ const OutlineButton = styled.button`
 
   /* Extra small mobile */
   @media (max-width: 320px) {
-    padding: 0.5rem 0.75rem;
     font-size: 13px;
     min-height: 36px;
     border-radius: 20px;
@@ -62,27 +58,26 @@ const OutlineButton = styled.button`
 const HomeButtonText = styled.div`
   font-size: 16px;
   color: white;
-  padding: 10px 0;
+  padding: 0; /* removed padding to avoid double padding */
 `;
 
 interface HomeButtonsProps {
   text: string;
   type?: "button" | "submit" | "reset";
   onClick?: React.MouseEventHandler<HTMLButtonElement>;
-  variant?: "default" | "outline"; // New optional prop
+  variant?: "default" | "outline";
 }
 
 const HomeButtons: React.FC<HomeButtonsProps> = ({
   text,
   type = "button",
   onClick,
-  variant = "default", // Default to "default"
+  variant = "default",
 }) => {
   const ButtonComponent = variant === "outline" ? OutlineButton : HomeButton;
 
   return (
     <ButtonComponent type={type} onClick={onClick}>
-      {/* Outline button text shouldn't always be white */}
       <HomeButtonText
         style={{
           color: variant === "outline" ? "var(--primary-purple)" : "white",
