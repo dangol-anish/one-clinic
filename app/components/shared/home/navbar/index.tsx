@@ -26,12 +26,19 @@ const NavbarContent = styled.div`
 
   @media (max-width: 768px) {
     width: 90%;
+    flex-wrap: wrap;
+    gap: 10px;
   }
 `;
 
 const Logo = styled.div`
   font-size: 24px;
+
+  @media (max-width: 480px) {
+    font-size: 20px;
+  }
 `;
+
 
 const DesktopNavItems = styled.ul`
   display: flex;
@@ -69,6 +76,11 @@ const MobileNavItems = styled(motion.ul)`
   @media (min-width: 769px) {
     display: none;
   }
+
+  @media (max-width: 480px) {
+    padding-top: 70px;
+    gap: 1rem;
+  }
 `;
 
 // Prevent $active from being passed to the DOM with shouldForwardProp
@@ -85,9 +97,15 @@ const StyledLink = styled(Link, {
     @media (max-width: 768px) {
       font-size: 20px;
       padding: 12px 0;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      font-size: 18px;
     }
   }
 `;
+
 
 const HomeNavButtonWrapper = styled.div`
   @media (max-width: 768px) {
@@ -135,7 +153,18 @@ const Hamburger = styled.button<{ open: boolean }>`
   @media (max-width: 768px) {
     display: flex;
   }
+
+  @media (max-width: 480px) {
+    width: 20px;
+    height: 20px;
+
+    span {
+      width: 20px;
+      height: 2px;
+    }
+  }
 `;
+
 
 const navVariants: Variants = {
   hidden: { opacity: 0, y: -50 },
