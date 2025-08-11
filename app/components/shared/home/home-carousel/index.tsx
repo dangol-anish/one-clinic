@@ -49,7 +49,7 @@ const SlideDescription = styled.p`
 
 const ArrowButton = styled.button<{ left?: boolean }>`
   position: absolute;
-  top: 50%;
+  top: 90%;
   ${(p) => (p.left ? "left: 10px;" : "right: 10px;")}
   transform: translateY(-50%);
   width: 38px;

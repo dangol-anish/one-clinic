@@ -16,27 +16,11 @@ const Wrapper = styled.div`
   color: black;
   gap: 1rem;
   margin-bottom: 10vh;
-`;
 
-const Text = styled.div`
-  color: white;
-  width: 60%;
-  height: 100%;
-  z-index: 999;
-  display: flex;
-  flex-direction: column;
-`;
-
-const Heading = styled.h1`
-  font-size: 28px;
-  font-weight: 600;
-  color: var(--heading);
-`;
-
-const Description = styled.p`
-  font-size: 20px;
-  font-weight: 400;
-  color: var(--description);
+  @media (max-width: 768px) {
+    margin: 1rem 1rem 10vh 1rem;
+    border-radius: 20px;
+  }
 `;
 
 const Content = styled.div`
@@ -48,8 +32,46 @@ const Content = styled.div`
   justify-content: center;
   padding: 2rem;
   text-align: center;
-  min-width: 80vw;
-  max-height: 45vh;
+  width: 100%;
+  max-width: 900px;
+
+  @media (max-width: 768px) {
+    padding: 1rem 1.5rem;
+  }
+`;
+
+const Text = styled.div`
+  color: black;
+  width: 100%;
+  max-width: 700px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  @media (max-width: 768px) {
+    width: 90%;
+  }
+`;
+
+const Heading = styled.h1`
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--heading);
+  margin-bottom: 0.5rem;
+
+  @media (max-width: 480px) {
+    font-size: 22px;
+  }
+`;
+
+const Description = styled.p`
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--description);
+
+  @media (max-width: 480px) {
+    font-size: 16px;
+  }
 `;
 
 const BannerImage = styled.div`
@@ -58,23 +80,18 @@ const BannerImage = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  position: relative; /* for z-index control */
-  z-index: 0; /* lowest */
-`;
+  position: relative;
+  z-index: 0;
 
-const StillsContainer = styled.div`
-  position: relative; /* important for z-index */
-  width: 100%;
-  height: 60vh; /* match image height */
-  pointer-events: none; /* so stills don’t block mouse events */
-  background: transparent; /* remove blue background if not needed */
-  z-index: 5; /* higher than BannerImage */
-  background: black;
-`;
+  @media (max-width: 1024px) {
+    height: 50vh;
+  }
 
-const StyledImage = styled(Image)`
-  object-fit: cover;
-  object-position: center center;
+  @media (max-width: 600px) {
+    height: auto;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
 `;
 
 const LeftStills = styled.div`
@@ -85,29 +102,16 @@ const LeftStills = styled.div`
   display: flex;
   flex-direction: column;
   gap: 3rem;
-  z-index: 10; /* above image */
-`;
+  z-index: 10;
 
-const LeftStillsMiddle = styled.div`
-  position: absolute;
-  top: 50%;
-  left: 5vw;
-  transform: translateY(-60%);
-  display: flex;
-  flex-direction: column;
-  gap: 3rem;
-  z-index: 10; /* above image */
-`;
+  @media (max-width: 1024px) {
+    gap: 2rem;
+    left: 2vw;
+  }
 
-const RightStillsMiddle = styled.div`
-  position: absolute;
-  top: 50%;
-  left: 5vw;
-  transform: translateY(-60%);
-  display: flex;
-  flex-direction: column;
-  gap: 3rem;
-  z-index: 10; /* above image */
+  @media (max-width: 600px) {
+    display: none;
+  }
 `;
 
 const RightStills = styled.div`
@@ -118,7 +122,35 @@ const RightStills = styled.div`
   display: flex;
   flex-direction: column;
   gap: 3rem;
-  z-index: 10; /* above image */
+  z-index: 10;
+
+  @media (max-width: 1024px) {
+    gap: 2rem;
+    right: 2vw;
+  }
+
+  @media (max-width: 600px) {
+    display: none;
+  }
+`;
+
+const StyledImage = styled(Image)`
+  object-fit: contain;
+  object-position: center center;
+  width: 600px;
+  height: 600px;
+
+  @media (max-width: 1024px) {
+    width: 400px;
+    height: 400px;
+  }
+
+  @media (max-width: 600px) {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    order: 2;
+  }
 `;
 
 const CarouselWrapper = styled.div`
@@ -132,14 +164,10 @@ const CarouselWrapper = styled.div`
   padding: 20px 0;
 
   @media (max-width: 768px) {
-    display: none;
+    width: 90%;
+    max-height: none;
+    padding: 10px 0;
   }
-`;
-
-const ImageContainer = styled.div`
-  position: relative;
-  width: fit-content;
-  height: fit-content;
 `;
 
 const HomeManagement = () => {
@@ -160,19 +188,18 @@ const HomeManagement = () => {
           <HomeBannerStills text="User Activity Tracking" />
           <HomeBannerStills text="Financial Overview" />
         </LeftStills>
-        <StyledImage
-          src="/home/laptop.png"
-          width={600}
-          height={600}
-          alt="mobile"
-        />
+
+        <StyledImage src="/home/laptop.png" width={600} height={600} alt="laptop" />
+
         <RightStills>
           <HomeBannerStills text="Role & Permission Control" />
           <HomeBannerStills text="Quick Appointment Booking" />
           <HomeBannerStills text="Staff Management" />
         </RightStills>
       </BannerImage>
-      <HomeCarousel />
+      <CarouselWrapper>
+        <HomeCarousel />
+      </CarouselWrapper>
     </Wrapper>
   );
 };
