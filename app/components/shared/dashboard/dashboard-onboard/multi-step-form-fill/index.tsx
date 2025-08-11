@@ -400,14 +400,6 @@ const PlanBox = styled.div<{ selected: boolean }>`
   transition: all 0.2s ease-in-out;
 `;
 
-const InnerBottomBox = styled.div`
-  margin-top: 16px;
-  padding: 8px;
-  border-radius: 8px;
-  background: #f5f5f5;
-  font-size: 12px;
-  text-align: center;
-`;
 
 const TitleTextHighlight = styled.div`
   display: inline;

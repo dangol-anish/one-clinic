@@ -6,6 +6,7 @@ import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow"
 import FeaturesSection from "@/app/components/shared/home/home-features/HomeFeatures";
 import HomeImpact from "@/app/components/shared/home/home-impact-section/HomeImpact";
 import HomeManagement from "@/app/components/shared/home/home-management/HomeManagement";
+import HomePlan from "@/app/components/shared/home/home-plan/HomePlan";
 import HomeNavbar from "@/app/components/shared/home/navbar";
 import styled from "@emotion/styled";
 import React from "react";
@@ -25,6 +26,7 @@ const page = () => {
       <FeaturesSection />
       <HomeManagement />
       <HomeAppointment />
+      <HomePlan />
     </LandingHome>
   );
 };
