@@ -13,7 +13,7 @@ const Wrapper = styled.div`
   align-items: center;
   position: relative;
   color: black;
-  gap: 1rem;
+
 
   @media (max-width: 768px) {
     margin: 0 1rem;

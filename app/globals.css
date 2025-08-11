@@ -49,6 +49,14 @@
   }
 }
 
+/* globals.css or similar global stylesheet */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+
 * {
   box-sizing: border-box;
   font-family: "Urbanist", Arial, Helvetica, sans-serif;

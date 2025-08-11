@@ -67,9 +67,10 @@ const ContentRight = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: right; /* invalid CSS, replaced in media query */
+  align-items: flex-end; /* valid */
   padding: 2rem;
 `;
+
 
 const RightHeading = styled.h2`
   font-size: 32px;
@@ -91,6 +92,7 @@ const StepsContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1rem;
+
 `;
 
 const StepCard = styled.div<{ isActive?: boolean }>`
@@ -143,11 +145,36 @@ const StyledImage = styled(Image)`
 
 /* --- Responsive Styles --- */
 const ResponsiveWrapper = styled(Wrapper)`
+
+
+  display: flex;
+
   @media (max-width: 900px) {
-    min-height: 150vh;
+    min-height: 100vh;
     padding: 2rem 1rem;
+    display: flex;
+    box-sizing: border-box; /* ensure padding doesn’t increase width */
   }
 `;
+
+const ResponsiveContent = styled(Content)`
+  padding: 2rem 1rem;
+  min-width: auto;
+  max-height: none;
+  box-sizing: border-box; /* include padding in width */
+`;
+
+const ResponsiveContentRight = styled(ContentRight)`
+  width: 60vw;
+
+  @media (max-width: 900px) {
+    width: 100%;
+    padding: 0 1rem;
+    box-sizing: border-box;
+    align-items: center;  /* add this */
+  }
+`;
+
 
 const ResponsiveText = styled(Text)`
   width: 60%;
@@ -183,17 +210,13 @@ const ResponsiveDescription = styled(Description)`
   }
 `;
 
-const ResponsiveContent = styled(Content)`
-  padding: 2rem 1rem;
-  min-width: auto;
-  max-height: none;
-`;
-
 const ResponsiveMainContent = styled(MainContent)`
+width: 92vw;
+
   @media (max-width: 900px) {
     flex-direction: column;
-    height: auto;
-    padding: 1rem 0;
+ 
+
   }
 `;
 
@@ -214,16 +237,6 @@ const ResponsiveContentLeft = styled(ContentLeft)`
 `;
 
 
-const ResponsiveContentRight = styled(ContentRight)`
-  width: 60vw;
-  align-items: flex-end;
-
-  @media (max-width: 900px) {
-    width: 100%;
-    padding: 0 1rem;
-    align-items: center;
-  }
-`;
 
 const ResponsiveRightHeading = styled(RightHeading)`
   @media (max-width: 900px) {
