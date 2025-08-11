@@ -26,8 +26,16 @@ const MainHeadline = styled.h2`
   line-height: 1.3;
   font-weight: bold;
 
-  @media (min-width: 1024px) {
-    font-size: 2.5rem;
+  @media (max-width: 1024px) {
+    font-size: 28px;
+  }
+
+  @media (max-width: 768px) {
+    font-size: 24px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 18px;
   }
 `;
 
@@ -43,18 +51,20 @@ const Description = styled.p`
   font-size: 16px;
   color: #8b8b8b;
   line-height: 1.6;
-  max-width: 60%;
+  max-width: 100%;
   margin: 0 auto;
 
   @media (max-width: 768px) {
-    font-size: 16px;
+    font-size: 14px;
     margin-bottom: 16px;
-    line-height: 1.2;
+    line-height: 1.4;
   }
 
   @media (max-width: 480px) {
     font-size: 12px;
     margin-bottom: 12px;
+    line-height: 1.3;
+      max-width: 60%;
   }
 `;
 

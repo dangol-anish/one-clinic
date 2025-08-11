@@ -191,6 +191,14 @@ const Heading = styled.h1`
   font-size: 28px;
   font-weight: 600;
   color: var(--heading);
+
+  @media (max-width: 900px) {
+    font-size: 24px;  // smaller for medium and below
+  }
+
+  @media (max-width: 500px) {
+    font-size: 20px;  // even smaller for small screens
+  }
 `;
 
 const Description = styled.p`
@@ -198,6 +206,14 @@ const Description = styled.p`
   font-weight: 400;
   color: var(--text-light);
   max-width: 600px;
+
+  @media (max-width: 900px) {
+    font-size: 16px;
+  }
+
+  @media (max-width: 500px) {
+    font-size: 14px;
+  }
 `;
 
 const Text = styled.div`
