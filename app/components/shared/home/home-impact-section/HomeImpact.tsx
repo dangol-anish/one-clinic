@@ -101,6 +101,7 @@ const CardsContainer = styled.div`
   gap: 2rem;
   width: 100%;
   max-width: 1200px;
+  align-items: center;
 
   
   /* Large screens: 4 cards per row */

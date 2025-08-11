@@ -15,7 +15,9 @@ interface HomeImpactCardsProps {
 
 const Card = styled.div`
   border-radius: 16px;
-  box-shadow: 0 0 8px rgba(167, 139, 250, 0.15);
+  box-shadow: 
+    0 4px 6px rgba(0, 0, 0, 0.08), 
+    0 8px 20px rgba(167, 139, 250, 0.2); /* layered shadow for depth */
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -25,6 +27,15 @@ const Card = styled.div`
   width: 100%;
   min-height: 300px;
   padding: 1rem;
+  background: #fff; /* ensures shadow is visible on all backgrounds */
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 
+      0 6px 10px rgba(0, 0, 0, 0.1), 
+      0 12px 28px rgba(167, 139, 250, 0.25);
+  }
   
   @media (max-width: 1024px) {
     height: 40vh;
@@ -37,6 +48,7 @@ const Card = styled.div`
     padding: 1.5rem;
   }
 `;
+
 
 const Circle = styled.div`
   width: 100px;
