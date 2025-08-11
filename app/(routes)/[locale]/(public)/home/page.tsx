@@ -1,9 +1,11 @@
 "use client";
-import { Navbar } from "@/app/components/shared";
+import { Navbar, TestimonialSection } from "@/app/components/shared";
 import HomeAppointment from "@/app/components/shared/home/home-appointment/HomeAppointment";
 import HomeBanner from "@/app/components/shared/home/home-banner";
 import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";
+import HomeFAQ from "@/app/components/shared/home/home-faq/HomeFAQ";
 import FeaturesSection from "@/app/components/shared/home/home-features/HomeFeatures";
+import HomeForm from "@/app/components/shared/home/home-form/HomeForm";
 import HomeImpact from "@/app/components/shared/home/home-impact-section/HomeImpact";
 import HomeManagement from "@/app/components/shared/home/home-management/HomeManagement";
 import HomePlan from "@/app/components/shared/home/home-plan/HomePlan";
@@ -27,6 +29,9 @@ const page = () => {
       <HomeManagement />
       <HomeAppointment />
       <HomePlan />
+      <TestimonialSection/>
+      <HomeFAQ/>
+      <HomeForm/>
     </LandingHome>
   );
 };
