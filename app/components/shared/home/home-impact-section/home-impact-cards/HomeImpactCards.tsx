@@ -1,106 +1,81 @@
-"use client";
 import styled from "@emotion/styled";
 import Image from "next/image";
 import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
 
-type CardType = {
-  icon: string;
-  heading: string;
+interface CardData {
+  title: string;
   description: string;
   badge: string;
-};
+  icon: string;
+}
 
-type HomeImpactCardsProps = {
-  cardsToShow: CardType[];
-  activeIndex: number;
-};
+interface HomeImpactCardsProps {
+  cardData?: CardData;
+}
 
-const CardsWrapper = styled.div`
-  position: relative;
-  width: 280px;
-  height: 360px;
-
-  @media (max-width: 1200px) {
-    width: 260px;
-    height: 340px;
-  }
-
-  @media (max-width: 768px) {
-    width: 220px;
-    height: 320px;
-  }
-
-  @media (max-width: 480px) {
-    width: 90vw;
-    height: 320px;
-  }
-`;
-
-const Card = styled(motion.div)`
-  box-sizing: border-box;
+const Card = styled.div`
   border-radius: 16px;
-  box-shadow: 0 0 8px 4px rgba(167, 139, 250, 0.15);
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.15);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 1rem;
-  padding: 1rem;
-  position: absolute;
-  top: 0;
-  left: 0;
+  gap: 16px;
+  height: 44vh;
   width: 100%;
-  height: 100%;
-  background: white;
+  min-height: 300px;
+  padding: 1rem;
+  
+  @media (max-width: 1024px) {
+    height: 40vh;
+    min-height: 280px;
+  }
+  
+  @media (max-width: 768px) {
+    height: auto;
+    min-height: 250px;
+    padding: 1.5rem;
+  }
 `;
 
 const Circle = styled.div`
-  width: 6rem;
-  height: 6rem;
-  border-radius: 50%;
-  box-shadow: 0 0 8px 4px rgba(167, 139, 250, 0.15);
+  width: 100px;
+  height: 100px;
+  border-radius: 100%;
+  box-shadow: 0 0 8px rgba(167, 139, 250, 0.15);
   display: flex;
   justify-content: center;
   align-items: center;
-
+  
   @media (max-width: 768px) {
-    width: 5rem;
-    height: 5rem;
-  }
-
-  @media (max-width: 480px) {
-    width: 4rem;
-    height: 4rem;
+    width: 80px;
+    height: 80px;
   }
 `;
 
 const Heading = styled.div`
   font-weight: 600;
-  font-size: 1.25rem;
-
-  @media (max-width: 768px) {
-    font-size: 1.1rem;
+  font-size: 18px;
+  text-align: center;
+  
+  @media (max-width: 1024px) {
+    font-size: 16px;
   }
-
-  @media (max-width: 480px) {
-    font-size: 1rem;
+  
+  @media (max-width: 768px) {
+    font-size: 18px;
   }
 `;
 
 const Description = styled.div`
   text-align: center;
-  width: 80%;
-  font-size: 1rem;
-
+  width: 90%;
+  font-size: 14px;
+  line-height: 1.4;
+  
   @media (max-width: 768px) {
-    font-size: 0.9rem;
-    width: 90%;
-  }
-
-  @media (max-width: 480px) {
-    font-size: 0.85rem;
-    width: 100%;
+    font-size: 15px;
+    width: 95%;
   }
 `;
 
@@ -110,60 +85,39 @@ const Badge = styled.div`
   border-radius: 12px;
   font-weight: 600;
   color: var(--highlight);
-  font-size: 0.9rem;
-
+  font-size: 14px;
+  
   @media (max-width: 768px) {
-    font-size: 0.85rem;
-    padding: 6px 10px;
-  }
-
-  @media (max-width: 480px) {
-    font-size: 0.8rem;
-    padding: 5px 8px;
+    font-size: 15px;
+    padding: 10px 16px;
   }
 `;
 
-const animationVariants = {
-  enter: {
-    opacity: 0,
-    x: 50,
-  },
-  center: {
-    opacity: 1,
-    x: 0,
-  },
-  exit: {
-    opacity: 0,
-    x: -50,
-  },
-};
-
-const HomeImpactCards: React.FC<HomeImpactCardsProps> = ({ cardsToShow, activeIndex }) => {
+const HomeImpactCards: React.FC<HomeImpactCardsProps> = ({ cardData }) => {
+  // Default data for desktop/tablet grid view
+  const defaultData: CardData = {
+    title: "Appointments Managed",
+    description: "Gamers and creators who engage with your platform everyday",
+    badge: "+2500 Appointment",
+    icon: "card1.svg"
+  };
+  
+  const data = cardData || defaultData;
+  
   return (
-    <CardsWrapper>
-      <AnimatePresence initial={false} mode="wait">
-        <Card
-          key={activeIndex}
-          variants={animationVariants}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          transition={{ duration: 0.5 }}
-        >
-          <Circle>
-            <Image
-              src={cardsToShow[activeIndex].icon}
-              height={40}
-              width={40}
-              alt="Card Icon"
-            />
-          </Circle>
-          <Heading>{cardsToShow[activeIndex].heading}</Heading>
-          <Description>{cardsToShow[activeIndex].description}</Description>
-          <Badge>{cardsToShow[activeIndex].badge}</Badge>
-        </Card>
-      </AnimatePresence>
-    </CardsWrapper>
+    <Card>
+      <Circle>
+        <Image
+          src={`/home/home-cards/${data.icon}`}
+          height="40"
+          width="40"
+          alt="Card Icon"
+        />
+      </Circle>
+      <Heading>{data.title}</Heading>
+      <Description>{data.description}</Description>
+      <Badge>{data.badge}</Badge>
+    </Card>
   );
 };
 

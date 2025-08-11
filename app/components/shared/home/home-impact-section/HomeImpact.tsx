@@ -1,190 +1,275 @@
-// "use client";
-// import styled from "@emotion/styled";
-// import React, { useState, useEffect } from "react";
-// import HomeImpactCards from "./home-impact-cards/HomeImpactCards";
+"use client";
+import styled from "@emotion/styled";
+import React, { useState } from "react";
+import { motion, AnimatePresence, PanInfo } from "framer-motion";
+import HomeImpactCards from "./home-impact-cards/HomeImpactCards";
 
-
-
-// type HomeImpactCardsProps = {
-//   cardsToShow: CardType[];
-// };
-
-// const Wrapper = styled.div`
-//   min-height: 70vh;
-//   margin: 0 2vw;
-//   border-radius: 50px;
-//   display: flex;
-//   flex-direction: column;
-//   align-items: center;
-//   position: relative;
-//   color: black;
-//   gap: 1rem;
-// `;
-
-
-// const Heading = styled.h1`
-//   font-size: 28px;
-//   font-weight: 600;
-//   color: var(--heading);
-
-//   @media (max-width: 900px) {
-//     font-size: 24px;
-//   }
-
-//   @media (max-width: 500px) {
-//     font-size: 20px;
-//   }
-// `;
-
-// const Description = styled.p`
-//   font-size: 20px;
-//   font-weight: 400;
-//   color: var(--description);
-
-//   @media (max-width: 900px) {
-//     font-size: 18px;
-//   }
-
-//   @media (max-width: 500px) {
-//     font-size: 16px;
-//   }
-// `;
-
-// const Text = styled.div`
-//   color: black;
-//   width: 60%;
-//   height: 100%;
-//   z-index: 999;
-//   display: flex;
-//   flex-direction: column;
-
-//   @media (max-width: 900px) {
-//     width: 80%;
-//     margin: 0 auto;
-//     text-align: center;
-//   }
-
-//   @media (max-width: 500px) {
-//     width: 95%;
-//   }
-// `;
-
-// const Content = styled.div`
-//   z-index: 1;
-//   position: relative;
-//   display: flex;
-//   flex-direction: column;
-//   align-items: center;
-//   justify-content: center;
-//   padding: 2rem;
-//   text-align: center;
-//   min-width: 80vw;
-//   max-height: 45vh;
-// `;
-
-// const CardsContainer = styled.div`
-//   display: flex;
-//   gap: 2rem;
-//   width: 100%;
-//   justify-content: center;
-
-//   @media (max-width: 480px) {
-//     /* center the single card on mobile */
-//     justify-content: center;
-//   }
-// `;
-
-// const cardsData = [
-//   {
-//     icon: "/home/home-cards/card1.svg",
-//     heading: "Appointments Managed",
-//     description: "Gamers and creators who engage with your platform everyday",
-//     badge: "+2500 Appointment",
-//   },
-//   {
-//     icon: "/home/home-cards/card2.svg",
-//     heading: "New Users",
-//     description: "Fresh gamers joining daily",
-//     badge: "+1800 Users",
-//   },
-//   {
-//     icon: "/home/home-cards/card3.svg",
-//     heading: "Games Played",
-//     description: "Count of games played by community",
-//     badge: "+3000 Games",
-//   },
-//   {
-//     icon: "/home/home-cards/card4.svg",
-//     heading: "Positive Reviews",
-//     description: "Happy players sharing their experience",
-//     badge: "+1200 Reviews",
-//   },
-// ];
-
-// const HomeImpact = () => {
-//   const [activeIndex, setActiveIndex] = useState(0);
-//   const [isMobile, setIsMobile] = useState(false);
-
-//   useEffect(() => {
-//     const checkMobile = () => {
-//       setIsMobile(window.innerWidth <= 480);
-//     };
-
-//     checkMobile();
-//     window.addEventListener("resize", checkMobile);
-
-//     return () => window.removeEventListener("resize", checkMobile);
-//   }, []);
-
-//   // Handle auto slide only on mobile
-//   useEffect(() => {
-//     if (!isMobile) {
-//       setActiveIndex(0);
-//       return;
-//     }
-
-//     const interval = setInterval(() => {
-//       setActiveIndex((prev) => (prev + 1) % cardsData.length);
-//     }, 3000);
-
-//     return () => clearInterval(interval);
-//   }, [isMobile]);
-
-//   return (
-//     <Wrapper>
-//       <Content>
-//         <Text>
-//           <Heading>Our Impact in Real Time</Heading>
-//           <Description>
-//             Track the growth, engagement, and reliability of your clinic — from
-//             appointments booked to daily active patients and team activity.
-//           </Description>
-//         </Text>
-//       </Content>
-
-//       <CardsContainer>
-//         {isMobile ? (
-//           // Show only one card at a time on mobile (carousel)
-//           <HomeImpactCards cardsToShow={[cardsData[activeIndex]]} />
-//         ) : (
-//           // Show all cards side by side on desktop/tablet
-//           <HomeImpactCards cardsToShow={cardsData} />
-//         )}
-//       </CardsContainer>
-//     </Wrapper>
-//   );
-// };
-
-// export default HomeImpact;
-
-
-
-import React from 'react'
-
-const HomeImpact = () => {
-  return (
-    <div>HomeImpact</div>
-  )
+interface CardData {
+  id: number;
+  title: string;
+  description: string;
+  badge: string;
+  icon: string;
 }
 
-export default HomeImpact
+interface IndicatorProps {
+  active: boolean;
+}
+
+const Wrapper = styled.div`
+  min-height: 70vh;
+  margin: 0 2vw;
+  border-radius: 50px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  color: black;
+  gap: 1rem;
+`;
+
+const Text = styled.div`
+  color: white;
+  width: 60%;
+  height: 100%;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  
+  @media (max-width: 768px) {
+    width: 90%;
+  }
+`;
+
+const Heading = styled.h1`
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--heading);
+  
+  @media (max-width: 768px) {
+    font-size: 24px;
+  }
+`;
+
+const Description = styled.p`
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--description);
+  
+  @media (max-width: 768px) {
+    font-size: 18px;
+  }
+`;
+
+const Content = styled.div`
+  z-index: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  min-width: 80vw;
+  max-height: 45vh;
+  
+  @media (max-width: 768px) {
+    padding: 1rem;
+    min-width: 95vw;
+  }
+`;
+
+const CardsContainer = styled.div`
+  display: grid;
+  gap: 2rem;
+  width: 100%;
+  max-width: 1200px;
+  
+  /* Large screens: 4 cards per row */
+  grid-template-columns: repeat(4, 1fr);
+  
+  /* Medium screens: 2 cards per row */
+  @media (max-width: 1024px) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+  
+  /* Small/Mobile screens: Hide grid, show carousel */
+  @media (max-width: 768px) {
+    display: none;
+  }
+`;
+
+const MobileCarouselContainer = styled.div`
+  display: none;
+  
+  @media (max-width: 768px) {
+    display: block;
+    width: 100%;
+    max-width: 350px;
+    position: relative;
+    overflow: hidden;
+  }
+`;
+
+const CarouselWrapper = styled.div`
+  position: relative;
+  width: 100%;
+  height: 400px;
+`;
+
+const SwipeIndicators = styled.div`
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 1rem;
+`;
+
+const Indicator = styled.div<IndicatorProps>`
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: ${props => props.active ? 'var(--highlight, #a78bfa)' : 'rgba(167, 139, 250, 0.3)'};
+  cursor: pointer;
+  transition: background 0.3s ease;
+`;
+
+const SwipeHint = styled.div`
+  text-align: center;
+  margin-top: 0.5rem;
+  font-size: 14px;
+  color: var(--description, #666);
+  opacity: 0.8;
+`;
+
+const HomeImpact: React.FC = () => {
+  const [currentIndex, setCurrentIndex] = useState<number>(0);
+  
+  const cards: CardData[] = [
+    { 
+      id: 1, 
+      title: "Appointments Managed", 
+      description: "Track appointments booked and managed through your platform", 
+      badge: "+2500 Appointments", 
+      icon: "card1.svg" 
+    },
+    { 
+      id: 2, 
+      title: "Active Patients", 
+      description: "Monitor daily active patients engaging with your clinic", 
+      badge: "+1800 Patients", 
+      icon: "card2.svg" 
+    },
+    { 
+      id: 3, 
+      title: "Team Activity", 
+      description: "View real-time team member activity and productivity", 
+      badge: "+95% Efficiency", 
+      icon: "card3.svg" 
+    },
+    { 
+      id: 4, 
+      title: "System Reliability", 
+      description: "Track uptime and system performance metrics", 
+      badge: "99.9% Uptime", 
+      icon: "card4.svg" 
+    }
+  ];
+
+  const nextSlide = (): void => {
+    setCurrentIndex((prev) => (prev + 1) % cards.length);
+  };
+
+  const prevSlide = (): void => {
+    setCurrentIndex((prev) => (prev - 1 + cards.length) % cards.length);
+  };
+
+  const swipeVariants = {
+    enter: (direction: number) => ({
+      x: direction > 0 ? 300 : -300,
+      opacity: 0
+    }),
+    center: {
+      zIndex: 1,
+      x: 0,
+      opacity: 1
+    },
+    exit: (direction: number) => ({
+      zIndex: 0,
+      x: direction < 0 ? 300 : -300,
+      opacity: 0
+    })
+  };
+
+  const handleDragEnd = (e: MouseEvent | TouchEvent | PointerEvent, { offset, velocity }: PanInfo): void => {
+    const swipe = Math.abs(offset.x) * velocity.x;
+    
+    if (swipe < -10000) {
+      nextSlide();
+    } else if (swipe > 10000) {
+      prevSlide();
+    }
+  };
+
+  const handleIndicatorClick = (index: number): void => {
+    setCurrentIndex(index);
+  };
+
+  return (
+    <Wrapper>
+      <Content>
+        <Text>
+          <Heading>Our Impact in Real Time</Heading>
+          <Description>
+            Track the growth, engagement, and reliability of your clinic — from
+            appointments booked to daily active patients and team activity.
+          </Description>
+        </Text>
+      </Content>
+
+      {/* Desktop/Tablet Grid */}
+      <CardsContainer>
+        <HomeImpactCards />
+        <HomeImpactCards />
+        <HomeImpactCards />
+        <HomeImpactCards />
+      </CardsContainer>
+
+      {/* Mobile Carousel */}
+      <MobileCarouselContainer>
+        <CarouselWrapper>
+          <AnimatePresence mode="wait" custom={currentIndex}>
+            <motion.div
+              key={currentIndex}
+              custom={currentIndex}
+              variants={swipeVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{
+                x: { type: "spring", stiffness: 300, damping: 30 },
+                opacity: { duration: 0.2 }
+              }}
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={1}
+              onDragEnd={handleDragEnd}
+              style={{
+                position: 'absolute',
+                width: '100%',
+                cursor: 'grab'
+              }}
+              whileDrag={{ cursor: 'grabbing' }}
+            >
+              <HomeImpactCards cardData={cards[currentIndex]} />
+            </motion.div>
+          </AnimatePresence>
+        </CarouselWrapper>
+    
+        
+      </MobileCarouselContainer>
+    </Wrapper>
+  );
+};
+
+export default HomeImpact;
