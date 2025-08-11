@@ -71,22 +71,6 @@ const ContentRight = styled.div`
   padding: 2rem;
 `;
 
-const RightHeading = styled.h2`
-  font-size: 32px;
-  font-weight: 700;
-  color: #581c87;
-  margin-bottom: 1rem;
-  text-align: center;
-`;
-
-const RightDescription = styled.p`
-  font-size: 16px;
-  color: #374151;
-  margin-bottom: 2rem;
-  text-align: center;
-  line-height: 1.6;
-`;
-
 const StepsContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -160,15 +144,11 @@ const ResponsiveContent = styled(Content)`
 
 const ResponsiveContentRight = styled(ContentRight)`
   width: 60vw;
-
   @media (max-width: 900px) {
     width: 100%;
-
-    padding: 0 0rem;
-      height: 20vh;
-  display: flex;
-
-  
+    padding: 0;
+    height: 20vh;
+    display: flex;
   }
 `;
 
@@ -204,11 +184,10 @@ const ResponsiveDescription = styled(Description)`
 
 const ResponsiveMainContent = styled(MainContent)`
   width: 92vw;
-
   @media (max-width: 900px) {
-  display: flex;
+    display: flex;
     flex-direction: column;
-    height:60vh;
+    height: 60vh;
   }
 `;
 
@@ -278,15 +257,15 @@ const StepsWrapper = styled.div`
   overflow: hidden;
   width: 100%;
   @media (max-width: 900px) {
-    height: 200px; /* match your card height */
-    padding: 0 0.5rem; /* space on sides */
+    height: 200px;
+    padding: 0 0.5rem;
     box-sizing: border-box;
   }
 `;
 
 const SliderRow = styled(motion.div)`
   display: flex;
-  gap: 10px; 
+  gap: 10px;
 `;
 
 const MotionCard = styled(ResponsiveStepCard)`
@@ -315,11 +294,11 @@ const HomeAppointment = () => {
     },
   ];
 
-  // Duplicate for seamless loop
   const loopSteps = [...steps, ...steps];
 
   const [index, setIndex] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0);
 
   useEffect(() => {
     const checkScreen = () => setIsMobile(window.innerWidth <= 900);
@@ -334,6 +313,11 @@ const HomeAppointment = () => {
         setIndex((prev) => prev + 1);
       }, 3000);
       return () => clearInterval(id);
+    } else {
+      const id = setInterval(() => {
+        setCurrentStep((prev) => (prev + 1) % steps.length);
+      }, 2500);
+      return () => clearInterval(id);
     }
   }, [isMobile]);
 
@@ -341,10 +325,12 @@ const HomeAppointment = () => {
     <ResponsiveWrapper>
       <ResponsiveContent>
         <ResponsiveText>
-          <ResponsiveHeading>Built for seamless clinic management</ResponsiveHeading>
+          <ResponsiveHeading>
+            Built for seamless clinic management
+          </ResponsiveHeading>
           <ResponsiveDescription>
-            Designed to simplify operations elevate patient care and empower your
-            clinic team - all with ease and precision.
+            Designed to simplify operations elevate patient care and empower
+            your clinic team - all with ease and precision.
           </ResponsiveDescription>
         </ResponsiveText>
       </ResponsiveContent>
@@ -386,19 +372,28 @@ const HomeAppointment = () => {
           ) : (
             <StepsContainer>
               {steps.map((step, i) => (
-                <ResponsiveStepCard key={i} isActive={i === 0}>
-                  <ResponsiveStepNumber isActive={i === 0}>
-                    {String(i + 1).padStart(2, "0")}
-                  </ResponsiveStepNumber>
-                  <ResponsiveStepContent>
-                    <ResponsiveStepTitle isActive={i === 0}>
-                      {step.title}
-                    </ResponsiveStepTitle>
-                    <ResponsiveStepDescription isActive={i === 0}>
-                      {step.desc}
-                    </ResponsiveStepDescription>
-                  </ResponsiveStepContent>
-                </ResponsiveStepCard>
+                <motion.div
+                  key={i}
+                  animate={{
+                    scale: i === currentStep ? 1.02 : 1,
+                    opacity: i === currentStep ? 1 : 0.6,
+                  }}
+                  transition={{ duration: 0.5 }}
+                >
+                  <ResponsiveStepCard isActive={i === currentStep}>
+                    <ResponsiveStepNumber isActive={i === currentStep}>
+                      {String(i + 1).padStart(2, "0")}
+                    </ResponsiveStepNumber>
+                    <ResponsiveStepContent>
+                      <ResponsiveStepTitle isActive={i === currentStep}>
+                        {step.title}
+                      </ResponsiveStepTitle>
+                      <ResponsiveStepDescription isActive={i === currentStep}>
+                        {step.desc}
+                      </ResponsiveStepDescription>
+                    </ResponsiveStepContent>
+                  </ResponsiveStepCard>
+                </motion.div>
               ))}
             </StepsContainer>
           )}
