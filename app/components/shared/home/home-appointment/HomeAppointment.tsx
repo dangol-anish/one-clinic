@@ -144,7 +144,7 @@ const StyledImage = styled(Image)`
 /* --- Responsive Styles --- */
 const ResponsiveWrapper = styled(Wrapper)`
   @media (max-width: 900px) {
-    min-height: 200vh;
+    min-height: 150vh;
     padding: 2rem 1rem;
   }
 `;
