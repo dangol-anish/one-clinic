@@ -1,13 +1,12 @@
 "use client";
 import styled from "@emotion/styled";
-import Image from "next/image";
+import { motion } from "framer-motion";
 import React from "react";
 import HomeButtons from "../home-button";
 import HomeBannerStills from "../home-banner-stills";
 
-const Text = styled.div`
+const Text = motion.create(styled.div`
   color: white;
-
   width: 100%;
   height: 100%;
   z-index: 999;
@@ -19,9 +18,9 @@ const Text = styled.div`
   @media (max-width: 480px) {
     padding: 0 1rem;
   }
-`;
+`);
 
-const Heading = styled.h1`
+const Heading = motion.create(styled.h1`
   font-size: 32px;
   font-weight: 600;
   color: var(--heading);
@@ -33,10 +32,9 @@ const Heading = styled.h1`
   @media (max-width: 480px) {
     font-size: 22px;
   }
-`;
+`);
 
-
-const Description = styled.p`
+const Description = motion.create(styled.p`
   font-size: 18px;
   font-weight: 400;
   color: var(--description);
@@ -51,10 +49,9 @@ const Description = styled.p`
     font-size: 14px;
     margin: 0.5rem 0 1rem;
   }
-`;
+`);
 
-
-const ButtonRow = styled.div`
+const ButtonRow = motion.create(styled.div`
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -71,7 +68,6 @@ const ButtonRow = styled.div`
     gap: 0.8rem;
   }
 
-  /* Target second button (outline) */
   & > button:nth-of-type(2) {
     font-size: 14px;
     padding: 8px 14px;
@@ -82,13 +78,12 @@ const ButtonRow = styled.div`
     }
 
     @media (max-width: 480px) {
-      font-size: 14px; /* back to normal or smaller as needed */
+      font-size: 14px;
       padding: 8px 16px;
-      width: 100%; /* full width on small screens */
+      width: 100%;
     }
   }
-`;
-
+`);
 
 const Content = styled.div`
   z-index: 1;
@@ -103,85 +98,102 @@ const Content = styled.div`
   max-height: 45vh;
 
   @media (max-width: 768px) {
-    max-height: none; // let it grow
-    padding-bottom: 35vh; /* Add space equal or bigger than image height */
+    max-height: none;
+    padding-bottom: 35vh;
   }
 
   @media (max-width: 480px) {
-    padding-bottom: 40vh; /* Slightly more padding for smaller phones */
+    padding-bottom: 40vh;
   }
 `;
 
-
-const StillsContainer = styled.div`
+const StillsContainer = motion.create(styled.div`
   position: relative;
   width: 100%;
   height: 0px;
   background: black;
 
   @media (max-width: 1200px) {
-    display: none; /* hides all stills on medium and smaller */
+    display: none;
   }
-`;
-
+`);
 
 const TopLeftStill = styled.div`
   position: absolute;
   top: -20px;
   left: 140px;
 `;
-
 const TopRightStill = styled.div`
   position: absolute;
   top: -20px;
   right: 140px;
 `;
-
 const BottomLeftStill = styled.div`
   position: absolute;
   bottom: -90px;
-  left: -0px;
+  left: 0px;
 `;
-
 const BottomRightStill = styled.div`
   position: absolute;
   bottom: -90px;
-  right: -0px;
+  right: 0px;
 `;
-
 
 const MainText = () => {
   return (
-    <>
-      <Content>
-        <Text>
-          <Heading>Powering Smarter Clinics, Every Day</Heading>
-          <Description>
-            Handle appointments, patient records, billing, inventory, and staff
-            roles — all in one unified platform built to save time, reduce
-            errors, and elevate your clinic's efficiency.
-          </Description>
-          <ButtonRow>
-            <HomeButtons text={"Get Started For Free"} />
-            <HomeButtons variant="outline" text="Book a Demo" />
-          </ButtonRow>
-        </Text>
-        <StillsContainer>
-          <TopLeftStill>
-            <HomeBannerStills text="Smart Management at Your Fingertips" />
-          </TopLeftStill>
-          <TopRightStill>
-            <HomeBannerStills text="Admin Power. Zero Complexity." />
-          </TopRightStill>
-          <BottomLeftStill>
-            <HomeBannerStills text="Built for Players. Powered by You." />
-          </BottomLeftStill>
-          <BottomRightStill>
-            <HomeBannerStills text="Quick Appointment Booking" />
-          </BottomRightStill>
-        </StillsContainer>
-      </Content>
-    </>
+    <Content>
+      <Text
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+      >
+        <Heading
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
+        >
+          Powering Smarter Clinics, Every Day
+        </Heading>
+
+        <Description
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.4, ease: "easeOut" }}
+        >
+          Handle appointments, patient records, billing, inventory, and staff
+          roles — all in one unified platform built to save time, reduce
+          errors, and elevate your clinic's efficiency.
+        </Description>
+
+        <ButtonRow
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.6, ease: "easeOut" }}
+        >
+          <HomeButtons text={"Get Started For Free"} />
+          <HomeButtons variant="outline" text="Book a Demo" />
+        </ButtonRow>
+      </Text>
+
+      <StillsContainer
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5, delay: 0.8, ease: "easeOut" }}
+      >
+        <TopLeftStill>
+          <HomeBannerStills text="Smart Management at Your Fingertips" />
+        </TopLeftStill>
+        <TopRightStill>
+          <HomeBannerStills text="Admin Power. Zero Complexity." />
+        </TopRightStill>
+        <BottomLeftStill>
+          <HomeBannerStills text="Built for Players. Powered by You." />
+        </BottomLeftStill>
+        <BottomRightStill>
+          <HomeBannerStills text="Quick Appointment Booking" />
+        </BottomRightStill>
+      </StillsContainer>
+    </Content>
   );
 };
 

@@ -1,9 +1,10 @@
 "use client";
 import styled from "@emotion/styled";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import React from "react";
 
-const ImageWrapper = styled.div`
+const ImageWrapper = motion.create(styled.div`
   position: absolute;
   bottom: 0;
   display: flex;
@@ -14,25 +15,28 @@ const ImageWrapper = styled.div`
   z-index: 0;
 
   @media (max-width: 768px) {
-    height: 50%; /* smaller height */
+    height: 50%;
   }
 
   @media (max-width: 480px) {
-    height: 40%; /* even smaller */
+    height: 40%;
   }
-`;
-
+`);
 
 const StyledImage = styled(Image)`
   height: 100%;
   width: auto;
   object-fit: cover;
-  object-position: center bottom; /* align focus to bottom */
+  object-position: center bottom;
 `;
 
 const BannerImage = () => {
   return (
-    <ImageWrapper>
+    <ImageWrapper
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, delay: 0.3, ease: "easeOut" }}
+    >
       <StyledImage
         src="/home/banner-img.png"
         width={1600}

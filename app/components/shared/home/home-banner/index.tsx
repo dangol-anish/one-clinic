@@ -1,11 +1,12 @@
 "use client";
 import styled from "@emotion/styled";
-import Image from "next/image";
+import { motion } from "framer-motion";
 import React from "react";
 import BannerImage from "../image-wrapper";
 import MainText from "../main-text";
 
-const Wrapper = styled.div`
+// Wrapper with fade-in
+const Wrapper = motion.create(styled.div`
   min-height: 90vh;
   background: var(--main-linear);
   margin: 1vh 2vw;
@@ -13,6 +14,7 @@ const Wrapper = styled.div`
   display: flex;
   justify-content: center;
   position: relative;
+  overflow: hidden;
 
   @media (max-width: 768px) {
     margin: 1vh 1vw;
@@ -23,39 +25,15 @@ const Wrapper = styled.div`
     border-radius: 30px;
     margin: 1vh 0.5vw;
   }
-`;
-
-
-const ImageWrapper = styled.div`
-  position: absolute;
-  bottom: 0;
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  height: 70%;
-  overflow: hidden;
-  z-index: 0;
-
-  @media (max-width: 768px) {
-    height: 50%;
-  }
-
-  @media (max-width: 480px) {
-    height: 40%;
-  }
-`;
-
-
-const StyledImage = styled(Image)`
-  height: 100%;
-  width: auto;
-  object-fit: cover;
-  object-position: center bottom; /* align focus to bottom */
-`;
+`);
 
 const HomeBanner = () => {
   return (
-    <Wrapper>
+    <Wrapper
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.6, ease: "easeOut" }}
+    >
       <MainText />
       <BannerImage />
     </Wrapper>
