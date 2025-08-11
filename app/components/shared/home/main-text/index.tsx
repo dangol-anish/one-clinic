@@ -21,7 +21,7 @@ const Text = motion.create(styled.div`
 `);
 
 const Heading = motion.create(styled.h1`
-  font-size: 32px;
+  font-size: 40px;
   font-weight: 600;
   color: var(--heading);
 
@@ -35,10 +35,11 @@ const Heading = motion.create(styled.h1`
 `);
 
 const Description = motion.create(styled.p`
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 400;
   color: var(--description);
-  margin: 1rem 0 2rem;
+  margin: 1rem 0 1rem;
+  width: 50vw;
 
   @media (max-width: 768px) {
     font-size: 16px;
