@@ -78,7 +78,15 @@ const ProgressBarWrapper = styled.div`
   border-radius: 4px;
   overflow: hidden;
   margin: 0 auto 24px; /* center it */
+
+  /* For smaller screens */
+  @media (max-width: 480px) {
+    max-width: 90%; /* take more width on mobile */
+    height: 6px; /* slightly thinner */
+    margin-bottom: 16px; /* tighter spacing */
+  }
 `;
+
 
 const ProgressBarFill = styled.div<{ width: number }>`
   height: 100%;
@@ -423,6 +431,32 @@ const FormWrapperInner = styled.div`
     width: 100%;
     min-width: 55vw;
     min-height: 80vh;
+  }
+
+  @media (min-width: 1200px) {
+    width: 90%;
+    max-width: 100vw;
+    max-height: 100vh;
+  }
+`;
+
+const FormWrapperInnerBig = styled.div`
+  display: flex;
+  flex-direction: column;
+
+  width: 85vw; /* default to 90% width of parent */
+  max-width: 500px; /* max width to avoid getting too wide on large screens */
+  height: 70vh;
+  max-height: 100vh; /* max height relative to viewport height */
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 auto; /* center horizontally */
+
+  @media (min-width: 768px) {
+    width: 100%;
+    min-width: 55vw;
+    min-height: 90vh;
   }
 
   @media (min-width: 1200px) {
@@ -816,7 +850,7 @@ const MultiStepFormSteps: React.FC = () => {
 
         {step === 3 && (
           <>
-            <FormWrapperInner>
+            <FormWrapperInnerBig>
               <TitleTextCenter>What clinic do you run?</TitleTextCenter>
               {step >= 2 && (
                 <ProgressBarWrapper>
@@ -866,7 +900,7 @@ const MultiStepFormSteps: React.FC = () => {
                 )}
               />
               <AuthButtons text="Next" type="submit" />
-            </FormWrapperInner>
+            </FormWrapperInnerBig>
           </>
         )}
 

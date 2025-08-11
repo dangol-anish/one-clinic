@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import React from "react";
 import { FaEnvelope, FaPhone, FaMapMarkerAlt } from "react-icons/fa";
 import Image from "next/image";
+import Link from "next/link";
 
 type FormValues = {
   firstName: string;
@@ -414,7 +415,9 @@ const HomeForm: React.FC = () => {
               I agree to terms of services and privacy policy
             </CheckboxGap>
 
-            <SubmitButton type="submit">Get Started</SubmitButton>
+            <SubmitButton type="submit">  <Link href="/register">
+  Get Started
+</Link></SubmitButton>
           </CheckboxWrapper>
         </RightPanel>
       </FormWrapper>

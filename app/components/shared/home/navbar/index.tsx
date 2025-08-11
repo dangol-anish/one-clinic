@@ -213,7 +213,9 @@ const HomeNavbar: React.FC = () => {
 
         <HomeNavButtonWrapper>
           <HomeNavButton onClick={() => console.log("Clicked!")}>
-            Get Started
+              <Link href="/register">
+  Get Started
+</Link>
           </HomeNavButton>
         </HomeNavButtonWrapper>
       </NavbarContent>

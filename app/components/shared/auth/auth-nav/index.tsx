@@ -185,7 +185,9 @@ const AuthNavbar: React.FC = () => {
 
         <AuthNavButtonWrapper>
           <AuthNavButton onClick={() => console.log("Clicked!")}>
-            Get Started
+            <Link href="/register">
+  Get Started
+</Link>
           </AuthNavButton>
         </AuthNavButtonWrapper>
       </NavbarContent>
