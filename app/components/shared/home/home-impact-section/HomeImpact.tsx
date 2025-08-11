@@ -17,6 +17,7 @@ interface IndicatorProps {
 }
 
 const Wrapper = styled.div`
+
   min-height: 70vh;
   margin: 0 2vw;
   border-radius: 50px;
@@ -26,7 +27,23 @@ const Wrapper = styled.div`
   position: relative;
   color: black;
   gap: 1rem;
+
+  /* Mobile responsiveness */
+  @media (max-width: 768px) {
+    margin: 0 4vw;        /* slightly more breathing room */
+    border-radius: 20px;  /* smaller radius for mobile */
+    min-height: 70vh;     /* reduce height for small screens */
+    gap: 0.75rem;         /* tighter spacing */
+  }
+
+  @media (max-width: 480px) {
+    margin: 0 6vw;
+    border-radius: 15px;
+    min-height: 55vh;     /* let height adapt to content */
+    gap: 0.5rem;
+  }
 `;
+
 
 const Text = styled.div`
   color: white;
@@ -84,6 +101,7 @@ const CardsContainer = styled.div`
   gap: 2rem;
   width: 100%;
   max-width: 1200px;
+
   
   /* Large screens: 4 cards per row */
   grid-template-columns: repeat(4, 1fr);
@@ -97,20 +115,26 @@ const CardsContainer = styled.div`
   /* Small/Mobile screens: Hide grid, show carousel */
   @media (max-width: 768px) {
     display: none;
+    
   }
 `;
 
 const MobileCarouselContainer = styled.div`
   display: none;
-  
+  width: 100%;
+  max-width: 350px;
+  position: relative;
+  overflow: hidden;
+  height: 33vh;
+
+
   @media (max-width: 768px) {
-    display: block;
-    width: 100%;
-    max-width: 350px;
-    position: relative;
-    overflow: hidden;
+  display: block;
+    max-width: 100%;
+    height: 40vh;
   }
 `;
+
 
 const CarouselWrapper = styled.div`
   position: relative;
