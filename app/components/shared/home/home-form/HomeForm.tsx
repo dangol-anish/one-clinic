@@ -23,6 +23,14 @@ const Container = styled.div`
   gap: 2rem;
   max-width: 1200px;
   margin: 0 auto;
+
+  @media (max-width: 900px) {
+    padding: 3rem 1.5rem;
+  }
+
+  @media (max-width: 500px) {
+    padding: 2rem 1rem;
+  }
 `;
 
 const SubHeading = styled.p`
@@ -39,6 +47,10 @@ const FormWrapper = styled.div`
   overflow: hidden;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
   width: 100%;
+
+  @media (max-width: 900px) {
+    flex-direction: column;
+  }
 `;
 
 const LeftPanel = styled.div`
@@ -51,6 +63,15 @@ const LeftPanel = styled.div`
   min-width: 300px;
   justify-content: flex-end;
   gap: 1em;
+
+  @media (max-width: 900px) {
+    padding: 1.5em 1.5em 2em;
+    min-width: auto;
+  }
+
+  @media (max-width: 500px) {
+    padding: 1.2em 1em 1.5em;
+  }
 `;
 
 const ContactInfo = styled.div`
@@ -78,12 +99,24 @@ const RightPanel = styled.form`
   display: flex;
   flex-direction: column;
   gap: 1rem;
+
+  @media (max-width: 900px) {
+    padding: 1.5rem 1.5rem 2rem;
+  }
+
+  @media (max-width: 500px) {
+    padding: 1rem 1rem 1.5rem;
+  }
 `;
 
 const TwoColumn = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 1rem;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
 `;
 
 const Label = styled.label`
@@ -103,9 +136,8 @@ const Input = styled.input`
   color: var(--description);
 
   &::placeholder {
-    color: #999;       /* placeholder text color */
-/* optional: italicize placeholder */
-    opacity: 1;         /* some browsers reduce opacity by default */
+    color: #999;
+    opacity: 1;
   }
 `;
 
@@ -119,12 +151,9 @@ const TextArea = styled.textarea`
 
   &::placeholder {
     color: #999;
-
     opacity: 1;
   }
 `;
-
-
 
 const CheckboxWrapper = styled.label`
   display: flex;
@@ -133,6 +162,12 @@ const CheckboxWrapper = styled.label`
   font-size: 14px;
   color: #555;
   justify-content: space-between;
+
+  @media (max-width: 500px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
 `;
 
 const SubmitButton = styled.button`
@@ -145,6 +180,11 @@ const SubmitButton = styled.button`
   cursor: pointer;
   font-size: 16px;
   min-width: 15vw;
+
+  @media (max-width: 900px) {
+    min-width: auto;
+    width: 100%;
+  }
 `;
 
 const Heading = styled.h1`
@@ -170,12 +210,25 @@ const Text = styled.div`
   text-align: center;
   flex-shrink: 0;
   padding-top: 5%;
+
+  @media (max-width: 900px) {
+    width: 100%;
+    padding-top: 2%;
+  }
+
+  @media (max-width: 500px) {
+    padding-top: 1%;
+  }
 `;
 
 const TextHeading = styled.div`
   color: var(--heading);
   width: 60%;
   z-index: 999;
+
+  @media (max-width: 900px) {
+    width: 100%;
+  }
 `;
 
 const TextHeadingLeft = styled.div`
@@ -184,6 +237,9 @@ const TextHeadingLeft = styled.div`
   font-size: 1.2em;
   font-weight: bold;
 
+  @media (max-width: 900px) {
+    width: 100%;
+  }
 `;
 
 const TextDescription = styled.div`
@@ -206,6 +262,11 @@ const CheckboxGap = styled.div`
   justify-content: 1em;
   width: 100%;
   gap: 1em;
+
+  @media (max-width: 500px) {
+    flex-direction: column;
+    gap: 0.5em;
+  }
 `;
 
 const HomeForm: React.FC = () => {
@@ -245,24 +306,28 @@ const HomeForm: React.FC = () => {
           <SocialIcons>
             <SocialIconPlaceholder>
               <Image
-              src="/contact/facebook.svg"
-              alt=""
-              width="20"
-              height="20"
+                src="/contact/facebook.svg"
+                alt=""
+                width="20"
+                height="20"
               />
             </SocialIconPlaceholder>
-            <SocialIconPlaceholder>        <Image
-              src="/contact/instagram.svg"
-              alt=""
-              width="20"
-              height="20"
-              /></SocialIconPlaceholder>
-            <SocialIconPlaceholder>        <Image
-              src="/contact/whatsapp.svg"
-              alt=""
-              width="20"
-              height="20"
-              /></SocialIconPlaceholder>
+            <SocialIconPlaceholder>
+              <Image
+                src="/contact/instagram.svg"
+                alt=""
+                width="20"
+                height="20"
+              />
+            </SocialIconPlaceholder>
+            <SocialIconPlaceholder>
+              <Image
+                src="/contact/whatsapp.svg"
+                alt=""
+                width="20"
+                height="20"
+              />
+            </SocialIconPlaceholder>
           </SocialIcons>
         </LeftPanel>
 
@@ -329,10 +394,10 @@ const HomeForm: React.FC = () => {
 
           <CheckboxWrapper htmlFor="agree">
             <CheckboxGap>
-                <input type="checkbox" id="agree" {...register("agree")} />
-            I agree to terms of services and privacy policy
+              <input type="checkbox" id="agree" {...register("agree")} />
+              I agree to terms of services and privacy policy
             </CheckboxGap>
-          
+
             <SubmitButton type="submit">Get Started</SubmitButton>
           </CheckboxWrapper>
         </RightPanel>
