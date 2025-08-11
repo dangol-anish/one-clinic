@@ -273,9 +273,7 @@ const MotionCard = styled(ResponsiveStepCard)`
   flex-shrink: 0;
 `;
 
-/* ------------------- Component ------------------- */
-const HomeAppointment = () => {
-  const steps = [
+ const steps = [
     {
       title: "1. Select a Procedure",
       desc: "Choose the treatment, test, or service you're looking for.",
@@ -293,6 +291,10 @@ const HomeAppointment = () => {
       desc: "Review your appointment details and complete the booking process.",
     },
   ];
+
+/* ------------------- Component ------------------- */
+const HomeAppointment = () => {
+ 
 
   const loopSteps = [...steps, ...steps];
 

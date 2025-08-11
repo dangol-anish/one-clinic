@@ -2,7 +2,7 @@
 import React from "react";
 import styled from "@emotion/styled";
 import FAQContainer from "../../faq-container";
-import CallNow from "../../call-now-banner";
+// import CallNow from "../../call-now-banner";
 
 const Wrapper = styled.div`
   display: flex;

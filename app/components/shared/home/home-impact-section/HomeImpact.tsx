@@ -143,29 +143,29 @@ const CarouselWrapper = styled.div`
   height: 400px;
 `;
 
-const SwipeIndicators = styled.div`
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 1rem;
-`;
+// const SwipeIndicators = styled.div`
+//   display: flex;
+//   justify-content: center;
+//   gap: 8px;
+//   margin-top: 1rem;
+// `;
 
-const Indicator = styled.div<IndicatorProps>`
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: ${props => props.active ? 'var(--highlight, #a78bfa)' : 'rgba(167, 139, 250, 0.3)'};
-  cursor: pointer;
-  transition: background 0.3s ease;
-`;
+// const Indicator = styled.div<IndicatorProps>`
+//   width: 8px;
+//   height: 8px;
+//   border-radius: 50%;
+//   background: ${props => props.active ? 'var(--highlight, #a78bfa)' : 'rgba(167, 139, 250, 0.3)'};
+//   cursor: pointer;
+//   transition: background 0.3s ease;
+// `;
 
-const SwipeHint = styled.div`
-  text-align: center;
-  margin-top: 0.5rem;
-  font-size: 14px;
-  color: var(--description, #666);
-  opacity: 0.8;
-`;
+// const SwipeHint = styled.div`
+//   text-align: center;
+//   margin-top: 0.5rem;
+//   font-size: 14px;
+//   color: var(--description, #666);
+//   opacity: 0.8;
+// `;
 
 const HomeImpact: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState<number>(0);
@@ -236,9 +236,9 @@ const HomeImpact: React.FC = () => {
     }
   };
 
-  const handleIndicatorClick = (index: number): void => {
-    setCurrentIndex(index);
-  };
+  // const handleIndicatorClick = (index: number): void => {
+  //   setCurrentIndex(index);
+  // };
 
   return (
     <Wrapper>

@@ -147,7 +147,7 @@ const PasswordPage: React.FC = () => {
     },
   });
 
-  const passwordValue = watch("password");
+  // const passwordValue = watch("password");
 
   const onSubmit = (data: PasswordFormValues) => {
     if (data.password !== data.confirmPassword) {

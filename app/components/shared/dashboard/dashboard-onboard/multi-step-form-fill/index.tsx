@@ -10,7 +10,7 @@ import AuthInput from "../../../auth/auth-inputs";
 import AuthButtons from "../../../auth/auth-buttons";
 import Image from "next/image";
 import DashboardButtons from "../../dashboard-button";
-import { FaCamera } from "react-icons/fa";
+// import { FaCamera } from "react-icons/fa";
 import { IoInformationCircleOutline } from "react-icons/io5";
 
 const clinicIcons: Record<string, string> = {
@@ -55,20 +55,20 @@ const FormWrapper = styled.div`
   position: relative;
 `;
 
-const Section = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  max-width: 500px;
-  margin: 0 auto;
-  padding: 0 16px;
-`;
+// const Section = styled.div`
+//   display: flex;
+//   flex-direction: column;
+//   gap: 12px;
+//   width: 100%;
+//   max-width: 500px;
+//   margin: 0 auto;
+//   padding: 0 16px;
+// `;
 
-const StepTitle = styled.div`
-  font-size: 24px;
-  font-weight: 600;
-`;
+// const StepTitle = styled.div`
+//   font-size: 24px;
+//   font-weight: 600;
+// `;
 
 const ProgressBarWrapper = styled.div`
   width: 100%;
@@ -516,22 +516,22 @@ const InformationBoxDescription = styled.div`
   font-size: 11px;
 `;
 
-const FormContent = styled.div`
-  background: beige;
-  height: 100%;
-  width: 100%;
-`;
+// const FormContent = styled.div`
+//   background: beige;
+//   height: 100%;
+//   width: 100%;
+// `;
 
-const OptionBoxResponsive = styled(OptionBox)`
-  width: 100%; /* ignore clamp for this section */
-  height: 80px;
-`;
+// const OptionBoxResponsive = styled(OptionBox)`
+//   width: 100%; /* ignore clamp for this section */
+//   height: 80px;
+// `;
 
-const FinalStep = styled(OptionBox)`
-  width: %; /* ignore clamp for this section */
-  height: 100%;
-  background: black;
-`;
+// const FinalStep = styled(OptionBox)`
+//   width: %; /* ignore clamp for this section */
+//   height: 100%;
+//   background: black;
+// `;
 
 const HeadingText = styled.div`
   display: flex;
@@ -699,11 +699,13 @@ const MultiStepFormSteps: React.FC = () => {
                         selected={field.value === label}
                         onClick={() => field.onChange(label)}
                       >
-                        <img
-                          src={image}
-                          alt={label}
-                          style={{ width: 32, height: 32, marginRight: 8 }}
-                        />
+                       <Image
+  src={image}
+  alt={label}
+  width={32}
+  height={32}
+  style={{ marginRight: 8 }}
+/>
                         <OptionBoxText selected={field.value === label}>
                           {label}
                         </OptionBoxText>

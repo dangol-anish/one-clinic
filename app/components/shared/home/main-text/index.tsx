@@ -163,7 +163,7 @@ const MainText = () => {
         >
           Handle appointments, patient records, billing, inventory, and staff
           roles — all in one unified platform built to save time, reduce
-          errors, and elevate your clinic's efficiency.
+          errors, and elevate your clinic&apos;s efficiency.
         </Description>
 
         <ButtonRow

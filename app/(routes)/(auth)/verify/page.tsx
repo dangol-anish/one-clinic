@@ -1,7 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import styled from "@emotion/styled";
-import AuthInput from "@/app/components/shared/auth/auth-inputs";
+// import AuthInput from "@/app/components/shared/auth/auth-inputs";
 import AuthButtons from "@/app/components/shared/auth/auth-buttons";
 import AuthRedirection from "@/app/components/shared/auth/auth-redirection";
 import AuthNavbar from "@/app/components/shared/auth/auth-nav";
@@ -119,10 +119,10 @@ const AuthBody = styled.div`
   padding-bottom: 24px;
 `;
 
-const NepalFlag = styled.span`
-  font-size: 20px;
-  user-select: none;
-`;
+// const NepalFlag = styled.span`
+//   font-size: 20px;
+//   user-select: none;
+// `;
 
 const ImageContainer = styled.div`
   position: relative;
@@ -191,7 +191,7 @@ const BlurredColorBlobs: React.FC = () => (
 const VerifyPage: React.FC = () => {
   const router = useRouter();
   const [otp, setOtp] = useState("");
-  const [error, setError] = useState("");
+  const [, setError] = useState("");
 
   const handleVerify = () => {
     if (otp === "123456") {
@@ -229,7 +229,7 @@ const VerifyPage: React.FC = () => {
 
               <AuthBody>
                 <AuthInputText>
-                  Enter 6 digits code that we've sent to your Email
+                  Enter 6 digits code that we&apos;ve sent to your Email
                 </AuthInputText>
                 <AuthInputTextHighlight>
                   inflancer@gmail.com
@@ -238,7 +238,7 @@ const VerifyPage: React.FC = () => {
                 <OtpInput length={6} onChangeOtp={setOtp} />
 
                 <AuthInputTextSmall>
-                  Didn't receive OTP?{" "}
+                  Didn&apos;t receive OTP?{" "}
                   <AuthInputHighlightTextSmall>
                     Resend it
                   </AuthInputHighlightTextSmall>{" "}

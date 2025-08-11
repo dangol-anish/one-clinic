@@ -1,6 +1,6 @@
 "use client";
-import { Navbar, TestimonialSection } from "@/app/components/shared";
-import FooterSection from "@/app/components/shared/footer-section";
+import {  TestimonialSection } from "@/app/components/shared";
+// import FooterSection from "@/app/components/shared/footer-section";
 import HomeAppointment from "@/app/components/shared/home/home-appointment/HomeAppointment";
 import HomeBanner from "@/app/components/shared/home/home-banner";
 import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";

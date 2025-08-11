@@ -34,12 +34,12 @@ const Container = styled.div`
   }
 `;
 
-const SubHeading = styled.p`
-  text-align: center;
-  font-size: 16px;
-  color: #777;
-  max-width: 500px;
-`;
+// const SubHeading = styled.p`
+//   text-align: center;
+//   font-size: 16px;
+//   color: #777;
+//   max-width: 500px;
+// `;
 
 const FormWrapper = styled.div`
   display: flex;

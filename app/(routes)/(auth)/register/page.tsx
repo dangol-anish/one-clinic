@@ -136,17 +136,14 @@ interface RegisterFormValues {
 const RegisterPage: React.FC = () => {
   const dispatch = useDispatch();
   const router = useRouter();
-  const {
-    control,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<RegisterFormValues>({
-    defaultValues: {
-      phone: "",
-      email: "",
-      clinicName: "",
-    },
-  });
+const { control, handleSubmit } = useForm<RegisterFormValues>({
+  defaultValues: {
+    phone: "",
+    email: "",
+    clinicName: "",
+  },
+});
+
 
   const onSubmit = (data: RegisterFormValues) => {
     dispatch(setBasicInfo(data));

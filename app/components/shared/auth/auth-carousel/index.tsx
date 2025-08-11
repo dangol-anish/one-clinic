@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import styled from "@emotion/styled";
-import Image from "next/image";
+// import Image from "next/image";
 
 const CarouselContainer = styled.div`
   position: relative;
