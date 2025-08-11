@@ -10,8 +10,9 @@ const Card = styled.div`
   justify-content: center;
   align-items: center;
   gap: 16px;
-  height: 40vh;
+  height: 44vh;
   width: 20vw;
+
 `;
 
 const Circle = styled.div`

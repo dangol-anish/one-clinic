@@ -18,15 +18,19 @@ const variantStyles: Record<Variant, string> = {
   `,
   outline: `
     border: 1.5px solid var(--primary-color);
-     padding: 8px 12px;
-         border-radius: 20px;
-            font-weight: 600;
-            color: var(--primary-color);
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    color: var(--primary-color);
   `,
 };
 
 const Badge = styled.div<{ variant: Variant }>`
   ${(props) => variantStyles[props.variant]}
+
+  @media (max-width: 900px) {
+    display: none;
+  }
 `;
 
 const FeatureBadge: React.FC<FeatureBadgeProps> = ({

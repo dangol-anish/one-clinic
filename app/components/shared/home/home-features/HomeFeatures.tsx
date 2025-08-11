@@ -14,6 +14,11 @@ const Wrapper = styled.div`
   position: relative;
   color: black;
   gap: 1rem;
+
+  @media (max-width: 768px) {
+    margin: 0 1rem;
+    border-radius: 20px;
+  }
 `;
 
 const Text = styled.div`
@@ -23,23 +28,44 @@ const Text = styled.div`
   z-index: 999;
   display: flex;
   flex-direction: column;
+  margin-top: 2em;
+
+  @media (max-width: 768px) {
+    width: 100%;
+    align-items: center;
+    text-align: center;
+  }
 `;
 
 const Heading = styled.h1`
   font-size: 28px;
   font-weight: 600;
   color: var(--heading);
+
+  @media (max-width: 480px) {
+    font-size: 22px;
+  }
 `;
 
 const Description = styled.p`
   font-size: 20px;
   font-weight: 400;
   color: var(--description);
+
+  @media (max-width: 480px) {
+    font-size: 16px;
+  }
 `;
 
 const FeatureContainer = styled.div`
   display: flex;
   gap: 20px;
+
+  @media (max-width: 480px) {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
 `;
 
 const FeaturesDescription = styled.div`
@@ -48,6 +74,11 @@ const FeaturesDescription = styled.div`
   height: 60vh;
   width: 90%;
   position: relative; /* container for absolute children */
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    height: auto;
+  }
 `;
 
 const FeaturesDescriptionText = styled.div`
@@ -60,6 +91,11 @@ const FeaturesDescriptionText = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: center;
+
+  @media (max-width: 768px) {
+    width: 100%;
+    padding: 1rem;
+  }
 `;
 
 const FeaturesDescriptionImage = styled.div`
@@ -71,18 +107,37 @@ const FeaturesDescriptionImage = styled.div`
   z-index: 1;
   overflow: hidden;
   border-radius: 20px;
+
+  @media (max-width: 768px) {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    left: 0;
+    top: auto;
+    bottom: auto;
+    border-radius: 15px;
+    margin-top: 1rem;
+  }
 `;
 
 const FeatureHeading = styled.div`
   font-size: 24px;
   font-weight: 600;
   margin-bottom: 1rem;
+
+  @media (max-width: 480px) {
+    font-size: 20px;
+  }
 `;
 
 const FeatureDescription = styled.div`
   color: var(--text-light);
   font-size: 18px;
   line-height: 1.4;
+
+  @media (max-width: 480px) {
+    font-size: 16px;
+  }
 `;
 
 const FeatureList = styled.ul`
@@ -108,6 +163,16 @@ const FeatureListItem = styled.li`
     border-radius: 50%;
     transform: translateY(-50%);
   }
+
+  @media (max-width: 480px) {
+    font-size: 16px;
+    padding-left: 1.2rem;
+
+    &::before {
+      width: 8px;
+      height: 8px;
+    }
+  }
 `;
 
 const Content = styled.div`
@@ -121,6 +186,12 @@ const Content = styled.div`
   text-align: center;
   min-width: 80vw;
   max-height: 45vh;
+
+  @media (max-width: 480px) {
+    min-width: 95vw;
+    max-height: none;
+    padding: 1rem;
+  }
 `;
 
 const StyledImage = styled(Image)`
