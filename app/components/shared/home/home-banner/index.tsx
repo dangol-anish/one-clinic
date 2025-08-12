@@ -8,6 +8,7 @@ import MainText from "../main-text";
 // Wrapper with fade-in
 const Wrapper = motion.create(styled.div`
   min-height: 90vh;
+
   background: var(--main-linear);
   margin: 1vh 2vw;
   border-radius: 50px;
@@ -22,8 +23,13 @@ const Wrapper = motion.create(styled.div`
 
   @media (max-width: 480px) {
     flex-direction: column;
+    justify-content: center;
+    align-items: center;
     border-radius: 30px;
     margin: 1vh 0.5vw;
+
+      min-height: 30vh;
+        max-height: 80vh;
   }
 `);
 

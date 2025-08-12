@@ -44,11 +44,13 @@ const Description = motion.create(styled.p`
   @media (max-width: 768px) {
     font-size: 16px;
     margin: 0.8rem 0 1.5rem;
+     width: 80vw;
   }
 
   @media (max-width: 480px) {
     font-size: 14px;
     margin: 0.5rem 0 1rem;
+     width: 80vw;
   }
 `);
 
@@ -100,11 +102,12 @@ const Content = styled.div`
 
   @media (max-width: 768px) {
     max-height: none;
-    padding-bottom: 35vh;
+    padding-bottom: 30vh;
+  
   }
 
   @media (max-width: 480px) {
-    padding-bottom: 40vh;
+    padding-bottom: 20vh;
   }
 `;
 

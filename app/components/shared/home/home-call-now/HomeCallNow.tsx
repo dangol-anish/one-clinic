@@ -2,11 +2,32 @@
 import React from "react";
 import styled from "@emotion/styled";
 
+
 const Wrapper = styled.div`
   background: linear-gradient(to right, #7c61a5, #cfb4f9);
   margin: 10vh 2vw;
   border-radius: 16px;
+
+
+  /* Tablet adjustments */
+  @media (max-width: 1024px) {
+    margin: clamp(1vh, 4vh, 8vh) clamp(1vw, 3vw, 4vw);
+  }
+
+  /* Mobile adjustments */
+  @media (max-width: 768px) {
+    margin: 5vh 3vw;
+    border-radius: 12px;
+    
+  }
+
+  /* Small mobile adjustments */
+  @media (max-width: 480px) {
+    margin: 5vh 2vw;
+=
+  }
 `;
+
 
 const Container = styled.div`
   display: flex;
