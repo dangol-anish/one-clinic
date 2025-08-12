@@ -229,6 +229,7 @@ const ResponsiveMainContent = styled(MainContent)`
   display: flex;
   gap: 2em;
 
+
   /* Tablet screens */
   @media (max-width: 1024px) and (min-width: 768px) {
   width: 100%;
@@ -326,24 +327,27 @@ const ResponsiveStepContent = styled(StepContent)`
 /* ------------------- Slider Styles ------------------- */
 const StepsWrapper = styled.div`
   overflow: hidden;
+
   width: 100%;
   @media (max-width: 900px) {
     height: 200px;
     box-sizing: border-box;
+    
+
 
   }
 `;
 
 const SliderRow = styled(motion.div)`
-
   display: flex;
   gap: 10px;
 `;
 
 const MotionCard = styled(ResponsiveStepCard)`
-  min-width: 90%;
-  flex-shrink: 0;
+  flex: 0 0 100%; /* each card takes full container width */
+  box-sizing: border-box;
 `;
+
 
  const steps = [
     {
@@ -364,6 +368,11 @@ const MotionCard = styled(ResponsiveStepCard)`
     },
   ];
 
+
+
+
+
+
 /* ------------------- Component ------------------- */
 const HomeAppointment = () => {
  
@@ -373,6 +382,21 @@ const HomeAppointment = () => {
   const [index, setIndex] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
+ const wrapperRef = React.useRef<HTMLDivElement>(null);
+const [cardWidth, setCardWidth] = useState(0);
+
+useEffect(() => {
+  if (!wrapperRef.current) return;
+
+  const firstCard = wrapperRef.current.querySelector(".slider-card");
+  if (firstCard) {
+    const gap = 10; // matches gap in SliderRow
+    setCardWidth(firstCard.getBoundingClientRect().width + gap);
+  }
+}, [isMobile]);
+
+
+
 
   useEffect(() => {
     const checkScreen = () => setIsMobile(window.innerWidth <= 1000);
@@ -381,19 +405,14 @@ const HomeAppointment = () => {
     return () => window.removeEventListener("resize", checkScreen);
   }, []);
 
-  useEffect(() => {
-    if (isMobile) {
-      const id = setInterval(() => {
-        setIndex((prev) => prev + 1);
-      }, 3000);
-      return () => clearInterval(id);
-    } else {
-      const id = setInterval(() => {
-        setCurrentStep((prev) => (prev + 1) % steps.length);
-      }, 2500);
-      return () => clearInterval(id);
-    }
-  }, [isMobile]);
+useEffect(() => {
+  if (!isMobile) return;
+  const id = setInterval(() => {
+    setIndex((prev) => (prev + 1) % steps.length);
+  }, 3000);
+  return () => clearInterval(id);
+}, [isMobile, steps.length]);
+
 
   return (
     <ResponsiveWrapper>
@@ -423,28 +442,53 @@ const HomeAppointment = () => {
 
         <ResponsiveContentRight>
           {isMobile ? (
-            <StepsWrapper>
-              <SliderRow
-                animate={{ x: `-${(index % steps.length) * 90}%` }}
-                transition={{ duration: 0.6, ease: "easeInOut" }}
-              >
-                {loopSteps.map((step, i) => (
-                  <MotionCard key={i} isActive>
-                    <ResponsiveStepNumber isActive>
-                      {String((i % steps.length) + 1).padStart(2, "0")}
-                    </ResponsiveStepNumber>
-                    <ResponsiveStepContent>
-                      <ResponsiveStepTitle isActive>
-                        {step.title}
-                      </ResponsiveStepTitle>
-                      <ResponsiveStepDescription isActive>
-                        {step.desc}
-                      </ResponsiveStepDescription>
-                    </ResponsiveStepContent>
-                  </MotionCard>
-                ))}
-              </SliderRow>
-            </StepsWrapper>
+            // <StepsWrapper>
+            //   <SliderRow
+            //     animate={{ x: `-${(index % steps.length) * 90}%` }}
+            //     transition={{ duration: 0.6, ease: "easeInOut" }}
+            //   >
+            //     {loopSteps.map((step, i) => (
+            //       <MotionCard key={i} isActive>
+            //         <ResponsiveStepNumber isActive>
+            //           {String((i % steps.length) + 1).padStart(2, "0")}
+            //         </ResponsiveStepNumber>
+            //         <ResponsiveStepContent>
+            //           <ResponsiveStepTitle isActive>
+            //             {step.title}
+            //           </ResponsiveStepTitle>
+            //           <ResponsiveStepDescription isActive>
+            //             {step.desc}
+            //           </ResponsiveStepDescription>
+            //         </ResponsiveStepContent>
+            //       </MotionCard>
+            //     ))}
+            //   </SliderRow>
+            // </StepsWrapper>
+
+<StepsWrapper ref={wrapperRef}>
+  <SliderRow
+    animate={{ x: -index * cardWidth }}
+    transition={{ duration: 0.6, ease: "easeInOut" }}
+  >
+    {loopSteps.map((step, i) => (
+      <MotionCard key={i} className="slider-card" isActive>
+        <ResponsiveStepNumber isActive>
+          {String((i % steps.length) + 1).padStart(2, "0")}
+        </ResponsiveStepNumber>
+        <ResponsiveStepContent>
+          <ResponsiveStepTitle isActive>
+            {step.title}
+          </ResponsiveStepTitle>
+          <ResponsiveStepDescription isActive>
+            {step.desc}
+          </ResponsiveStepDescription>
+        </ResponsiveStepContent>
+      </MotionCard>
+    ))}
+  </SliderRow>
+</StepsWrapper>
+
+
           ) : (
             <StepsContainer>
               {steps.map((step, i) => (
