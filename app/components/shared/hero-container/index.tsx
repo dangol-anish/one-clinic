@@ -8,31 +8,75 @@ import HeroImage from "../hero-image";
 import HeroBadge from "../hero-badge";
 
 const Container = styled(motion.div)`
-  width: 80%;
+  width: 100%;
   margin: 0 auto;
   padding: 0 1rem;
-  padding-top: 4rem;
-  padding-bottom: 4rem;
+  padding-top: 2rem;
+  padding-bottom: 2rem;
   position: relative;
 
+  /* Mobile (< 640px) */
+  @media (max-width: 639px) {
+    padding: 0 0.5rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  /* Tablet (≥ 640px and < 1024px) */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    padding: 0 2rem;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+
+  /* Large (≥ 1024px) */
+  @media (min-width: 1024px) {
+    padding: 0 4rem;
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
 `;
+
 
 const GridContainer = styled.div`
   display: grid;
   gap: 3rem;
   align-items: center;
+  
 
+  /* Mobile (default) - 1 column */
+  grid-template-columns: 1fr;
 
+  /* Tablet (≥ 768px and < 1024px) - 2 columns */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Large screens (≥ 1024px) - keep your original */
   @media (min-width: 1024px) {
     grid-template-columns: 1fr 1fr;
   }
 `;
 
+
+
 const ImageWrapper = styled(motion.div)`
   position: relative;
-  display: flex;
-  justify-content: flex-end;
+  display: none; /* Hidden on mobile */
+
+  /* Tablet (≥ 768px) */
+  @media (min-width: 768px) {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  /* Large (≥ 1024px) */
+  @media (min-width: 1024px) {
+    justify-content: flex-end; /* Keep original */
+  }
 `;
+
+
 
 const BadgeWrapper = styled(motion.div)`
   position: absolute;

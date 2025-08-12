@@ -9,15 +9,29 @@ interface CTAButtonsProps {
 }
 
 const ButtonContainer = styled(motion.div)`
+  /* Mobile (< 640px) */
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 12px;
-  width: 80%;
+  width: 100%;
 
-  @media (min-width: 640px) {
+  /* Tablet (≥ 640px and < 1024px) */
+  @media (min-width: 640px) and (max-width: 1023px) {
     flex-direction: row;
+    justify-content: center;
+
+    width: 80%;
+  }
+
+  /* Large (≥ 1024px) */
+  @media (min-width: 1024px) {
+    flex-direction: row;
+    justify-content: flex-start;
+       width: 80%;
+
   }
 `;
+
 
 const PrimaryButton = styled(motion.button)`
   width: 100%;

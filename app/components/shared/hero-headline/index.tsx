@@ -20,14 +20,22 @@ const ContentContainer = styled.div`
 `;
 
 const MainHeadline = styled(motion.h1)`
-  font-size: var(--font-h1-size);
-  line-height: 1.2;
-  font-weight: var(--font-h1-weight);
+    font-size: var(--font-h2-size);
+    text-align:center;
+    font-weight: var(--font-button-weight);
+
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h1-size);
+    line-height: 1.2;
+    font-weight: var(--font-h1-weight);
+  }
 
   @media (min-width: 1024px) {
-     font-size: var(--font-h1-size);
+    font-size: var(--font-h1-size); /* Keep your original large style */
   }
 `;
+
 
 const SoftPeachSpan = styled.span`
   color: var(--color-highlight) !important;
@@ -38,11 +46,19 @@ const PrimaryDarkSpan = styled.span`
 `;
 
 const Description = styled(motion.p)`
-  font-size: var(--font-h4-size);
-  color: var(--text-secondary) ;
-  width: 100%;
-  line-height: 1.6;
+  font-size: var(--font-title-size);
+  color: var(--text-secondary);
+  text-align: center;
+
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h4-size);
+    color: var(--text-secondary);
+    width: 100%;
+    line-height: 1.6;
+  }
 `;
+
 
 // Animation variants
 const containerVariants = {

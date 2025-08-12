@@ -9,6 +9,9 @@ const SectionContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 24px;
+
+  align-items: center;
+  width: 100%;
 `;
 
 export default function HeroSection() {
