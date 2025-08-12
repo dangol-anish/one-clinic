@@ -9,15 +9,18 @@ interface SpecialistButtonsProps {
 
 // Container that centers the button horizontally
 const ButtonContainer = styled.div`
-  display: flex;
-  flex-direction: column;
+  display: none;
+
+  @media (min-width: 640px) {
+    display: flex;
+    flex-direction: row;
+  
   gap: 12px;
   width: 80%;
   max-width: 150px; /* Optional: limits width on large screens */
   margin: 0 auto; /* Horizontally centers */
 
-  @media (min-width: 640px) {
-    flex-direction: row;
+    
   }
 `;
 
@@ -25,7 +28,7 @@ const ButtonContainer = styled.div`
 const PrimaryButton = styled.button`
   width: 100%;
   font-size: 16px;
-  background: linear-gradient(90deg, #7c61a5 0%, #cfb4f9 100%);
+  background: var(--btn-primary-bg);
   color: white;
   border-radius: 20px;
   padding: 10px 16px;
@@ -36,7 +39,7 @@ const PrimaryButton = styled.button`
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(107, 70, 193, 0.3);
+    box-shadow: 0 8px 25px var(--nav-bg);
   }
 `;
 

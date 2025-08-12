@@ -6,20 +6,33 @@ import SpecialistHeadline from "../specialist-headline";
 import SpecialistGrid from "../specialist-grid";
 import SpecialistButton from "../specialist-button";
 
-const BackgroundWrapper = styled.div`
-  background-color: #fff;
-  width: 100%;
-  padding: 64px 0;
+const BackgroundWrapper =  styled.div`
+  background-color: var(--color-white);
+  display: flex;
+  flex-direction: column;
+  gap: 16px; /* smaller gap on mobile */
+  padding: 16px 1em; /* mobile padding */
+
+  /* Tablet (≥768px) */
+  @media (min-width: 768px) {
+    gap: 30px;
+    padding: 24px 2em;
+  }
+
+  /* Desktop (≥1024px) */
+  @media (min-width: 1024px) {
+    gap: 40px;
+    padding: 32px 4em;
+  }
 `;
 
 const ContentContainer = styled.div`
   display: flex;
   flex-direction: column;
-
+  width: 100%;
   margin: 0 auto;
-  gap: 44px;
+  gap: 32px;
 `;
-
 export default function SpecialistSection() {
   return (
     <BackgroundWrapper>
