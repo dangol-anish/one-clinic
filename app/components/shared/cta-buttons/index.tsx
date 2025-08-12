@@ -21,40 +21,40 @@ const ButtonContainer = styled(motion.div)`
 
 const PrimaryButton = styled(motion.button)`
   width: 100%;
-  font-size: 16px;
-  background: linear-gradient(90deg, #7c61a5 0%, #cfb4f9 100%);
+  font-size: var(--font-button-size);
+  background: var(--btn-primary-bg);
   color: white;
   border-radius: 20px;
   padding: 10px 16px;
-  font-weight: 500;
+   font-weight: var(--font-button-weight);
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
 
   &:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(107, 70, 193, 0.15);
+    box-shadow: 0 10px 25px var(--nav-bg);
   }
 `;
 
 const OutlineButton = styled(motion.button)`
   width: 120%;
-  border: 2px solid #cfb4f9;
+  border: 2px solid var(--btn-hovered-primary-bg);
   color: var(--primary-purple);
   background: white;
-  border-radius: 20px;
+  border-radius: 24px;
   padding: 0rem 1.5rem;
-  font-weight: 500;
+  font-weight: var(--font-button-weight);
   cursor: pointer;
   transition: all 0.3s ease;
   min-height: 48px;
-  font-size: 16px;
+  font-size: var(font-button-size);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 
   &:hover {
-    background: #cfb4f9;
+    background: var(--btn-hovered-primary-bg);
     color: white;
     transform: translateY(-1px);
   }
@@ -63,7 +63,7 @@ const OutlineButton = styled(motion.button)`
   @media (max-width: 768px) {
     width: 100%;
     padding: 0.75rem 1.25rem;
-    font-size: 15px;
+    font-size: var(--font-button-size);
     min-height: 44px;
   }
 
@@ -71,7 +71,7 @@ const OutlineButton = styled(motion.button)`
   @media (max-width: 480px) {
     width: 100%;
     padding: 0.625rem 1rem;
-    font-size: 14px;
+    font-size: var(--font-button-size);
     min-height: 40px;
     border-radius: 20px;
   }
@@ -79,7 +79,7 @@ const OutlineButton = styled(motion.button)`
   /* Extra small mobile */
   @media (max-width: 320px) {
     padding: 0.5rem 0.75rem;
-    font-size: 13px;
+     font-size: var(--font-button-size);
     min-height: 36px;
     border-radius: 20px;
   }

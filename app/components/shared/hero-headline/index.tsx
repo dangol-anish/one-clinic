@@ -20,26 +20,26 @@ const ContentContainer = styled.div`
 `;
 
 const MainHeadline = styled(motion.h1)`
-  font-size: 54px;
+  font-size: var(--font-h1-size);
   line-height: 1.2;
-  font-weight: bold;
+  font-weight: var(--font-h1-weight);
 
   @media (min-width: 1024px) {
-    font-size: 3rem;
+     font-size: var(--font-h1-size);
   }
 `;
 
 const SoftPeachSpan = styled.span`
-  color: #f5917e !important;
+  color: var(--color-highlight) !important;
 `;
 
 const PrimaryDarkSpan = styled.span`
-  color: #352944 !important;
+  color: var(--text-primary);
 `;
 
 const Description = styled(motion.p)`
-  font-size: 1.125rem;
-  color: #8b8b8b;
+  font-size: var(--font-h4-size);
+  color: var(--text-secondary) ;
   width: 100%;
   line-height: 1.6;
 `;
