@@ -15,11 +15,13 @@ const Wrapper = styled.div`
   position: relative;
   color: black;
   gap: 1rem;
-  margin-bottom: 10vh;
+    margin-bottom: 5vh;
+
 
   @media (max-width: 768px) {
     margin-top:
     border-radius: 20px;
+      margin-bottom: 2vh;
   }
 `;
 
@@ -30,13 +32,15 @@ const Content = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+
   text-align: center;
-  width: 100%;
-  max-width: 900px;
+  min-width: 80vw;
+  max-height: 45vh;
+  margin-top: 2em;
 
   @media (max-width: 768px) {
-    padding: 1rem 1.5rem;
+
+    min-width: 95vw;
   }
 `;
 
@@ -117,8 +121,8 @@ const LeftStills = styled.div`
   z-index: 10;
 
   @media (max-width: 1024px) {
-    gap: 2rem;
-    left: 2vw;
+  
+    display: none;
   }
 
   @media (max-width: 600px) {
@@ -137,8 +141,8 @@ const RightStills = styled.div`
   z-index: 10;
 
   @media (max-width: 1024px) {
-    gap: 2rem;
-    right: 2vw;
+
+    display: none;
   }
 
   @media (max-width: 600px) {
@@ -161,7 +165,7 @@ const StyledImage = styled(Image)`
     width: 100%;
     max-width: 400px;
     height: auto;
-    order: 2;
+
   }
 `;
 
@@ -202,7 +206,7 @@ const HomeManagement = () => {
           <HomeBannerStills text="Financial Overview" />
         </LeftStills>
 
-        <StyledImage src="/home/laptop-new.png" width={400} height={400}  alt="laptop" />
+        <StyledImage src="/home/laptop.svg" width={400} height={400}  alt="laptop" />
 
         <RightStills>
           <HomeBannerStills text="Role & Permission Control" />

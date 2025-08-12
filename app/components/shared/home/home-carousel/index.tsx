@@ -7,13 +7,28 @@ import styled from "@emotion/styled";
 const CarouselContainer = styled.div`
   position: relative;
   width: 100%;
-  max-width: 800px;a
-
+  max-width: 800px;
   border-radius: 12px;
   box-sizing: border-box;
   user-select: none;
   overflow: hidden;
+  height: 30vh;
+
+  /* Tablet */
+  @media (max-width: 768px) {
+    max-width: 100%;
+    height: 30vh; /* slightly taller for touch swipes */
+    border-radius: 8px;
+  }
+
+  /* Mobile */
+  @media (max-width: 480px) {
+    max-width: 100%;
+    height: 25vh;
+    border-radius: 6px;
+  }
 `;
+
 
 const Slide = styled(motion.div)`
   position: absolute;
