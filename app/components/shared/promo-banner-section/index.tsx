@@ -7,7 +7,7 @@ import PromoBanner from "../promo-banner";
 const SectionContainer = styled.section`
   width: 100%;
   padding: 40px 1em;
-  background: #ffffff;
+  background: var(--color-white);
 `;
 
 const ContentWrapper = styled.div`

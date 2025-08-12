@@ -70,44 +70,42 @@ const ContentSection = styled.div`
 `;
 
 const LimitedText = styled.div`
-  font-size: 20px;
-  font-weight: 600;
-  color: #f59080;
+ font-size: var(--font-h4-size);
+  font-weight: var(--font-h1-weight);
+  color:var(--color-highlight);
   margin-bottom: 8px;
   letter-spacing: 0.5px;
   z-index: 2;
 `;
 
 const MainHeadline = styled.h2`
-  font-size: 54px;
-  font-weight: 700;
-  color: #2d3748;
-  margin: 0 0 8px 0;
-  line-height: 1.2;
+  font-size: var(--font-h2-size); /* Mobile */
+  line-height: 1.3;
+  font-weight: var(--font-h1-weight);
 
-  @media (max-width: 1024px) {
-    font-size: 3rem;
+  @media (min-width: 768px) {
+    font-size: var(--font-h2-size); ; /* Tablet */
   }
 
-  @media (max-width: 768px) {
-    font-size: 2rem;
+  @media (min-width: 1024px) {
+    font-size: var(--font-h1half-size); /* Desktop */
   }
 `;
 
 const SubHeadline = styled.p`
-  font-size: 1.125rem;
-  color: #718096;
+ font-size: var(--font-text-size);
+  color: var(--text-secondary);
   margin: 0 0 24px 0;
   line-height: 1.5;
 `;
 
 const CTAButton = styled.button`
-  font-size: 16px;
-  background: linear-gradient(90deg, #7c61a5 0%, #cfb4f9 100%);
+  font-size: font-size: var(--font-button-size);;
+  background: var(--btn-primary-bg);
   color: white;
   border-radius: 20px;
   padding: 10px 16px;
-  font-weight: 500;
+ font-weight: var(--font-h1-weight);
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -144,7 +142,7 @@ const CircularImage = styled.div`
   overflow: hidden;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
   position: relative;
-  background: #fff;
+  background: var(--color-white);
 
   @media (max-width: 1024px) {
     width: 280px;
@@ -220,7 +218,7 @@ const DecorativeSvg = () => (
         y2="60"
         gradientUnits="userSpaceOnUse"
       >
-        <stop stopColor="#FEE6D0" />
+        <stop stopColor="var(--color-secondary)" />
         <stop offset="1" stopColor="white" />
       </linearGradient>
       <linearGradient
@@ -232,7 +230,7 @@ const DecorativeSvg = () => (
         gradientUnits="userSpaceOnUse"
       >
         <stop stopColor="white" />
-        <stop offset="1" stopColor="#FFF8F1" />
+        <stop offset="1" stopColor="var(--color-white)" />
       </linearGradient>
     </defs>
   </svg>
