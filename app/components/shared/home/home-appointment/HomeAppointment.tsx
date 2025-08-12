@@ -8,11 +8,40 @@ import { motion } from "framer-motion";
 const Wrapper = styled.div`
   min-height: 90vh;
   background: var(--main-linear);
+  
   display: flex;
   flex-direction: column;
   justify-content: center;
   position: relative;
+
+
+  /* Large desktops */
+  @media (min-width: 1200px) {
+
+  }
+
+  /* Tablets & small laptops */
+  @media (max-width: 1024px) {
+
+height: 120vh;
+   
+  }
+
+  /* Mobile landscape & portrait */
+  @media (max-width: 768px) {
+
+    min-height: 60vh;
+    justify-content: flex-start; 
+  }
+
+  /* Small mobile */
+ @media (max-width: 480px) {
+
+  height: 30vh; 
+ }
+ 
 `;
+
 
 const Text = styled.div`
   color: white;
@@ -46,6 +75,7 @@ const Content = styled.div`
   text-align: center;
   min-width: 80vw;
   max-height: 45vh;
+
 `;
 
 const MainContent = styled.div`
@@ -60,6 +90,7 @@ const ContentLeft = styled.div`
   width: 35vw;
   position: relative;
   overflow: hidden;
+
 `;
 
 const ContentRight = styled.div`
@@ -68,7 +99,7 @@ const ContentRight = styled.div`
   flex-direction: column;
   justify-content: center;
   align-items: flex-end;
-  padding: 2rem;
+
 `;
 
 const StepsContainer = styled.div`
@@ -81,7 +112,7 @@ const StepCard = styled.div<{ isActive?: boolean }>`
   background: ${(props) =>
     props.isActive ? "#ffffff" : "rgba(255, 255, 255, 0.6)"};
   border-radius: 12px;
-  padding: 1.5rem;
+
   position: relative;
   box-shadow: ${(props) =>
     props.isActive ? "0 4px 12px rgba(0, 0, 0, 0.1)" : "none"};
@@ -122,20 +153,28 @@ const StepDescription = styled.p<{ isActive?: boolean }>`
 `;
 
 const StyledImage = styled(Image)`
-  object-fit: cover;
-`;
+  width: 250px;
+  height: 700px;
+  @media (max-width: 1024px) {
+  }
+  @media (max-width: 600px) {
 
+    width: 100%;
+  height: 500px;
+  }
+`;
 /* ------------------- Responsive Styles ------------------- */
 const ResponsiveWrapper = styled(Wrapper)`
-  display: flex;
+
   @media (max-width: 900px) {
-    min-height: 100vh;
+    min-height: 92vh;
     padding: 2rem 1rem;
     box-sizing: border-box;
   }
 `;
 
 const ResponsiveContent = styled(Content)`
+
   padding: 2rem 1rem;
   min-width: auto;
   max-height: none;
@@ -143,13 +182,17 @@ const ResponsiveContent = styled(Content)`
 `;
 
 const ResponsiveContentRight = styled(ContentRight)`
-  width: 60vw;
+width: 40vw;
+
+ 
   @media (max-width: 900px) {
     width: 100%;
-    padding: 0;
-    height: 20vh;
+    height: 12vh;
     display: flex;
+
+ 
   }
+    
 `;
 
 const ResponsiveText = styled(Text)`
@@ -183,25 +226,51 @@ const ResponsiveDescription = styled(Description)`
 `;
 
 const ResponsiveMainContent = styled(MainContent)`
-  width: 92vw;
-  @media (max-width: 900px) {
-    display: flex;
+  display: flex;
+  gap: 2em;
+
+  /* Tablet screens */
+  @media (max-width: 1024px) and (min-width: 768px) {
+  width: 100%;
     flex-direction: column;
-    height: 60vh;
+      align-items: center;
+    gap: 1.5em;
+    padding: 1em;
+  
+  }
+
+  /* Mobile screens */
+  @media (max-width: 767px) and (min-width: 481px) {
+    flex-direction: column;
+    align-items: center;
+    height: 90vh;
+    width: 100%;
+
+  }
+
+  /* Small mobile screens (extra small devices) */
+  @media (max-width: 480px) {
+     height: 70vh;
+    flex-direction: column;
+ 
+
+
+
+ width: 100%;
+
   }
 `;
 
+
+
 const ResponsiveContentLeft = styled(ContentLeft)`
-  width: 35vw;
+  width: 50vw;  /* more space for desktop */
   height: 100vh;
   @media (max-width: 900px) {
     width: 100%;
-    aspect-ratio: 16 / 9;
-    margin-bottom: 2rem;
-    height: auto;
+ 
   }
 `;
-
 const ResponsiveStepCard = styled(StepCard)`
   padding: 1rem 1.2rem;
   gap: 1rem;
@@ -209,7 +278,7 @@ const ResponsiveStepCard = styled(StepCard)`
     padding: 1rem;
   }
   @media (max-width: 500px) {
-    padding: 0.75rem;
+    
   }
 `;
 
@@ -258,18 +327,19 @@ const StepsWrapper = styled.div`
   width: 100%;
   @media (max-width: 900px) {
     height: 200px;
-    padding: 0 0.5rem;
     box-sizing: border-box;
+
   }
 `;
 
 const SliderRow = styled(motion.div)`
+
   display: flex;
   gap: 10px;
 `;
 
 const MotionCard = styled(ResponsiveStepCard)`
-  min-width: 100%;
+  min-width: 90%;
   flex-shrink: 0;
 `;
 
@@ -338,20 +408,22 @@ const HomeAppointment = () => {
       </ResponsiveContent>
 
       <ResponsiveMainContent>
-        <ResponsiveContentLeft>
-          <StyledImage
-            src="/home/appointment.png"
-            alt="mobile"
-            fill
-            style={{ objectFit: "cover" }}
-          />
-        </ResponsiveContentLeft>
+   
+       <StyledImage
+  src="/home/mobile.svg"
+  alt="mobile"
+  width={100}   // or actual original width
+  height={100}  // or actual original height
+  style={{ objectFit: "contain" }}
+/>
+
+  
 
         <ResponsiveContentRight>
           {isMobile ? (
             <StepsWrapper>
               <SliderRow
-                animate={{ x: `-${(index % steps.length) * 103}%` }}
+                animate={{ x: `-${(index % steps.length) * 93}%` }}
                 transition={{ duration: 0.6, ease: "easeInOut" }}
               >
                 {loopSteps.map((step, i) => (
