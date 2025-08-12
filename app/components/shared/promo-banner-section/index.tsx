@@ -6,14 +6,13 @@ import PromoBanner from "../promo-banner";
 
 const SectionContainer = styled.section`
   width: 100%;
-  padding: 80px 0;
+  padding: 40px 1em;
   background: #ffffff;
 `;
 
 const ContentWrapper = styled.div`
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
+
+
 `;
 
 export default function PromoBannerSection() {

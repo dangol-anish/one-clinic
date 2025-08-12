@@ -46,12 +46,27 @@ const BannerContainer = styled.div`
     border-radius: 50%;
     z-index: 1;
   }
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 30px 20px;
+  }
 `;
+
 
 const ContentSection = styled.div`
   flex: 1;
   z-index: 2;
   position: relative;
+
+  @media (max-width: 768px) {
+    width: 100%;
+    padding: 0;
+    margin-top: 0;
+    text-align: center;
+  }
 `;
 
 const LimitedText = styled.div`
@@ -60,6 +75,7 @@ const LimitedText = styled.div`
   color: #f59080;
   margin-bottom: 8px;
   letter-spacing: 0.5px;
+  z-index: 2;
 `;
 
 const MainHeadline = styled.h2`
@@ -68,6 +84,10 @@ const MainHeadline = styled.h2`
   color: #2d3748;
   margin: 0 0 8px 0;
   line-height: 1.2;
+
+  @media (max-width: 1024px) {
+    font-size: 3rem;
+  }
 
   @media (max-width: 768px) {
     font-size: 2rem;
@@ -96,6 +116,11 @@ const CTAButton = styled.button`
     transform: translateY(-2px);
     box-shadow: 0 8px 25px rgba(107, 70, 193, 0.3);
   }
+
+  @media (max-width: 768px) {
+    display: inline-block;
+    margin: 0 auto;
+  }
 `;
 
 const ImageSection = styled.div`
@@ -105,6 +130,11 @@ const ImageSection = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
+
+  @media (max-width: 768px) {
+    order: -1; /* move image above text on small screens */
+    margin-bottom: 16px;
+  }
 `;
 
 const CircularImage = styled.div`
@@ -114,15 +144,22 @@ const CircularImage = styled.div`
   overflow: hidden;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
   position: relative;
+  background: #fff;
+
+  @media (max-width: 1024px) {
+    width: 280px;
+    height: 248px;
+  }
 
   @media (max-width: 768px) {
-    width: 240px;
-    height: 210px;
+    width: 80%;
+    max-width: 320px;
+    height: auto;
+    aspect-ratio: 320 / 280;
   }
 
   @media (max-width: 480px) {
-    width: 200px;
-    height: 175px;
+    width: 90%;
   }
 `;
 
@@ -131,9 +168,10 @@ const Image = styled.img`
   height: 100%;
   object-fit: cover;
   object-position: center;
+  display: block;
 `;
 
-// Styled wrapper for each SVG instance
+/* Styled wrapper for each SVG instance */
 const SvgWrapper = styled.div<{ top: number; left: number }>`
   position: absolute;
   top: ${({ top }) => `${top}%`};
@@ -146,7 +184,7 @@ const SvgWrapper = styled.div<{ top: number; left: number }>`
   transform: translate(-50%, -50%);
 `;
 
-// SVG component
+/* Decorative SVG */
 const DecorativeSvg = () => (
   <svg
     width="60"
@@ -207,7 +245,6 @@ export default function PromoBanner({
   buttonText,
   imageSrc,
 }: PromoBannerProps) {
-  // Use predefined positions to avoid hydration mismatches
   const svgPositions = useMemo(
     () => [
       { top: 15, left: 10 },
@@ -225,17 +262,21 @@ export default function PromoBanner({
           <DecorativeSvg />
         </SvgWrapper>
       ))}
-      <ContentSection>
+
+       <ContentSection>
         <LimitedText>{limitedText}</LimitedText>
         <MainHeadline>{mainHeadline}</MainHeadline>
         <SubHeadline>{subHeadline}</SubHeadline>
         <CTAButton>{buttonText}</CTAButton>
       </ContentSection>
+
       <ImageSection>
         <CircularImage>
           <Image src={imageSrc} alt="Cosmetic consultation" />
         </CircularImage>
       </ImageSection>
+
+     
     </BannerContainer>
   );
 }

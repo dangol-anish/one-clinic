@@ -8,7 +8,7 @@ const Wrapper = styled.div`
   display: flex;
   flex-direction: column; /* stack children vertically */
   align-items: center;
-  minheight: 100vh;
+  min-height: 100vh;
   background-color: #fff;
   margin: 0;
 `;
