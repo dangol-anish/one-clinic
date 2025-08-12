@@ -23,7 +23,7 @@ const NavContainer = styled(motion.nav)`
 
 const Logo = styled(motion.div)`
   font-size: var(--font-h1-size);
-  font-weight: bold;
+  font-weight: var(--font-h1-weight);
   color: var(--text-primary);
 `;
 
@@ -129,7 +129,7 @@ const CallText = styled.span`
 
 const PhoneNumber = styled.span`
   color: var(--text-light);
-  font-weight: 500;
+   font-weight: var(--font-body-weight);
 `;
 
 const BookButton = styled(motion.button)`
@@ -137,7 +137,7 @@ const BookButton = styled(motion.button)`
   color: white;
   border-radius: 20px;
   padding: 10px 16px;
-  font-weight: 500;
+  font-weight: var(--font-title-weight);
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
