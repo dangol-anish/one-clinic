@@ -1,7 +1,7 @@
 "use client";
 import styled from "@emotion/styled";
-import React, { useState } from "react";
-import { motion, AnimatePresence, PanInfo } from "framer-motion";
+import React from "react";
+import { motion } from "framer-motion";
 import HomeImpactCards from "./home-impact-cards/HomeImpactCards";
 
 interface CardData {
@@ -12,14 +12,8 @@ interface CardData {
   icon: string;
 }
 
-interface IndicatorProps {
-  active: boolean;
-}
-
 const Wrapper = styled.div`
-
   min-height: 70vh;
-  margin: 0 2vw;
   border-radius: 50px;
   display: flex;
   flex-direction: column;
@@ -28,22 +22,18 @@ const Wrapper = styled.div`
   color: black;
   gap: 1rem;
 
-  /* Mobile responsiveness */
   @media (max-width: 768px) {
-    margin: 0 4vw;        /* slightly more breathing room */
-    border-radius: 20px;  /* smaller radius for mobile */
-    min-height: 70vh;     /* reduce height for small screens */
-    gap: 0.75rem;         /* tighter spacing */
+    border-radius: 20px;
+    min-height: 70vh;
+    gap: 0.75rem;
   }
 
   @media (max-width: 480px) {
-    margin: 0 6vw;
     border-radius: 15px;
-    min-height: 55vh;     /* let height adapt to content */
+    min-height: 55vh;
     gap: 0.5rem;
   }
 `;
-
 
 const Text = styled.div`
   color: white;
@@ -52,7 +42,7 @@ const Text = styled.div`
   z-index: 999;
   display: flex;
   flex-direction: column;
-  
+
   @media (max-width: 768px) {
     width: 90%;
   }
@@ -62,7 +52,7 @@ const Heading = styled.h1`
   font-size: 28px;
   font-weight: 600;
   color: var(--heading);
-  
+
   @media (max-width: 768px) {
     font-size: 24px;
   }
@@ -72,7 +62,7 @@ const Description = styled.p`
   font-size: 20px;
   font-weight: 400;
   color: var(--description);
-  
+
   @media (max-width: 768px) {
     font-size: 18px;
   }
@@ -85,13 +75,13 @@ const Content = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+  padding-bottom: 2em;
   text-align: center;
   min-width: 80vw;
   max-height: 45vh;
-  
+
   @media (max-width: 768px) {
-    padding: 1rem;
+
     min-width: 95vw;
   }
 `;
@@ -102,74 +92,43 @@ const CardsContainer = styled.div`
   width: 100%;
   max-width: 1200px;
   align-items: center;
-
-  
-  /* Large screens: 4 cards per row */
   grid-template-columns: repeat(4, 1fr);
-  
-  /* Medium screens: 2 cards per row */
+
   @media (max-width: 1024px) {
     grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem;
+    gap: 1rem;
+    padding: 1em;
   }
-  
-  /* Small/Mobile screens: Hide grid, show carousel */
+
   @media (max-width: 768px) {
     display: none;
-    
   }
 `;
 
 const MobileCarouselContainer = styled.div`
   display: none;
-  width: 100%;
-  max-width: 350px;
-  position: relative;
-  overflow: hidden;
-  height: 33vh;
-
 
   @media (max-width: 768px) {
-  display: block;
-    max-width: 100%;
-    height: 40vh;
+    display: block;
+    overflow: hidden;
+    padding: 1em 0;
+    width: 100%;
   }
 `;
 
-
-const CarouselWrapper = styled.div`
-  position: relative;
-  width: 100%;
-  height: 400px;
+const CarouselTrack = styled(motion.div)`
+  display: flex;
+  gap: 1rem;
+  padding-left: 1rem;
 `;
 
-// const SwipeIndicators = styled.div`
-//   display: flex;
-//   justify-content: center;
-//   gap: 8px;
-//   margin-top: 1rem;
-// `;
-
-// const Indicator = styled.div<IndicatorProps>`
-//   width: 8px;
-//   height: 8px;
-//   border-radius: 50%;
-//   background: ${props => props.active ? 'var(--highlight, #a78bfa)' : 'rgba(167, 139, 250, 0.3)'};
-//   cursor: pointer;
-//   transition: background 0.3s ease;
-// `;
-
-// const SwipeHint = styled.div`
-//   text-align: center;
-//   margin-top: 0.5rem;
-//   font-size: 14px;
-//   color: var(--description, #666);
-//   opacity: 0.8;
-// `;
+const CarouselCard = styled.div`
+  flex: 0 0 85%; /* Peek effect: shows ~15% of next card */
+  border-radius: 16px;
+  scroll-snap-align: start;
+`;
 
 const HomeImpact: React.FC = () => {
-  const [currentIndex, setCurrentIndex] = useState<number>(0);
-  
   const cards: CardData[] = [
     { 
       id: 1, 
@@ -201,45 +160,6 @@ const HomeImpact: React.FC = () => {
     }
   ];
 
-  const nextSlide = (): void => {
-    setCurrentIndex((prev) => (prev + 1) % cards.length);
-  };
-
-  const prevSlide = (): void => {
-    setCurrentIndex((prev) => (prev - 1 + cards.length) % cards.length);
-  };
-
-  const swipeVariants = {
-    enter: (direction: number) => ({
-      x: direction > 0 ? 300 : -300,
-      opacity: 0
-    }),
-    center: {
-      zIndex: 1,
-      x: 0,
-      opacity: 1
-    },
-    exit: (direction: number) => ({
-      zIndex: 0,
-      x: direction < 0 ? 300 : -300,
-      opacity: 0
-    })
-  };
-
-  const handleDragEnd = (e: MouseEvent | TouchEvent | PointerEvent, { offset, velocity }: PanInfo): void => {
-    const swipe = Math.abs(offset.x) * velocity.x;
-    
-    if (swipe < -10000) {
-      nextSlide();
-    } else if (swipe > 10000) {
-      prevSlide();
-    }
-  };
-
-  // const handleIndicatorClick = (index: number): void => {
-  //   setCurrentIndex(index);
-  // };
-
   return (
     <Wrapper>
       <Content>
@@ -254,44 +174,24 @@ const HomeImpact: React.FC = () => {
 
       {/* Desktop/Tablet Grid */}
       <CardsContainer>
-        <HomeImpactCards />
-        <HomeImpactCards />
-        <HomeImpactCards />
-        <HomeImpactCards />
+        {cards.map((card) => (
+          <HomeImpactCards key={card.id} cardData={card} />
+        ))}
       </CardsContainer>
 
       {/* Mobile Carousel */}
       <MobileCarouselContainer>
-        <CarouselWrapper>
-          <AnimatePresence mode="wait" custom={currentIndex}>
-            <motion.div
-              key={currentIndex}
-              custom={currentIndex}
-              variants={swipeVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{
-                x: { type: "spring", stiffness: 300, damping: 30 },
-                opacity: { duration: 0.2 }
-              }}
-              drag="x"
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={1}
-              onDragEnd={handleDragEnd}
-              style={{
-                position: 'absolute',
-                width: '100%',
-                cursor: 'grab'
-              }}
-              whileDrag={{ cursor: 'grabbing' }}
-            >
-              <HomeImpactCards cardData={cards[currentIndex]} />
-            </motion.div>
-          </AnimatePresence>
-        </CarouselWrapper>
-    
-        
+        <CarouselTrack
+          drag="x"
+          dragConstraints={{ left: -(cards.length - 1) * (window.innerWidth * 0.85 + 16), right: 0 }}
+          dragElastic={0.1}
+        >
+          {cards.map((card) => (
+            <CarouselCard key={card.id}>
+              <HomeImpactCards cardData={card} />
+            </CarouselCard>
+          ))}
+        </CarouselTrack>
       </MobileCarouselContainer>
     </Wrapper>
   );
