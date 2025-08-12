@@ -13,6 +13,7 @@ const HeadlineContainer = styled.div`
   text-align: center;
   max-width: 800px;
   margin: 0 auto;
+  padding-top: 1em;
 `;
 
 const ContentContainer = styled.div`

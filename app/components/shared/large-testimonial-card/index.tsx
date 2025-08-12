@@ -14,6 +14,7 @@ const Card = styled.div`
   border-radius: 20px;
   width: 100%;
   min-width: 0;
+
 `;
 
 const ImageWrapper = styled.div`

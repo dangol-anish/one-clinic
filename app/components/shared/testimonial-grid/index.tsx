@@ -34,17 +34,43 @@ const GridContainer = styled.div`
 `;
 
 const TopRow = styled.div`
+  width: 90%;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 12px;
   width: 100%;
+  padding: 0 1em;
+
+  @media (max-width: 768px) {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 0 0 1em;
+    gap: 12px;
+
+    & > * {
+      flex: 0 0 calc(100% - 25%); /* 1 full card + 0.25 hint */
+      scroll-snap-align: start;
+    }
+
+    /* Hide scrollbar but keep scroll functionality */
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 `;
+
 
 const CarouselWrapper = styled.div`
   position: relative;
   overflow: hidden;
-  width: 100%;
+  width: 100vw; /* full viewport width */
+  margin-left: calc(-50vw + 50%); /* centers it but breaks out of parent */
 `;
+
 
 const CarouselTrack = styled(motion.div)`
   display: flex;

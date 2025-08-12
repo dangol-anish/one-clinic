@@ -56,7 +56,7 @@ const BackgroundWrapper = styled.div`
 const ContentContainer = styled.div`
   display: flex;
   flex-direction: column;
-  width: 80%;
+  width: 90%;
   margin: 0 auto;
   gap: 44px;
   position: relative;
