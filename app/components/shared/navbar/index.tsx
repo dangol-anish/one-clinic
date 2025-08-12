@@ -9,9 +9,9 @@ import { IoChevronDown } from "react-icons/io5";
 // import { shouldForwardProp } from "@emotion/react";
 
 const NavContainer = styled(motion.nav)`
-  background: #d6cee333;
+  background: var(--nav-bg);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid  var(--nav-bg);
   border-radius: 16px;
   margin: 2rem auto 1rem;
   width: 80%;
@@ -22,9 +22,9 @@ const NavContainer = styled(motion.nav)`
 `;
 
 const Logo = styled(motion.div)`
-  font-size: 48px;
-  font-weight: bold;
-  color: #000000;
+  font-size: var(--font-h1-size);
+   font-weight: var(--font-h1-weight);
+  color: var(--text-primary);
 `;
 
 const NavLinks = styled(motion.div)`
@@ -38,12 +38,12 @@ const NavLinks = styled(motion.div)`
 `;
 
 const NavLink = styled(motion(Link))`
-  color: #342945;
+  color: var;
   text-decoration: none;
   transition: color 0.3s ease;
 
   &:hover {
-    color: #7c3aed;
+    color: var(--btn-hovered-primary-bg);
   }
 `;
 
@@ -52,7 +52,7 @@ const ServicesDropdown = styled.div`
 `;
 
 const ServicesButton = styled(motion.button)`
-  color: #342945;
+  color: var(--text-primary);
   background: none;
   border: none;
   cursor: pointer;
@@ -61,7 +61,7 @@ const ServicesButton = styled(motion.button)`
   transition: color 0.3s ease;
 
   &:hover {
-    color: #7c3aed;
+    color: var(--hovered-primary-bg);
   }
 `;
 
@@ -86,8 +86,8 @@ const DropdownMenu = styled(motion.div)`
   width: 12rem;
   background: white;
   border-radius: 8px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  border: 1px solid #e5e7eb;
+  box-shadow: 0 10px 25px var(--nav-bg);
+  border: 1px solid var(--btn-outlined-border);
   padding: 0.5rem 0;
   z-index: 50;
 `;
@@ -95,12 +95,12 @@ const DropdownMenu = styled(motion.div)`
 const DropdownLink = styled(Link)`
   display: block;
   padding: 0.5rem 1rem;
-  color: #374151;
+  color: var(--text-primary);
   text-decoration: none;
   transition: background-color 0.3s ease;
 
   &:hover {
-    background-color: #faf5ff;
+    background-color: var(--btn-hovered-primary-bg);
   }
 `;
 
@@ -121,28 +121,28 @@ const ContactInfo = styled(motion.div)`
 `;
 
 const CallText = styled.span`
-  color: #6b7280;
-  font-size: 0.875rem;
+  color: var(--text-primary);
+    font-size: var(--font-body-size);
 `;
 
 const PhoneNumber = styled.span`
-  color: #374151;
-  font-weight: 500;
+  color: var(--text-secondary);
+  font-weight: var(--font-body-weight);
 `;
 
 const BookButton = styled(motion.button)`
-  background: linear-gradient(90deg, #7c61a5 0%, #cfb4f9 100%);
+  background: var(--btn-primary-bg);
   color: white;
   border-radius: 20px;
   padding: 10px 16px;
-  font-weight: 500;
+   font-weight: var(--font-body-weight);
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(107, 70, 193, 0.3);
+    box-shadow: 0 4px 4px var(--btn-hovered-primary-bg);
   }
 `;
 

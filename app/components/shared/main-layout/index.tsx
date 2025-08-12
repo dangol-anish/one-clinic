@@ -13,7 +13,12 @@ interface MainLayoutProps {
 }
 
 const LayoutContainer = styled(motion.div)`
-  background: linear-gradient(45deg, #fff8f1 0%, #fff8f1 60%, #ffffff 100%);
+ background: linear-gradient(
+  90deg,
+  var(--banner-gradient-start) 0%,
+  var(--banner-gradient-end) 100%
+);
+
   position: relative;
   min-height: 100vh;
   overflow-x: hidden;
