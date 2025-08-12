@@ -25,6 +25,7 @@ const MainHeadline = styled.h2`
   font-size: var(--font-h2-size); /* Mobile */
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
+  
 
   @media (min-width: 768px) {
     font-size: var(--font-h2-size); ; /* Tablet */
