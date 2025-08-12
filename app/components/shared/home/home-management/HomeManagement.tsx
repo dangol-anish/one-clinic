@@ -149,21 +149,22 @@ const RightStills = styled.div`
 const StyledImage = styled(Image)`
   object-fit: contain;
   object-position: center center;
-  width: 600px;
-  height: 600px;
+  width: 800px;
+  height: 800px;
 
   @media (max-width: 1024px) {
-    width: 400px;
-    height: 400px;
+    width: 600px;
+    height: 600px;
   }
 
   @media (max-width: 600px) {
     width: 100%;
-    max-width: 300px;
+    max-width: 400px;
     height: auto;
     order: 2;
   }
 `;
+
 
 const CarouselWrapper = styled.div`
   width: 50%;
@@ -201,7 +202,7 @@ const HomeManagement = () => {
           <HomeBannerStills text="Financial Overview" />
         </LeftStills>
 
-        <StyledImage src="/home/laptop.png" width={600} height={600} alt="laptop" />
+        <StyledImage src="/home/laptop-new.png" width={400} height={400}  alt="laptop" />
 
         <RightStills>
           <HomeBannerStills text="Role & Permission Control" />

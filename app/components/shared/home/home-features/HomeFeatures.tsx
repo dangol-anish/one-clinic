@@ -4,8 +4,10 @@ import React from "react";
 import FeatureBadge from "./feature-badges/FeatureBadge";
 import Image from "next/image";
 
+// ========== Styled Components ==========
+
 const Wrapper = styled.div`
-  min-height: 100vh;
+  min-height: 120vh;
   margin: 0 2vw;
   border-radius: 50px;
   display: flex;
@@ -13,7 +15,6 @@ const Wrapper = styled.div`
   align-items: center;
   position: relative;
   color: black;
-
 
   @media (max-width: 768px) {
     margin: 0 1rem;
@@ -137,8 +138,6 @@ const FeatureListItem = styled.li`
   }
 `;
 
-
-
 const FeatureContainer = styled.div`
   display: flex;
   gap: 20px;
@@ -153,23 +152,21 @@ const FeatureContainer = styled.div`
 const FeaturesDescription = styled.div`
   display: flex;
   margin-top: 3vh;
-  height: 60vh;
   width: 90%;
-  position: relative; /* container for absolute children */
+  flex-direction: row;
+  
+  justify-content: space-between;
+  gap: 2rem;
 
   @media (max-width: 768px) {
     flex-direction: column;
-    height: auto;
   }
 `;
 
 const FeaturesDescriptionText = styled.div`
-  position: relative;
-  z-index: 10; /* in front */
-  width: 60vw;
+  flex: 1;
   padding: 2rem;
-  color: black; /* adjust for visibility */
-  background: transparent;
+  color: black;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -181,35 +178,36 @@ const FeaturesDescriptionText = styled.div`
 `;
 
 const FeaturesDescriptionImage = styled.div`
-  position: absolute; /* behind text */
-  top: 0;
-  right: 0;
-  bottom: 0;
-  left: 60vw; /* fill right 40vw */
-  z-index: 1;
-  overflow: hidden;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20vw;
+  min-height: 100%;
+
   border-radius: 20px;
 
+
+
   @media (max-width: 768px) {
-    position: relative;
     width: 100%;
-    height: 300px;
-    left: 0;
-    top: auto;
-    bottom: auto;
-    border-radius: 15px;
     margin-top: 1rem;
+    border-radius: 15px;
   }
 `;
 
 
+const StyledImage = styled(Image)`
+
+ 
+  object-fit: contain;
+  border-radius: 20px;
+`;
 
 const FeatureList = styled.ul`
   list-style: none;
   margin-top: 1rem;
 `;
-
-
 
 const Content = styled.div`
   z-index: 1;
@@ -230,21 +228,15 @@ const Content = styled.div`
   }
 `;
 
-const StyledImage = styled(Image)`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center center;
-`;
+// ========== Component Logic ==========
 
 const featureList = [
   "Track daily appointments, cancellations, and no-shows instantly",
   "Monitor revenue, outstanding payments, and transactions in real time",
   "View lab test activity and report readiness status live",
   "Measure doctor availability, workload, and consultation history",
-  " Identify peak hours and optimize clinic scheduling accordingly",
+  "Identify peak hours and optimize clinic scheduling accordingly",
 ];
-
 
 const FeaturesSection = () => {
   return (
@@ -253,11 +245,12 @@ const FeaturesSection = () => {
         <Text>
           <Heading>Built for seamless clinic management</Heading>
           <Description>
-            Designed to simplify operations elevat patient care and empower your
-            clinic team - all with ease and precision.
+            Designed to simplify operations, elevate patient care, and empower your
+            clinic team — all with ease and precision.
           </Description>
         </Text>
       </Content>
+
       <FeatureContainer>
         <FeatureBadge variant="full" />
         <FeatureBadge variant="outline" />
@@ -265,12 +258,14 @@ const FeaturesSection = () => {
         <FeatureBadge variant="outline" />
         <FeatureBadge variant="outline" />
       </FeatureContainer>
+
       <FeaturesDescription>
+        {/* one */}
         <FeaturesDescriptionText>
           <FeatureHeading>Built for seamless clinic management</FeatureHeading>
           <FeatureDescription>
-            Designed to simplify operations elevat patient care and empower your
-            clinic team - all with ease and precision.
+            Designed to simplify operations, elevate patient care, and empower your
+            clinic team — all with ease and precision.
           </FeatureDescription>
           <FeatureList>
             {featureList.map((feature, index) => (
@@ -278,13 +273,16 @@ const FeaturesSection = () => {
             ))}
           </FeatureList>
         </FeaturesDescriptionText>
+
         <FeaturesDescriptionImage>
-          <StyledImage
-            src="/home/mobile.png"
-            width={2000}
-            height={2000}
-            alt="mobile"
-          />
+        <StyledImage
+  src="/home/mobile.svg"
+  width={220}
+  height={10}
+  alt="mobile"
+  priority
+  sizes=""
+/>
         </FeaturesDescriptionImage>
       </FeaturesDescription>
     </Wrapper>
