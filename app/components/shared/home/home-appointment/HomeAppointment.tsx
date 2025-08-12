@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 const Wrapper = styled.div`
   min-height: 90vh;
   background: var(--main-linear);
-  
+
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -167,8 +167,8 @@ const StyledImage = styled(Image)`
 const ResponsiveWrapper = styled(Wrapper)`
 
   @media (max-width: 900px) {
-    min-height: 92vh;
-    padding: 2rem 1rem;
+    min-height:85vh;
+    
     box-sizing: border-box;
   }
 `;
@@ -246,12 +246,14 @@ const ResponsiveMainContent = styled(MainContent)`
     height: 90vh;
     width: 100%;
 
+
   }
 
   /* Small mobile screens (extra small devices) */
   @media (max-width: 480px) {
      height: 70vh;
     flex-direction: column;
+
  
 
 
@@ -373,7 +375,7 @@ const HomeAppointment = () => {
   const [currentStep, setCurrentStep] = useState(0);
 
   useEffect(() => {
-    const checkScreen = () => setIsMobile(window.innerWidth <= 900);
+    const checkScreen = () => setIsMobile(window.innerWidth <= 1000);
     checkScreen();
     window.addEventListener("resize", checkScreen);
     return () => window.removeEventListener("resize", checkScreen);
@@ -423,7 +425,7 @@ const HomeAppointment = () => {
           {isMobile ? (
             <StepsWrapper>
               <SliderRow
-                animate={{ x: `-${(index % steps.length) * 93}%` }}
+                animate={{ x: `-${(index % steps.length) * 90}%` }}
                 transition={{ duration: 0.6, ease: "easeInOut" }}
               >
                 {loopSteps.map((step, i) => (
