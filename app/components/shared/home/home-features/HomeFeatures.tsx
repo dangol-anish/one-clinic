@@ -7,7 +7,7 @@ import Image from "next/image";
 // ========== Styled Components ==========
 
 const Wrapper = styled.div`
-  min-height: 120vh;
+  min-height: 100vh;
   margin: 0 2vw;
   border-radius: 50px;
   display: flex;
@@ -27,12 +27,14 @@ const Heading = styled.h1`
   font-weight: 600;
   color: var(--heading);
 
+
   @media (max-width: 768px) {
     font-size: 24px;
   }
 
   @media (max-width: 480px) {
     font-size: 22px;
+
   }
 `;
 
@@ -40,6 +42,7 @@ const Description = styled.p`
   font-size: 20px;
   font-weight: 400;
   color: var(--description);
+    padding-bottom: 1em;
 
   @media (max-width: 768px) {
     font-size: 18px;
@@ -152,7 +155,7 @@ const FeatureContainer = styled.div`
 const FeaturesDescription = styled.div`
   display: flex;
   margin-top: 3vh;
-  width: 90%;
+  width: 80%;
   flex-direction: row;
   
   justify-content: space-between;
@@ -160,46 +163,41 @@ const FeaturesDescription = styled.div`
 
   @media (max-width: 768px) {
     flex-direction: column;
+    width: 90%;
+  
   }
 `;
 
 const FeaturesDescriptionText = styled.div`
   flex: 1;
-  padding: 2rem;
+  width: 100vw;
   color: black;
+
   display: flex;
   flex-direction: column;
   justify-content: center;
 
   @media (max-width: 768px) {
-    width: 100%;
-    padding: 1rem;
+  text-align: justify;
+  width: 100%;
+
   }
 `;
 
 const FeaturesDescriptionImage = styled.div`
-  flex: 1;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 20vw;
-  min-height: 100%;
-
-  border-radius: 20px;
-
-
-
+  justify-content: flex-end;
+  margin-top: 1em;
   @media (max-width: 768px) {
     width: 100%;
-    margin-top: 1rem;
+  display: flex;
+  justify-content: center;
     border-radius: 15px;
   }
 `;
 
 
 const StyledImage = styled(Image)`
-
- 
   object-fit: contain;
   border-radius: 20px;
 `;
@@ -216,15 +214,14 @@ const Content = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+
   text-align: center;
   min-width: 80vw;
   max-height: 45vh;
 
-  @media (max-width: 480px) {
+  @media (max-width: 768px) {
+
     min-width: 95vw;
-    max-height: none;
-    padding: 1rem;
   }
 `;
 
