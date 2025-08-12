@@ -23,6 +23,32 @@ const GridContainer = styled.div`
   }
 `;
 
+const CarouselContainer = styled.div`
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 16px;
+  max-width: 100%;
+
+  & > * {
+    flex: 0 0 80%; /* card width on mobile */
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 768px) {
+    display: none; /* hide carousel on tablet+ */
+  }
+`;
+
+const DesktopGrid = styled(GridContainer)`
+  display: none;
+  @media (min-width: 768px) {
+    display: grid; /* show grid on tablet+ */
+  }
+`;
+
 const features = [
   {
     id: 1,
@@ -72,10 +98,20 @@ const features = [
 
 export default function FeatureGrid() {
   return (
-    <GridContainer>
-      {features.map((feature) => (
-        <FeatureCard key={feature.id} {...feature} />
-      ))}
-    </GridContainer>
+    <>
+      {/* Mobile Carousel */}
+      <CarouselContainer>
+        {features.map((feature) => (
+          <FeatureCard key={feature.id} {...feature} />
+        ))}
+      </CarouselContainer>
+
+      {/* Desktop Grid */}
+      <DesktopGrid>
+        {features.map((feature) => (
+          <FeatureCard key={feature.id} {...feature} />
+        ))}
+      </DesktopGrid>
+    </>
   );
 }

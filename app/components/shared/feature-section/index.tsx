@@ -8,12 +8,25 @@ import FeatureGrid from "../feature-grid";
 import FeatureButton from "../feature-button";
 
 const SectionContainer = styled.div`
-  background-color: #fff;
+  background-color: var(--color-white);
   display: flex;
   flex-direction: column;
-  gap: 44px;
-  padding: 64px 0;
+  gap: 24px; /* smaller gap on mobile */
+  padding: 16px 1em; /* mobile padding */
+
+  /* Tablet (≥768px) */
+  @media (min-width: 768px) {
+    gap: 30px;
+    padding: 24px 2em;
+  }
+
+  /* Desktop (≥1024px) */
+  @media (min-width: 1024px) {
+    gap: 40px;
+    padding: 32px 4em;
+  }
 `;
+
 
 const fadeUpVariant = {
   hidden: { opacity: 0, y: 30 },

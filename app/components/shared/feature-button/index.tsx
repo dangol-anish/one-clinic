@@ -25,7 +25,7 @@ const ButtonContainer = styled.div`
 const PrimaryButton = styled.button`
   width: 100%;
   font-size: 16px;
-  background: linear-gradient(90deg, #7c61a5 0%, #cfb4f9 100%);
+  background: var( --btn-primary-bg);
   color: white;
   border-radius: 16px;
   padding: 10px 16px;
@@ -36,7 +36,7 @@ const PrimaryButton = styled.button`
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(107, 70, 193, 0.3);
+    box-shadow: 0 8px 25px var(--btn-hovered-primary-bg);
   }
 `;
 
