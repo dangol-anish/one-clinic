@@ -12,12 +12,12 @@ const ButtonContainer = styled.div`
 const StyledButton = styled.button`
   width: 100%;
   max-width: 250px;
-  font-size: 16px;
-  background: linear-gradient(90deg, #7c61a5 0%, #cfb4f9 100%);
+  font-size: var(--font-button-size);
+  background: var(--btn-primary-bg);;
   color: white;
   border-radius: 16px;
   padding: 10px 16px;
-  font-weight: 600;
+  font-weight: var(--font-button-weight);
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -25,7 +25,7 @@ const StyledButton = styled.button`
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(107, 70, 193, 0.3);
+    box-shadow: 0 8px 25px var(--btn-hovered-primary-bg);;
   }
 
   &:focus {
