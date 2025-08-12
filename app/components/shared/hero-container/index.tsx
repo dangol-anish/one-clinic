@@ -14,12 +14,14 @@ const Container = styled(motion.div)`
   padding-top: 4rem;
   padding-bottom: 4rem;
   position: relative;
+
 `;
 
 const GridContainer = styled.div`
   display: grid;
   gap: 3rem;
   align-items: center;
+
 
   @media (min-width: 1024px) {
     grid-template-columns: 1fr 1fr;

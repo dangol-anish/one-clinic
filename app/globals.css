@@ -33,20 +33,86 @@
   --description: #3a3a3a;
   --primary-color: #7c61a5;
   --sec-color: #feedde;
-}
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+
+  /* saas full color guide */
+
+
+  /* ====== Brand Colors ====== */
+  --color-primary: #7C61A5;
+  --color-secondary: #FEEDDE;
+  --color-highlight: #F59080;
+  --color-black: #000000;
+  --color-white: #FFFFFF;
+
+  /* ====== Text Colors ====== */
+  --text-primary: #342945;
+  --text-secondary: #8B8B8B;
+  --text-secondary-dark: #7E7E7E;
+
+  /* ====== UI Colors ====== */
+  --stroke: #F2EFF6;
+  --banner-gradient-start: #FFF8F1;
+  --banner-gradient-end: #FFFFFF;
+
+  /* ====== Service Card Gradients ====== */
+  --service-card-1-start: #1D6E7B;
+  --service-card-1-end: #66CDDF;
+
+  --service-card-2-start: #7C61A5;
+  --service-card-2-end: #CFB4F9;
+
+  --service-card-3-start: #7B1D3C;
+  --service-card-3-end: #DF6B87;
+
+  --service-card-4-start: #A58B61;
+  --service-card-4-end: #F9D9B4;
+
+  /* ====== Typography ====== */
+  --font-family-primary: 'Urbanist', sans-serif;
+
+  --font-h1-size: 54px;
+  --font-h1-weight: 700;
+
+  --font-h2-size: 28px;
+  --font-h2-weight: 600;
+
+  --font-h3-size: 20px;
+  --font-h3-weight: 600;
+
+  --font-h4-size: 20px;
+  --font-h4-weight: 400;
+
+  --font-button-size: 16px;
+  --font-button-weight: 600;
+
+  --font-title-size: 16px;
+  --font-title-weight: 500;
+
+  --font-body-size: 16px;
+  --font-body-weight: 400;
+
+  --font-small-title-size: 14px;
+  --font-small-title-weight: 500;
+
+  --font-small-text-size: 14px;
+  --font-small-text-weight: 400;
+
+  --font-caption-size: 12px;
+  --font-caption-weight: 400;
+
+  --nav-bg:#d6cee333;
+
+  /* ====== Button Colors ====== */
+  --btn-primary-bg: var(--color-primary);
+  --btn-secondary-bg: var(--color-white);
+  --btn-tertiary-bg: transparent;
+  --btn-outlined-border: var(--color-primary);
+  --btn-muted-bg: #D9D9D9; /* sampled from screenshot */
+  --btn-hovered-primary-bg: #9A84C7; /* approximated lighter purple */
+  --btn-hovered-secondary-bg: #FEE5DB; /* approximated peach */
+
 }
 
 /* globals.css or similar global stylesheet */
