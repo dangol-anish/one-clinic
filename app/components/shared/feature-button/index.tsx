@@ -24,12 +24,12 @@ const ButtonContainer = styled.div`
 // The primary button styling
 const PrimaryButton = styled.button`
   width: 100%;
-  font-size: 16px;
+  font-size: var(--font-button-size);
   background: var( --btn-primary-bg);
   color: white;
   border-radius: 16px;
   padding: 10px 16px;
-  font-weight: 500;
+  font-weight: var(--font-button-weight);
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
