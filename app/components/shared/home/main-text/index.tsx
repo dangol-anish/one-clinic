@@ -30,7 +30,7 @@ const Heading = motion.create(styled.h1`
   }
 
   @media (max-width: 480px) {
-    font-size: 22px;
+    font-size: 28px;
   }
 `);
 
