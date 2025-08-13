@@ -16,9 +16,10 @@ const Wrapper = styled.div`
   height: 100vh;
 
   @media (max-width: 768px) {
-    margin-top: 5vh;
-    height: 90vh;
+    margin-top: 2vh;
+    height: 95vh;
 width: 100vw;
+
   }
 `;
 
