@@ -49,14 +49,14 @@ const Text = styled.div`
 `;
 
 const Heading = styled.h1`
-   font-size: var(--font-h2-size); /* Mobile */
+  font-size: var(--font-h2-size); /* Mobile */
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
   color: var(--heading);
-   padding-bottom: 0.5em;
+  padding-bottom: 0.5em;
 
   @media (min-width: 768px) {
-    font-size: var(--font-h2-size); ; /* Tablet */
+    font-size: var(--font-h2-size); /* Tablet */
   }
 
   @media (min-width: 1024px) {
@@ -87,7 +87,6 @@ const Content = styled.div`
   max-height: 45vh;
 
   @media (max-width: 768px) {
-
     min-width: 95vw;
   }
 `;
@@ -166,6 +165,9 @@ const HomeImpact: React.FC = () => {
     }
   ];
 
+  const isMobile = typeof window !== "undefined" && window.innerWidth <= 768;
+  const scrollDistance = -(cards.length - 1) * (window.innerWidth * 0.85 + 16);
+
   return (
     <Wrapper>
       <Content>
@@ -189,8 +191,18 @@ const HomeImpact: React.FC = () => {
       <MobileCarouselContainer>
         <CarouselTrack
           drag="x"
-          dragConstraints={{ left: -(cards.length - 1) * (window.innerWidth * 0.85 + 16), right: 0 }}
+          dragConstraints={{ left: scrollDistance, right: 0 }}
           dragElastic={0.1}
+          animate={
+            isMobile
+              ? { x: [0, scrollDistance] }
+              : {}
+          }
+          transition={
+            isMobile
+              ? { duration: 20, ease: "linear", repeat: Infinity, repeatType: "reverse" }
+              : {}
+          }
         >
           {cards.map((card) => (
             <CarouselCard key={card.id}>
