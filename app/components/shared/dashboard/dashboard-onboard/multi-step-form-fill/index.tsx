@@ -151,6 +151,8 @@ const OptionsGrid = styled.div`
 
   @media (min-width: 640px) {
     font-size: 16px;
+
+    gap: 12px;
   }
 `;
 
@@ -503,7 +505,15 @@ const InformationBoxTitle = styled.div`
   justify-content: center;
   align-items: center;
   gap: 4px;
-  font-size: 14px;
+  font-size: 12px;
+
+  @media (min-width: 768px) {
+    font-size: 14px; /* tablet */
+  }
+
+  @media (min-width: 1024px) {
+    font-size: 16px; /* desktop */
+  }
 `;
 
 const InformationBoxTitleHighlight = styled.div`
@@ -512,11 +522,29 @@ const InformationBoxTitleHighlight = styled.div`
   color: var(--highlight);
   align-items: center;
   gap: 4px;
-  font-size: 14px;
+  font-size: 12px;
+
+  @media (min-width: 768px) {
+    font-size: 14px;
+  }
+
+  @media (min-width: 1024px) {
+    font-size: 16px;
+  }
 `;
+
 const InformationBoxDescription = styled.div`
   font-size: 11px;
+
+  @media (min-width: 768px) {
+    font-size: 13px;
+  }
+
+  @media (min-width: 1024px) {
+    font-size: 14px;
+  }
 `;
+
 
 // const FormContent = styled.div`
 //   background: beige;
@@ -976,7 +1004,7 @@ const MultiStepFormSteps: React.FC = () => {
               <InformationBox>
                 <InformationBoxTitle>
                   <IoInformationCircleOutline />
-                  Add a record with IP{" "}
+                  Add a record with IP
                   <InformationBoxTitleHighlight>
                     192.168.1.1
                   </InformationBoxTitleHighlight>
