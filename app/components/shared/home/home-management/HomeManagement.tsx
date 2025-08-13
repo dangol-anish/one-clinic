@@ -19,9 +19,9 @@ const Wrapper = styled.div`
 
 
   @media (max-width: 768px) {
-    margin-top:
-    border-radius: 20px;
-      margin-bottom: 2vh;
+
+
+ 
   }
 `;
 
