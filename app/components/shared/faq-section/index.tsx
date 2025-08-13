@@ -12,6 +12,8 @@ const Wrapper = styled.div`
 background: var(--color-white);
   margin: 0;
 
+
+
 `;
 
 const Container = styled.div`

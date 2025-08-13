@@ -46,9 +46,8 @@ const Description = motion.create(styled.p`
 
   @media (max-width: 480px) {
     font-size: 14px;
-    margin: 0.5rem 0 1rem;
     width: 80vw;
-    display: none;
+   
   }
 `);
 

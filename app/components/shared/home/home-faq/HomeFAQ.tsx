@@ -7,10 +7,11 @@ import FAQContainer from "../../faq-container";
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column; /* stack children vertically */
-  align-items: center;
+
   minheight: 100vh;
   background-color: #fff;
   margin: 0;
+
 `;
 
 const Container = styled.div`

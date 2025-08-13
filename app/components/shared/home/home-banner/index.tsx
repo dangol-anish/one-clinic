@@ -11,7 +11,7 @@ const Wrapper = motion.create(styled.div`
 
   background: var(--main-linear);
   margin: 1vh 2vw;
-  border-radius: 50px;
+
   display: flex;
   justify-content: center;
   position: relative;
@@ -25,7 +25,7 @@ const Wrapper = motion.create(styled.div`
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    border-radius: 30px;
+      border-radius: 24px 24px 0px 0px;
     margin: 1vh 0.5vw;
 
       min-height: 30vh;
