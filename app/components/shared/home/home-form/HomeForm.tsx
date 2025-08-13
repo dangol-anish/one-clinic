@@ -288,6 +288,11 @@ const CheckboxGap = styled.div`
   }
 `;
 
+   const Highlight = styled.div`
+  color: var(--highlight);
+  display: inline; 
+`;
+
 const HomeForm: React.FC = () => {
   const { register, handleSubmit } = useForm<FormValues>();
 
@@ -298,7 +303,11 @@ const HomeForm: React.FC = () => {
   return (
     <Container>
       <Text>
-        <Heading>Get in touch with our team</Heading>
+        <Heading>
+          <Highlight>
+ Get in touch
+          </Highlight>
+          with our team</Heading>
         <Description>
           For support, partnership inquiries, or platform questions — connect
           with us anytime.

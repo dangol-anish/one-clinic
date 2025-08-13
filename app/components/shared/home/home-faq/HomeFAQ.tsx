@@ -22,13 +22,14 @@ const Container = styled.div`
 `;
 
 const FAQHeader = styled.div`
-   font-size: var(--font-h2-size); /* Mobile */
+
+  font-size: var(--font-h2-size); /* Mobile */
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
   color: var(--heading);
-  text-align:center;
   padding-bottom: 0.5em;
-
+   color: black;
+text-align:center;
   @media (min-width: 768px) {
     font-size: var(--font-h2-size); ; /* Tablet */
   }
@@ -36,6 +37,7 @@ const FAQHeader = styled.div`
   @media (min-width: 1024px) {
     font-size: var(--font-h1half-size); /* Desktop */
   }
+
 `;
 
 const Description = styled.p`
@@ -49,12 +51,20 @@ const Description = styled.p`
   
 `;
 
+
+const Highlight = styled.div`
+  color: var(--highlight);
+  display: inline; 
+`;
+
 const FAQSection = () => {
   return (
     <Wrapper>
       <Container>
         <FAQHeader>
-   Need Help? We’ve Got You Covered.
+
+          <Highlight>Need Help?  </Highlight>
+   We’ve Got You Covered.
         </FAQHeader>
           <Description>
             No hidden fees. Just scalable pricing designed for gamers,

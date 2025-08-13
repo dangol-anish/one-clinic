@@ -46,6 +46,8 @@ const Heading = styled.h1`
   font-weight: var(--font-h1-weight);
   color: var(--heading);
   padding-bottom: 0.5em;
+   color: black;
+
   @media (min-width: 768px) {
     font-size: var(--font-h2-size); ; /* Tablet */
   }
@@ -53,6 +55,12 @@ const Heading = styled.h1`
   @media (min-width: 1024px) {
     font-size: var(--font-h1half-size); /* Desktop */
   }
+`;
+
+
+     const Highlight = styled.div`
+  color: var(--highlight);
+  display: inline; 
 `;
 
 const Description = styled.p`
@@ -164,7 +172,7 @@ const HomePlan = () => {
     <Wrapper>
       <Content>
         <Text>
-          <Heading>Simple Plans. Powerful Features.</Heading>
+          <Heading><Highlight>Simple Plans.</Highlight> Powerful Features.</Heading>
           <Description>
             No hidden fees. Just scalable pricing designed for gamers,
             communities, and competitive organizers.

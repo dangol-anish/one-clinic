@@ -28,6 +28,7 @@ const Heading = styled.h1`
   font-weight: var(--font-h1-weight);
   color: var(--heading);
   padding-bottom: 0.5em;
+   color: black;
 
   @media (min-width: 768px) {
     font-size: var(--font-h2-size); ; /* Tablet */
@@ -56,7 +57,7 @@ const Description = styled.p`
 `;
 
 const Text = styled.div`
-  color: white;
+  color: black;
   width: 60%;
   height: 100%;
   z-index: 999;
@@ -72,6 +73,7 @@ const Text = styled.div`
 
   @media (max-width: 480px) {
     width: 95%;
+     color: black;
   }
 `;
 
@@ -227,6 +229,11 @@ const Content = styled.div`
   }
 `;
 
+     const Highlight = styled.div`
+  color: var(--highlight);
+  display: inline; 
+`;
+
 // ========== Component Logic ==========
 
 const featureList = [
@@ -242,7 +249,11 @@ const FeaturesSection = () => {
     <Wrapper>
       <Content>
         <Text>
-          <Heading>Built for seamless clinic management</Heading>
+     
+
+ <Heading>
+            <Highlight>Built for seamless </Highlight>
+             clinic management</Heading>
           <Description>
             Designed to simplify operations, elevate patient care, and empower your
             clinic team — all with ease and precision.

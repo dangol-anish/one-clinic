@@ -13,13 +13,15 @@ const Wrapper = styled.div`
   justify-content: center;
   background: var(--main-linear);
   gap: 4rem;
+  padding-bottom: 5em;
 
   @media (max-width: 900px) {
     flex-direction: column;
-    gap: 2rem;
+    gap: 6em;
     align-items: center;
     justify-content: center;
-    height:90vh;
+    height:85vh;
+
   }
 `;
 
@@ -45,6 +47,8 @@ const PhoneImageWrapper = styled.div`
 /* Desktop/Tablet right column — hidden on mobile */
 const StepsViewport = styled.div`
   margin-left: 4em;
+
+
 
   @media (max-width: 900px) {
     display: none;
