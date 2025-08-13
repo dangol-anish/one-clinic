@@ -40,13 +40,15 @@ const Description = motion.create(styled.p`
 
   @media (max-width: 768px) {
     font-size: 16px;
-    margin: 0.8rem 0 1.5rem;
+
     width: 80vw;
   }
 
   @media (max-width: 480px) {
     font-size: 14px;
-    width: 80vw;
+    width: 90vw;
+    margin: 0;
+    margin-top: 1em;
    
   }
 `);

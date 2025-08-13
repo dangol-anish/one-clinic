@@ -19,9 +19,9 @@ const Wrapper = styled.div`
 
 
   @media (max-width: 768px) {
-
-
- 
+    margin-top:
+    border-radius: 20px;
+      margin-bottom: 2vh;
   }
 `;
 
@@ -45,18 +45,18 @@ const Content = styled.div`
 `;
 
 const Heading = styled.h1`
- font-size: var(--font-h2-size); /* Mobile */
-  line-height: 1.3;
-  font-weight: var(--font-h1-weight);
+  font-size: 28px;
+  font-weight: 600;
   color: var(--heading);
-  padding-bottom: 0.5em;
+  margin-bottom: 0.5rem;
+  text-align: center;
 
-  @media (min-width: 768px) {
-    font-size: var(--font-h2-size); ; /* Tablet */
+  @media (max-width: 768px) {
+    font-size: 24px;
   }
 
-  @media (min-width: 1024px) {
-    font-size: var(--font-h1half-size); /* Desktop */
+  @media (max-width: 480px) {
+    font-size: 22px;
   }
 `;
 
@@ -163,7 +163,7 @@ const StyledImage = styled(Image)`
 
   @media (max-width: 600px) {
     width: 100%;
-    max-width: 400px;
+    max-width: 360px;
     height: auto;
 
   }
@@ -178,12 +178,12 @@ const CarouselWrapper = styled.div`
   justify-content: center;
   align-items: center;
   max-height: 90%;
-  padding: 20px 0;
+
 
   @media (max-width: 768px) {
     width: 90%;
-    max-height: none;
-    padding: 10px 0;
+
+   margin-bottom: 2em;
   }
 `;
 
