@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import React from "react";
 import HomeButtons from "../home-button";
 import HomeBannerStills from "../home-banner-stills";
+import { useRouter } from "next/navigation"; 
 
 const Text = motion.create(styled.div`
   color: white;
@@ -161,6 +162,7 @@ const BottomRightStill = styled.div`
 `;
 
 const MainText = () => {
+    const router = useRouter(); 
   return (
     <Content>
       <Text
@@ -191,7 +193,8 @@ const MainText = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.6, ease: "easeOut" }}
         >
-          <HomeButtons text={"Get Started"} />
+          <HomeButtons text={"Get Started"} onClick={() => router.push("/register")}
+ />
           <HomeButtons variant="outline" text="Book a Demo" />
         </ButtonRow>
       </Text>
