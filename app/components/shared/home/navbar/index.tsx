@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { navItems } from "./nav-items";
 import { IoClose } from "react-icons/io5";
+import HomeNavButton from "./auth-nav-button"; // your original button
 
 // ====== Styled Components ======
 
@@ -15,7 +16,13 @@ const Navbar = styled.nav`
   background: white;
   display: flex;
   justify-content: center;
+  align-items: center; /* Center vertically */
   height: 9vh;
+
+  /* Mobile styles */
+  @media (max-width: 768px) {
+     height: 6vh;
+  }
 `;
 
 const NavbarContent = styled.div`
@@ -28,6 +35,12 @@ const NavbarContent = styled.div`
 const Logo = styled.div`
   img {
     height: 40px;
+  }
+`;
+
+const HomeNavButtonWrapper = styled.div`
+  @media (max-width: 768px) {
+    display: none;
   }
 `;
 
@@ -75,7 +88,6 @@ const MobileNavItems = styled(motion.div)`
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-
 `;
 
 const MobileTopBar = styled.div`
@@ -83,22 +95,18 @@ const MobileTopBar = styled.div`
   align-items: center;
   justify-content: space-between;
   padding: 1.2rem 1rem;
-
 `;
 
 const MobileLinks = styled.ul`
   list-style: none;
   margin: 0;
   padding: 0;
-  
 `;
 
-
 const MobileUpContainer = styled.ul`
-display: flex;
-flex-direction: column;
-gap: 2em;
-  
+  display: flex;
+  flex-direction: column;
+  gap: 2em;
 `;
 
 const MobileLink = styled.li<{ active?: boolean }>`
@@ -106,20 +114,12 @@ const MobileLink = styled.li<{ active?: boolean }>`
   text-align: center;
   font-size: var(--font-h4-size);
   color: ${(p) => (p.active ? "var(--primary-color)" : "#333")};
-  background: ${(p) =>
-    p.active ? "rgba(0,0,0,0.05)" : "transparent"};
+  background: ${(p) => (p.active ? "" : "transparent")};
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease;
 
   &:hover {
-    background: rgba(0, 0, 0, 0.05); /* gray background */
-    color: var(--primary-color);     /* purple text */
-  }
-
-  a {
-    color: inherit;
-    text-decoration: none;
-    display: block;
+    background: rgba(241, 90, 36, 0.05);
   }
 `;
 
@@ -133,15 +133,7 @@ const ApplyButton = styled(Link)`
   margin: 1rem;
   display: block;
   font-weight: 500;
-  border: 2px solid var(--primary-color);
-  transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
-
-  &:hover {
-    background: white; /* gray/white background */
-    color: var(--primary-color); /* purple text */
-  }
 `;
-
 
 // ====== Animations ======
 
@@ -166,10 +158,16 @@ const HomeNavbar: React.FC = () => {
   return (
     <Navbar>
       <NavbarContent>
-        <Logo>
-        Logo
-        </Logo>
+        <Logo>Logo</Logo>
 
+        {/* Desktop Get Started button */}
+        <HomeNavButtonWrapper>
+          <HomeNavButton>
+            <Link href="/register">Get Started</Link>
+          </HomeNavButton>
+        </HomeNavButtonWrapper>
+
+        {/* Mobile menu toggle */}
         <Hamburger open={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
           <span />
           <span />
@@ -186,26 +184,24 @@ const HomeNavbar: React.FC = () => {
             exit="exit"
             variants={navVariants}
           >
-
             <MobileUpContainer>
-   <MobileTopBar>
-             <Logo>Logo</Logo>
-              <IoClose size={28} onClick={() => setMenuOpen(false)} />
-            </MobileTopBar>
+              <MobileTopBar>
+                <Logo>Logo</Logo>
+                <IoClose size={28} onClick={() => setMenuOpen(false)} />
+              </MobileTopBar>
 
-            <MobileLinks>
-              {navItems.map((item) => (
-                <MobileLink
-                  key={item.id}
-                  active={pathname === item.path}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <Link href={item.path}>{item.label}</Link>
-                </MobileLink>
-              ))}
-            </MobileLinks>
+              <MobileLinks>
+                {navItems.map((item) => (
+                  <MobileLink
+                    key={item.id}
+                    active={pathname === item.path}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <Link href={item.path}>{item.label}</Link>
+                  </MobileLink>
+                ))}
+              </MobileLinks>
             </MobileUpContainer>
-         
 
             <ApplyButton href="/register">Get Started</ApplyButton>
           </MobileNavItems>
