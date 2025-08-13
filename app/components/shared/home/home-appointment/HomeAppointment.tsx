@@ -144,24 +144,12 @@ const PrimaryDarkSpan = styled.span`
 `;
 
 const Description = styled.p`
-  display: none;
+  font-size: 20px;
+  font-weight: 400;
   color: var(--text-secondary);
-  line-height: 1.6;
-  max-width: 90%;
-  margin: 0 auto;
-  text-align: center;
-  padding: 0 12px;
-  font-size: var(--font-h4-size);
 
-  @media (min-width: 768px) {
-    display: flex;
-    font-size: var(--font-h4-size);
-    max-width: 70%;
-  }
-
-  @media (min-width: 1024px) {
-    font-size: var(--font-h4-size);
-    max-width: 80%;
+  @media (max-width: 768px) {
+    font-size: 18px;
   }
 `;
 

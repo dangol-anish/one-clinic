@@ -41,14 +41,14 @@ text-align:center;
 `;
 
 const Description = styled.p`
-    color: var(--description);
-  font-size: 16px;
-    text-align: center;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--text-secondary);
 
   @media (max-width: 768px) {
+    font-size: 16px;
     text-align: center;
   }
-  
 `;
 
 

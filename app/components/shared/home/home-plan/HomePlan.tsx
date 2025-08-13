@@ -3,23 +3,22 @@ import styled from "@emotion/styled";
 import React from "react";
 import { motion } from "framer-motion";
 
+/* ---------------- Styled Components ---------------- */
 const Wrapper = styled.div`
-  margin: 0 0vw;
-
+  margin: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
   color: black;
   gap: 1rem;
-
   height: 100vh;
 
   @media (max-width: 768px) {
     margin-top: 2vh;
     height: 95vh;
-width: 100vw;
-
+    width: 100%;
+    overflow: hidden;
   }
 `;
 
@@ -41,37 +40,34 @@ const Text = styled.div`
 `;
 
 const Heading = styled.h1`
-  font-size: var(--font-h2-size); /* Mobile */
+  font-size: var(--font-h2-size);
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
-  color: var(--heading);
+  color: black;
   padding-bottom: 0.5em;
-   color: black;
 
   @media (min-width: 768px) {
-    font-size: var(--font-h2-size); ; /* Tablet */
+    font-size: var(--font-h2-size);
   }
 
   @media (min-width: 1024px) {
-    font-size: var(--font-h1half-size); /* Desktop */
+    font-size: var(--font-h1half-size);
   }
 `;
 
-
-     const Highlight = styled.div`
+const Highlight = styled.span`
   color: var(--highlight);
-  display: inline; 
 `;
 
 const Description = styled.p`
-   color: var(--description);
-  font-size: 16px;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--text-secondary);
 
   @media (max-width: 768px) {
-    text-align: center;
+    font-size: 16px;
   }
 `;
-
 const Content = styled.div`
   z-index: 1;
   position: relative;
@@ -92,8 +88,7 @@ const PlansGrid = styled.div`
   flex-grow: 1;
 
   @media (max-width: 768px) {
-    display: none; /* hide grid on mobile */
-    gap: 0;
+    display: none;
   }
 `;
 
@@ -102,22 +97,22 @@ const CarouselWrapper = styled.div`
 
   @media (max-width: 768px) {
     display: block;
-    overflow: hidden;
     width: 100%;
+    overflow: hidden;
     padding: 0 8px;
   }
 `;
 
-const Carousel = styled(motion.div)`
+const CarouselTrack = styled(motion.div)`
   display: flex;
-  gap: 0px;
+  gap: 1em; /* spacing between cards */
+  padding-left: 1em; /* ✅ more breathing room on the left */
 `;
 
+
 const PlanBox = styled.div<{ selected?: boolean }>`
-  min-width: 80%;
-  flex-shrink: 0;
+  flex: 0 0 80%; /* each card takes 80% of viewport width */
   padding: 12px;
-  margin-left: 1em;
   border-radius: 12px;
   background: ${({ selected }) => (selected ? "var(--foundation)" : "white")};
   border: ${({ selected }) =>
@@ -128,17 +123,11 @@ const PlanBox = styled.div<{ selected?: boolean }>`
     selected ? "0 0 10px rgba(0,0,0,0.1)" : "none"};
   transition: all 0.2s ease-in-out;
 
-  /* Match desktop height */
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   min-height: 70vh;
-  
-  @media (min-width: 768px) {
-    min-width: auto;
-  }
 `;
-
 
 const SelectButton = styled.button`
   margin-top: 12px;
@@ -152,6 +141,7 @@ const SelectButton = styled.button`
   cursor: pointer;
 `;
 
+/* ---------------- Component ---------------- */
 const HomePlan = () => {
   const plans = ["Basic Plan", "Standard Plan", "Premium Plan"];
   const carouselRef = React.useRef<HTMLDivElement>(null);
@@ -161,8 +151,16 @@ const HomePlan = () => {
     if (carouselRef.current) {
       const containerWidth = carouselRef.current.offsetWidth;
       const totalWidth = carouselRef.current.scrollWidth;
+      const gap =
+        parseFloat(
+          getComputedStyle(carouselRef.current).columnGap ||
+            getComputedStyle(carouselRef.current).gap ||
+            "0"
+        ) || 0;
+
+      // Adjust so last card stops perfectly at edge
       setConstraints({
-        left: -(totalWidth - containerWidth),
+        left: -(totalWidth - containerWidth + gap),
         right: 0,
       });
     }
@@ -172,14 +170,16 @@ const HomePlan = () => {
     <Wrapper>
       <Content>
         <Text>
-          <Heading><Highlight>Simple Plans.</Highlight> Powerful Features.</Heading>
+          <Heading>
+            <Highlight>Simple Plans.</Highlight> Powerful Features.
+          </Heading>
           <Description>
             No hidden fees. Just scalable pricing designed for gamers,
             communities, and competitive organizers.
           </Description>
         </Text>
 
-        {/* Desktop/Tablet Grid */}
+        {/* Desktop / Tablet */}
         <PlansGrid>
           {plans.map((plan, i) => (
             <PlanBox key={i} selected={i === 0}>
@@ -196,7 +196,7 @@ const HomePlan = () => {
 
         {/* Mobile Carousel */}
         <CarouselWrapper>
-          <Carousel
+          <CarouselTrack
             ref={carouselRef}
             drag="x"
             dragConstraints={constraints}
@@ -205,9 +205,7 @@ const HomePlan = () => {
             {plans.map((plan, i) => (
               <PlanBox key={i} selected={i === 0}>
                 <div>
-                  <h3 style={{ fontSize: "18px", fontWeight: "600" }}>
-                    {plan}
-                  </h3>
+                  <h3 style={{ fontSize: "18px", fontWeight: "600" }}>{plan}</h3>
                   <p style={{ fontSize: "14px", color: "#555" }}>
                     This is some basic plan content.
                   </p>
@@ -215,7 +213,7 @@ const HomePlan = () => {
                 <SelectButton>Select & Continue</SelectButton>
               </PlanBox>
             ))}
-          </Carousel>
+          </CarouselTrack>
         </CarouselWrapper>
       </Content>
     </Wrapper>

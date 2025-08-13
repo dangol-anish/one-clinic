@@ -192,7 +192,7 @@ const Heading = styled.h1`
   font-size: var(--font-h2-size); /* Mobile */
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
-  color: var(--heading);
+  color: black;
   padding-bottom: 0.5em;
 
   @media (min-width: 768px) {
@@ -205,20 +205,14 @@ const Heading = styled.h1`
 `;
 
 const Description = styled.p`
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 400;
-  color: var(--text-light);
-  max-width: 600px;
+  color: var(--text-secondary);
 
-  @media (max-width: 900px) {
+  @media (max-width: 768px) {
     font-size: 16px;
   }
-
-  @media (max-width: 500px) {
-    font-size: 14px;
-  }
 `;
-
 const Text = styled.div`
   color: white;
   width: 60%;
@@ -305,9 +299,8 @@ const HomeForm: React.FC = () => {
       <Text>
         <Heading>
           <Highlight>
- Get in touch
-          </Highlight>
-          with our team</Heading>
+ Get in touch 
+          </Highlight>{' '} with our team</Heading>
         <Description>
           For support, partnership inquiries, or platform questions — connect
           with us anytime.

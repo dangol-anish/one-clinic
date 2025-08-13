@@ -64,18 +64,12 @@ const Heading = styled.h1`
 const Description = styled.p`
   font-size: 20px;
   font-weight: 400;
-  color: var(--description);
-  text-align: center;
+  color: var(--text-secondary);
 
   @media (max-width: 768px) {
     font-size: 18px;
   }
-
-  @media (max-width: 480px) {
-    font-size: 16px;
-  }
 `;
-
 
 const Text = styled.div`
   color: black;
