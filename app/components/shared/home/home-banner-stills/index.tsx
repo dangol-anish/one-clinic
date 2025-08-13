@@ -4,10 +4,10 @@ import styled from "@emotion/styled";
 import Image from "next/image";
 
 const Still = styled.div`
-  background: #fff;
+  background: white;
   padding: 4px 12px;
   border-radius: 12px;
-  color: var(--description);
+  color: var(--color-primary);
   display: flex;
   justify-content: center;
   gap: 12px;

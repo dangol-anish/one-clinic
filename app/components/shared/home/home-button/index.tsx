@@ -2,26 +2,24 @@ import React from "react";
 import styled from "@emotion/styled";
 
 const HomeButton = styled.button`
-  background: var(--violet-linear);
+  background: var(--color-primary);
   width: 100%;
   display: flex;
   justify-content: center;
   border-radius: 18px;
-
   cursor: pointer;
-  min-height: 48px;
   padding: 10px 0;
 `;
 
 const OutlineButton = styled.button`
   width: 100%;
+  background: white;
   border: 2px solid var(--primary-color);
   color: var(--primary-color);
   border-radius: 20px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
-  min-height: 48px;
   font-size: 16px;
   white-space: nowrap;
   overflow: hidden;
@@ -58,7 +56,7 @@ const OutlineButton = styled.button`
 const HomeButtonText = styled.div`
   font-size: 16px;
   color: white;
-  padding: 0; /* removed padding to avoid double padding */
+
 `;
 
 interface HomeButtonsProps {

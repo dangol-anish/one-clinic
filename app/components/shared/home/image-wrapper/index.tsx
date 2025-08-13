@@ -20,13 +20,14 @@ const ImageWrapper = motion.create(styled.div`
 
   @media (max-width: 480px) {
     height: 40%;
+    width: 90%;
   }
 `);
 
 const StyledImage = styled(Image)`
   height: 100%;
   width: auto;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center bottom;
 `;
 
@@ -38,9 +39,9 @@ const BannerImage = () => {
       transition={{ duration: 0.7, delay: 0.3, ease: "easeOut" }}
     >
       <StyledImage
-        src="/home/banner-img.png"
-        width={1600}
-        height={1000}
+        src="/home/banner-img.svg"
+        width={100}
+        height={100}
         alt="hello"
       />
     </ImageWrapper>

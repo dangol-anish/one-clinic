@@ -17,6 +17,7 @@ import {
 } from "./components/shared";
 import CTASection from "./components/shared/cta-section/page";
 import FooterSection from "./components/shared/footer-section";
+import AppSection from "./components/shared/app-section/AppSection";
 
 export default function Home() {
   return (
@@ -28,6 +29,7 @@ export default function Home() {
       <TestimonialSection />
       <PromoBannerSection />
       <FAQSection />
+      <AppSection />
       <CTASection />
       <FooterSection />
     </MainLayout>

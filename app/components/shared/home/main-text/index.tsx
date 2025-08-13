@@ -21,17 +21,13 @@ const Text = motion.create(styled.div`
 `);
 
 const Heading = motion.create(styled.h1`
-  font-size: var(--font-h2-size); /* Mobile */
-  line-height: 1.3;
-  font-weight: var(--font-h1-weight);
+  font-size: 40px;
+  font-weight: 600;
   color: var(--heading);
 
-  @media (min-width: 768px) {
-    font-size: var(--font-h2-size); ; /* Tablet */
-  }
-
-  @media (min-width: 1024px) {
-    font-size: var(--font-h1half-size); /* Desktop */
+  @media (max-width: 768px) {
+    font-size: 28px;
+    margin-top:1em;
   }
 `);
 
@@ -45,13 +41,14 @@ const Description = motion.create(styled.p`
   @media (max-width: 768px) {
     font-size: 16px;
     margin: 0.8rem 0 1.5rem;
-     width: 80vw;
+    width: 80vw;
   }
 
   @media (max-width: 480px) {
     font-size: 14px;
     margin: 0.5rem 0 1rem;
-     width: 80vw;
+    width: 80vw;
+    display: none;
   }
 `);
 
@@ -67,25 +64,9 @@ const ButtonRow = motion.create(styled.div`
   }
 
   @media (max-width: 480px) {
-    flex-direction: column;
+    margin-top: 2em;
     width: 100%;
     gap: 0.8rem;
-  }
-
-  & > button:nth-of-type(2) {
-    font-size: 14px;
-    padding: 8px 14px;
-
-    @media (max-width: 768px) {
-      font-size: 12px;
-      padding: 6px 12px;
-    }
-
-    @media (max-width: 480px) {
-      font-size: 14px;
-      padding: 8px 16px;
-      width: 100%;
-    }
   }
 `);
 
@@ -95,8 +76,6 @@ const Content = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 2rem;
   text-align: center;
   min-width: 80vw;
   max-height: 45vh;
@@ -104,7 +83,6 @@ const Content = styled.div`
   @media (max-width: 768px) {
     max-height: none;
     padding-bottom: 30vh;
-  
   }
 
   @media (max-width: 480px) {
@@ -112,36 +90,73 @@ const Content = styled.div`
   }
 `;
 
+// --- Stills Container ---
 const StillsContainer = motion.create(styled.div`
   position: relative;
   width: 100%;
-  height: 0px;
-  background: black;
+  height: 0;
 
   @media (max-width: 1200px) {
-    display: none;
+    height: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+    margin-top: 1.5rem;
   }
 `);
 
+// --- Desktop positioning ---
 const TopLeftStill = styled.div`
   position: absolute;
-  top: -20px;
-  left: 140px;
+  top: -50px;
+  left: 40px;
+
+  @media (max-width: 1200px) {
+    position: relative;
+    top: 0;
+    left: 0;
+    transform: translate(-10%, -10%);
+  }
 `;
+
 const TopRightStill = styled.div`
   position: absolute;
-  top: -20px;
-  right: 140px;
+  top: -50px;
+  right: 120px;
+
+  @media (max-width: 1200px) {
+    position: relative;
+    top: 0;
+    right: 0;
+    transform: translate(5%, -5%);
+  }
 `;
+
 const BottomLeftStill = styled.div`
   position: absolute;
-  bottom: -90px;
-  left: -60px;
+  bottom: -50px;
+  left: -50px;
+
+  @media (max-width: 1200px) {
+    position: relative;
+    bottom: 0;
+    left: 0;
+    transform: translate(20%, 10%);
+  }
 `;
+
 const BottomRightStill = styled.div`
   position: absolute;
-  bottom: -90px;
-  right: -50px;
+  bottom: -50px;
+  right: -40px;
+
+  @media (max-width: 1200px) {
+    position: relative;
+    bottom: 0;
+    right: 0;
+    transform: translate(-20%, 15%);
+  }
 `;
 
 const MainText = () => {
@@ -175,11 +190,12 @@ const MainText = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.6, ease: "easeOut" }}
         >
-          <HomeButtons text={"Get Started For Free"} />
+          <HomeButtons text={"Get Started"} />
           <HomeButtons variant="outline" text="Book a Demo" />
         </ButtonRow>
       </Text>
 
+      {/* Stills */}
       <StillsContainer
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
