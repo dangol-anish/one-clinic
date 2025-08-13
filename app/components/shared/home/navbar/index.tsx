@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { navItems } from "./nav-items";
 import { IoClose } from "react-icons/io5";
-import HomeNavButton from "./auth-nav-button"; // your original button
+import HomeNavButton from "./auth-nav-button";
 
 // ====== Styled Components ======
 
@@ -16,12 +16,11 @@ const Navbar = styled.nav`
   background: white;
   display: flex;
   justify-content: center;
-  align-items: center; /* Center vertically */
+  align-items: center;
   height: 9vh;
 
-  /* Mobile styles */
   @media (max-width: 768px) {
-     height: 6vh;
+    height: 6vh;
   }
 `;
 
@@ -35,6 +34,29 @@ const NavbarContent = styled.div`
 const Logo = styled.div`
   img {
     height: 40px;
+  }
+`;
+
+const DesktopLinks = styled.ul`
+  display: flex;
+  list-style: none;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
+`;
+
+const DesktopLink = styled.li<{ active?: boolean }>`
+  font-size: 1rem;
+  color: ${(p) => (p.active ? "var(--primary-color)" : "#333")};
+  cursor: pointer;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--primary-color);
   }
 `;
 
@@ -114,7 +136,7 @@ const MobileLink = styled.li<{ active?: boolean }>`
   text-align: center;
   font-size: var(--font-h4-size);
   color: ${(p) => (p.active ? "var(--primary-color)" : "#333")};
-  background: ${(p) => (p.active ? "" : "transparent")};
+  background: transparent;
   cursor: pointer;
   transition: background 0.2s ease;
 
@@ -160,6 +182,15 @@ const HomeNavbar: React.FC = () => {
       <NavbarContent>
         <Logo>Logo</Logo>
 
+        {/* Desktop Links */}
+        <DesktopLinks>
+          {navItems.map((item) => (
+            <DesktopLink key={item.id} active={pathname === item.path}>
+              <Link href={item.path}>{item.label}</Link>
+            </DesktopLink>
+          ))}
+        </DesktopLinks>
+
         {/* Desktop Get Started button */}
         <HomeNavButtonWrapper>
           <HomeNavButton>
@@ -175,6 +206,7 @@ const HomeNavbar: React.FC = () => {
         </Hamburger>
       </NavbarContent>
 
+      {/* Mobile Menu */}
       <AnimatePresence>
         {menuOpen && (
           <MobileNavItems

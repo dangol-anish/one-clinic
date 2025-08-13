@@ -9,6 +9,7 @@ const AuthButton = styled.button`
   border-radius: 18px;
   border: none;
   cursor: pointer;
+  margin-top: 1em;
 `;
 
 const AuthButtonText = styled.div`

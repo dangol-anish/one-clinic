@@ -370,15 +370,32 @@ const TitleText = styled.div`
 `;
 
 const TitleTextCenter = styled.div`
-  font-size: 28px;
+  font-size: 20px; /* base for smallest screens */
   font-weight: 600;
   text-align: center;
   width: 100%;
 
-  @media (min-width: 640px) {
+  @media (min-width: 640px) { /* sm */
+    font-size: 24px;
+  }
+
+  @media (min-width: 768px) { /* md */
+    font-size: 28px;
+  }
+
+  @media (min-width: 1024px) { /* lg */
     font-size: 32px;
   }
+
+  @media (min-width: 1280px) { /* xl */
+    font-size: 36px;
+  }
+
+  @media (min-width: 1536px) { /* 2xl */
+    font-size: 40px;
+  }
 `;
+
 
 const PlansGrid = styled.div`
   display: grid;
@@ -428,7 +445,7 @@ const FormWrapperInner = styled.div`
   max-height: 100vh; /* max height relative to viewport height */
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+
   margin: 0 auto; /* center horizontally */
 
   @media (min-width: 768px) {
@@ -753,9 +770,9 @@ const MultiStepFormSteps: React.FC = () => {
                 />
               </ImageContainer>
               <InformationText>
-                <InformationTitleText>
+                <TitleTextCenter>
                   Hey Inflancer, Let’s make your clinic digital!
-                </InformationTitleText>
+                </TitleTextCenter>
                 <InformationDescriptionText>
                   From{" "}
                   <InformationHighlightText>

@@ -35,6 +35,7 @@ text-align:center;
   }
 
   @media (min-width: 1024px) {
+  
     font-size: var(--font-h1half-size); /* Desktop */
   }
 
@@ -44,6 +45,7 @@ const Description = styled.p`
   font-size: 20px;
   font-weight: 400;
   color: var(--text-secondary);
+  text-align:center;
 
   @media (max-width: 768px) {
     font-size: 16px;
