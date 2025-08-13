@@ -17,10 +17,10 @@ const Wrapper = styled.div`
 
   @media (max-width: 900px) {
     flex-direction: column;
-    gap: 6em;
+
     align-items: center;
     justify-content: center;
-    height:85vh;
+
 
   }
 `;

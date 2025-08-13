@@ -24,8 +24,12 @@ const CarouselContainer = styled.div`
   /* Mobile */
   @media (max-width: 480px) {
     max-width: 100%;
-    height: 25vh;
+    height: 35vh;
     border-radius: 6px;
+
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
   }
 `;
 
@@ -65,7 +69,7 @@ const SlideDescription = styled.p`
 const ArrowButton = styled.button<{ left?: boolean }>`
   position: absolute;
   top: 90%;
-  ${(p) => (p.left ? "left: 10px;" : "right: 10px;")}
+  ${(p) => (p.left ? "left:0px;" : "right:0px;")}
   transform: translateY(-50%);
   width: 38px;
   height: 38px;
@@ -87,10 +91,11 @@ const ArrowButton = styled.button<{ left?: boolean }>`
 `;
 
 const DotsContainer = styled.div`
-  margin-top: 200px;
+  margin-top: 15em;;
   display: flex;
   justify-content: center;
-  gap: 14px;
+  gap: 1em;
+ 
 `;
 
 const Dot = styled.div<{ active: boolean }>`

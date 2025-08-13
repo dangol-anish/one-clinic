@@ -47,6 +47,10 @@ const Container = styled.div`
 const CallTextBlock = styled.div`
   flex: 1;
   width: 100%;
+
+    @media (max-width: 768px) {
+    text-align: left;
+  }
 `;
 
 const CallTextHeading = styled.h2`
