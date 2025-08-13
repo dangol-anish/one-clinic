@@ -9,12 +9,12 @@ const Wrapper = styled.div`
   flex-direction: column; /* stack children vertically */
   align-items: center;
   min-height: 100vh;
-  background-color: #fff;
+background: var(--color-white);
   margin: 0;
+
 `;
 
 const Container = styled.div`
-  background-color: #fff;
   padding: 2rem;
   display: flex;
   flex-direction: column;
@@ -33,14 +33,60 @@ const FAQHeader = styled.div`
   }
 `;
 
+
+const MainHeadline = styled.h2`
+  font-size: var(--font-h2-size); /* Mobile */
+  line-height: 1.3;
+  font-weight: var(--font-h1-weight);
+
+  @media (min-width: 768px) {
+    font-size: var(--font-h2-size); ; /* Tablet */
+  }
+
+  @media (min-width: 1024px) {
+    font-size: var(--font-h1half-size); /* Desktop */
+  }
+`;
+
+const SoftPeachSpan = styled.span`
+  color: var(--color-highlight) !important;
+`;
+
+const PrimaryDarkSpan = styled.span`
+  color: var(--text-primary) !important;
+`;
+
+const Description = styled.p`
+  display: none;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 90%;
+  margin: 0 auto;
+  text-align: center;
+  padding: 0 12px;
+  font-size: var(--font-h4-size);
+
+  @media (min-width: 768px) {
+   display: flex;
+    font-size: var(--font-h4-size);
+    max-width: 70%;
+  }
+
+  @media (min-width: 1024px) {
+    font-size: var(--font-h4-size);
+    max-width: 80%;
+
+  }
+`;
+
 const FAQSection = () => {
   return (
     <Wrapper>
       <Container>
-        <FAQHeader>
-          Frequently Asked
-          <span> Questions</span>
-        </FAQHeader>
+       <MainHeadline>
+          <SoftPeachSpan>Frequently Asked</SoftPeachSpan>
+          <PrimaryDarkSpan> Questions</PrimaryDarkSpan>
+        </MainHeadline>
       </Container>
       <FAQContainer />
       <CallNow />

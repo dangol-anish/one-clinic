@@ -14,8 +14,8 @@ const Wrapper = styled.div`
   position: relative;
 
   @media (max-width: 768px) {
-    min-height: 60vh;
-    padding-bottom: 40px;
+    min-height: 40vh;
+
   }
 `;
 
@@ -109,6 +109,52 @@ const ButterflyWrapper = styled.div`
   pointer-events: none;
 `;
 
+const MainHeadline = styled.h2`
+  font-size: var(--font-h2-size); /* Mobile */
+  line-height: 1.3;
+  font-weight: var(--font-h1-weight);
+
+  @media (min-width: 768px) {
+    font-size: var(--font-h2-size); ; /* Tablet */
+  }
+
+  @media (min-width: 1024px) {
+    font-size: var(--font-h1half-size); /* Desktop */
+  }
+`;
+
+const SoftPeachSpan = styled.span`
+  color: var(--color-highlight) !important;
+`;
+
+const PrimaryDarkSpan = styled.span`
+  color: var(--text-primary) !important;
+`;
+
+
+const Description = styled.p`
+  display: block;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 90%;
+  margin: 0 auto;
+  text-align: center;
+  padding: 12px 0px;
+  font-size: var(--font-h4-size);
+
+  @media (min-width: 768px) {
+   display: flex;
+    font-size: var(--font-h4-size);
+    max-width: 70%;
+  }
+
+  @media (min-width: 1024px) {
+    font-size: var(--font-h4-size);
+    max-width: 80%;
+
+  }
+`;
+
 // Butterfly component with the new SVG
 const Butterfly = ({ size = 34, opacity = 1 }) => (
   <svg
@@ -178,15 +224,16 @@ const CTASection = () => {
         <Butterfly size={23} opacity={0.4} />
       </ButterflyWrapper>
 
-      <CTAText>
-        <HighlightText>Achieve Healthy</HighlightText> Radiant Skin Today
-      </CTAText>
-      <CTADescription>
-        Struggling with acne, persistent rashes, or visible signs of aging? Our
-        board-certified dermatologists specialize in accurately diagnosing your
-        skin concerns and creating customized treatment plans using the most
-        advanced medical techniques available.
-      </CTADescription>
+        <MainHeadline>
+          <SoftPeachSpan>Meet Our</SoftPeachSpan>
+          <PrimaryDarkSpan> Specialists</PrimaryDarkSpan>
+        </MainHeadline>
+
+        <Description>
+          Lorem ipsum dolor sit amet consectetur. Platea sed in velit
+          pellentesque sodales sodales semper. Tempor donec mattis at varius
+          aliquam quis tortor.
+        </Description>
       <CTAButton>Start Your Healing Journey</CTAButton>
       <CTAMessage>No spam. Secure booking. Cancel anytime.</CTAMessage>
     </Wrapper>

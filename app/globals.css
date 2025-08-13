@@ -107,6 +107,14 @@
 
   --nav-bg:#d6cee333;
 
+   --banner-gradient-start: #FFF8F1;
+  --banner-gradient-end: #FFFFFF;
+  --banner-gradient: linear-gradient(
+    to right,
+    var(--banner-gradient-start),
+    var(--banner-gradient-end)
+  );
+
   /* ====== Button Colors ====== */
   --btn-primary-bg: var(--color-primary);
   --btn-secondary-bg: var(--color-white);

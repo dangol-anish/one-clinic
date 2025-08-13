@@ -6,14 +6,7 @@ import TestimonialHeadline from "../testimonial-headline";
 import TestimonialGrid from "../testimonial-grid";
 
 const BackgroundWrapper = styled.div`
-  background: linear-gradient(
-    135deg,
-    #f8f6fc 0%,
-    #f2eff6 25%,
-    #ede8f3 50%,
-    #f2eff6 75%,
-    #f8f6fc 100%
-  );
+  background: var(--banner-gradient);
   width: 100%;
   padding: 80px 0;
   position: relative;
