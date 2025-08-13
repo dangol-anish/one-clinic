@@ -133,7 +133,15 @@ const ApplyButton = styled(Link)`
   margin: 1rem;
   display: block;
   font-weight: 500;
+  border: 2px solid var(--primary-color);
+  transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
+
+  &:hover {
+    background: white; /* gray/white background */
+    color: var(--primary-color); /* purple text */
+  }
 `;
+
 
 // ====== Animations ======
 
