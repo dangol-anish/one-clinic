@@ -21,24 +21,29 @@ const Container = styled.div`
 `;
 
 const FAQHeader = styled.div`
-  text-align: center;
-  font-size: 34px;
-  font-weight: 600;
+   font-size: var(--font-h2-size); /* Mobile */
+  line-height: 1.3;
+  font-weight: var(--font-h1-weight);
   color: var(--heading);
-  margin-bottom: 8px;
-  letter-spacing: 0.5px;
+  text-align:center;
+  padding-bottom: 0.5em;
 
-  span {
-    color: black; /* Make "Questions" black */
+  @media (min-width: 768px) {
+    font-size: var(--font-h2-size); ; /* Tablet */
+  }
+
+  @media (min-width: 1024px) {
+    font-size: var(--font-h1half-size); /* Desktop */
   }
 `;
 
 const Description = styled.p`
-  font-size: 18px;
-  font-weight: 400;
-  color: var(--text-light);
-  max-width: 600px;
-  text-align:center;
+    color: var(--description);
+  font-size: 16px;
+
+  @media (max-width: 768px) {
+    text-align: center;
+  }
   
 `;
 

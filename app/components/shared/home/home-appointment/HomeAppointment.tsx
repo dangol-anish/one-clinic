@@ -165,9 +165,10 @@ const StyledImage = styled(Image)`
 `;
 /* ------------------- Responsive Styles ------------------- */
 const ResponsiveWrapper = styled(Wrapper)`
-
+    max-height:85vh;
+padding-top: 2em;
   @media (max-width: 900px) {
-    min-height:85vh;
+    min-height:95vh;
     
     box-sizing: border-box;
   }
@@ -208,11 +209,18 @@ const ResponsiveText = styled(Text)`
 `;
 
 const ResponsiveHeading = styled(Heading)`
-  @media (max-width: 900px) {
-    font-size: 24px;
+ font-size: var(--font-h2-size); /* Mobile */
+  line-height: 1.3;
+  font-weight: var(--font-h1-weight);
+  color: var(--heading);
+  padding-bottom: 0.5em;
+
+  @media (min-width: 768px) {
+    font-size: var(--font-h2-size); ; /* Tablet */
   }
-  @media (max-width: 500px) {
-    font-size: 20px;
+
+  @media (min-width: 1024px) {
+    font-size: var(--font-h1half-size); /* Desktop */
   }
 `;
 

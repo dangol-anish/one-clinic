@@ -21,16 +21,17 @@ const Text = motion.create(styled.div`
 `);
 
 const Heading = motion.create(styled.h1`
-  font-size: 40px;
-  font-weight: 600;
+  font-size: var(--font-h2-size); /* Mobile */
+  line-height: 1.3;
+  font-weight: var(--font-h1-weight);
   color: var(--heading);
 
-  @media (max-width: 768px) {
-    font-size: 28px;
+  @media (min-width: 768px) {
+    font-size: var(--font-h2-size); ; /* Tablet */
   }
 
-  @media (max-width: 480px) {
-    font-size: 28px;
+  @media (min-width: 1024px) {
+    font-size: var(--font-h1half-size); /* Desktop */
   }
 `);
 

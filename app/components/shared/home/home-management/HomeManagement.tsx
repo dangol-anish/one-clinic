@@ -45,18 +45,18 @@ const Content = styled.div`
 `;
 
 const Heading = styled.h1`
-  font-size: 28px;
-  font-weight: 600;
+ font-size: var(--font-h2-size); /* Mobile */
+  line-height: 1.3;
+  font-weight: var(--font-h1-weight);
   color: var(--heading);
-  margin-bottom: 0.5rem;
-  text-align: center;
+  padding-bottom: 0.5em;
 
-  @media (max-width: 768px) {
-    font-size: 24px;
+  @media (min-width: 768px) {
+    font-size: var(--font-h2-size); ; /* Tablet */
   }
 
-  @media (max-width: 480px) {
-    font-size: 22px;
+  @media (min-width: 1024px) {
+    font-size: var(--font-h1half-size); /* Desktop */
   }
 `;
 
