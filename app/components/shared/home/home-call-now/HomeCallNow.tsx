@@ -80,26 +80,30 @@ const CallNowPhone = styled.div`
   width: 100%;
 
   @media (max-width: 768px) {
-    flex-direction: column;
+  
     padding: 12px;
   }
 `;
 
 const PhoneInput = styled.input`
   flex: 1;
-  font-size: 12px;
+  font-size: 14px;
   border: none;
   border-radius: 8px;
   outline: none;
   padding: 8px;
   width: 100%;
   color: black;
+
+    @media (max-width: 768px) {
+  font-weight: var( --font-button-weight)
+;  }
 `;
 
 const PhoneButton = styled.button`
   padding: 10px 16px;
   font-size: 1rem;
-  background-color: #7c61a5;
+  background-color: var(--highlight);
   color: white;
   border: none;
   border-radius: 16px;
@@ -112,15 +116,15 @@ const PhoneButton = styled.button`
   }
 
   @media (max-width: 768px) {
-    width: 100%;
-  }
+  font-weight: var( --font-button-weight)
+;  }
 `;
 
 const FlagIcon = styled.svg`
   flex-shrink: 0;
 
   @media (max-width: 768px) {
-    display: none;
+
   }
 `;
 
