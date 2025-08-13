@@ -24,7 +24,7 @@ const OutlineButton = styled.button`
   background: white;
   border: 2px solid var(--primary-color);
    transition: all 0.3s ease-in-out;
-  border-radius: 20px;
+  border-radius: 18px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -50,14 +50,14 @@ const OutlineButton = styled.button`
   @media (max-width: 480px) {
     font-size: 14px;
     min-height: 40px;
-    border-radius: 20px;
+     border-radius: 18px;
   }
 
   /* Extra small mobile */
   @media (max-width: 320px) {
     font-size: 13px;
     min-height: 36px;
-    border-radius: 20px;
+      border-radius: 18px;
   }
 `;
 
