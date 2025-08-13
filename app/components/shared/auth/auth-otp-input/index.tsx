@@ -8,8 +8,8 @@ type OtpInputProps = {
 };
 
 const Input = styled.input`
-  width: 40px;
-  height: 40px;
+  width: 35px;
+  height: 35px;
   margin: 0 5px;
   font-size: 24px;
   text-align: center;
