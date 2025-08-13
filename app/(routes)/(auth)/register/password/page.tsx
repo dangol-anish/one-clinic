@@ -176,7 +176,7 @@ const PasswordPage: React.FC = () => {
             <ImageContainer>
               <BlurredColorBlobs />
               <StyledImage
-                src="/auth/auth-carousel1.png"
+                src="/auth/laptop.svg"
                 alt="Static Image Above Carousel"
                 width={500}
                 height={200}
