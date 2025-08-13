@@ -74,14 +74,15 @@ const InputWrapper = styled.div`
 
   @media (max-width: 768px) {
     width: 100%;
-    min-height: auto;
+    min-height: 80vh;
+
   }
 `;
 
 const Container = styled.div`
   box-shadow: 0 0 10px 0 #8e54e92e;
   width: 70%;
-  max-height: 70vh;
+  min-height: 70vh;
   border-radius: 16px;
   padding: 24px;
   display: flex;
@@ -91,6 +92,8 @@ const Container = styled.div`
 
   @media (max-width: 768px) {
     width: 90%;
+
+   
   }
 `;
 

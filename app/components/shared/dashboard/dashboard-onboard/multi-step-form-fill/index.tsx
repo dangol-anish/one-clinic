@@ -146,8 +146,9 @@ const roles = [
 const OptionsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px; /* optional spacing between items */
-  font: 8px;
+  gap: 4px; /* optional spacing between items */
+
+
   @media (min-width: 640px) {
     font-size: 16px;
   }
@@ -162,6 +163,7 @@ const OptionBox = styled.div<{ selected: boolean }>`
   user-select: none;
   text-align: center;
   font-weight: 500;
+  
   padding: 8px;
   display: flex;
   align-items: center;
@@ -252,7 +254,7 @@ const OptionBoxLong = styled.div<{ selected: boolean }>`
 `;
 
 const OptionBoxText = styled.div<{ selected: boolean }>`
-  font-size: clamp(12px, 2vw, 12px);
+  font-size: clamp(10px, 1.5vw, 10px);
   font-weight: 400;
   display: inline-block;
   ${({ selected }) =>
@@ -757,8 +759,8 @@ const MultiStepFormSteps: React.FC = () => {
             <div
               style={{
                 position: "relative",
-                width: 120,
-                height: 120,
+                width: 100,
+                height: 100,
                 borderRadius: "50%",
                 backgroundColor: "var(--foundation)",
                 color: "var(--light-purple)",

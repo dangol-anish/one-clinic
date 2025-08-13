@@ -14,9 +14,9 @@ const MultistepForm = styled.div`
   color: var(--text);
   padding: 24px 16px;
   border-radius: 20px;
-  width: 90vw;
+  width: 100vw;
   height: 100%; // important for flex-grow and full height in parent
-  min-height: 80vh; // fallback minimum height for small screens
+  min-height: 90vh; // fallback minimum height for small screens
   max-height: 100vh; // prevent it from growing too tall
 
   @media (min-width: 640px) {

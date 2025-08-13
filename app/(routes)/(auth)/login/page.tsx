@@ -76,7 +76,7 @@ const InputWrapper = styled.div`
 const Container = styled.div`
   box-shadow: 0 0 10px 0 #8e54e92e;
   width: 70%;
-  max-height: 70vh;
+  min-height: 70vh;
   border-radius: 16px;
   padding: 24px;
   display: flex;
