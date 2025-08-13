@@ -6,110 +6,28 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { navItems } from "./nav-items";
-import HomeNavButton from "./auth-nav-button";
-// Styled components
+import { IoClose } from "react-icons/io5";
+
+// ====== Styled Components ======
 
 const Navbar = styled.nav`
-  color: var(--text);
-  display: flex;
   width: 100%;
   background: white;
+  display: flex;
   justify-content: center;
   height: 9vh;
 `;
 
 const NavbarContent = styled.div`
-  width: 80%;
+  width: 90%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-
-  @media (max-width: 768px) {
-    width: 90%;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
 `;
 
 const Logo = styled.div`
-  font-size: 24px;
-
-  @media (max-width: 480px) {
-    font-size: 20px;
-  }
-`;
-
-
-const DesktopNavItems = styled.ul`
-  display: flex;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  gap: 1rem;
-  justify-content: center;
-  align-items: center;
-
-  @media (max-width: 768px) {
-    display: none;
-  }
-`;
-
-const MobileNavItems = styled(motion.ul)`
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  gap: 1.5rem;
-  justify-content: center;
-  align-items: center;
-
-  flex-direction: column;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: white;
-  padding-top: 80px;
-  overflow-y: auto;
-  z-index: 150;
-
-  @media (min-width: 769px) {
-    display: none;
-  }
-
-  @media (max-width: 480px) {
-    padding-top: 70px;
-    gap: 1rem;
-  }
-`;
-
-// Prevent $active from being passed to the DOM with shouldForwardProp
-const StyledLink = styled(Link, {
-  shouldForwardProp: (prop) => prop !== "$active",
-})<{ $active?: boolean }>`
-  & > a {
-    color: ${(props) => (props.$active ? "#7C61A5" : "inherit")};
-    text-decoration: ${(props) => (props.$active ? "underline" : "none")};
-    font-size: 14px;
-    padding: 0 10px;
-    display: block;
-
-    @media (max-width: 768px) {
-      font-size: 20px;
-      padding: 12px 0;
-      text-align: center;
-    }
-
-    @media (max-width: 480px) {
-      font-size: 18px;
-    }
-  }
-`;
-
-
-const HomeNavButtonWrapper = styled.div`
-  @media (max-width: 768px) {
-    display: none;
+  img {
+    height: 40px;
   }
 `;
 
@@ -122,63 +40,98 @@ const Hamburger = styled.button<{ open: boolean }>`
   background: transparent;
   border: none;
   cursor: pointer;
-  padding: 0;
-  z-index: 200;
-
-  span {
-    width: 24px;
-    height: 2px;
-    background: var(--text);
-    border-radius: 2px;
-    transition: all 0.3s linear;
-    position: relative;
-    transform-origin: 1px;
-  }
-
-  ${(props) =>
-    props.open
-      ? `
-    span:nth-of-type(1) {
-      transform: rotate(45deg);
-    }
-    span:nth-of-type(2) {
-      opacity: 0;
-    }
-    span:nth-of-type(3) {
-      transform: rotate(-45deg);
-    }
-  `
-      : ""}
 
   @media (max-width: 768px) {
     display: flex;
   }
 
-  @media (max-width: 480px) {
-    width: 20px;
-    height: 20px;
+  span {
+    width: 24px;
+    height: 2px;
+    background: black;
+    transition: all 0.3s ease;
+  }
 
-    span {
-      width: 20px;
-      height: 2px;
+  ${(props) =>
+    props.open &&
+    `
+    span:nth-of-type(1) {
+      transform: rotate(45deg) translate(5px, 5px);
     }
+    span:nth-of-type(2) {
+      opacity: 0;
+    }
+    span:nth-of-type(3) {
+      transform: rotate(-45deg) translate(5px, -5px);
+    }
+  `}
+`;
+
+const MobileNavItems = styled(motion.div)`
+  position: fixed;
+  inset: 0;
+  background: white;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+`;
+
+const MobileTopBar = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.2rem 1rem;
+  border-bottom: 1px solid #eee;
+`;
+
+const MobileLinks = styled.ul`
+  list-style: none;
+  margin: 0;
+  padding: 0;
+`;
+
+const MobileLink = styled.li<{ active?: boolean }>`
+  padding: 1rem;
+  text-align: center;
+  font-size: 1rem;
+  color: ${(p) => (p.active ? "#f15a24" : "#333")};
+  background: ${(p) => (p.active ? "rgba(241,90,36,0.05)" : "transparent")};
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: rgba(241, 90, 36, 0.05);
   }
 `;
 
+const ApplyButton = styled(Link)`
+  background: var(--primary-color);
+  color: white;
+  padding: 0.9rem;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 1rem;
+  margin: 1rem;
+  display: block;
+  font-weight: 500;
+`;
+
+// ====== Animations ======
 
 const navVariants: Variants = {
-  hidden: { opacity: 0, y: -50 },
+  hidden: { x: "100%" },
   visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.3, ease: "easeInOut" },
+    x: 0,
+    transition: { duration: 0.25, ease: "easeOut" },
   },
   exit: {
-    opacity: 0,
-    y: -50,
-    transition: { duration: 0.2, ease: "easeInOut" },
+    x: "100%",
+    transition: { duration: 0.2, ease: "easeIn" },
   },
 };
+
+// ====== Component ======
 
 const HomeNavbar: React.FC = () => {
   const pathname = usePathname();
@@ -187,37 +140,15 @@ const HomeNavbar: React.FC = () => {
   return (
     <Navbar>
       <NavbarContent>
-        <Logo>Logo</Logo>
+        <Logo>
+        Logo
+        </Logo>
 
-        <DesktopNavItems>
-          {navItems.map((item) => (
-            <li key={item.id}>
-              <StyledLink href={item.path} $active={pathname === item.path}>
-                {item.label}
-              </StyledLink>
-            </li>
-          ))}
-        </DesktopNavItems>
-
-        <Hamburger
-          open={menuOpen}
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-label="Toggle navigation menu"
-          aria-expanded={menuOpen}
-          type="button"
-        >
+        <Hamburger open={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
           <span />
           <span />
           <span />
         </Hamburger>
-
-        <HomeNavButtonWrapper>
-          <HomeNavButton onClick={() => console.log("Clicked!")}>
-              <Link href="/register">
-  Get Started
-</Link>
-          </HomeNavButton>
-        </HomeNavButtonWrapper>
       </NavbarContent>
 
       <AnimatePresence>
@@ -229,17 +160,24 @@ const HomeNavbar: React.FC = () => {
             exit="exit"
             variants={navVariants}
           >
-            {navItems.map((item) => (
-              <li key={item.id}>
-                <StyledLink
-                  href={item.path}
-                  $active={pathname === item.path}
+            <MobileTopBar>
+             <Logo>Logo</Logo>
+              <IoClose size={28} onClick={() => setMenuOpen(false)} />
+            </MobileTopBar>
+
+            <MobileLinks>
+              {navItems.map((item) => (
+                <MobileLink
+                  key={item.id}
+                  active={pathname === item.path}
                   onClick={() => setMenuOpen(false)}
                 >
-                  {item.label}
-                </StyledLink>
-              </li>
-            ))}
+                  <Link href={item.path}>{item.label}</Link>
+                </MobileLink>
+              ))}
+            </MobileLinks>
+
+            <ApplyButton href="/register">Get Started</ApplyButton>
           </MobileNavItems>
         )}
       </AnimatePresence>
