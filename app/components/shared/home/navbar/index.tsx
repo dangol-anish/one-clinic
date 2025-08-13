@@ -75,6 +75,7 @@ const MobileNavItems = styled(motion.div)`
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+
 `;
 
 const MobileTopBar = styled.div`
@@ -82,26 +83,43 @@ const MobileTopBar = styled.div`
   align-items: center;
   justify-content: space-between;
   padding: 1.2rem 1rem;
-  border-bottom: 1px solid #eee;
+
 `;
 
 const MobileLinks = styled.ul`
   list-style: none;
   margin: 0;
   padding: 0;
+  
+`;
+
+
+const MobileUpContainer = styled.ul`
+display: flex;
+flex-direction: column;
+gap: 2em;
+  
 `;
 
 const MobileLink = styled.li<{ active?: boolean }>`
   padding: 1rem;
   text-align: center;
-  font-size: 1rem;
-  color: ${(p) => (p.active ? "#f15a24" : "#333")};
-  background: ${(p) => (p.active ? "rgba(241,90,36,0.05)" : "transparent")};
+  font-size: var(--font-h4-size);
+  color: ${(p) => (p.active ? "var(--primary-color)" : "#333")};
+  background: ${(p) =>
+    p.active ? "rgba(0,0,0,0.05)" : "transparent"};
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 
   &:hover {
-    background: rgba(241, 90, 36, 0.05);
+    background: rgba(0, 0, 0, 0.05); /* gray background */
+    color: var(--primary-color);     /* purple text */
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+    display: block;
   }
 `;
 
@@ -160,7 +178,9 @@ const HomeNavbar: React.FC = () => {
             exit="exit"
             variants={navVariants}
           >
-            <MobileTopBar>
+
+            <MobileUpContainer>
+   <MobileTopBar>
              <Logo>Logo</Logo>
               <IoClose size={28} onClick={() => setMenuOpen(false)} />
             </MobileTopBar>
@@ -176,6 +196,8 @@ const HomeNavbar: React.FC = () => {
                 </MobileLink>
               ))}
             </MobileLinks>
+            </MobileUpContainer>
+         
 
             <ApplyButton href="/register">Get Started</ApplyButton>
           </MobileNavItems>
