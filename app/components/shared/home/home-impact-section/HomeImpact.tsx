@@ -52,7 +52,7 @@ const Heading = styled.h1`
   font-size: var(--font-h2-size); /* Mobile */
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
-  color: var(--heading);
+  color: var(--color-black);
   padding-bottom: 0.5em;
 
   @media (min-width: 768px) {
@@ -67,7 +67,7 @@ const Heading = styled.h1`
 const Description = styled.p`
   font-size: 20px;
   font-weight: 400;
-  color: var(--description);
+  color: var(--text-secondary);
 
   @media (max-width: 768px) {
     font-size: 18px;
@@ -133,6 +133,12 @@ const CarouselCard = styled.div`
   scroll-snap-align: start;
 `;
 
+
+const Highlight = styled.div`
+  color: var(--highlight);
+  display: inline; 
+`;
+
 const HomeImpact: React.FC = () => {
   const cards: CardData[] = [
     { 
@@ -172,7 +178,9 @@ const HomeImpact: React.FC = () => {
     <Wrapper>
       <Content>
         <Text>
-          <Heading>Our Impact in Real Time</Heading>
+          <Heading>
+            <Highlight>Our Impact in </Highlight>
+             Real Time</Heading>
           <Description>
             Track the growth, engagement, and reliability of your clinic — from
             appointments booked to daily active patients and team activity.

@@ -41,6 +41,7 @@ const FAQHeader = styled.div`
 const Description = styled.p`
     color: var(--description);
   font-size: 16px;
+    text-align: center;
 
   @media (max-width: 768px) {
     text-align: center;

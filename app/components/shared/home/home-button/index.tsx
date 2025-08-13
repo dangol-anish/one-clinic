@@ -9,13 +9,21 @@ const HomeButton = styled.button`
   border-radius: 18px;
   cursor: pointer;
   padding: 10px 0;
+   border: 2px solid var(--primary-color);
+   transition: all 0.3s ease-in-out;
+   &:hover{
+  background: white;
+  color: var(--primary-color);
+
+   }
+
 `;
 
 const OutlineButton = styled.button`
   width: 100%;
   background: white;
   border: 2px solid var(--primary-color);
-  color: var(--primary-color);
+   transition: all 0.3s ease-in-out;
   border-radius: 20px;
   font-weight: 500;
   cursor: pointer;
@@ -25,9 +33,9 @@ const OutlineButton = styled.button`
   overflow: hidden;
   text-overflow: ellipsis;
   padding: 10px 0;
-
+  color: var(--primary-color);
   &:hover {
-    background: #cfb4f9;
+    background: var(--primary-color);
     color: white;
     transform: translateY(-1px);
   }
@@ -54,8 +62,6 @@ const OutlineButton = styled.button`
 `;
 
 const HomeButtonText = styled.div`
-  font-size: 16px;
-  color: white;
 
 `;
 
@@ -76,13 +82,7 @@ const HomeButtons: React.FC<HomeButtonsProps> = ({
 
   return (
     <ButtonComponent type={type} onClick={onClick}>
-      <HomeButtonText
-        style={{
-          color: variant === "outline" ? "var(--primary-purple)" : "white",
-        }}
-      >
         {text}
-      </HomeButtonText>
     </ButtonComponent>
   );
 };

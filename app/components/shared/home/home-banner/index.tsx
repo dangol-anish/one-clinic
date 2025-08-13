@@ -17,6 +17,8 @@ const Wrapper = motion.create(styled.div`
   position: relative;
   overflow: hidden;
 
+   border-radius: 24px;
+
   @media (max-width: 768px) {
     margin: 1vh 1vw;
   }
