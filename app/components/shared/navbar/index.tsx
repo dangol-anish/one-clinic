@@ -9,17 +9,22 @@ import { IoChevronDown } from "react-icons/io5";
 // import { shouldForwardProp } from "@emotion/react";
 
 const NavContainer = styled(motion.nav)`
-  background: var(--nav-bg);
-  backdrop-filter: blur(10px);
-  border: 1px solid  var(--nav-bg);
-  border-radius: 16px;
-  margin: 2rem auto 1rem;
-  width: 80%;
-  padding: 0 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: none; /* Hide by default */
+  
+  @media (min-width: 768px) {
+    display: flex; /* Show only on medium+ screens */
+    background: var(--nav-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--nav-bg);
+    border-radius: 16px;
+    margin: 2rem auto 1rem;
+    width: 80%;
+    padding: 0 1.5rem;
+    align-items: center;
+    justify-content: space-between;
+  }
 `;
+
 
 const Logo = styled(motion.div)`
   font-size: var(--font-h1-size);

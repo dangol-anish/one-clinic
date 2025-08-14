@@ -12,9 +12,8 @@ const ButtonContainer = styled(motion.div)`
   /* Mobile (< 640px) */
   display: flex;
   flex-direction: row;
-  gap: 12px;
-  width: 100%;
-
+  gap: 0.2em;
+  width: 100%
   /* Tablet (≥ 640px and < 1024px) */
   @media (min-width: 640px) and (max-width: 1023px) {
     flex-direction: row;
@@ -40,22 +39,25 @@ const PrimaryButton = styled(motion.button)`
   color: white;
   border-radius: 20px;
   padding: 10px 16px;
-   font-weight: var(--font-button-weight);
-  border: none;
+  font-weight: var(--font-button-weight);
+  border: 2px solid var(--btn-primary-bg); /* add border to keep shape visible */
   cursor: pointer;
   transition: all 0.3s ease;
 
   &:hover {
+    background: transparent;
+    color: var(--btn-primary-bg);
     transform: translateY(-1px);
     box-shadow: 0 10px 25px var(--nav-bg);
   }
 `;
 
+
 const OutlineButton = styled(motion.button)`
   width: 120%;
-  border: 2px solid var(--btn-hovered-primary-bg);
-  color: var(--primary-purple);
-  background: white;
+  border: 2px solid var(--primary-color);
+  color: var(--primary-color);
+
   border-radius: 24px;
   padding: 0rem 1.5rem;
   font-weight: var(--font-button-weight);
@@ -68,7 +70,7 @@ const OutlineButton = styled(motion.button)`
   text-overflow: ellipsis;
 
   &:hover {
-    background: var(--btn-hovered-primary-bg);
+    background: var(--primary-color);
     color: white;
     transform: translateY(-1px);
   }
@@ -120,8 +122,9 @@ export default function CTAButtons({ className = "" }: CTAButtonsProps) {
       initial="hidden"
       animate="visible"
     >
+           <OutlineButton>Book Consultation Now</OutlineButton>
       <PrimaryButton>Contact Us</PrimaryButton>
-      <OutlineButton>Book Consultation Now</OutlineButton>
+ 
     </ButtonContainer>
   );
 }
