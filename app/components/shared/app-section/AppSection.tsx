@@ -1,13 +1,17 @@
 "use client";
 import React from 'react'
 import styled from "@emotion/styled";
+import Image from 'next/image';
+import MobileBannerImage from "../../../../public/home-page/mobiles.svg";
+import FloatingBadge from './floating-badge/FloatingBadge';
 
 const Wrapper = styled.div`
-  min-height: 100vh;
+  min-height: 110vh;
   background: var(--color-primary);
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: space-between;
 
   @media (max-width: 768px) {
     display: none;
@@ -21,15 +25,17 @@ background: var(--color-primary);
 display: flex;
 flex-direction:column;
 align-items: center;
-gap: 0.5em;
+gap: 1.2em;
 `;
 
 
 
 const SuperTitle = styled.div`
-background: var(--color-primary);
-color: var(--color-white);
 
+color: var(--color-white);
+font-weight: 500;
+
+margin-top: 1em;
 
   @media (min-width: 768px) {
     font-size: var(--font-h4-size); ; /* Tablet */
@@ -37,7 +43,7 @@ color: var(--color-white);
 
   @media (min-width: 1024px) {
     font-size: var(--font-h3-size); /* Desktop */
-    font-weight: var(--font-h4-weight);
+    font-weight: var(--font-h3-weight);
   }
 `;
 
@@ -61,8 +67,9 @@ const SoftPeachSpan = styled.span`
   color: var(--color-highlight) !important;
 `;
 
-const PrimaryDarkSpan = styled.span`
-  color: var(--text-primary) !important;
+const FloatingBadgeContainer = styled.span`
+
+  width: 75%;
 `;
 
 const Description = styled.p`
@@ -85,7 +92,7 @@ const Description = styled.p`
 
   @media (min-width: 1024px) {
     font-size: var(--font-h4-size);
-    max-width: 80%;
+    max-width: 90%;
 
   }
 `;
@@ -108,8 +115,19 @@ const AppSection = () => {
           <Description>
           Book appointments, track treatments, and access reports anytime with our mobile app — seamless care at your fingertips.
           </Description>
+          
         </Container>
+        <FloatingBadgeContainer>
+ <FloatingBadge/>
+
+        </FloatingBadgeContainer>
        
+        <Image
+        src={MobileBannerImage}
+        width="800"
+        height="800"
+        alt='Mobile banner'
+       />
     </Wrapper>
   )
 }
