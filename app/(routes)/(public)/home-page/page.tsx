@@ -34,8 +34,9 @@ export default function Home() {
       <FAQSection />
       <AppSection />
 <HomeCallNow />
+<CTASection/>
       <FooterSection />
-
+    
             <MobileBottomBar />
 
     </MainLayout>

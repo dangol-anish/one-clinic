@@ -10,12 +10,12 @@ const Wrapper = styled.div`
   min-height: 60vh;
   background-color: #fff;
   margin: 0;
-  padding-bottom: 40px;
+
   position: relative;
 
   @media (max-width: 768px) {
-    min-height: 40vh;
-
+    min-height: 50vh;
+    padding: 1em 0;
   }
 `;
 
@@ -54,7 +54,7 @@ const CTADescription = styled.div`
 
 const CTAButton = styled.div`
   font-size: 16px;
-  background: linear-gradient(90deg, #7c61a5 0%, #cfb4f9 100%);
+  background: var(--primary-color);
   color: white;
   border-radius: 20px;
   padding: 10px 16px;
@@ -113,6 +113,7 @@ const MainHeadline = styled.h2`
   font-size: var(--font-h2-size); /* Mobile */
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
+  text-align: center;
 
   @media (min-width: 768px) {
     font-size: var(--font-h2-size); ; /* Tablet */
@@ -225,14 +226,12 @@ const CTASection = () => {
       </ButterflyWrapper>
 
         <MainHeadline>
-          <SoftPeachSpan>Meet Our</SoftPeachSpan>
-          <PrimaryDarkSpan> Specialists</PrimaryDarkSpan>
+          <SoftPeachSpan>Achieve Healthy </SoftPeachSpan>
+          <PrimaryDarkSpan>Radiant Skin Today</PrimaryDarkSpan>
         </MainHeadline>
 
         <Description>
-          Lorem ipsum dolor sit amet consectetur. Platea sed in velit
-          pellentesque sodales sodales semper. Tempor donec mattis at varius
-          aliquam quis tortor.
+       Struggling with acne, persistent rashes, or visible signs of aging? Our board-certified dermatologists specialize in accurately diagnosing your skin concerns and creating customized treatment plans using the most advanced medical techniques available.
         </Description>
       <CTAButton>Start Your Healing Journey</CTAButton>
       <CTAMessage>No spam. Secure booking. Cancel anytime.</CTAMessage>
