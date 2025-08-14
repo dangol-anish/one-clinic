@@ -10,35 +10,47 @@ const MultistepForm = styled.div`
   background: white;
   display: flex;
   flex-direction: column;
-
   color: var(--text);
   padding: 24px 16px;
   border-radius: 20px;
   width: 100vw;
-  height: 100%; // important for flex-grow and full height in parent
-  min-height: 90vh; // fallback minimum height for small screens
-  max-height: 100vh; // prevent it from growing too tall
+  height: 100%;
+  min-height: 90vh;
+  max-height: 100vh;
 
   @media (min-width: 640px) {
+    /* Desktop/tablet styles remain as before */
     min-height: 90vh;
     min-width: 90vw;
     max-width: 60vw;
+    position: static;
+    transform: none;
   }
 
-  @media (min-width: 768px) {
-    /* Medium screens and up */
-    min-height: 90vh;
-    min-width: 90vw;
-    max-width: 55vw;
+  /* Mobile bottom sheet styles */
+  @media (max-width: 639px) {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 20px 20px 0 0;
+    height: auto;
+    min-height: 90vh; /* Adjust as needed */
+    max-height: 90vh;
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.15);
+    animation: slideUp 0.3s ease-out;
   }
 
-  @media (min-width: 1024px) {
-    /* Larger desktops */
-    min-height: 70vh;
-    min-width: 60vw;
-    max-width: 50vw;
+  @keyframes slideUp {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
   }
 `;
+
 
 const HeadingText = styled.div`
   display: flex;
