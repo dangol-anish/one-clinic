@@ -1,9 +1,29 @@
 import React from "react";
 import styled from "@emotion/styled";
 
-const AuthButton = styled.button`
-  background: var(--violet-linear);
+
+const FormWrapper = styled.div`
   width: 100%;
+  max-width: 560px;  /* max width shared by both input & button */
+  display: flex;
+  flex-direction: column;
+  gap: 1em; /* spacing between input and button */
+
+  /* Tablet */
+  @media (min-width: 768px) {
+    max-width: 320px;
+  }
+
+  /* Desktop */
+  @media (min-width: 1024px) {
+    max-width: 560px;
+  }
+`;
+
+const AuthButton = styled.button`
+  width: 100%;       /* make button full width of parent */
+  max-width: 100%;   /* don’t exceed parent */
+  background: var(--violet-linear);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -11,23 +31,9 @@ const AuthButton = styled.button`
   border: none;
   cursor: pointer;
   margin-top: 1em;
-
   font-size: 14px;
-
-  /* Tablet */
-  @media (min-width: 768px) {
-    font-size: 15px;
-   
-    max-width: 320px; /* optional: keep it from stretching too wide */
-  }
-
-  /* Desktop */
-  @media (min-width: 1024px) {
-    font-size: 16px;
-
-    max-width: 560px;
-  }
 `;
+
 
 
 const AuthButtonText = styled.div`
@@ -48,9 +54,12 @@ const AuthButtons: React.FC<AuthButtonsProps> = ({
   onClick,
 }) => {
   return (
+    <FormWrapper>
+
     <AuthButton type={type} onClick={onClick}>
       <AuthButtonText>{text}</AuthButtonText>
     </AuthButton>
+    </FormWrapper>
   );
 };
 

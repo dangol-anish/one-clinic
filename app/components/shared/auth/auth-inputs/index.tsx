@@ -9,7 +9,7 @@ import styled from "@emotion/styled";
 
 const InputWrapper = styled.div`
   position: relative;
-  width: 100%;
+max-width: 560px;
 `;
 
 interface StyledInputProps {
@@ -17,8 +17,28 @@ interface StyledInputProps {
   hasRightIcon: boolean;
 }
 
-const StyledInput = styled.input<StyledInputProps>`
+
+const FormWrapper = styled.div`
   width: 100%;
+  max-width: 560px;  /* max width shared by both input & button */
+  display: flex;
+  flex-direction: column;
+  gap: 1em; /* spacing between input and button */
+
+  /* Tablet */
+  @media (min-width: 768px) {
+    max-width: 320px;
+  }
+
+  /* Desktop */
+  @media (min-width: 1024px) {
+    max-width: 560px;
+  }
+`;
+
+const StyledInput = styled.input<StyledInputProps>`
+  width: 100%;       /* make input full width of parent */
+  max-width: 100%;   /* don’t exceed parent */
   padding: 12px;
   padding-left: ${({ hasLeftIcon }) => (hasLeftIcon ? "40px" : "12px")};
   padding-right: ${({ hasRightIcon }) => (hasRightIcon ? "40px" : "12px")};
@@ -28,10 +48,12 @@ const StyledInput = styled.input<StyledInputProps>`
   outline: none;
   box-sizing: border-box;
   color: var(--text);
+
   &:focus {
     border-color: var(--primary-color, #6200ee);
   }
 `;
+
 
 interface IconWrapperProps {
   position: "left" | "right";
@@ -91,6 +113,8 @@ const AuthInput: React.FC<AuthInputProps> = ({
   const togglePassword = () => setShowPassword((prev) => !prev);
 
   return (
+
+     <FormWrapper>
     <InputWrapper>
       {leftIcon && <IconWrapper position="left">{leftIcon}</IconWrapper>}
 
@@ -115,6 +139,7 @@ const AuthInput: React.FC<AuthInputProps> = ({
         </IconButton>
       )}
     </InputWrapper>
+    </FormWrapper>
   );
 };
 

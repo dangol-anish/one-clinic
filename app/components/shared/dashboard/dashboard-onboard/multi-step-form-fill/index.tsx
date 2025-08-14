@@ -358,29 +358,66 @@ const InformationTitleText = styled.div`
   font-weight: 600;
 `;
 
-const InformationDescriptionText = styled.div`
-  font-size: 14px;
-  text-align: center;
-`;
-
 const InputBoxWrapper = styled.div`
   width: 100%;
 `;
 
-const InformationDescriptionTextLeft = styled.div`
+
+export const InformationDescriptionTextLeft = styled.div`
   width: 100%;
+  max-width: 560px;  /* same as AuthInput/FormWrapper */
   font-size: 14px;
   text-align: left;
   padding-left: 4px;
+
+  /* Tablet */
+  @media (min-width: 768px) {
+    max-width: 320px;
+    font-size: 16px;
+  }
+
+  /* Desktop */
+  @media (min-width: 1024px) {
+    max-width: 560px;
+    font-size: 16px;
+  }
 `;
 
-const InformationHighlightText = styled.div`
+
+
+const InformationDescriptionText = styled.div`
+  font-size: 14px;       /* mobile default */
+  text-align: center;
+  line-height: 1.5;
+
+  /* Tablet */
+  @media (min-width: 768px) {
+    font-size: 16px;
+  }
+
+  /* Desktop */
+  @media (min-width: 1024px) {
+    font-size: 18px;
+  }
+`;
+
+// Highlight text (inline, same scaling as description)
+const InformationHighlightText = styled.span`
   display: inline;
-  font-size: 14px;
+  font-size: 14px;        /* mobile default, matches description */
   text-align: center;
   color: var(--primary-color);
-`;
 
+  /* Tablet */
+  @media (min-width: 768px) {
+    font-size: 16px;
+  }
+
+  /* Desktop */
+  @media (min-width: 1024px) {
+    font-size: 18px;
+  }
+`;
 const TitleText = styled.div`
   font-size: 28px;
   font-weight: 600;
@@ -546,14 +583,27 @@ const FormWrapperInnerFinal = styled.div`
 
 const InformationBox = styled.div`
   width: 100%;
+  max-width: 560px;          /* same as inputs/buttons */
+  margin: 16px auto;         /* centers the box */
   background: #fffbf6;
   border-radius: 20px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  align-items: center;
-  padding: 8px 12px;
+  align-items: flex-start;   /* keep text left-aligned inside the box */
+  padding: 12px 16px;        /* some inner spacing */
+
+  /* Tablet */
+  @media (min-width: 768px) {
+    max-width: 320px;
+  }
+
+  /* Desktop */
+  @media (min-width: 1024px) {
+    max-width: 560px;
+  }
 `;
+
 const InformationBoxTitle = styled.div`
   display: flex;
   justify-content: center;
@@ -643,6 +693,14 @@ const CongratulatoryHeadingText = styled.div`
   font-weight: 600;
 `;
 
+const InputWrapper = styled.div`
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+`;
+
 const CongratulatoryHeadingMessage = styled.div`
   font-size: 16px;
   color: #7f8c8d;
@@ -674,6 +732,12 @@ const CongratulatoryMessageInnerContainer = styled.div`
     width: 70%;
   }
 `;
+
+const CenteredInputWrapper = styled(InputWrapper)`
+  max-width: 560px; /* same width as AuthInput/AuthButton */
+  margin: 0 auto;
+`;
+
 
 const WelcomeText = styled.div``;
 
@@ -750,7 +814,7 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
   return (
     <FormWrapper>
       {/* Back button shows from step 2 onward */}
-      {step > 1 ||
+      {/* {step > 1 ||
         (step < 7 && (
           <button
             type="button"
@@ -771,7 +835,7 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
               priority
             />
           </button>
-        ))}
+        ))} */}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         {step === 1 && (
@@ -917,6 +981,8 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     </div>
 
     {/* Form fields */}
+    <InputWrapper>
+   
     <InformationDescriptionTextLeft>
       Clinic Name
     </InformationDescriptionTextLeft>
@@ -932,7 +998,10 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         />
       )}
     />
+     </InputWrapper>
 
+
+      <InputWrapper>
     <InformationDescriptionTextLeft>
       Clinic Contact Number
     </InformationDescriptionTextLeft>
@@ -948,7 +1017,9 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         />
       )}
     />
-
+    </InputWrapper>
+    
+ <InputWrapper>
     <InformationDescriptionTextLeft>
       Address
     </InformationDescriptionTextLeft>
@@ -965,9 +1036,11 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
       )}
     />
 
+</InputWrapper>
     <AuthButtons text="Next" type="submit" />
   </FormWrapperInner>
 )}
+
 
 
         {step === 3 && (
@@ -1069,10 +1142,12 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
               {errors.domainOption && (
                 <p style={{ color: "red" }}>{errors.domainOption.message}</p>
               )}
-              <InputBoxWrapper>
-                <InformationDescriptionTextLeft>
+            
+<InputWrapper>
+            <InformationDescriptionTextLeft>
                   Your Preferred Domain
                 </InformationDescriptionTextLeft>
+                
                 <Controller
                   name="preferredDomain"
                   control={control}
@@ -1083,6 +1158,7 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
                         : false,
                   }}
                   render={({ field }) => (
+                    
                     <AuthInput
                       placeholder="Preferred Domain"
                       value={field.value}
@@ -1090,7 +1166,9 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
                     />
                   )}
                 />
-              </InputBoxWrapper>
+
+                </InputWrapper>
+           
               <InformationBox>
                 <InformationBoxTitle>
                   <IoInformationCircleOutline />
@@ -1147,81 +1225,89 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
               </p>
             )}
 
-            {/* Primary Color */}
-            <InformationDescriptionTextLeft>
-              Choose your primary color
-            </InformationDescriptionTextLeft>
-            <Controller
-              name="primaryColor"
-              control={control}
-              rules={{ required: "Primary color is required" }}
-              render={({ field }) => (
-                <div style={{ position: "relative", width: "100%" }}>
-                  <AuthInput
-                    placeholder="Primary Color"
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
-                  <input
-                    type="color"
-                    value={field.value || "#000000"}
-                    onChange={(e) => field.onChange(e.target.value)}
-                    style={{
-                      position: "absolute",
-                      right: 8,
-                      top: "50%",
-                      transform: "translateY(-50%)",
-                      border: "none",
-                      background: "transparent",
-                      cursor: "pointer",
-                      height: 24,
-                      width: 24,
-                    }}
-                  />
-                </div>
-              )}
-            />
-            {errors.primaryColor && (
-              <p style={{ color: "red" }}>{errors.primaryColor.message}</p>
-            )}
 
-            {/* Secondary Color */}
-            <InformationDescriptionTextLeft>
-              Choose your secondary color
-            </InformationDescriptionTextLeft>
-            <Controller
-              name="secondaryColor"
-              control={control}
-              rules={{ required: "Secondary color is required" }}
-              render={({ field }) => (
-                <div style={{ position: "relative", width: "100%" }}>
-                  <AuthInput
-                    placeholder="Secondary Color"
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
-                  <input
-                    type="color"
-                    value={field.value || "#000000"}
-                    onChange={(e) => field.onChange(e.target.value)}
-                    style={{
-                      position: "absolute",
-                      right: 8,
-                      top: "50%",
-                      transform: "translateY(-50%)",
-                      border: "none",
-                      background: "transparent",
-                      cursor: "pointer",
-                      height: 24,
-                      width: 24,
-                    }}
-                  />
-                </div>
-              )}
-            />
-            {errors.secondaryColor && (
-              <p style={{ color: "red" }}>{errors.secondaryColor.message}</p>
-            )}
+            {/* Primary Color */}
+<CenteredInputWrapper>
+  <InformationDescriptionTextLeft>
+    Choose your primary color
+  </InformationDescriptionTextLeft>
+  <Controller
+    name="primaryColor"
+    control={control}
+    rules={{ required: "Primary color is required" }}
+    render={({ field }) => (
+      <div style={{ position: "relative", width: "100%" }}>
+        <AuthInput
+          placeholder="Primary Color"
+          value={field.value}
+          onChange={field.onChange}
+        />
+        <input
+          type="color"
+          value={field.value || "#000000"}
+          onChange={(e) => field.onChange(e.target.value)}
+          style={{
+            position: "absolute",
+            right: 8,
+            top: "50%",
+            transform: "translateY(-50%)",
+            border: "none",
+            background: "transparent",
+            cursor: "pointer",
+            height: 24,
+            width: 24,
+          }}
+        />
+      </div>
+    )}
+  />
+  {errors.primaryColor && (
+    <p style={{ color: "red" }}>{errors.primaryColor.message}</p>
+  )}
+</CenteredInputWrapper>
+
+{/* Secondary Color */}
+<CenteredInputWrapper>
+  <InformationDescriptionTextLeft>
+    Choose your secondary color
+  </InformationDescriptionTextLeft>
+  <Controller
+    name="secondaryColor"
+    control={control}
+    rules={{ required: "Secondary color is required" }}
+    render={({ field }) => (
+      <div style={{ position: "relative", width: "100%" }}>
+        <AuthInput
+          placeholder="Secondary Color"
+          value={field.value}
+          onChange={field.onChange}
+        />
+        <input
+          type="color"
+          value={field.value || "#000000"}
+          onChange={(e) => field.onChange(e.target.value)}
+          style={{
+            position: "absolute",
+            right: 8,
+            top: "50%",
+            transform: "translateY(-50%)",
+            border: "none",
+            background: "transparent",
+            cursor: "pointer",
+            height: 24,
+            width: 24,
+          }}
+        />
+      </div>
+    )}
+  />
+  {errors.secondaryColor && (
+    <p style={{ color: "red" }}>{errors.secondaryColor.message}</p>
+  )}
+</CenteredInputWrapper>
+
+
+           
 
             {/* Next Button */}
             <AuthButtons text="Next" type="submit" />

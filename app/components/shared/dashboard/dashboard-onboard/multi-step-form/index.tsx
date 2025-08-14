@@ -13,18 +13,18 @@ const MultistepForm = styled.div`
   color: var(--text);
   padding: 24px 16px;
   border-radius: 20px;
-  width: 100vw;
-  height: 100%;
+
   min-height: 90vh;
   max-height: 100vh;
 
   @media (min-width: 640px) {
     /* Desktop/tablet styles remain as before */
     min-height: 90vh;
-    min-width: 70vw;
     max-width: 60vw;
+    min-width: 60vw;
     position: static;
     transform: none;
+
   }
 
   /* Mobile bottom sheet styles */
