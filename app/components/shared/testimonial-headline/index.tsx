@@ -32,6 +32,7 @@ const MainHeadline = styled.h2`
 
   @media (min-width: 768px) {
     font-size: var(--font-h2-size); ; /* Tablet */
+    text-align: center;
   }
 
   @media (min-width: 1024px) {

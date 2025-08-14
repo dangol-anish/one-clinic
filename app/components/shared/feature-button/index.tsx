@@ -34,6 +34,7 @@ const PrimaryButton = styled.button`
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
+  margin-top: 0.5em;
 
   &:hover {
     transform: translateY(-2px);

@@ -86,18 +86,21 @@ const Description = styled.p`
   max-width: 90%;
   margin: 0 auto;
   text-align: center;
-  padding: 0 12px;
+
   font-size: var(--font-h4-size);
+
 
   @media (min-width: 768px) {
    display: flex;
-    font-size: var(--font-h4-size);
-    max-width: 70%;
+    font-size: var(--fon
+    t-h4-size);
+    max-width: 100%;
+      text-align: left;
   }
 
   @media (min-width: 1024px) {
     font-size: var(--font-h4-size);
-    max-width: 80%;
+    max-width: 100%;
 
   }
 `;
