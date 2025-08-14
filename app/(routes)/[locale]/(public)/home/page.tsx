@@ -27,13 +27,23 @@ const page = () => {
       <HomeBanner />
       <HomeCallNow />
       <HomeImpact />
+      <section id="features">
       <FeaturesSection />
+      </section>
       <HomeManagement />
+      <section id="how-it-works">
       <HomeAppointment /> 
+      </section>
+        <section id="pricing">
       <HomePlan />
+      </section>
       <TestimonialSection/>
+        <section id="faqs">
       <HomeFAQ/>
+      </section>
+       <section id="contact">
       <HomeForm/>
+      </section>
       <HomeFooter/>
     </LandingHome>
   );
@@ -42,3 +52,4 @@ const page = () => {
 // home appointment causing width issues
 
 export default page;
+

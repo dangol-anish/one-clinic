@@ -171,6 +171,20 @@ const navVariants: Variants = {
   },
 };
 
+const handleScroll = (
+  e: React.MouseEvent<HTMLAnchorElement | HTMLLIElement>,
+  path: string
+): void => {
+  e.preventDefault();
+  const targetId = path.replace("#", "");
+  const element = document.getElementById(targetId);
+  if (element) {
+    element.scrollIntoView({ behavior: "smooth" });
+  }
+};
+
+
+
 // ====== Component ======
 
 const HomeNavbar: React.FC = () => {
@@ -183,13 +197,17 @@ const HomeNavbar: React.FC = () => {
         <Logo>Logo</Logo>
 
         {/* Desktop Links */}
-        <DesktopLinks>
-          {navItems.map((item) => (
-            <DesktopLink key={item.id} active={pathname === item.path}>
-              <Link href={item.path}>{item.label}</Link>
-            </DesktopLink>
-          ))}
-        </DesktopLinks>
+      <DesktopLinks>
+  {navItems.map((item) => (
+    <DesktopLink
+      key={item.id}
+      active={pathname === item.path}
+      onClick={(e) => handleScroll(e, item.path)}
+    >
+      <a href={item.path}>{item.label}</a>
+    </DesktopLink>
+  ))}
+</DesktopLinks>
 
         {/* Desktop Get Started button */}
         <HomeNavButtonWrapper>
@@ -221,18 +239,21 @@ const HomeNavbar: React.FC = () => {
                 <Logo>Logo</Logo>
                 <IoClose size={28} onClick={() => setMenuOpen(false)} />
               </MobileTopBar>
+<MobileLinks>
+  {navItems.map((item) => (
+    <MobileLink
+      key={item.id}
+      active={pathname === item.path}
+      onClick={(e) => {
+        handleScroll(e, item.path);
+        setMenuOpen(false);
+      }}
+    >
+      <a href={item.path}>{item.label}</a>
+    </MobileLink>
+  ))}
+</MobileLinks>
 
-              <MobileLinks>
-                {navItems.map((item) => (
-                  <MobileLink
-                    key={item.id}
-                    active={pathname === item.path}
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <Link href={item.path}>{item.label}</Link>
-                  </MobileLink>
-                ))}
-              </MobileLinks>
             </MobileUpContainer>
 
             <ApplyButton href="/register">Get Started</ApplyButton>
