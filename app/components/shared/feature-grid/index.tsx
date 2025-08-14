@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import styled from "@emotion/styled";
+import { motion } from "framer-motion";
 import FeatureCard from "../feature-card";
 
 const GridContainer = styled.div`
@@ -23,23 +24,27 @@ const GridContainer = styled.div`
   }
 `;
 
-const CarouselContainer = styled.div`
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
+const CarouselWrapper = styled.div`
+  overflow: hidden;
+  width: 100%;
+  position: relative;
   padding: 0 16px;
-  max-width: 100%;
-
-  & > * {
-    flex: 0 0 80%; /* card width on mobile */
-    scroll-snap-align: start;
-  }
 
   @media (min-width: 768px) {
     display: none; /* hide carousel on tablet+ */
   }
+`;
+
+const CarouselTrack = styled(motion.div)`
+  display: flex;
+  gap: 16px;
+  width: max-content;
+`;
+
+const CarouselItem = styled.div`
+  flex: 0 0 80%; /* card width on mobile */
+  max-width: 320px; /* maximum card width */
+  min-width: 280px; /* minimum card width */
 `;
 
 const DesktopGrid = styled(GridContainer)`
@@ -97,14 +102,40 @@ const features = [
 ];
 
 export default function FeatureGrid() {
+  const trackRef = useRef(null);
+
+  // Create duplicated features for infinite scroll
+  const duplicatedFeatures = [...features, ...features];
+
+  // Calculate the scroll distance (width of one set of cards + gaps)
+  const cardWidth = 296; // approximate card width including gap
+  const scrollDistance = features.length * cardWidth;
+
   return (
     <>
       {/* Mobile Carousel */}
-      <CarouselContainer>
-        {features.map((feature) => (
-          <FeatureCard key={feature.id} {...feature} />
-        ))}
-      </CarouselContainer>
+      <CarouselWrapper>
+        <CarouselTrack
+          ref={trackRef}
+          animate={{
+            x: [ 0, -scrollDistance],
+          }}
+          transition={{
+            x: {
+              repeat: Infinity,
+              repeatType: "loop",
+              duration: 20, // 20 seconds for one full cycle
+              ease: "linear",
+            },
+          }}
+        >
+          {duplicatedFeatures.map((feature, index) => (
+            <CarouselItem key={`${feature.id}-${index}`}>
+              <FeatureCard {...feature} />
+            </CarouselItem>
+          ))}
+        </CarouselTrack>
+      </CarouselWrapper>
 
       {/* Desktop Grid */}
       <DesktopGrid>
