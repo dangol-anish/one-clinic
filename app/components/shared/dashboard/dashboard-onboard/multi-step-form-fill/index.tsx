@@ -153,69 +153,19 @@ const roles = [
 const OptionsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 4px; /* optional spacing between items */
-
+  gap: 4px;
 
   @media (min-width: 640px) {
     font-size: 16px;
-
     gap: 12px;
+
+    width: 100%;
   }
 `;
 
 const OptionBox = styled.div<{ selected: boolean }>`
   position: relative;
-  width: clamp(110px, 18vw, 230px);
-  height: clamp(70px, 9vw, 100px);
-  border-radius: 12px;
-  cursor: pointer;
-  user-select: none;
-  text-align: center;
-  font-weight: 500;
-  
-  padding: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: ${({ selected }) =>
-    selected ? "var(--foundation)" : "transparent"};
-  box-shadow: ${({ selected }) => (selected ? "0 0 10px 2px #D6C9F9" : "none")};
-  z-index: 1;
-  border: ${({ selected }) =>
-    selected ? "none" : "0.5px solid var(--border-color)"};
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 12px;
-    padding: 2px;
-    background: ${({ selected }) =>
-      selected ? "var(--violet-linear)" : "transparent"};
-    -webkit-mask: linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: destination-out;
-    mask-composite: exclude;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  @media (min-width: 640px) {
-    width: clamp(120px, 15vw, 220px);
-    height: clamp(80px, 8vw, 90px);
-    padding: 10px;
-  }
-
-  @media (min-width: 1024px) {
-    width: clamp(140px, 12vw, 200px);
-    height: clamp(90px, 7vw, 100px);
-    padding: 12px;
-  }
-`;
-
-const OptionBoxLong = styled.div<{ selected: boolean }>`
-  position: relative;
-  width: clamp(110px, 18vw, 230px);
+  width: 100%;  /* fill its grid cell */
   height: clamp(70px, 9vw, 100px);
   border-radius: 12px;
   cursor: pointer;
@@ -250,17 +200,18 @@ const OptionBoxLong = styled.div<{ selected: boolean }>`
   }
 
   @media (min-width: 640px) {
-    width: clamp(120px, 15vw, 220px);
     height: clamp(80px, 8vw, 90px);
     padding: 10px;
   }
 
   @media (min-width: 1024px) {
-    width: clamp(150px, 12vw, 200px);
     height: clamp(90px, 7vw, 100px);
     padding: 12px;
   }
 `;
+
+
+
 
 const OptionBoxText = styled.div<{ selected: boolean }>`
   font-size: clamp(10px, 1.5vw, 10px);
@@ -305,6 +256,7 @@ const MSFOne = styled.div`
 const AppointmentOptionsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(2, 1fr);
+  width: 100%;
 
   @media (min-width: 768px) {
     grid-template-columns: repeat(3, 1fr);
@@ -312,6 +264,7 @@ const AppointmentOptionsGrid = styled.div`
 
   @media (min-width: 1100px) {
     grid-template-columns: repeat(4, 1fr);
+    width: 100%;
   }
 
   gap: 16px;
@@ -565,9 +518,9 @@ const FormWrapperInnerFinal = styled.div`
   display: flex;
   flex-direction: column;
 
-  width: 80vw; /* default to 90% width of parent */
-  max-width: 500px; /* max width to avoid getting too wide on large screens */
-  height: 70vh;
+ width: 100%;
+ /* max width to avoid getting too wide on large screens */
+  height: 80vh;
   max-height: 100vh; /* max height relative to viewport height */
   align-items: center;
   justify-content: space-between;
@@ -912,73 +865,80 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     )}
 
     {/* Photo upload container */}
-    <div style={{ position: "relative", width: 100, height: 100 }}>
-      {/* Circle with uploaded photo */}
-      <div
+<div
+  style={{
+    position: "relative",
+    width: "clamp(100px, 20vw, 150px)", // scales with viewport
+    height: "clamp(100px, 20vw, 150px)",
+  }}
+>
+  {/* Circle with uploaded photo */}
+  <div
+    style={{
+      width: "100%",
+      height: "100%",
+      borderRadius: "50%",
+      backgroundColor: "var(--foundation)",
+      color: "var(--light-purple)",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      fontWeight: "600",
+      fontSize: "clamp(16px, 1.5vw, 24px)", // scales font too
+      cursor: "pointer",
+      userSelect: "none",
+      overflow: "hidden", // clips the photo
+    }}
+    onClick={() =>
+      document.getElementById("photoUploadInput")?.click()
+    }
+  >
+    {photoPreview ? (
+      <img
+        src={photoPreview}
+        alt="Uploaded"
         style={{
           width: "100%",
           height: "100%",
-          borderRadius: "50%",
-          backgroundColor: "var(--foundation)",
-          color: "var(--light-purple)",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          fontWeight: "600",
-          fontSize: 16,
-          cursor: "pointer",
-          userSelect: "none",
-          overflow: "hidden", // clips the photo
+          objectFit: "cover",
         }}
-        onClick={() =>
-          document.getElementById("photoUploadInput")?.click()
-        }
-      >
-        {photoPreview ? (
-          <img
-            src={photoPreview}
-            alt="Uploaded"
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-            }}
-          />
-        ) : (
-          "Upload photo"
-        )}
-
-        <input
-          type="file"
-          id="photoUploadInput"
-          accept="image/*"
-          style={{ display: "none" }}
-          onChange={onPhotoChange}
-        />
-      </div>
-
-      {/* Camera icon on top */}
-      <Image
-        src="/auth/onboard/camera.svg"
-        width="30"
-        height="30"
-        alt="Camera"
-        style={{
-          position: "absolute",
-          bottom: -5, // pop outside
-          right: -5,  // pop outside
-          zIndex: 10, // on top
-          backgroundColor: "var(--foundation)",
-          borderRadius: "50%",
-          padding: 6,
-          boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
-          cursor: "pointer",
-        }}
-        onClick={() =>
-          document.getElementById("photoUploadInput")?.click()
-        }
       />
-    </div>
+    ) : (
+      "Upload photo"
+    )}
+
+    <input
+      type="file"
+      id="photoUploadInput"
+      accept="image/*"
+      style={{ display: "none" }}
+      onChange={onPhotoChange}
+    />
+  </div>
+
+  {/* Camera icon on top */}
+  <Image
+    src="/auth/onboard/camera.svg"
+    width={30}
+    height={30}
+    alt="Camera"
+    style={{
+      position: "absolute",
+      bottom: "-5%", // small percentage offset for responsiveness
+      right: "-5%",
+      zIndex: 10,
+      backgroundColor: "var(--foundation)",
+      borderRadius: "50%",
+      padding: "clamp(4px, 1vw, 8px)", // scales padding
+      boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
+      cursor: "pointer",
+    }}
+    onClick={() =>
+      document.getElementById("photoUploadInput")?.click()
+    }
+  />
+</div>
+
 
     {/* Form fields */}
     <InputWrapper>
@@ -1067,7 +1027,7 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     };
 
     return (
-      <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
+      <div style={{ width: "100%", display: "flex", justifyContent: "center", }}>
         <OptionsGrid>
           {clinicTypes.map((type) => (
             <OptionBox
@@ -1119,7 +1079,7 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
                       "I want to register domain",
                       "I want to use sub-domain",
                     ].map((option) => (
-                      <OptionBoxLong
+                      <OptionBox
                         key={option}
                         selected={field.value === option}
                         onClick={() => field.onChange(option)}
@@ -1134,7 +1094,7 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
                         <OptionBoxText selected={field.value === option}>
                           {option}
                         </OptionBoxText>
-                      </OptionBoxLong>
+                      </OptionBox>
                     ))}
                   </OptionsGrid>
                 )}
