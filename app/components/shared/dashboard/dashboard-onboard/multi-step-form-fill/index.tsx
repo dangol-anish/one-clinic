@@ -13,6 +13,7 @@ import DashboardButtons from "../../dashboard-button";
 
 // import { FaCamera } from "react-icons/fa";
 import { IoInformationCircleOutline } from "react-icons/io5";
+import HomeButtons from "../../../home/home-button";
 
 
 interface PlanBoxProps {
@@ -406,6 +407,25 @@ const TitleTextCenter = styled.div`
 
   @media (min-width: 1536px) { /* 2xl */
     font-size: 40px;
+  }
+`;
+
+const ButtonRow = styled.div`
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  gap: 1em;
+
+  @media (max-width: 768px) {
+    width: 100%;
+    justify-content: center;
+  }
+
+  @media (max-width: 480px) {
+    margin-top: 2em;
+    width: 100%;
+    gap: 0.8rem;
   }
 `;
 
@@ -1348,7 +1368,15 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
                     </CongratulatoryHeadingMessage>
                   </CongratulatoryMessageTextContainer>
 
-                  <AuthButtons text="Go to dashboard" />
+                    <ButtonRow
+       
+
+       
+        >
+          <HomeButtons text={"Get Started"} 
+ />
+          <HomeButtons variant="outline" text="Book a Demo" />
+        </ButtonRow>
                 </CongratulatoryMessageInnerContainer>
               </CongratulatoryMessage>
             </FormWrapperInnerFinal>
