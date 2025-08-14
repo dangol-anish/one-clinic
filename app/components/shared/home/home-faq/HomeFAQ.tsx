@@ -45,7 +45,7 @@ const Description = styled.p`
   font-size: 20px;
   font-weight: 400;
   color: var(--text-secondary);
-  text-align:center;
+  text-align:center;git 
 
   @media (max-width: 768px) {
     font-size: 16px;

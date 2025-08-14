@@ -290,7 +290,7 @@ const MSFOne = styled.div`
   min-height: 100%;
 
   @media (min-width: 640px) {
-    padding: 48px 28px;
+    padding: 24px 28px;
     gap: 36px;
   }
 `;
@@ -321,13 +321,29 @@ const ImageContainer = styled.div`
 `;
 
 const InformationText = styled.div`
-  width: 70%;
+  width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+
+  /* Tablet styles */
+  @media (min-width: 768px) {
+    flex-direction: row; /* example: side-by-side layout on tablets */
+    gap: 1rem;
+  }
+
+  /* Desktop styles */
+  @media (min-width: 1024px) {
+  width: 80%;
+    gap: 2rem;
+    padding: 1rem 2rem;
+    display: flex;
+    flex-direction: column;
+  }
 `;
+
 
 const InformationTitleText = styled.div`
   font-size: 28px;
@@ -447,6 +463,8 @@ const FormWrapperInner = styled.div`
   justify-content: space-between;
 
   margin: 0 auto; /* center horizontally */
+
+
 
   @media (min-width: 768px) {
     width: 100%;

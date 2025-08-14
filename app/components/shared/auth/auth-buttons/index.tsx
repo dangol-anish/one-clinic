@@ -6,11 +6,29 @@ const AuthButton = styled.button`
   width: 100%;
   display: flex;
   justify-content: center;
+  align-items: center;
   border-radius: 18px;
   border: none;
   cursor: pointer;
   margin-top: 1em;
+
+  font-size: 14px;
+
+  /* Tablet */
+  @media (min-width: 768px) {
+    font-size: 15px;
+   
+    max-width: 320px; /* optional: keep it from stretching too wide */
+  }
+
+  /* Desktop */
+  @media (min-width: 1024px) {
+    font-size: 16px;
+
+    max-width: 360px;
+  }
 `;
+
 
 const AuthButtonText = styled.div`
   font-size: 16px;
