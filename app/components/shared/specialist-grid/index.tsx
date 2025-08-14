@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import styled from "@emotion/styled";
+import { motion } from "framer-motion";
 import SpecialistCard from "../specialist-card";
 
 const GridContainer = styled.div`
@@ -28,27 +29,27 @@ const GridContainer = styled.div`
 `;
 
 // This will be used on small screens
-const CarouselContainer = styled.div`
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  padding: 0 16px;
+const CarouselWrapper = styled.div`
+  overflow: hidden;
   width: 100%;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  > * {
-    flex: 0 0 80%;
-    scroll-snap-align: start;
-  }
+  position: relative;
+  padding: 0 16px;
 
   @media (min-width: 768px) {
     display: none; /* Hide carousel on medium+ screens */
   }
+`;
+
+const CarouselTrack = styled(motion.div)`
+  display: flex;
+  gap: 16px;
+  width: max-content;
+`;
+
+const CarouselItem = styled.div`
+  flex: 0 0 80%;
+  max-width: 320px; /* maximum card width */
+  min-width: 280px; /* minimum card width */
 `;
 
 // Hide the grid on small screens
@@ -72,14 +73,40 @@ const specialists = [
 ];
 
 export default function SpecialistGrid() {
+  const trackRef = useRef(null);
+
+  // Create duplicated specialists for infinite scroll
+  const duplicatedSpecialists = [...specialists, ...specialists];
+
+  // Calculate the scroll distance (width of one set of cards + gaps)
+  const cardWidth = 296; // approximate card width including gap
+  const scrollDistance = specialists.length * cardWidth;
+
   return (
     <>
       {/* Carousel for small screens */}
-      <CarouselContainer>
-        {specialists.map((specialist) => (
-          <SpecialistCard key={specialist.id} {...specialist} />
-        ))}
-      </CarouselContainer>
+      <CarouselWrapper>
+        <CarouselTrack
+          ref={trackRef}
+          animate={{
+            x: [0, -scrollDistance],
+          }}
+          transition={{
+            x: {
+              repeat: Infinity,
+              repeatType: "loop",
+              duration: 25, // 25 seconds for one full cycle (slightly slower due to more cards)
+              ease: "linear",
+            },
+          }}
+        >
+          {duplicatedSpecialists.map((specialist, index) => (
+            <CarouselItem key={`${specialist.id}-${index}`}>
+              <SpecialistCard {...specialist} />
+            </CarouselItem>
+          ))}
+        </CarouselTrack>
+      </CarouselWrapper>
 
       {/* Grid for medium+ screens */}
       <ResponsiveGrid>
