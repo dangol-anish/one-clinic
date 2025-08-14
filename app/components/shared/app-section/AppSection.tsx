@@ -3,12 +3,17 @@ import React from 'react'
 import styled from "@emotion/styled";
 
 const Wrapper = styled.div`
-min-height: 100vh;
-background: var(--color-primary);
-display: flex;
-flex-direction:column;
-align-items: center;
+  min-height: 100vh;
+  background: var(--color-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  @media (max-width: 768px) {
+    display: none;
+  }
 `;
+
 
 
 const Container = styled.div`

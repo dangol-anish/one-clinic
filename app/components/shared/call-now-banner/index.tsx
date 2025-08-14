@@ -6,7 +6,7 @@ const Wrapper = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 80%;
+  width: 90%;
   background: linear-gradient(to right, #7c61a5, #cfb4f9);
   margin: 44px 0;
   border-radius: 16px;
