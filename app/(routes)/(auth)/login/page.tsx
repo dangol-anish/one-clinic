@@ -133,7 +133,7 @@ const LoginPage: React.FC = () => {
               <Image
                 src="/auth/laptop.svg"
                 alt="Static Image Above Carousel"
-                width={500}
+                width={650}
                 height={200}
                 style={{ position: "relative", zIndex: 1 }}
               />

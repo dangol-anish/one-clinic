@@ -66,7 +66,7 @@ const StyledImage = styled(Image)`
 const InputWrapper = styled.div`
   min-height: 90vh;
 
-  background-color: #fff;
+ 
   display: flex;
   justify-content: center;
   align-items: center;
@@ -115,6 +115,7 @@ const AuthBody = styled.div`
   flex-direction: column;
   gap: 8px;
   padding-bottom: 36px;
+
 `;
 
 const NepalFlag = styled.span`
@@ -164,7 +165,7 @@ const { control, handleSubmit } = useForm<RegisterFormValues>({
               <StyledImage
                 src="/auth/laptop.svg"
                 alt="Static Image Above Carousel"
-                width={500}
+                width={650}
                 height={200}
               />
             </ImageContainer>

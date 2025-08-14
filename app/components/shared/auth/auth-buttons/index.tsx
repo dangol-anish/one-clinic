@@ -25,7 +25,7 @@ const AuthButton = styled.button`
   @media (min-width: 1024px) {
     font-size: 16px;
 
-    max-width: 360px;
+    max-width: 560px;
   }
 `;
 
