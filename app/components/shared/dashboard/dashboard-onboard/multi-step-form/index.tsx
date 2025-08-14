@@ -21,7 +21,7 @@ const MultistepForm = styled.div`
   @media (min-width: 640px) {
     /* Desktop/tablet styles remain as before */
     min-height: 90vh;
-    min-width: 90vw;
+    min-width: 70vw;
     max-width: 60vw;
     position: static;
     transform: none;

@@ -10,6 +10,7 @@ import AuthInput from "../../../auth/auth-inputs";
 import AuthButtons from "../../../auth/auth-buttons";
 import Image from "next/image";
 import DashboardButtons from "../../dashboard-button";
+
 // import { FaCamera } from "react-icons/fa";
 import { IoInformationCircleOutline } from "react-icons/io5";
 
@@ -659,6 +660,8 @@ const CongratulatoryMessageInnerContainer = styled.div`
 const WelcomeText = styled.div``;
 
 const MultiStepFormSteps: React.FC = () => {
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+
   const dispatch = useDispatch();
   const reduxData = useSelector((state: RootState) => state.clinicOnboarding);
   const [step, setStep] = useState(1);
@@ -706,12 +709,17 @@ const MultiStepFormSteps: React.FC = () => {
     if (step > 1) setStep((prev) => prev - 1);
   };
 
-  const onPhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      setValue("photo", e.target.files);
-      dispatch(setField({ field: "photo", value: e.target.files[0] }));
-    }
-  };
+const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const file = event.target.files?.[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setPhotoPreview(reader.result as string); // store image URL in state
+    };
+    reader.readAsDataURL(file); // converts file to URL
+  }
+};
+
 
   const totalSteps = 5;
   const getProgress = (currentStep: number) => {
@@ -810,110 +818,137 @@ const MultiStepFormSteps: React.FC = () => {
           </>
         )}
 
-        {step === 2 && (
-          <FormWrapperInner>
-            <TitleTextCenter>Complete your profile setup</TitleTextCenter>
-            {step >= 2 && (
-              <ProgressBarWrapper>
-                <ProgressBarFill width={getProgress(step)} />
-              </ProgressBarWrapper>
-            )}
+{step === 2 && (
+  <FormWrapperInner>
+    <TitleTextCenter>Complete your profile setup</TitleTextCenter>
+    {step >= 2 && (
+      <ProgressBarWrapper>
+        <ProgressBarFill width={getProgress(step)} />
+      </ProgressBarWrapper>
+    )}
 
-            <div
-              style={{
-                position: "relative",
-                width: 100,
-                height: 100,
-                borderRadius: "50%",
-                backgroundColor: "var(--foundation)",
-                color: "var(--light-purple)",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                fontWeight: "600",
-                fontSize: 16,
-                cursor: "pointer",
-
-                userSelect: "none",
-              }}
-              onClick={() =>
-                document.getElementById("photoUploadInput")?.click()
-              }
-            >
-              Upload photo
-              <Image
-                src="/auth/onboard/camera.svg"
-                width="30"
-                height="30"
-                alt="Camera"
-                style={{
-                  position: "absolute",
-                  bottom: 10,
-                  right: 10,
-                  fontSize: 24,
-                  color: "white",
-                  backgroundColor: "var(--foundation)",
-
-                  borderRadius: "50%",
-                  padding: 6,
-                }}
-              />
-              <input
-                type="file"
-                id="photoUploadInput"
-                accept="image/*"
-                style={{ display: "none" }}
-                onChange={onPhotoChange}
-              />
-            </div>
-            <InformationDescriptionTextLeft>
-              Clinic Name
-            </InformationDescriptionTextLeft>
-            <Controller
-              name="clinicName"
-              control={control}
-              rules={{ required: "Clinic name is required" }}
-              render={({ field }) => (
-                <AuthInput
-                  placeholder="Clinic Name"
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
-            <InformationDescriptionTextLeft>
-              Clinic Contact Number{" "}
-            </InformationDescriptionTextLeft>
-            <Controller
-              name="clinicContact"
-              control={control}
-              rules={{ required: "Contact number is required" }}
-              render={({ field }) => (
-                <AuthInput
-                  placeholder="Clinic Contact Number"
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
-            <InformationDescriptionTextLeft>
-              Address
-            </InformationDescriptionTextLeft>
-            <Controller
-              name="address"
-              control={control}
-              rules={{ required: "Address is required" }}
-              render={({ field }) => (
-                <AuthInput
-                  placeholder="Address"
-                  value={field.value}
-                  onChange={field.onChange}
-                />
-              )}
-            />
-            <AuthButtons text="Next" type="submit" />
-          </FormWrapperInner>
+    {/* Photo upload container */}
+    <div style={{ position: "relative", width: 100, height: 100 }}>
+      {/* Circle with uploaded photo */}
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          borderRadius: "50%",
+          backgroundColor: "var(--foundation)",
+          color: "var(--light-purple)",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          fontWeight: "600",
+          fontSize: 16,
+          cursor: "pointer",
+          userSelect: "none",
+          overflow: "hidden", // clips the photo
+        }}
+        onClick={() =>
+          document.getElementById("photoUploadInput")?.click()
+        }
+      >
+        {photoPreview ? (
+          <img
+            src={photoPreview}
+            alt="Uploaded"
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+            }}
+          />
+        ) : (
+          "Upload photo"
         )}
+
+        <input
+          type="file"
+          id="photoUploadInput"
+          accept="image/*"
+          style={{ display: "none" }}
+          onChange={onPhotoChange}
+        />
+      </div>
+
+      {/* Camera icon on top */}
+      <Image
+        src="/auth/onboard/camera.svg"
+        width="30"
+        height="30"
+        alt="Camera"
+        style={{
+          position: "absolute",
+          bottom: -5, // pop outside
+          right: -5,  // pop outside
+          zIndex: 10, // on top
+          backgroundColor: "var(--foundation)",
+          borderRadius: "50%",
+          padding: 6,
+          boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
+          cursor: "pointer",
+        }}
+        onClick={() =>
+          document.getElementById("photoUploadInput")?.click()
+        }
+      />
+    </div>
+
+    {/* Form fields */}
+    <InformationDescriptionTextLeft>
+      Clinic Name
+    </InformationDescriptionTextLeft>
+    <Controller
+      name="clinicName"
+      control={control}
+      rules={{ required: "Clinic name is required" }}
+      render={({ field }) => (
+        <AuthInput
+          placeholder="Clinic Name"
+          value={field.value}
+          onChange={field.onChange}
+        />
+      )}
+    />
+
+    <InformationDescriptionTextLeft>
+      Clinic Contact Number
+    </InformationDescriptionTextLeft>
+    <Controller
+      name="clinicContact"
+      control={control}
+      rules={{ required: "Contact number is required" }}
+      render={({ field }) => (
+        <AuthInput
+          placeholder="Clinic Contact Number"
+          value={field.value}
+          onChange={field.onChange}
+        />
+      )}
+    />
+
+    <InformationDescriptionTextLeft>
+      Address
+    </InformationDescriptionTextLeft>
+    <Controller
+      name="address"
+      control={control}
+      rules={{ required: "Address is required" }}
+      render={({ field }) => (
+        <AuthInput
+          placeholder="Address"
+          value={field.value}
+          onChange={field.onChange}
+        />
+      )}
+    />
+
+    <AuthButtons text="Next" type="submit" />
+  </FormWrapperInner>
+)}
+
 
         {step === 3 && (
           <>
