@@ -5,26 +5,38 @@ import styled from "@emotion/styled";
 
 const Wrapper = styled.div`
   background: linear-gradient(to right, #7c61a5, #cfb4f9);
-  margin: 10vh 2vw;
   border-radius: 16px;
+  width: 90%;
 
+  /* Center horizontally */
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 5em;
+  margin-bottom: 5em;
+
+  /* Optional: Center vertically if parent has a set height */
+  /* display: flex;
+     justify-content: center;
+     align-items: center; */
 
   /* Tablet adjustments */
   @media (max-width: 1024px) {
-    margin: clamp(1vh, 4vh, 8vh) clamp(1vw, 3vw, 4vw);
+    margin: clamp(1vh, 4vh, 8vh) auto; /* keep vertical margin responsive */
+    
   }
 
   /* Mobile adjustments */
   @media (max-width: 768px) {
-    margin: 5vh 3vw;
     border-radius: 12px;
-    
+    width: 90%;
+    margin-left: auto;
+    margin-right: auto;
   }
 
   /* Small mobile adjustments */
   @media (max-width: 480px) {
-    margin: 5vh 2vw;
-=
+  
+    margin: 5vh auto; /* auto horizontal centering */
   }
 `;
 
@@ -36,6 +48,7 @@ const Container = styled.div`
   justify-content: space-between;
   align-items: center;
   padding: 28px 36px;
+
 
   @media (max-width: 768px) {
     flex-direction: column;

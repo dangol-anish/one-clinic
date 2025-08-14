@@ -7,7 +7,7 @@ const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   width: 100%;
-  background: linear-gradient(135deg, #8b7bb8 0%, #b8a1e6 100%);
+  background: var(--primary-color);
   color: white;
 
 `;

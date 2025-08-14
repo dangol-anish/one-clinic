@@ -20,6 +20,7 @@ import CTASection from "../../../components/shared/cta-section/page";
 import FooterSection from "../../../components/shared/footer-section";
 import AppSection from "../../../components/shared/app-section/AppSection";
 import { MobileBottomBar } from "@/app/components/shared/sticky-bottom-bar/MobileBottomBar";
+import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";
 
 export default function Home() {
   return (
@@ -32,7 +33,7 @@ export default function Home() {
       <PromoBannerSection />
       <FAQSection />
       <AppSection />
-      <CTASection />
+<HomeCallNow />
       <FooterSection />
 
             <MobileBottomBar />

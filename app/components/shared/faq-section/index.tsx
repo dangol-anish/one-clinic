@@ -93,7 +93,7 @@ const FAQSection = () => {
         </MainHeadline>
       </Container>
       <FAQContainer />
-      <CallNow />
+      {/* <CallNow /> */}
     </Wrapper>
   );
 };

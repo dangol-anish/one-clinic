@@ -214,6 +214,7 @@ const LeftImageWrapper = styled.div`
   }
 `;
 
+
 const LeftImage = styled.img`
   width: 100%;
   height: 100%;
