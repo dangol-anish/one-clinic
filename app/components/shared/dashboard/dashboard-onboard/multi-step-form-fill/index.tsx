@@ -675,8 +675,20 @@ const InputWrapper = styled.div`
 `;
 
 const CongratulatoryHeadingMessage = styled.div`
-  font-size: 16px;
-  color: #7f8c8d;
+    font-size: 14px;       /* mobile default */
+  text-align: center;
+  line-height: 1.5;
+  color: var(--text-secondary);
+
+  /* Tablet */
+  @media (min-width: 768px) {
+    font-size: 16px;
+  }
+
+  /* Desktop */
+  @media (min-width: 1024px) {
+    font-size: 18px;
+  }
 `;
 
 const CongratulatoryMessageTextContainer = styled.div`
@@ -1373,9 +1385,9 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
 
        
         >
-          <HomeButtons text={"Get Started"} 
+          <HomeButtons text={"Visit Website"} 
  />
-          <HomeButtons variant="outline" text="Book a Demo" />
+          <HomeButtons variant="outline" text="Go to Dashboard" />
         </ButtonRow>
                 </CongratulatoryMessageInnerContainer>
               </CongratulatoryMessage>

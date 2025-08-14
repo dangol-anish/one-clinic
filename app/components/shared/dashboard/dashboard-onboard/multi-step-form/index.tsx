@@ -89,8 +89,20 @@ const CongratulatoryHeadingText = styled.div`
 `;
 
 const CongratulatoryHeadingMessage = styled.div`
-  font-size: 16px;
-  color: #7f8c8d;
+   font-size: 14px;       /* mobile default */
+  text-align: center;
+  line-height: 1.5;
+  color: var(--text-secondary);
+
+  /* Tablet */
+  @media (min-width: 768px) {
+    font-size: 16px;
+  }
+
+  /* Desktop */
+  @media (min-width: 1024px) {
+    font-size: 18px;
+  }
 `;
 
 const CongratulatoryMessageTextContainer = styled.div`
