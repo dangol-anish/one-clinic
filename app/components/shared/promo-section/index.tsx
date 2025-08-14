@@ -30,7 +30,7 @@ const ContentContainer = styled.div`
   flex-direction: column;
   width: 100%;
   margin: 0 auto;
-  gap: 44px;
+ 
 `;
 
 export default function PromoSection() {

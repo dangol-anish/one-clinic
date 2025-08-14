@@ -9,7 +9,7 @@ interface CTAButtonsProps {
 
 // Container that centers the button horizontally
 const ButtonContainer = styled.div`
-  display: flex;
+  display: none;
   flex-direction: column;
   gap: 12px;
   width: 80%;
@@ -17,6 +17,7 @@ const ButtonContainer = styled.div`
   margin: 0 auto; /* Horizontally centers */
 
   @media (min-width: 640px) {
+  display: flex;
     flex-direction: row;
   }
 `;

@@ -30,22 +30,33 @@ const Title = styled.h3`
 const MetaRow = styled.div`
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 1.5em;
   margin-bottom: 8px;
   font-size: 12px;
   color: rgba(255, 255, 255, 0.85);
+
+  @media (max-width: 768px) {
+    gap: 4px;
+  }
 `;
+
 
 const InfoItem = styled.div`
   display: flex;
   align-items: center;
   gap: 4px;
+
 `;
 
 const Description = styled.p`
   font-size: 12px;
   color: rgba(255, 255, 255, 0.95);
+
+  @media (max-width: 768px) {
+    display: none;
+  }
 `;
+
 
 const ItemsText = styled.div`
   font-size: 12px;

@@ -11,7 +11,7 @@ const SectionContainer = styled.div`
   background-color: var(--color-white);
   display: flex;
   flex-direction: column;
-  gap: 24px; /* smaller gap on mobile */
+  gap: 0.5em;; /* smaller gap on mobile */
   padding: 16px 1em; /* mobile padding */
 
   /* Tablet (≥768px) */

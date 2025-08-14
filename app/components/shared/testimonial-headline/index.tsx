@@ -13,7 +13,7 @@ const HeadlineContainer = styled.div`
   text-align: center;
   max-width: 800px;
   margin: 0 auto;
-  padding-top: 1em;
+  
 `;
 
 const ContentContainer = styled.div`
@@ -26,6 +26,9 @@ const MainHeadline = styled.h2`
   font-size: var(--font-h2-size); /* Mobile */
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
+
+    min-width: 100%;
+  text-align: left;
 
   @media (min-width: 768px) {
     font-size: var(--font-h2-size); ; /* Tablet */

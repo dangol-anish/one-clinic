@@ -31,7 +31,7 @@ const ContentContainer = styled.div`
   flex-direction: column;
   width: 100%;
   margin: 0 auto;
-  gap: 32px;
+  gap: 0.5em;
 `;
 export default function SpecialistSection() {
   return (

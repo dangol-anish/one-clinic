@@ -17,7 +17,7 @@ background: var(--color-white);
 `;
 
 const Container = styled.div`
-  padding: 2rem;
+  padding: 1rem;
   display: flex;
   flex-direction: column;
 `;
@@ -40,6 +40,7 @@ const MainHeadline = styled.h2`
   font-size: var(--font-h2-size); /* Mobile */
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
+  text-align: center;
 
   @media (min-width: 768px) {
     font-size: var(--font-h2-size); ; /* Tablet */
@@ -47,6 +48,7 @@ const MainHeadline = styled.h2`
 
   @media (min-width: 1024px) {
     font-size: var(--font-h1half-size); /* Desktop */
+   
   }
 `;
 

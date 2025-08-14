@@ -11,20 +11,26 @@ const HeadlineContainer = styled.div`
   display: flex;
   flex-direction: column;
   text-align: center;
-  max-width: 800px;
+  min-width: 100%;
   margin: 0 auto;
+  
 `;
 
 const ContentContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 4px;
+
 `;
 
 const MainHeadline = styled.h2`
   font-size: var(--font-h2-size); /* Mobile */
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
+
+  min-width: 100%;
+  text-align: left;
+  
 
   @media (min-width: 768px) {
     font-size: var(--font-h2-size); ; /* Tablet */

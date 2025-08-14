@@ -9,7 +9,7 @@ const Wrapper = styled.div`
   width: 100%;
   background: linear-gradient(135deg, #8b7bb8 0%, #b8a1e6 100%);
   color: white;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
 `;
 
 const MainContent = styled.div`
@@ -202,6 +202,7 @@ const Footer = styled.div`
     gap: 15px;
     width: 90%;
     text-align: center;
+    padding-bottom: 5.6em;
   }
 `;
 

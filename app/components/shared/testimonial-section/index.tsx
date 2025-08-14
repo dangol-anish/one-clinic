@@ -17,7 +17,7 @@ const BackgroundWrapper = styled.div`
     top: 0;
     left: 0;
     right: 0;
-    height: 60px;
+    height: 30px;
     background: linear-gradient(
       180deg,
       rgba(255, 255, 255, 1) 0%,
@@ -34,7 +34,7 @@ const BackgroundWrapper = styled.div`
     bottom: 0;
     left: 0;
     right: 0;
-    height: 60px;
+    height: 30px;
     background: linear-gradient(
       0deg,
       rgba(255, 255, 255, 1) 0%,
@@ -51,7 +51,7 @@ const ContentContainer = styled.div`
   flex-direction: column;
   width: 90%;
   margin: 0 auto;
-  gap: 44px;
+  gap: 1em;
   position: relative;
   z-index: 2;
 `;

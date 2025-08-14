@@ -37,7 +37,7 @@ const LeftColumn = styled.div`
   gap: 32px;
 
   @media (max-width: 640px) {
-    gap: 24px;
+    gap: 0.5em;
   }
 `;
 
@@ -59,6 +59,8 @@ const MainHeadline = styled.h2`
   font-size: var(--font-h2-size); /* Mobile */
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
+    min-width: 100%;
+  text-align: left;
 
   @media (min-width: 768px) {
     font-size: var(--font-h2-size); ; /* Tablet */

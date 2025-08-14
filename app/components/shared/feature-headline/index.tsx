@@ -25,14 +25,18 @@ const MainHeadline = styled.h2`
   font-size: var(--font-h2-size); /* Mobile */
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
+  min-width: 100%;
+  text-align: left;
   
 
   @media (min-width: 768px) {
     font-size: var(--font-h2-size); ; /* Tablet */
+    text-align: center;
   }
 
   @media (min-width: 1024px) {
     font-size: var(--font-h1half-size); /* Desktop */
+    text-align: center;
   }
 `;
 
