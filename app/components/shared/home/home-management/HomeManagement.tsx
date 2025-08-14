@@ -5,6 +5,8 @@ import React from "react";
 import Image from "next/image";
 import HomeBannerStills from "../home-banner-stills";
 import HomeCarousel from "../home-carousel";
+import { motion, TargetAndTransition, TargetResolver, Variants } from "framer-motion";
+
 
 const Wrapper = styled.div`
   margin: 0 2vw;
@@ -187,6 +189,34 @@ const CarouselWrapper = styled.div`
   }
 `;
 
+
+
+const stillsVariants: Record<string, TargetAndTransition | TargetResolver> = {
+  hidden: { opacity: 0, y: 30 },
+  visible: (custom: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      delay: custom,
+      duration: 0.6,
+      ease: "easeOut"
+    }
+  })
+};
+
+const floatAnimation: TargetAndTransition = {
+  y: [0, -5, 0],
+  transition: {
+    duration: 3,
+    repeat: Infinity,
+    repeatType: "loop",
+    ease: "easeInOut"
+  }
+};
+
+
+
+
 const HomeManagement = () => {
   return (
     <Wrapper>
@@ -202,19 +232,80 @@ const HomeManagement = () => {
         </Text>
       </Content>
       <BannerImage>
-        <LeftStills>
-          <HomeBannerStills text="View all registered users" />
-          <HomeBannerStills text="User Activity Tracking" />
-          <HomeBannerStills text="Financial Overview" />
-        </LeftStills>
+       <LeftStills>
+  <motion.div
+    custom={0}
+    initial="hidden"
+    animate="visible"
+    variants={stillsVariants}
+    whileInView={floatAnimation}
+
+    viewport={{ once: true }}
+  >
+    <HomeBannerStills text="View all registered users" />
+  </motion.div>
+
+  <motion.div
+    custom={0.2}
+    initial="hidden"
+    animate="visible"
+    variants={stillsVariants}
+    whileInView={floatAnimation}
+    viewport={{ once: true }}
+  >
+    <HomeBannerStills text="User Activity Tracking" />
+  </motion.div>
+
+  <motion.div
+    custom={0.4}
+    initial="hidden"
+    animate="visible"
+    variants={stillsVariants}
+    whileInView={floatAnimation}
+    viewport={{ once: true }}
+  >
+    <HomeBannerStills text="Financial Overview" />
+  </motion.div>
+</LeftStills>
+
 
         <StyledImage src="/home/laptop.svg" width={400} height={400}  alt="laptop" />
 
-        <RightStills>
-          <HomeBannerStills text="Role & Permission Control" />
-          <HomeBannerStills text="Quick Appointment Booking" />
-          <HomeBannerStills text="Staff Management" />
-        </RightStills>
+       <RightStills>
+  <motion.div
+    custom={0}
+    initial="hidden"
+    animate="visible"
+    variants={stillsVariants}
+    whileInView={floatAnimation}
+    viewport={{ once: true }}
+  >
+    <HomeBannerStills text="Role & Permission Control" />
+  </motion.div>
+
+  <motion.div
+    custom={0.2}
+    initial="hidden"
+    animate="visible"
+    variants={stillsVariants}
+    whileInView={floatAnimation}
+    viewport={{ once: true }}
+  >
+    <HomeBannerStills text="Quick Appointment Booking" />
+  </motion.div>
+
+  <motion.div
+    custom={0.4}
+    initial="hidden"
+    animate="visible"
+    variants={stillsVariants}
+    whileInView={floatAnimation}
+    viewport={{ once: true }}
+  >
+    <HomeBannerStills text="Staff Management" />
+  </motion.div>
+</RightStills>
+
       </BannerImage>
       <CarouselWrapper>
         <HomeCarousel />
