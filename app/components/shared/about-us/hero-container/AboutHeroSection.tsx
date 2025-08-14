@@ -1,0 +1,111 @@
+"use client";
+
+import React from "react";
+import styled from "@emotion/styled";
+import AboutUsCTAButtons from "./AboutUsCTAButtons";
+import { motion } from "framer-motion";
+
+
+const SectionContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-left: 4em;
+
+  align-items: start;
+  width: 100%;
+  
+  justify-content: start;
+`;
+
+
+const SuperTitle = styled.div`
+width: 100%;
+font-size: var(--font-title-size);
+font-weight: var( --font-title-weight);
+color: var(--color-highlight);
+text-align: left;
+`;
+
+const MainHeadline = styled(motion.h1)`
+    font-size: var(--font-h2-size);
+    text-align:center;
+    font-weight: var(--font-button-weight);
+
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h1-size);
+    line-height: 1.2;
+    font-weight: var(--font-h1-weight);
+    text-align: left;
+  }
+
+  @media (min-width: 1024px) {
+    font-size: var(--font-h1-size); /* Keep your original large style */
+  }
+`;
+
+
+const SoftPeachSpan = styled.span`
+  color: var(--color-highlight) !important;
+`;
+
+const PrimaryDarkSpan = styled.span`
+  color: var(--text-primary);
+`;
+
+const Description = styled(motion.p)`
+  font-size: var(--font-title-size);
+  color: var(--text-secondary);
+  text-align: center;
+
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h4-size);
+    color: var(--text-secondary);
+    width: 100%;
+    line-height: 1.6;
+    text-align: left; 
+  }
+`;
+
+const headlineVariants = {
+  hidden: {
+    opacity: 0,
+    y: 50,
+    scale: 0.95,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+  },
+};
+
+const descriptionVariants = {
+  hidden: {
+    opacity: 0,
+    y: 30,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+  },
+};
+
+
+export default function AboutHeroSection() {
+  return (
+    <SectionContainer>
+     <SuperTitle>#1 Trusted Dermatology Care in [Your City]</SuperTitle>
+   <MainHeadline variants={headlineVariants}>
+       Your Trusted Partner in Skin, Hair & Wellness Care
+        </MainHeadline>
+
+        <Description variants={descriptionVariants}>
+          Combining clinical expertise, advanced treatments, and a personal touch — to help you feel confident in your skin.
+        </Description>
+     <AboutUsCTAButtons/>
+    </SectionContainer>
+  );
+}
