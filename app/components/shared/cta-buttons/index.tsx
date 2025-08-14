@@ -13,7 +13,7 @@ const ButtonContainer = styled(motion.div)`
   display: flex;
   flex-direction: row;
   gap: 0.2em;
-  width: 100%
+  width: 100%;
   /* Tablet (≥ 640px and < 1024px) */
   @media (min-width: 640px) and (max-width: 1023px) {
     flex-direction: row;
@@ -27,6 +27,7 @@ const ButtonContainer = styled(motion.div)`
     flex-direction: row;
     justify-content: flex-start;
        width: 80%;
+       gap: 1em;
 
   }
 `;
@@ -54,7 +55,7 @@ const PrimaryButton = styled(motion.button)`
 
 
 const OutlineButton = styled(motion.button)`
-  width: 120%;
+  width: 100%;
   border: 2px solid var(--primary-color);
   color: var(--primary-color);
 

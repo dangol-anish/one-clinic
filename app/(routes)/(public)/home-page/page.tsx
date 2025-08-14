@@ -19,6 +19,7 @@ import {
 import CTASection from "../../../components/shared/cta-section/page";
 import FooterSection from "../../../components/shared/footer-section";
 import AppSection from "../../../components/shared/app-section/AppSection";
+import { MobileBottomBar } from "@/app/components/shared/sticky-bottom-bar/MobileBottomBar";
 
 export default function Home() {
   return (
@@ -33,6 +34,9 @@ export default function Home() {
       <AppSection />
       <CTASection />
       <FooterSection />
+
+            <MobileBottomBar />
+
     </MainLayout>
   );
 }
