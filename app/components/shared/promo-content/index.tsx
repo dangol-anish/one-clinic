@@ -115,6 +115,7 @@ const FeatureList = styled.ul`
 
   @media (max-width: 640px) {
     gap: 12px;
+    
   }
 `;
 
