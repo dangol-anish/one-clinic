@@ -117,7 +117,7 @@ interface FormValues {
   clinicName: string;
   clinicContact: string;
   address: string;
-  clinicType: string;
+  clinicType: string[]; 
   domainOption: string;
   preferredDomain: string;
   size: string;
@@ -666,27 +666,29 @@ const MultiStepFormSteps: React.FC = () => {
   const reduxData = useSelector((state: RootState) => state.clinicOnboarding);
   const [step, setStep] = useState(1);
 
-  const {
-    control,
-    handleSubmit,
-    watch,
-    setValue,
-    formState: { errors },
-  } = useForm<FormValues>({
-    defaultValues: {
-      role: reduxData.role || "",
-      clinicName: reduxData.clinicName || "",
-      clinicContact: reduxData.clinicContact || "",
-      address: reduxData.address || "",
-      clinicType: reduxData.clinicType || "",
-      domainOption: reduxData.domainOption || "",
-      preferredDomain: reduxData.preferredDomain || "",
-      size: reduxData.size || "",
-      primaryColor: reduxData.primaryColor || "",
-      secondaryColor: reduxData.secondaryColor || "",
-      plan: reduxData.plan || "",
-    },
-  });
+const {
+  control,
+  handleSubmit,
+  watch,
+  setValue,
+  formState: { errors },
+} = useForm<FormValues>({
+  defaultValues: {
+    role: reduxData.role || "",
+    clinicName: reduxData.clinicName || "",
+    clinicContact: reduxData.clinicContact || "",
+    address: reduxData.address || "",
+    // Ensure this is always an array of strings
+    clinicType: Array.isArray(reduxData.clinicType) ? reduxData.clinicType : [],
+    domainOption: reduxData.domainOption || "",
+    preferredDomain: reduxData.preferredDomain || "",
+    size: reduxData.size || "",
+    primaryColor: reduxData.primaryColor || "",
+    secondaryColor: reduxData.secondaryColor || "",
+    plan: reduxData.plan || "",
+  },
+});
+
 
   React.useEffect(() => {
     const subscription = watch((value) => {
@@ -959,48 +961,48 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
                   <ProgressBarFill width={getProgress(step)} />
                 </ProgressBarWrapper>
               )}
-              <Controller
-                name="clinicType"
-                control={control}
-                rules={{ required: "Please select a clinic type" }}
-                render={({ field }) => (
-                  <div
-                    style={{
-                      width: "100%",
-                      display: "flex",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <OptionsGrid>
-                      {clinicTypes.map((type) => (
-                        <OptionBox
-                          key={type}
-                          selected={field.value === type}
-                          onClick={() => field.onChange(type)}
-                        >
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "8px",
-                            }}
-                          >
-                            <Image
-                              src={clinicIcons[clinicTypeToIconKey[type]]}
-                              alt={`${type} icon`}
-                              width={18}
-                              height={18}
-                            />
-                            <OptionBoxText selected={field.value === type}>
-                              {type}
-                            </OptionBoxText>
-                          </div>
-                        </OptionBox>
-                      ))}
-                    </OptionsGrid>
-                  </div>
-                )}
-              />
+           <Controller
+  name="clinicType"
+  control={control}
+  rules={{ required: "Please select at least one clinic type" }}
+  render={({ field }) => {
+    const selectedTypes = field.value || []; // array
+    const toggleType = (type: string) => {
+      if (selectedTypes.includes(type)) {
+        field.onChange(selectedTypes.filter((t) => t !== type));
+      } else {
+        field.onChange([...selectedTypes, type]);
+      }
+    };
+
+    return (
+      <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
+        <OptionsGrid>
+          {clinicTypes.map((type) => (
+            <OptionBox
+              key={type}
+              selected={selectedTypes.includes(type)}
+              onClick={() => toggleType(type)}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <Image
+                  src={clinicIcons[clinicTypeToIconKey[type]]}
+                  alt={`${type} icon`}
+                  width={18}
+                  height={18}
+                />
+                <OptionBoxText selected={selectedTypes.includes(type)}>
+                  {type}
+                </OptionBoxText>
+              </div>
+            </OptionBox>
+          ))}
+        </OptionsGrid>
+      </div>
+    );
+  }}
+/>
+
               <AuthButtons text="Next" type="submit" />
             </FormWrapperInnerBig>
           </>
