@@ -8,6 +8,7 @@ const CarouselContainer = styled.div`
   width: 80%;
   height: 30%;
   overflow: hidden;
+  margin-top: 1em;
 `;
 
 const Slide = styled(motion.div)`
