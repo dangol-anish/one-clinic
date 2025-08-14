@@ -1,6 +1,6 @@
 "use client";
 import styled from "@emotion/styled";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import HomeImpactCards from "./home-impact-cards/HomeImpactCards";
 
@@ -171,8 +171,24 @@ const HomeImpact: React.FC = () => {
     }
   ];
 
-  const isMobile = typeof window !== "undefined" && window.innerWidth <= 768;
-  const scrollDistance = -(cards.length - 1) * (window.innerWidth * 0.85 + 16);
+
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+  const checkMobile = () => setIsMobile(window.innerWidth <= 768);
+  checkMobile();
+  window.addEventListener("resize", checkMobile);
+  return () => window.removeEventListener("resize", checkMobile);
+}, []);
+
+ const [scrollDistance, setScrollDistance] = useState(0);
+
+
+ useEffect(() => {
+  if (isMobile) {
+    setScrollDistance(-(cards.length - 1) * (window.innerWidth * 0.85 + 16));
+  }
+}, [isMobile, cards.length]);
 
   return (
     <Wrapper>
@@ -196,7 +212,7 @@ const HomeImpact: React.FC = () => {
       </CardsContainer>
 
       {/* Mobile Carousel */}
-      <MobileCarouselContainer>
+      {/* <MobileCarouselContainer>
         <CarouselTrack
           drag="x"
           dragConstraints={{ left: scrollDistance, right: 0 }}
@@ -218,7 +234,26 @@ const HomeImpact: React.FC = () => {
             </CarouselCard>
           ))}
         </CarouselTrack>
-      </MobileCarouselContainer>
+      </MobileCarouselContainer> */}
+
+      {isMobile && (
+  <MobileCarouselContainer>
+    <CarouselTrack
+      drag="x"
+      dragConstraints={{ left: scrollDistance, right: 0 }}
+      dragElastic={0.1}
+      animate={{ x: [0, scrollDistance] }}
+      transition={{ duration: 20, ease: "linear", repeat: Infinity, repeatType: "reverse" }}
+    >
+      {cards.map((card) => (
+        <CarouselCard key={card.id}>
+          <HomeImpactCards cardData={card} />
+        </CarouselCard>
+      ))}
+    </CarouselTrack>
+  </MobileCarouselContainer>
+)}
+
     </Wrapper>
   );
 };
