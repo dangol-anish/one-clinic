@@ -23,10 +23,26 @@ import { MobileBottomBar } from "@/app/components/shared/sticky-bottom-bar/Mobil
 import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";
 
 export default function Home() {
+
+
+      type HeadlinePart = {
+  text: string;
+  color: "softPeach" | "primaryDark";
+};
+
+    // Example headline parts
+  const headlineParts: HeadlinePart[] = [
+    { text: "Our Specialized ", color: "softPeach" },
+    { text: "Treatments", color: "primaryDark" },
+  ];
+
+  const description: string =
+    "Lorem ipsum dolor sit amet consectetur. Platea sed in velit pellentesque sodales sodales semper. Tempor donec mattis at varius aliquam quis tortor.";
+
   return (
     <MainLayout>
       <HeroContainer />
-      <FeatureSection />
+       <FeatureSection headlineParts={headlineParts} description={description} />
       <PromoSection />
       <SpecialistSection />
       <TestimonialSection />

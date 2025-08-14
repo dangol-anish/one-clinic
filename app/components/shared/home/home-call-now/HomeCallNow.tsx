@@ -4,7 +4,8 @@ import styled from "@emotion/styled";
 
 
 const Wrapper = styled.div`
-  background: linear-gradient(to right, #7c61a5, #cfb4f9);
+background: white;
+  background: var(--primary-color);
   border-radius: 16px;
   width: 90%;
 
@@ -147,6 +148,9 @@ const FlagIcon = styled.svg`
 
 const HomeCallNow = () => {
   return (
+
+
+   
     <Wrapper>
       <Container>
         <CallTextBlock>
@@ -184,6 +188,7 @@ const HomeCallNow = () => {
         </CallNowPhone>
       </Container>
     </Wrapper>
+
   );
 };
 

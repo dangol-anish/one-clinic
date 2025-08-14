@@ -7,27 +7,26 @@ import FeatureHeadline from "../feature-headline";
 import FeatureGrid from "../feature-grid";
 import FeatureButton from "../feature-button";
 
+// Styled container
 const SectionContainer = styled.div`
   background-color: var(--color-white);
   display: flex;
   flex-direction: column;
-  gap: 0.5em;; /* smaller gap on mobile */
-  padding: 16px 1em; /* mobile padding */
+  gap: 0.5em; /* mobile gap */
+  padding: 16px 1em;
 
-  /* Tablet (≥768px) */
   @media (min-width: 768px) {
     gap: 30px;
     padding: 24px 2em;
   }
 
-  /* Desktop (≥1024px) */
   @media (min-width: 1024px) {
     gap: 40px;
     padding: 32px 4em;
   }
 `;
 
-
+// Framer motion variant
 const fadeUpVariant = {
   hidden: { opacity: 0, y: 30 },
   visible: {
@@ -35,12 +34,26 @@ const fadeUpVariant = {
     y: 0,
     transition: {
       duration: 0.6,
-      ease: "easeOut" as const, // ✅ fixed easing type
+      ease: "easeOut" as const,
     },
   },
 };
 
-export default function FeatureSection() {
+// Props type
+interface HeadlinePart {
+  text: string;
+  color: "softPeach" | "primaryDark";
+}
+
+interface FeatureSectionProps {
+  headlineParts: HeadlinePart[];
+  description?: string;
+}
+
+export default function FeatureSection({
+  headlineParts,
+  description,
+}: FeatureSectionProps) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
 
@@ -51,7 +64,7 @@ export default function FeatureSection() {
         initial="hidden"
         animate={isInView ? "visible" : "hidden"}
       >
-        <FeatureHeadline />
+        <FeatureHeadline headlineParts={headlineParts} description={description} />
       </motion.div>
 
       <motion.div

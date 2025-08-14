@@ -11,7 +11,7 @@ const Wrapper = styled.div`
   min-height: 100vh;
 background: var(--color-white);
   margin: 0;
-
+padding-bottom: 1em;
 
 
 `;

@@ -1,0 +1,56 @@
+"use client";
+
+import dynamic from "next/dynamic";
+
+const MainLayout = dynamic(() => import("../../../components/shared/main-layout"), {
+  ssr: false,
+});
+
+import {
+  HeroContainer,
+  FeatureSection,
+  PromoSection,
+  SpecialistSection,
+  TestimonialSection,
+  PromoBannerSection,
+  FAQSection,
+} from "../../../components/shared";
+import CTASection from "../../../components/shared/cta-section/page";
+import FooterSection from "../../../components/shared/footer-section";
+import AppSection from "../../../components/shared/app-section/AppSection";
+import { MobileBottomBar } from "@/app/components/shared/sticky-bottom-bar/MobileBottomBar";
+import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";
+
+export default function Home() {
+
+    type HeadlinePart = {
+  text: string;
+  color: "softPeach" | "primaryDark";
+};
+
+      // Example headline parts
+  const headlineParts: HeadlinePart[] = [
+    { text: "Related ", color: "softPeach" },
+    { text: "Treatments", color: "primaryDark" },
+  ];
+
+  const description: string =
+    "Lorem ipsum dolor sit amet consectetur. Platea sed in velit pellentesque sodales sodales semper. Tempor donec mattis at varius aliquam quis tortor.";
+
+
+  return (
+    <MainLayout>
+    
+            <FeatureSection headlineParts={headlineParts} description={description} />
+
+      <FAQSection />
+     
+<HomeCallNow />
+<CTASection/>
+      <FooterSection />
+    
+            <MobileBottomBar />
+
+    </MainLayout>
+  );
+}

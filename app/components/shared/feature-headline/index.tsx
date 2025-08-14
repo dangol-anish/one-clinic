@@ -3,8 +3,16 @@
 import React from "react";
 import styled from "@emotion/styled";
 
+// Type for each colored span in the headline
+interface HeadlinePart {
+  text: string;
+  color: "softPeach" | "primaryDark"; // you can extend with more colors
+}
+
 interface FeatureHeadlineProps {
   className?: string;
+  headlineParts: HeadlinePart[]; // dynamic array of headline spans
+  description?: string;
 }
 
 const HeadlineContainer = styled.div`
@@ -22,24 +30,22 @@ const ContentContainer = styled.div`
 `;
 
 const MainHeadline = styled.h2`
-  font-size: var(--font-h2-size); /* Mobile */
+  font-size: var(--font-h2-size);
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
   min-width: 100%;
   text-align: left;
-  
 
   @media (min-width: 768px) {
-    font-size: var(--font-h2-size); ; /* Tablet */
+    font-size: var(--font-h2-size);
     text-align: center;
   }
 
   @media (min-width: 1024px) {
-    font-size: var(--font-h1half-size); /* Desktop */
+    font-size: var(--font-h1half-size);
     text-align: center;
   }
 `;
-
 
 const SoftPeachSpan = styled.span`
   color: var(--color-highlight) !important;
@@ -60,7 +66,7 @@ const Description = styled.p`
   font-size: var(--font-h4-size);
 
   @media (min-width: 768px) {
-   display: flex;
+    display: flex;
     font-size: var(--font-h4-size);
     max-width: 70%;
   }
@@ -68,27 +74,27 @@ const Description = styled.p`
   @media (min-width: 1024px) {
     font-size: var(--font-h4-size);
     max-width: 80%;
-
   }
 `;
 
-
 export default function FeatureHeadline({
   className = "",
+  headlineParts,
+  description,
 }: FeatureHeadlineProps) {
   return (
     <HeadlineContainer className={className}>
       <ContentContainer>
         <MainHeadline>
-          <SoftPeachSpan>Our Specialized </SoftPeachSpan>
-          <PrimaryDarkSpan> Treatments</PrimaryDarkSpan>
+          {headlineParts.map((part, index) => {
+            if (part.color === "softPeach") {
+              return <SoftPeachSpan key={index}>{part.text} </SoftPeachSpan>;
+            }
+            return <PrimaryDarkSpan key={index}>{part.text}</PrimaryDarkSpan>;
+          })}
         </MainHeadline>
 
-        <Description>
-          Lorem ipsum dolor sit amet consectetur. Platea sed in velit
-          pellentesque sodales sodales semper. Tempor donec mattis at varius
-          aliquam quis tortor.
-        </Description>
+        {description && <Description>{description}</Description>}
       </ContentContainer>
     </HeadlineContainer>
   );
