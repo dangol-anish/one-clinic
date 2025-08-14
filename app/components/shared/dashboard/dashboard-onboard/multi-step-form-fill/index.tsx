@@ -14,6 +14,12 @@ import DashboardButtons from "../../dashboard-button";
 // import { FaCamera } from "react-icons/fa";
 import { IoInformationCircleOutline } from "react-icons/io5";
 
+
+interface PlanBoxProps {
+  selected: boolean;
+}
+
+
 const clinicIcons: Record<string, string> = {
   brain: "/auth/onboard/multi-option/brain.svg",
   cardio: "/auth/onboard/multi-option/cardio.svg",
@@ -415,36 +421,47 @@ const TitleTextCenter = styled.div`
 
 
 const PlansGrid = styled.div`
-  display: grid;
-  grid-template-columns: 1fr; /* default mobile: 1 per row */
-  gap: 16px;
-  flex-grow: 1;
+  display: flex;
+  gap: 8px;
 
-  @media (min-width: 768px) {
-    grid-template-columns: repeat(2, 1fr); /* tablet: 2 per row */
+  height: 80%; // full height of parent
+  overflow-x: auto; // enable horizontal scroll on mobile
+  scroll-snap-type: x mandatory; 
+  -webkit-overflow-scrolling: touch; 
+
+  &::-webkit-scrollbar {
+    display: none;
   }
 
-  @media (min-width: 1024px) {
-    grid-template-columns: repeat(3, 1fr); /* desktop: 3 per row */
+  @media(min-width: 768px) {
+    overflow-x: visible; // remove scroll
+    scroll-snap-type: none; // disable snap on desktop
   }
 `;
 
-const PlanBox = styled.div<{ selected: boolean }>`
+const PlanBox = styled.div<PlanBoxProps>`
+  flex: 0 0 80%; // mobile width
+  scroll-snap-align: start;
+  height: 100%;
+  min-height: 300px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 12px;
+  padding: 16px;
   border-radius: 12px;
-  background: ${({ selected }) => (selected ? "var(--foundation)" : "white")};
-  border: ${({ selected }) =>
-    selected
-      ? "2px solid var(--primary-color)"
-      : "1px solid var(--border-color)"};
-  box-shadow: ${({ selected }) =>
-    selected ? "0 0 10px rgba(0,0,0,0.1)" : "none"};
   cursor: pointer;
+  background: ${({ selected }) => (selected ? "var(--foundation)" : "white")}; 
+  border: ${({ selected }) => selected ? "2px solid var(--primary-color)" : "1px solid var(--border-color)"}; 
+  box-shadow: ${({ selected }) => selected ? "0 0 10px rgba(0,0,0,0.1)" : "none"}; 
   transition: all 0.2s ease-in-out;
+
+  @media(min-width: 768px) {
+    flex: 1 1 0; // make all boxes equal width
+    min-width: 0; // prevent overflow issues
+  }
 `;
+
+
 
 
 const TitleTextHighlight = styled.div`
@@ -455,6 +472,7 @@ const TitleTextHighlight = styled.div`
 const FormWrapperInner = styled.div`
   display: flex;
   flex-direction: column;
+
 
   width: 80vw; /* default to 90% width of parent */
   max-width: 500px; /* max width to avoid getting too wide on large screens */
