@@ -9,13 +9,15 @@ const Wrapper = styled.div`
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: white;
+
   width: 100%;
+
+  background: white;
 
 `;
 
 const Content = styled.div`
-  background: white;
+
   width: 90%;
   display: flex;
   flex-direction: column; 

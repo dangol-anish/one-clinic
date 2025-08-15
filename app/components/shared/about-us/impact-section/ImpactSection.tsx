@@ -11,23 +11,29 @@ const Wrapper = styled.div`
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: white;
+
   width: 100%;
-  background: var(--stroke);
+  background: white;
 `;
 
 const Content = styled.div`
-  background: var(--stroke);
+  background: white;
   width: 90%;
   display: flex;
-  flex-direction: column;
+  flex-direction: column; 
+   padding: 2em 0;
+     gap: 1.5em;
 
-  @media (max-width: 768px) {
+     align-items: center;
+justify: content: center;
 
-    margin: 1em 0;
+ 
 
-    gap: 1em;
+  @media (max-width: 768px) { 
+
+  gap: 1em;
   }
+
 `;
 
 const GridContainer = styled.div`
@@ -81,20 +87,21 @@ const MainHeadlineSmall = styled.div`
   font-size: var(--font-h3-size);
   text-align: center;
   font-weight: var(--font-button-weight);
-  text-align: left;
 
   @media (min-width: 768px) {
     display: block;
-    font-size: var(--font-h1-size);
+    font-size: var(--font-h1half-size);
     line-height: 1.2;
-    font-weight: var(--font-h1-weight);
-    text-align: left;
+
+    text-align: center;
+
   }
 
   @media (min-width: 1024px) {
-    font-size: var(--font-h1-size); /* Keep your original large style */
+
   }
 `;
+
 
 const Description = styled.div`
   color: var(--text-secondary);
@@ -120,7 +127,11 @@ const PrimaryDarkSpan = styled.span`
 `;
 
 const TextContainer = styled.div`
-  color: var(--text-primary);
+  color: var(--text-primary);''  
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 `;
 
 const GridFlex = styled.div`
