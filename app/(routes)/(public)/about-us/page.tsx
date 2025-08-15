@@ -22,6 +22,7 @@ import { MobileBottomBar } from "@/app/components/shared/sticky-bottom-bar/Mobil
 import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";
 import AboutHeroContainer from "@/app/components/shared/about-us/hero-container/AboutHeroContainer";
 import WhoWeAre from "@/app/components/shared/about-us/who-we-are/WhoWeAre";
+import ImpactSection from "@/app/components/shared/about-us/impact-section/ImpactSection";
 
 export default function Home() {
 
@@ -44,6 +45,7 @@ export default function Home() {
     <MainLayout>
     <AboutHeroContainer/>
             <WhoWeAre/>
+            <ImpactSection/>
             <FeatureSection headlineParts={headlineParts} description={description} />
     
 
