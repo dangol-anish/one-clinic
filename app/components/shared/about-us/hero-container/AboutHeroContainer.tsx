@@ -4,7 +4,7 @@ import React from "react";
 import styled from "@emotion/styled";
 import { motion } from "framer-motion";
 import BannerImage from "../../../../../public/about-us/banner.svg";
-import AboutHeroSection from "./AboutHeroSection";
+import AboutHeroSection from "./hero-section/AboutHeroSection";
 import Image from "next/image";
 
 const Container = styled(motion.div)`
@@ -33,6 +33,8 @@ const Container = styled(motion.div)`
   @media (min-width: 1024px) {
     padding: 0 4rem;
     padding-top: 3rem;
+    display: flex;
+    justify-content: center;
 
   }
 `;
@@ -53,8 +55,11 @@ const GridContainer = styled.div`
 
   /* Large screens (≥ 1024px) */
   @media (min-width: 1024px) {
+
     grid-template-columns: 1fr 1fr;
-   
+    width: 90%;
+    justify-content: center;
+    align-items: center;
   }
 `;
 

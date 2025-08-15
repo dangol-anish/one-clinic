@@ -2,7 +2,7 @@
 
 import React from "react";
 import styled from "@emotion/styled";
-import AboutUsCTAButtons from "./AboutUsCTAButtons";
+import AboutUsCTAButtons from "../cta-button/AboutUsCTAButtons";
 import { motion } from "framer-motion";
 
 const SectionContainer = styled.div`
