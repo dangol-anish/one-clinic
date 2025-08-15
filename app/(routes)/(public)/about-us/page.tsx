@@ -9,7 +9,6 @@ const MainLayout = dynamic(
   }
 );
 
-import CTASection from "../../../components/shared/cta-section/page";
 import FooterSection from "../../../components/shared/footer-section";
 import { MobileBottomBar } from "@/app/components/shared/sticky-bottom-bar/MobileBottomBar";
 import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";
@@ -21,7 +20,7 @@ import OurCoreValues from "@/app/components/shared/about-us/our-core-values/OurC
 import AccreditationsAndCertifications from "@/app/components/shared/about-us/accreditations-and-certificates/AccreditationsAndCertificates";
 import AboutUsFeatureSection from "@/app/components/shared/about-us/features-section/FeaturesSection";
 import AboutUsFAQSection from "@/app/components/shared/about-us/faq-section/AboutUsFAQSection";
-
+import AboutUsCTASection from "@/app/components/shared/about-us/cta-section/AboutUsCTASection";
 
 export default function Home() {
   type HeadlinePart = {
@@ -43,16 +42,18 @@ export default function Home() {
       <AboutHeroContainer />
       <WhoWeAre />
       <ImpactSection />
-      <MeetTheTeam/>
-      <OurCoreValues/>
-      <AccreditationsAndCertifications/>
-      <AboutUsFeatureSection headlineParts={headlineParts} description={description} />
- <AboutUsFAQSection/>
-
+      <MeetTheTeam />
+      <OurCoreValues />
+      <AccreditationsAndCertifications />
+      <AboutUsFeatureSection
+        headlineParts={headlineParts}
+        description={description}
+      />
+      <AboutUsFAQSection />
       <HomeCallNow />
-      <CTASection />
+      <AboutUsCTASection />
       <FooterSection />
-     
+
       <MobileBottomBar />
     </MainLayout>
   );
