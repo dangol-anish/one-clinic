@@ -19,10 +19,15 @@ const Content = styled.div`
   width: 90%;
   display: flex;
   flex-direction: column; 
+   padding: 2em 0;
+     gap: 1.5em;
+
+     align-items: center;
+justify: content: center;
+
+ 
 
   @media (max-width: 768px) { 
-  min-height: 70vh; 
-  margin: 1em 0;
 
   gap: 1em;
   }
@@ -35,6 +40,16 @@ const GridContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1em; /* Space between boxes */
+
+    @media (min-width: 768px) {
+ flex-direction: row;
+
+  
+    width: 90%;
+  
+
+
+  }
 `;
 
 const GridBox = styled.div`
@@ -59,14 +74,15 @@ const MainHeadlineSmall = styled.div`
 
   @media (min-width: 768px) {
     display: block;
-    font-size: var(--font-h1-size);
+    font-size: var(--font-h1half-size);
     line-height: 1.2;
-    font-weight: var(--font-h1-weight);
-    text-align: left;
+
+    text-align: center;
+
   }
 
   @media (min-width: 1024px) {
-    font-size: var(--font-h1-size); /* Keep your original large style */
+
   }
 `;
 
@@ -78,11 +94,11 @@ const Description = styled.div`
 
   @media (min-width: 768px) {
     display: block;
-    font-size: var(--font-small-text-size);
+    font-size: var(--font-h4-size);
     color: var(--text-secondary);
-    width: 100%;
+    width: 70%;
     line-height: 1.6;
-    text-align: left;
+    text-align: center;
   }
 `;
 
@@ -97,6 +113,13 @@ const PrimaryDarkSpan = styled.span`
 
 const TextContainer = styled.div`
   color: var(--text-primary);
+  
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+
 `;
 
 const GridIcon = styled.div`
