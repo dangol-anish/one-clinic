@@ -9,18 +9,8 @@ const MainLayout = dynamic(
   }
 );
 
-import {
-  HeroContainer,
-  FeatureSection,
-  PromoSection,
-  SpecialistSection,
-  TestimonialSection,
-  PromoBannerSection,
-  FAQSection,
-} from "../../../components/shared";
 import CTASection from "../../../components/shared/cta-section/page";
 import FooterSection from "../../../components/shared/footer-section";
-import AppSection from "../../../components/shared/app-section/AppSection";
 import { MobileBottomBar } from "@/app/components/shared/sticky-bottom-bar/MobileBottomBar";
 import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";
 import AboutHeroContainer from "@/app/components/shared/about-us/hero-container/AboutHeroContainer";
@@ -29,6 +19,9 @@ import ImpactSection from "@/app/components/shared/about-us/impact-section/Impac
 import MeetTheTeam from "@/app/components/shared/about-us/meet-the-team/MeetTheTeam";
 import OurCoreValues from "@/app/components/shared/about-us/our-core-values/OurCoreValues";
 import AccreditationsAndCertifications from "@/app/components/shared/about-us/accreditations-and-certificates/AccreditationsAndCertificates";
+import AboutUsFeatureSection from "@/app/components/shared/about-us/features-section/FeaturesSection";
+import AboutUsFAQSection from "@/app/components/shared/about-us/faq-section/AboutUsFAQSection";
+
 
 export default function Home() {
   type HeadlinePart = {
@@ -38,8 +31,8 @@ export default function Home() {
 
   // Example headline parts
   const headlineParts: HeadlinePart[] = [
-    { text: "Related ", color: "softPeach" },
-    { text: "Treatments", color: "primaryDark" },
+    { text: "Who we ", color: "softPeach" },
+    { text: "Are", color: "primaryDark" },
   ];
 
   const description: string =
@@ -53,14 +46,13 @@ export default function Home() {
       <MeetTheTeam/>
       <OurCoreValues/>
       <AccreditationsAndCertifications/>
-      <FeatureSection headlineParts={headlineParts} description={description} />
-
-      <FAQSection />
+      <AboutUsFeatureSection headlineParts={headlineParts} description={description} />
+ <AboutUsFAQSection/>
 
       <HomeCallNow />
       <CTASection />
       <FooterSection />
-
+     
       <MobileBottomBar />
     </MainLayout>
   );

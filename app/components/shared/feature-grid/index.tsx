@@ -124,7 +124,7 @@ export default function FeatureGrid() {
             x: {
               repeat: Infinity,
               repeatType: "loop",
-              duration: 20, // 20 seconds for one full cycle
+              duration: 40, // 20 seconds for one full cycle
               ease: "linear",
             },
           }}

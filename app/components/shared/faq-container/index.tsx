@@ -27,12 +27,24 @@ const Description = styled.div`
   color: #737373;
   margin-top: 8px;
 `;
-
 const FAQList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 12px; /* default - mobile first */
+
+  @media (min-width: 640px) {
+    gap: 24px; /* tablets */
+  }
+
+  @media (min-width: 1024px) {
+    gap: 28px; /* desktops */
+  }
+
+  @media (min-width: 1440px) {
+    gap: 32px; /* large desktops */
+  }
 `;
+
 
 const FAQContainer = () => {
   const faqs = [
