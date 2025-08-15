@@ -28,6 +28,7 @@ import WhoWeAre from "@/app/components/shared/about-us/who-we-are/WhoWeAre";
 import ImpactSection from "@/app/components/shared/about-us/impact-section/ImpactSection";
 import MeetTheTeam from "@/app/components/shared/about-us/meet-the-team/MeetTheTeam";
 import OurCoreValues from "@/app/components/shared/about-us/our-core-values/OurCoreValues";
+import AccreditationsAndCertifications from "@/app/components/shared/about-us/accreditations-and-certificates/AccreditationsAndCertificates";
 
 export default function Home() {
   type HeadlinePart = {
@@ -51,6 +52,7 @@ export default function Home() {
       <ImpactSection />
       <MeetTheTeam/>
       <OurCoreValues/>
+      <AccreditationsAndCertifications/>
       <FeatureSection headlineParts={headlineParts} description={description} />
 
       <FAQSection />
