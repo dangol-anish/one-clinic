@@ -21,6 +21,7 @@ import AppSection from "../../../components/shared/app-section/AppSection";
 import { MobileBottomBar } from "@/app/components/shared/sticky-bottom-bar/MobileBottomBar";
 import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";
 import AboutHeroContainer from "@/app/components/shared/about-us/hero-container/AboutHeroContainer";
+import WhoWeAre from "@/app/components/shared/about-us/who-we-are/WhoWeAre";
 
 export default function Home() {
 
@@ -42,7 +43,9 @@ export default function Home() {
   return (
     <MainLayout>
     <AboutHeroContainer/>
+            <WhoWeAre/>
             <FeatureSection headlineParts={headlineParts} description={description} />
+    
 
       <FAQSection />
      

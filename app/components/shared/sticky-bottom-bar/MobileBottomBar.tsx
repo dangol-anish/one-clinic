@@ -22,11 +22,13 @@ const BottomBarWrapper = styled.div`
   align-items: center;
   padding: 0.5rem 1rem;
   z-index: 50;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1); /* subtle top shadow */
 
   @media (min-width: 768px) {
     display: none;
   }
 `;
+
 
 const LinksContainer = styled.div`
   display: flex;
