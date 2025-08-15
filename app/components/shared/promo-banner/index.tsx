@@ -60,31 +60,44 @@ const ContentSection = styled.div`
   flex: 1;
   z-index: 2;
   position: relative;
+  display: flex;
+  flex-direction: column;
+gap: 1em;
 
   @media (max-width: 768px) {
     width: 100%;
     padding: 0;
     margin-top: 0;
-    text-align: center;
+    gap: 0.3em;
+    justify-content: flex-start;
+    align-items: flex-start;
   }
 `;
 
 const LimitedText = styled.div`
- font-size: var(--font-h4-size);
-  font-weight: var(--font-h1-weight);
+ font-size: var(--font-small-text-size);
+  font-weight: var(--font-h3-weight);
   color:var(--color-highlight);
-  margin-bottom: 8px;
+
   letter-spacing: 0.5px;
   z-index: 2;
-`;
-
-const MainHeadline = styled.h2`
-  font-size: var(--font-h2-size); /* Mobile */
-  line-height: 1.3;
-  font-weight: var(--font-h1-weight);
+  text-align: left;
 
   @media (min-width: 768px) {
     font-size: var(--font-h2-size); ; /* Tablet */
+      text-align: left;
+  }
+`;
+
+const MainHeadline = styled.h2`
+  font-size: var(--font-h3-size);
+  line-height: 1.3;
+  font-weight: var(--font-button-weight);
+  text-align: left;
+
+  @media (min-width: 768px) {
+    font-size: var(--font-h2-size); ; /* Tablet */
+      text-align: left;
   }
 
   @media (min-width: 1024px) {
@@ -93,22 +106,35 @@ const MainHeadline = styled.h2`
 `;
 
 const SubHeadline = styled.p`
- font-size: var(--font-text-size);
   color: var(--text-secondary);
-  margin: 0 0 24px 0;
-  line-height: 1.5;
+  text-align: left;
+  font-size: var(--font-small-text-size);
+
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-tite-size);
+    color: var(--text-secondary);
+    width: 100%;
+    line-height: 1.6;
+    text-align: left;
+    text-align: left;
+  }
 `;
 
 const CTAButton = styled.button`
-  font-size: font-size: var(--font-button-size);;
+  font-size: var(--font-button-size); /* fixed typo */
   background: var(--btn-primary-bg);
   color: white;
   border-radius: 20px;
   padding: 10px 16px;
- font-weight: var(--font-h1-weight);
+  font-weight: var(--font-h1-weight);
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
+  
+  display: inline-block;
+  width: auto; 
+  align-self: flex-start; /* prevent flex column from stretching it */
 
   &:hover {
     transform: translateY(-2px);
@@ -117,9 +143,11 @@ const CTAButton = styled.button`
 
   @media (max-width: 768px) {
     display: inline-block;
-    margin: 0 auto;
+    width: auto; /* keep it from expanding on mobile */
+    max-width: none;
   }
 `;
+
 
 const ImageSection = styled.div`
   flex-shrink: 0;

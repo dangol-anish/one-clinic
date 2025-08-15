@@ -110,7 +110,7 @@ const ButterflyWrapper = styled.div`
 `;
 
 const MainHeadline = styled.h2`
-  font-size: var(--font-h2-size); /* Mobile */
+  font-size: var(--font-h3-size); /* Mobile */
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
   text-align: center;
@@ -141,7 +141,7 @@ const Description = styled.p`
   margin: 0 auto;
   text-align: center;
   padding: 12px 0px;
-  font-size: var(--font-h4-size);
+font-size: var(--font-small-text-size);
 
   @media (min-width: 768px) {
    display: flex;

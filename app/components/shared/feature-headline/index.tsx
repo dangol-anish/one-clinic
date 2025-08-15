@@ -30,9 +30,9 @@ const ContentContainer = styled.div`
 `;
 
 const MainHeadline = styled.h2`
-  font-size: var(--font-h2-size);
+  font-size: var(--font-h3-size);
   line-height: 1.3;
-  font-weight: var(--font-h1-weight);
+    font-weight: var(--font-button-weight);
   min-width: 100%;
   text-align: left;
 

@@ -23,9 +23,9 @@ const ContentContainer = styled.div`
 `;
 
 const MainHeadline = styled.h2`
-  font-size: var(--font-h2-size); /* Mobile */
+  font-size: var(--font-h3-size); /* Mobile */
   line-height: 1.3;
-  font-weight: var(--font-h1-weight);
+font-weight: var(--font-button-weight);
 
     min-width: 100%;
   text-align: left;
@@ -50,19 +50,21 @@ const PrimaryDarkSpan = styled.span`
 
 
 const Description = styled.p`
-  display: none;
+  display: flex;
   color: var(--text-secondary);
   line-height: 1.6;
-  max-width: 90%;
+ text-align: left;
   margin: 0 auto;
-  text-align: center;
-  padding: 0 12px;
-  font-size: var(--font-h4-size);
+
+ font-size: var(--font-small-text-size);
 
   @media (min-width: 768px) {
    display: flex;
     font-size: var(--font-h4-size);
     max-width: 70%;
+      text-align: center;
+  padding: 0 12px;
+    max-width: 90%;
   }
 
   @media (min-width: 1024px) {
