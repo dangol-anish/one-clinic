@@ -13,12 +13,12 @@ const Wrapper = styled.div`
   align-items: center;
 
   width: 100%;
-  background: white;
+  background: var(--stroke);
 `;
 
 const Content = styled.div`
-  background: white;
-  width: 90%;
+background: var(--stroke);
+  width: 85%;
   display: flex;
   flex-direction: column; 
    padding: 2em 0;
@@ -31,6 +31,7 @@ justify: content: center;
 
   @media (max-width: 768px) { 
 
+  width: 90%;
   gap: 1em;
   }
 
@@ -42,6 +43,39 @@ const GridContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1em; /* Space between boxes */
+
+    @media (min-width: 768px) {
+      display: block;
+      font-size: var(--font-h1half-size);
+      line-height: 1.2;
+
+      text-align: left;
+      display: none;
+    
+
+  }
+ 
+`;
+
+
+const GridContainerBig = styled.div`
+  width: 100%;
+
+  display: none;
+  flex-direction: column;
+  gap: 1em; /* Space between boxes */
+
+    @media (min-width: 768px) {
+      display: flex;
+      font-size: var(--font-h1half-size);
+      line-height: 1.2;
+
+      text-align: left;
+      
+      flex-direction: row;
+      gap: 0.3em;
+
+  }
  
 `;
 
@@ -51,6 +85,12 @@ const GridContainerSmall = styled.div`
   display: flex;
   flex-direction: row;
   gap: 0.5em; /* Space between boxes */
+
+   @media (min-width: 768px) {
+     display: none;
+    
+
+  }
 `;
 
 const GridBoxSmall = styled.div`
@@ -67,7 +107,15 @@ const GridBoxSmall = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;
+
+  @media (min-width: 768px) {
+    padding: 24px;
+
+  }
 `;
+
+
+
 
 const GridBox = styled.div`
   border: 1px solid var(--Stroke, #f2eff6);
@@ -81,6 +129,12 @@ const GridBox = styled.div`
   display: flex;
   flex-direction: column;
   gap: 8px;
+
+
+    @media (min-width: 768px) {
+    padding: 24px;
+
+  }
 `;
 
 const MainHeadlineSmall = styled.div`
@@ -93,7 +147,8 @@ const MainHeadlineSmall = styled.div`
     font-size: var(--font-h1half-size);
     line-height: 1.2;
 
-    text-align: center;
+    text-align: left;
+    
 
   }
 
@@ -132,6 +187,7 @@ const TextContainer = styled.div`
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  width: 100%;
 `;
 
 const GridFlex = styled.div`
@@ -156,12 +212,23 @@ const GridTitleSmall = styled.div`
 const GridNumber = styled.div`
   font-size: var(--font-h4-size);
   font-weight: var(--font-title-weight);
+
+  @media (min-width: 768px) {
+    font-size: var(--font-h3-size);
+
+  }
 `;
 
 const GridNumberSmall = styled.div`
   font-size: var(--font-h4-size);
   font-weight: var(--font-h1-weight);
   color: black;
+
+
+  @media (min-width: 768px) {
+    font-size: var(--font-h3-size);
+
+  }
 `;
 
 const GridDescription = styled.div`
@@ -234,6 +301,62 @@ const ImpactSection = () => {
                 <GridTitleSmall>Experienced <br/> Specialist</GridTitleSmall>
           </GridBoxSmall>
         </GridContainerSmall>
+
+        <GridContainerBig>
+   <GridBox>
+            <GridFlex>
+              <GridNumber>98%</GridNumber>
+              <GridIcon>
+                <Image
+                  src={RightTopArrow}
+                  height={40}
+                  width={40}
+                  alt="mission-image"
+                />
+              </GridIcon>
+            </GridFlex>
+            <GridTitle>Patient Satisfaction Rate</GridTitle>
+            <GridDescription>
+              Highest success rate for Germany, France & Netherlands in Nepal
+            </GridDescription>
+          </GridBox>
+                 <GridBoxSmall>
+             <GridIcon>
+                <Image
+                  src={GridSmallOne}
+                  height={40}
+                  width={40}
+                  alt="mission-image"
+                />
+                </GridIcon>
+                <GridNumberSmall>5000+</GridNumberSmall>
+                <GridTitleSmall>Patient <br/> Treated</GridTitleSmall>
+          </GridBoxSmall>
+          <GridBoxSmall>
+              <GridIcon>
+                <Image
+                  src={GridSmallTwo}
+                  height={40}
+                  width={40}
+                  alt="mission-image"
+                />
+                </GridIcon>
+                <GridNumberSmall>2500+</GridNumberSmall>
+                <GridTitleSmall>Successful <br/> Procedure</GridTitleSmall>
+          </GridBoxSmall>
+          <GridBoxSmall>
+              <GridIcon>
+                <Image
+                  src={GridSmallThree}
+                  height={40}
+                  width={40}
+                  alt="mission-image"
+                />
+                </GridIcon>
+                <GridNumberSmall>23+</GridNumberSmall>
+                <GridTitleSmall>Experienced <br/> Specialist</GridTitleSmall>
+          </GridBoxSmall>
+        </GridContainerBig>
       </Content>
     </Wrapper>
   );
