@@ -2,9 +2,12 @@
 
 import dynamic from "next/dynamic";
 
-const MainLayout = dynamic(() => import("../../../components/shared/main-layout"), {
-  ssr: false,
-});
+const MainLayout = dynamic(
+  () => import("../../../components/shared/main-layout"),
+  {
+    ssr: false,
+  }
+);
 
 import {
   HeroContainer,
@@ -23,15 +26,15 @@ import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow"
 import AboutHeroContainer from "@/app/components/shared/about-us/hero-container/AboutHeroContainer";
 import WhoWeAre from "@/app/components/shared/about-us/who-we-are/WhoWeAre";
 import ImpactSection from "@/app/components/shared/about-us/impact-section/ImpactSection";
+import MeetTheTeam from "@/app/components/shared/about-us/meet-the-team/MeetTheTeam";
 
 export default function Home() {
+  type HeadlinePart = {
+    text: string;
+    color: "softPeach" | "primaryDark";
+  };
 
-    type HeadlinePart = {
-  text: string;
-  color: "softPeach" | "primaryDark";
-};
-
-      // Example headline parts
+  // Example headline parts
   const headlineParts: HeadlinePart[] = [
     { text: "Related ", color: "softPeach" },
     { text: "Treatments", color: "primaryDark" },
@@ -40,23 +43,21 @@ export default function Home() {
   const description: string =
     "Lorem ipsum dolor sit amet consectetur. Platea sed in velit pellentesque sodales sodales semper. Tempor donec mattis at varius aliquam quis tortor.";
 
-
   return (
     <MainLayout>
-    <AboutHeroContainer/>
-            <WhoWeAre/>
-            <ImpactSection/>
-            <FeatureSection headlineParts={headlineParts} description={description} />
-    
+      <AboutHeroContainer />
+      <WhoWeAre />
+      <ImpactSection />
+      <MeetTheTeam/>
+      <FeatureSection headlineParts={headlineParts} description={description} />
 
       <FAQSection />
-     
-<HomeCallNow />
-<CTASection/>
-      <FooterSection />
-    
-            <MobileBottomBar />
 
+      <HomeCallNow />
+      <CTASection />
+      <FooterSection />
+
+      <MobileBottomBar />
     </MainLayout>
   );
 }
