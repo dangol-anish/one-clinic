@@ -107,6 +107,8 @@
 
   --nav-bg:#d6cee333;
 
+
+
    --banner-gradient-start: #FFF8F1;
   --banner-gradient-end: #FFFFFF;
   --banner-gradient: linear-gradient(
@@ -123,6 +125,10 @@
   --btn-muted-bg: #D9D9D9; /* sampled from screenshot */
   --btn-hovered-primary-bg: #9A84C7; /* approximated lighter purple */
   --btn-hovered-secondary-bg: #FEE5DB; /* approximated peach */
+
+
+    --grid-box-alt-one: #D6CEE3;
+  --grid-box-alt-two: #C5B0CD;
 
 }
 

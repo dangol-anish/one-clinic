@@ -27,6 +27,7 @@ import AboutHeroContainer from "@/app/components/shared/about-us/hero-container/
 import WhoWeAre from "@/app/components/shared/about-us/who-we-are/WhoWeAre";
 import ImpactSection from "@/app/components/shared/about-us/impact-section/ImpactSection";
 import MeetTheTeam from "@/app/components/shared/about-us/meet-the-team/MeetTheTeam";
+import OurCoreValues from "@/app/components/shared/about-us/our-core-values/OurCoreValues";
 
 export default function Home() {
   type HeadlinePart = {
@@ -49,6 +50,7 @@ export default function Home() {
       <WhoWeAre />
       <ImpactSection />
       <MeetTheTeam/>
+      <OurCoreValues/>
       <FeatureSection headlineParts={headlineParts} description={description} />
 
       <FAQSection />
