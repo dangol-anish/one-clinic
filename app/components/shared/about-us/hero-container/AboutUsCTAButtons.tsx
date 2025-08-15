@@ -11,9 +11,11 @@ interface CTAButtonsProps {
 const ButtonContainer = styled(motion.div)`
   /* Mobile (< 640px) */
   display: flex;
-  flex-direction: row;
-  gap: 0.2em;
+  justify-content: space-between;
+
+  
   width: 100%;
+  gap: 0.5em;
   /* Tablet (≥ 640px and < 1024px) */
   @media (min-width: 640px) and (max-width: 1023px) {
     flex-direction: row;
@@ -34,16 +36,15 @@ const ButtonContainer = styled(motion.div)`
   }
 `;
 
-
 const PrimaryButton = styled(motion.button)`
   width: 100%;
   font-size: var(--font-button-size);
   background: var(--btn-primary-bg);
   color: white;
   border-radius: 20px;
-  padding: 10px 16px;
+  
   font-weight: var(--font-button-weight);
-  border: 2px solid var(--btn-primary-bg); /* add border to keep shape visible */
+  border: 2px solid var(--btn-primary-bg); /* keep shape visible */
   cursor: pointer;
   transition: all 0.3s ease;
 
@@ -53,7 +54,29 @@ const PrimaryButton = styled(motion.button)`
     transform: translateY(-1px);
     box-shadow: 0 10px 25px var(--nav-bg);
   }
+
+  /* Tablet & below */
+  @media (max-width: 768px) {
+    font-size: calc(var(--font-button-size) * 0.95); /* slightly smaller */
+    padding: 12px 14px; /* taller tap area */
+  }
+
+  /* Mobile phones */
+  @media (max-width: 480px) {
+    font-size: calc(var(--font-button-size) * 0.9);
+     border: 1px solid var(--btn-primary-bg); /* keep shape visible */
+    border-radius: 16px; /* slightly less rounded on tiny screens */
+    
+    /* Remove hover for mobile */
+    &:hover {
+      background: var(--btn-primary-bg);
+      color: white;
+      transform: none;
+      box-shadow: none;
+    }
+  }
 `;
+
 
 
 const OutlineButton = styled(motion.button)`
@@ -88,11 +111,11 @@ const OutlineButton = styled(motion.button)`
 
   /* Mobile styles */
   @media (max-width: 480px) {
-    width: 100%;
-    padding: 0.625rem 1rem;
     font-size: var(--font-button-size);
-    min-height: 40px;
-    border-radius: 20px;
+    border-radius: 16px;
+    padding: 0;
+     font-size: calc(var(--font-button-size) * 0.9);
+     
   }
 
   /* Extra small mobile */

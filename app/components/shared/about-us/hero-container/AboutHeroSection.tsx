@@ -5,32 +5,46 @@ import styled from "@emotion/styled";
 import AboutUsCTAButtons from "./AboutUsCTAButtons";
 import { motion } from "framer-motion";
 
-
 const SectionContainer = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding-left: 4em;
+  gap: 1em;
 
-  align-items: start;
-  width: 100%;
-  
-  justify-content: start;
+  justify-content: center;
+
+
+
+  /* Mobile adjustments */
+  @media (max-width: 768px) {
+    
+    align-items: center; /* Optional: center for mobile readability */
+    font-size: var(--font-body-size);
+  }
+
+  @media (max-width: 480px) {
+ 
+   
+  }
 `;
 
-
 const SuperTitle = styled.div`
-width: 100%;
-font-size: var(--font-title-size);
-font-weight: var( --font-title-weight);
-color: var(--color-highlight);
-text-align: left;
+  width: 100%;
+  font-size: var(--font-title-size);
+  font-weight: var(--font-title-weight);
+  color: var(--color-highlight);
+  text-align: left;
+
+  @media (max-width: 768px) {
+  margin-top:1em;
+    text-align: center;
+    font-size: var(--font-small-title-size);
+  }
 `;
 
 const MainHeadline = styled(motion.h1)`
-    font-size: var(--font-h2-size);
-    text-align:center;
-    font-weight: var(--font-button-weight);
+  font-size: var(--font-h2-size);
+  text-align: center;
+  font-weight: var(--font-button-weight);
 
   @media (min-width: 768px) {
     display: block;
@@ -45,19 +59,11 @@ const MainHeadline = styled(motion.h1)`
   }
 `;
 
-
-const SoftPeachSpan = styled.span`
-  color: var(--color-highlight) !important;
-`;
-
-const PrimaryDarkSpan = styled.span`
-  color: var(--text-primary);
-`;
-
 const Description = styled(motion.p)`
   font-size: var(--font-title-size);
   color: var(--text-secondary);
   text-align: center;
+  font-size: var(--font-small-text-size);
 
   @media (min-width: 768px) {
     display: block;
@@ -65,7 +71,7 @@ const Description = styled(motion.p)`
     color: var(--text-secondary);
     width: 100%;
     line-height: 1.6;
-    text-align: left; 
+    text-align: left;
   }
 `;
 
@@ -93,19 +99,19 @@ const descriptionVariants = {
   },
 };
 
-
 export default function AboutHeroSection() {
   return (
     <SectionContainer>
-     <SuperTitle>#1 Trusted Dermatology Care in [Your City]</SuperTitle>
-   <MainHeadline variants={headlineVariants}>
-       Your Trusted Partner in Skin, Hair & Wellness Care
-        </MainHeadline>
+      <SuperTitle>#1 Trusted Dermatology Care in [Your City]</SuperTitle>
+      <MainHeadline variants={headlineVariants}>
+        Your Trusted Partner in Skin, Hair & Wellness Care
+      </MainHeadline>
 
-        <Description variants={descriptionVariants}>
-          Combining clinical expertise, advanced treatments, and a personal touch — to help you feel confident in your skin.
-        </Description>
-     <AboutUsCTAButtons/>
+      <Description variants={descriptionVariants}>
+        Combining clinical expertise, advanced treatments, and a personal touch
+        — to help you feel confident in your skin.
+      </Description>
+      <AboutUsCTAButtons />
     </SectionContainer>
   );
 }
