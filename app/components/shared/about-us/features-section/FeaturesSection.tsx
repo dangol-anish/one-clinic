@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
+import React  from "react";
 import styled from "@emotion/styled";
-import Image from "next/image";
+
 import FeatureGrid from "../../feature-grid";
 import FeatureButton from "../../feature-button";
 

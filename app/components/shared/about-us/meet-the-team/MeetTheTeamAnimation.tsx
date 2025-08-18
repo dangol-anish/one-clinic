@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import Image from "next/image";
 
 const cards = [
@@ -31,7 +31,7 @@ export default function MeetTheTeamAnimation() {
   return (
     <div className="flex gap-6 justify-center items-end h-[400px]">
       {order.map((card, index) => {
-        let sizeClass =
+        const sizeClass =
           index === 0 ? sizes.big : index === 1 ? sizes.mid : sizes.small;
 
         return (

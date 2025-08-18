@@ -158,28 +158,7 @@ const MainHeadlineSmall = styled.div`
 `;
 
 
-const Description = styled.div`
-  color: var(--text-secondary);
-  text-align: center;
-  font-size: var(--font-small-text-size);
 
-  @media (min-width: 768px) {
-    display: block;
-    font-size: var(--font-small-text-size);
-    color: var(--text-secondary);
-    width: 100%;
-    line-height: 1.6;
-    text-align: left;
-  }
-`;
-
-const SoftPeachSpan = styled.span`
-  color: var(--color-highlight) !important;
-`;
-
-const PrimaryDarkSpan = styled.span`
-  color: var(--text-primary);
-`;
 
 const TextContainer = styled.div`
   color: var(--text-primary);''  
@@ -241,7 +220,7 @@ const ImpactSection = () => {
     <Wrapper>
       <Content>
         <TextContainer>
-          <MainHeadlineSmall>"Our Impact Grows Every Second"</MainHeadlineSmall>
+          <MainHeadlineSmall>&quot;Our Impact Grows Every Second&quot;</MainHeadlineSmall>
         </TextContainer>
         <GridContainer>
           <GridBox>
@@ -262,7 +241,6 @@ const ImpactSection = () => {
             </GridDescription>
           </GridBox>
         </GridContainer>
-
         <GridContainerSmall>
           <GridBoxSmall>
              <GridIcon>

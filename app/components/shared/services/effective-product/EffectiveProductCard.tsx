@@ -33,26 +33,7 @@ const Title = styled.h3`
   color: var(--text-primary);
 `;
 
-const MetaRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1.5em;
-  margin-bottom: 8px;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.85);
 
-  @media (max-width: 768px) {
-    gap: 4px;
-  }
-`;
-
-
-const InfoItem = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 4px;
-
-`;
 
 const Description = styled.p`
   font-size: var(--font-body-size);
@@ -90,17 +71,13 @@ export default function EffectiveProductCard({
   image,
   title,
   description,
-  time,
-  price,
-  rating,
+ 
   gradient,
 }: {
   image: string;
   title: string;
   description: string;
-  time: string;
-  price: string;
-  rating: number;
+
   gradient: string;
 }) {
   return (

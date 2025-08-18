@@ -6,7 +6,7 @@ import Image from "next/image";
 import TeamMemberOne from "@/public/meet-the-team/TeamMemberOne.svg";
 import TeamMemberTwo from "@/public/meet-the-team/TeamMemberTwo.svg";
 import TeamMemberThree from "@/public/meet-the-team/TeamMemberThree.svg";
-import MeetTheTeamButton from "./MeetTheTeamButton";
+
 import MeetTheTeamBig from "./MeetTheTeamBig";
 import MeetTheTeamAnimation from "./MeetTheTeamAnimation";
 

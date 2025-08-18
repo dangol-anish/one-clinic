@@ -82,55 +82,6 @@ const PrimaryButton = styled(motion.button)`
 `;
 
 
-
-const OutlineButton = styled(motion.button)`
-  width: 100%;
-  border: 2px solid var(--primary-color);
-  color: var(--primary-color);
-
-  border-radius: 24px;
-  padding: 0rem 1.5rem;
-  font-weight: var(--font-button-weight);
-  cursor: pointer;
-  transition: all 0.3s ease;
-  min-height: 48px;
-  font-size: var(font-button-size);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-
-  &:hover {
-    background: var(--primary-color);
-    color: white;
-    transform: translateY(-1px);
-  }
-
-  /* Tablet styles */
-  @media (max-width: 768px) {
-    width: 100%;
-    padding: 0.75rem 1.25rem;
-    font-size: var(--font-button-size);
-    min-height: 44px;
-  }
-
-  /* Mobile styles */
-  @media (max-width: 480px) {
-    font-size: var(--font-button-size);
-    border-radius: 16px;
-    padding: 0;
-     font-size: calc(var(--font-button-size) * 0.9);
-     
-  }
-
-  /* Extra small mobile */
-  @media (max-width: 320px) {
-    padding: 0.5rem 0.75rem;
-     font-size: var(--font-button-size);
-    min-height: 36px;
-    border-radius: 20px;
-  }
-`;
-
 // Simplified animation variants
 const containerVariants = {
   hidden: { opacity: 0 },

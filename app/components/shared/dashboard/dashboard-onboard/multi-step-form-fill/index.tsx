@@ -305,18 +305,6 @@ const InformationText = styled.div`
   }
 `;
 
-
-const InformationTitleText = styled.div`
-  font-size: 28px;
-  text-align: center;
-  font-weight: 600;
-`;
-
-const InputBoxWrapper = styled.div`
-  width: 100%;
-`;
-
-
 export const InformationDescriptionTextLeft = styled.div`
   width: 100%;
   max-width: 560px;  /* same as AuthInput/FormWrapper */
@@ -926,7 +914,7 @@ const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     }
   >
     {photoPreview ? (
-      <img
+      <Image
         src={photoPreview}
         alt="Uploaded"
         style={{

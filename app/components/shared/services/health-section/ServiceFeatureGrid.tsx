@@ -1,28 +1,10 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, {  useRef } from "react";
 import styled from "@emotion/styled";
 import { motion } from "framer-motion";
 import ServiceFeatureCard from "./ServiceFeatureCard";
 
-const GridContainer = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 24px;
-  max-width: 80%;
-  margin: 0 auto;
-  padding: 0 16px;
-
-  @media (min-width: 768px) {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 32px;
-  }
-
-  @media (min-width: 1024px) {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 18px;
-  }
-`;
 
 const CarouselWrapper = styled.div`
 margin: 1em 0;

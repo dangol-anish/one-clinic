@@ -9,11 +9,6 @@ import LogoThree from "@/public/accreditations/LogoThree.svg";
 import LogoFour from "@/public/accreditations/LogoFour.svg";
 import LogoFive from "@/public/accreditations/LogoFive.svg";
 
-import CoreValueOne from "@/public/our-core-values/CoreValueOne.svg";
-import CoreValueTwo from "@/public/our-core-values/CoreValueTwo.svg";
-import CoreValueThree from "@/public/our-core-values/CoreValueThree.svg";
-import CoreValueFour from "@/public/our-core-values/CoreValueFour.svg";
-
 // ====== Original styles preserved ======
 const Wrapper = styled.div`
   display: flex;
@@ -126,10 +121,6 @@ const TextOverlay = styled.div`
   color: white;
 `;
 
-const GridDescription = styled.div`
-  font-size: var(--font-small-text-size, 0.9rem);
-  color: rgba(255, 255, 255, 0.9);
-`;
 
 
 const MainHeadlineSmall = styled.div`
@@ -151,21 +142,6 @@ const MainHeadlineSmall = styled.div`
   }
 `;
 
-const Description = styled.div`
-
-  color: var(--text-secondary);
-  text-align: center;
-    font-size: var(--font-small-text-size);
-
-  @media (min-width: 768px) {
-    display: block;
-    font-size: var(--font-h4-size);
-    color: var(--text-secondary);
-    width: 70%;
-    line-height: 1.6;
-    text-align: center;
-  }
-`;
 
 
 const SoftPeachSpan = styled.span`
@@ -180,21 +156,6 @@ const TextContainer = styled.div`
   color: var(--text-primary);
 `;
 
-const GridIcon = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: white;
-  height: 32px;
-  width: 32px;
-  padding: 8px;
-  border-radius: 9999px;
-`;
-
-const GridTitle = styled.div`
-  font-size: var(--font-title-size);
-  font-weight: var(--font-title-weight);
-`;
 
 // ====== Component ======
 const AccreditationsAndCertifications = () => {

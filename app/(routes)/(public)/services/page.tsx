@@ -12,12 +12,6 @@ const MainLayout = dynamic(
 import FooterSection from "../../../components/shared/footer-section";
 import { MobileBottomBar } from "@/app/components/shared/sticky-bottom-bar/MobileBottomBar";
 import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";
-import AboutHeroContainer from "@/app/components/shared/about-us/hero-container/AboutHeroContainer";
-import WhoWeAre from "@/app/components/shared/about-us/who-we-are/WhoWeAre";
-import ImpactSection from "@/app/components/shared/about-us/impact-section/ImpactSection";
-import MeetTheTeam from "@/app/components/shared/about-us/meet-the-team/MeetTheTeam";
-import OurCoreValues from "@/app/components/shared/about-us/our-core-values/OurCoreValues";
-import AccreditationsAndCertifications from "@/app/components/shared/about-us/accreditations-and-certificates/AccreditationsAndCertificates";
 import AboutUsFeatureSection from "@/app/components/shared/about-us/features-section/FeaturesSection";
 import AboutUsFAQSection from "@/app/components/shared/about-us/faq-section/AboutUsFAQSection";
 import AboutUsCTASection from "@/app/components/shared/about-us/cta-section/AboutUsCTASection";

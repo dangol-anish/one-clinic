@@ -1,8 +1,8 @@
 /** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
+
 import styled from '@emotion/styled';
-import { color, motion } from 'framer-motion';
-import { FiPlus } from 'react-icons/fi';
+import {  motion } from 'framer-motion';
+
 import Image from 'next/image';
 
 // Import your SVGs

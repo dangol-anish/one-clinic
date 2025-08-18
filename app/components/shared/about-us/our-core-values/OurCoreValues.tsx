@@ -3,10 +3,6 @@
 import React, { useRef, useEffect } from "react";
 import styled from "@emotion/styled";
 import Image from "next/image";
-import TeamMemberOne from "@/public/meet-the-team/TeamMemberOne.svg";
-import TeamMemberTwo from "@/public/meet-the-team/TeamMemberTwo.svg";
-import TeamMemberThree from "@/public/meet-the-team/TeamMemberThree.svg";
-import AboutUsCTAButtons from "../hero-container/cta-button/AboutUsCTAButtons";
 import CoreValueOne from "@/public/our-core-values/CoreValueOne.svg";
 import CoreValueTwo from "@/public/our-core-values/CoreValueTwo.svg";
 import CoreValueThree from "@/public/our-core-values/CoreValueThree.svg";
@@ -55,19 +51,7 @@ const CarouselContainer = styled.div`
   }
 `;
 
-// Grid container (hidden on small screens)
-// Grid container for large screens
-const GridContainer = styled.div`
-  display: none;
 
-  @media (min-width: 1024px) {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr; /* Three columns */
-    grid-template-rows: repeat(2, 1fr);
-    gap: 2em;
-    width: 100%;
-  }
-`;
 
 
 const GridBox = styled.div<{ isEven: boolean }>`
@@ -91,41 +75,6 @@ const GridBox = styled.div<{ isEven: boolean }>`
   }
 `;
 
-const TeamImage = styled(Image)`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
-`;
-
-const GradientOverlay = styled.div`
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 50%;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.8) 0%,
-    rgba(0, 0, 0, 0.6) 30%,
-    rgba(0, 0, 0, 0.3) 60%,
-    transparent 100%
-  );
-  z-index: 2;
-`;
-
-const TextOverlay = styled.div`
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 1.5em 1em;
-  z-index: 3;
-  color: white;
-`;
 
 const GridDescription = styled.div`
   font-size: var(--font-small-text-size, 0.9rem);

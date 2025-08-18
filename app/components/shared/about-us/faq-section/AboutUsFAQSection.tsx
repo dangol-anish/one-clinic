@@ -57,20 +57,6 @@ const MainHeadlineSmall = styled.div`
 `;
 
 
-const Description = styled.div`
-  color: var(--text-secondary);
-  text-align: center;
-  font-size: var(--font-small-text-size);
-
-  @media (min-width: 768px) {
-    display: block;
-    font-size: var(--font-small-text-size);
-    color: var(--text-secondary);
-    width: 100%;
-    line-height: 1.6;
-    text-align: left;
-  }
-`;
 
 const SoftPeachSpan = styled.span`
   color: var(--color-highlight) !important;

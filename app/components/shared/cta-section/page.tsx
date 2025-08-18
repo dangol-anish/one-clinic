@@ -19,38 +19,6 @@ const Wrapper = styled.div`
   }
 `;
 
-const CTAText = styled.h1`
-  color: black;
-  font-size: 40px;
-  font-weight: 700;
-  text-align: center;
-  margin-bottom: 20px;
-`;
-
-const HighlightText = styled.span`
-  color: #f59080;
-`;
-
-const CTADescription = styled.div`
-  color: #8b8b8b;
-  margin-bottom: 44px;
-  width: 40%;
-  text-align: center;
-  line-height: 1.6;
-
-  @media (max-width: 768px) {
-    width: 90%;
-    margin-bottom: 32px;
-    font-size: 14px;
-  }
-
-  @media (max-width: 480px) {
-    width: 95%;
-    margin-bottom: 24px;
-    font-size: 13px;
-    line-height: 1.5;
-  }
-`;
 
 const CTAButton = styled.div`
   font-size: 16px;

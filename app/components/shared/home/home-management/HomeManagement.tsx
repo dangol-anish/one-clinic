@@ -5,7 +5,7 @@ import React from "react";
 import Image from "next/image";
 import HomeBannerStills from "../home-banner-stills";
 import HomeCarousel from "../home-carousel";
-import { motion, TargetAndTransition, TargetResolver, Variants } from "framer-motion";
+import { motion, TargetAndTransition, TargetResolver } from "framer-motion";
 
 
 const Wrapper = styled.div`

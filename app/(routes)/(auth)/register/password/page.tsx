@@ -138,7 +138,7 @@ const PasswordPage: React.FC = () => {
   const {
     control,
     handleSubmit,
-    watch,
+   
     formState: { errors },
   } = useForm<PasswordFormValues>({
     defaultValues: {

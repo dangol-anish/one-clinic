@@ -134,11 +134,6 @@ const GridTitle = styled.div`
   }
 `;
 
-const GridDescription = styled.div`
-  font-size: var(--font-small-text-size);
-  color: var(--text-secondary);
-  text-align: center;
-`;
 
 const specialitiesArray = [
   { icon: Brain, name: "Neurology" },
