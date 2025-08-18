@@ -17,7 +17,7 @@ const Wrapper = styled.div`
 
   width: 100%;
 
-  background: white;
+  background: red;
 `;
 
 const Content = styled.div`
@@ -31,10 +31,12 @@ const Content = styled.div`
 
      align-items: center;
 justify: content: center;
+ background: blue;
 
  
 
   @media (max-width: 768px) { 
+ width: 90%;
 
   gap: 1em;
   }
@@ -84,7 +86,7 @@ const PrimaryDarkSpan = styled.span`
 
 const TextContainer = styled.div`
   color: var(--text-primary);
- 
+ background: green;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -135,7 +137,7 @@ export default function ServiceEffectProduct({
 
         <EffectiveProductGrid />
 
-        <FeatureButton />
+ 
       </Content>
     </Wrapper>
   );

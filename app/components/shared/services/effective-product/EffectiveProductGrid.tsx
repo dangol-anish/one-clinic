@@ -49,10 +49,16 @@ const CarouselItem = styled.div`
 
 const DesktopGrid = styled(GridContainer)`
   display: none;
+
   @media (min-width: 768px) {
+ width: 100%;
+
     display: grid; /* show grid on tablet+ */
+
+ background: black;
   }
 `;
+
 
 const features = [
   {
