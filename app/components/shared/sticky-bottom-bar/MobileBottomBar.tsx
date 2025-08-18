@@ -1,7 +1,7 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
 import styled from '@emotion/styled';
-import { motion } from 'framer-motion';
+import { color, motion } from 'framer-motion';
 import { FiPlus } from 'react-icons/fi';
 import Image from 'next/image';
 
@@ -9,6 +9,8 @@ import Image from 'next/image';
 import AccountIcon from '../../../../public/home-page/account.svg';
 import DoctorIcon from '../../../../public/home-page/doctors.svg';
 import ServiceIcon from '../../../../public/home-page/services.svg';
+import HomeIcon from "../../../../public/home-page/home.svg";
+import AddIcon from "../../../../public/home-page/add.svg";
 
 
 const BottomBarWrapper = styled.div`
@@ -20,7 +22,7 @@ const BottomBarWrapper = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 1.5rem;
   z-index: 50;
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1); /* subtle top shadow */
 
@@ -32,7 +34,7 @@ const BottomBarWrapper = styled.div`
 
 const LinksContainer = styled.div`
   display: flex;
-  gap: 1.5em;
+  gap: 2em;
 
 `;
 
@@ -80,13 +82,19 @@ export const MobileBottomBar: React.FC = () => {
   return (
     <BottomBarWrapper>
       <LinksContainer>
-        <LinkItem href="#">
-          <Image src={AccountIcon} alt="Home" width={24} height={24} />
+        <LinkItem href="#"  style={{ color: "var(--primary-color)" }} >
+ <Image 
+  src={HomeIcon} 
+  alt="Home" 
+  width={24} 
+  height={24} 
+  style={{ color: "var(--primary-color)" }} 
+/>
           Home
         </LinkItem>
         <LinkItem href="#">
-          <Image src={DoctorIcon} alt="Doctors" width={24} height={24} />
-          Doctors
+          <Image src={ServiceIcon} alt="Doctors" width={24} height={24} />
+          Services
         </LinkItem>
       </LinksContainer>
 
@@ -95,13 +103,13 @@ export const MobileBottomBar: React.FC = () => {
         whileHover="hover"
         variants={buttonVariants}
       >
-        <FiPlus size={24} />
+        <Image src={AddIcon} alt="Notifications" width={24} height={24} />
       </CenterButton>
 
       <LinksContainer>
         <LinkItem href="#">
-          <Image src={AccountIcon} alt="Notifications" width={24} height={24} />
-          Notifications
+          <Image src={DoctorIcon} alt="Notifications" width={24} height={24} />
+          Doctors
         </LinkItem>
         <LinkItem href="#">
           <Image src={AccountIcon} alt="Account" width={24} height={24} />

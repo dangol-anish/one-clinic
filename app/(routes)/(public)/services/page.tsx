@@ -23,6 +23,7 @@ import AboutUsFAQSection from "@/app/components/shared/about-us/faq-section/Abou
 import AboutUsCTASection from "@/app/components/shared/about-us/cta-section/AboutUsCTASection";
 import ServicesHeroContainer from "@/app/components/shared/services/hero-section/ServicesHeroContainer";
 import ServiceHealthSection from "@/app/components/shared/services/health-section/ServicesHealthSection";
+import ServiceConsultingSection from "@/app/components/shared/services/consulting-section/ServiceConsultingSection";
 
 export default function Home() {
   type HeadlinePart = {
@@ -39,9 +40,7 @@ export default function Home() {
   const description: string =
     "Lorem ipsum dolor sit amet consectetur. Platea sed in velit pellentesque sodales sodales semper. Tempor donec mattis at varius aliquam quis tortor.";
 
-
-
-      const serviceHeadlineParts: HeadlinePart[] = [
+  const serviceHeadlineParts: HeadlinePart[] = [
     { text: "Services For ", color: "softPeach" },
     { text: "Your Health", color: "primaryDark" },
   ];
@@ -51,16 +50,14 @@ export default function Home() {
 
   return (
     <MainLayout>
-      <ServicesHeroContainer/>
+      <ServicesHeroContainer />
       <ServiceHealthSection
-      
-         headlineParts={serviceHeadlineParts}
+        headlineParts={serviceHeadlineParts}
         description={serviceDescription}
-        />
- 
+      />
 
+      <ServiceConsultingSection />
 
-  
       <AboutUsFeatureSection
         headlineParts={headlineParts}
         description={description}
