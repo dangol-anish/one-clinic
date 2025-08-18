@@ -6,11 +6,26 @@ import PromoBanner from "../promo-banner";
 
 const SectionContainer = styled.section`
   width: 100%;
-  padding: 40px 1em;
-  background: var(--color-white);
+  background: white;
+  padding: 1em 0;
+
+  display: flex;
+  justify-content: center;
+
+
+  @media (min-width: 768px) {
+
+  }
 `;
 
 const ContentWrapper = styled.div`
+
+
+   width: 90%;
+
+  @media (min-width: 768px) {
+  width: 80%;
+  }
 
 
 `;

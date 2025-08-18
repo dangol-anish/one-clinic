@@ -27,7 +27,8 @@ const ContentContainer = styled.div`
   @media (min-width: 1024px) {
     grid-template-columns: 1fr 1fr;
     gap: 60px;
-    align-items: start;
+    align-items: center;
+    width: 90%;
   }
 `;
 

@@ -18,11 +18,13 @@ const Wrapper = styled.div`
   align-items: center;
   background: white;
   width: 100%;
+
+  
 `;
 
 const Content = styled.div`
 
-  width: 90%;
+  width: 80%;
   display: flex;
 
    padding: 2em 0;
@@ -74,6 +76,7 @@ const GridBox = styled.div`
   @media (min-width: 768px) {
     flex: 0 0 25%;
     height: 350px;
+    
   }
 `;
 
@@ -175,6 +178,8 @@ const TextContainer = styled.div`
 
   @media (min-width: 768px) {
     gap: 24px;
+
+
   }
 `;
 

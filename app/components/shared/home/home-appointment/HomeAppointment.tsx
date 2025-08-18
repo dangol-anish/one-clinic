@@ -6,7 +6,11 @@ import Image from "next/image";
 
 /* ---------------- Styled Components ---------------- */
 
-const Main = styled.span``;
+const Main = styled.span`
+  @media (min-width: 768px) {
+  width: 80%;
+}
+`;
 
 const Wrapper = styled.div`
   display: flex;

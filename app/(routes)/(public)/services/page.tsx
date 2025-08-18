@@ -26,6 +26,7 @@ import ServiceHealthSection from "@/app/components/shared/services/health-sectio
 import ServiceConsultingSection from "@/app/components/shared/services/consulting-section/ServiceConsultingSection";
 import ServiceEffectProduct from "@/app/components/shared/services/effective-product/ServiceEffectProduct";
 import LaboratoryService from "@/app/components/shared/services/laboratory-service/LaboratoryService";
+import { PromoBannerSection } from "@/app/components/shared";
 
 export default function Home() {
   type HeadlinePart = {
@@ -83,6 +84,7 @@ export default function Home() {
         description={effectiveProductDescription}
       />
       <LaboratoryService />
+      <PromoBannerSection/>
       <AboutUsFAQSection />
       <HomeCallNow />
       <AboutUsCTASection />
