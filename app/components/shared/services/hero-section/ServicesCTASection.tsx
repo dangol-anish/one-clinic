@@ -148,7 +148,7 @@ export default function ServicesCTAButton({ className = "" }: CTAButtonsProps) {
       initial="hidden"
       animate="visible"
     >
-           <OutlineButton>Meet our team</OutlineButton>
+           <OutlineButton>Book Appointment</OutlineButton>
       <PrimaryButton>Explore our services</PrimaryButton>
  
     </ButtonContainer>

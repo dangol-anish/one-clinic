@@ -99,7 +99,7 @@ const descriptionVariants = {
   },
 };
 
-export default function AboutHeroSection() {
+export default function ServiceHeroSection() {
   return (
     <SectionContainer>
       <SuperTitle>#1 Trusted Dermatology Care in [Your City]</SuperTitle>

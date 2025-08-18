@@ -3,7 +3,7 @@
 import React from "react";
 import styled from "@emotion/styled";
 import { motion } from "framer-motion";
-import BannerImage from "../../../../../public/services/ServiceBanner.png";
+import BannerImage from "../../../../../public/about-us/banner.svg";
 import ServicesHeroSection from "./ServicesHeroSection";
 import Image from "next/image";
 
@@ -14,6 +14,7 @@ const Container = styled(motion.div)`
   padding-top: 2rem;
   padding-bottom: 2rem;
   position: relative;
+
 
   /* Mobile (< 640px) */
   @media (max-width: 639px) {
@@ -32,9 +33,11 @@ const Container = styled(motion.div)`
   /* Large (≥ 1024px) */
   @media (min-width: 1024px) {
     padding: 0 4rem;
-    padding-top: 3rem;
+    padding-top: 1.5rem;
+    padding-bottom: 2rem;
     display: flex;
     justify-content: center;
+ 
    
 
   }
@@ -46,6 +49,7 @@ const GridContainer = styled.div`
   gap: 3rem;
   align-items: stretch; /* <-- ensures children take full height of grid row */
 
+
   /* Mobile (default) - 1 column */
   grid-template-columns: 1fr;
 
@@ -56,7 +60,7 @@ const GridContainer = styled.div`
 
   /* Large screens (≥ 1024px) */
   @media (min-width: 1024px) {
-
+  
     grid-template-columns: 1fr 1fr;
     width: 90%;
     justify-content: center;
@@ -85,6 +89,7 @@ const ImageWrapper = styled(motion.div)`
   @media (min-width: 1024px) {
     justify-content: flex-end;
     align-items: flex-end;
+   
   }
 `;
 
