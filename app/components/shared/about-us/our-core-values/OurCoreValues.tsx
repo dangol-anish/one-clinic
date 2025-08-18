@@ -56,18 +56,19 @@ const CarouselContainer = styled.div`
 `;
 
 // Grid container (hidden on small screens)
+// Grid container for large screens
 const GridContainer = styled.div`
-  width: 100%;
   display: none;
-  grid-template-columns: 2fr 1fr;
-  grid-template-rows: auto auto;
-  gap: 1.5em;
 
   @media (min-width: 1024px) {
     display: grid;
+    grid-template-columns: 2fr 1fr 1fr; /* Three columns */
+    grid-template-rows: repeat(2, 1fr);
     gap: 2em;
+    width: 100%;
   }
 `;
+
 
 const GridBox = styled.div<{ isEven: boolean }>`
   padding: 12px;
@@ -87,25 +88,6 @@ const GridBox = styled.div<{ isEven: boolean }>`
   @media (min-width: 768px) {
     flex: 0 0 25%;
     height: 350px;
-  }
-`;
-
-// Grid box for static grid layout
-const StaticGridBox = styled.div<{ isEven: boolean; isBig: boolean }>`
-  padding: 1.5em;
-  border: 1px solid var(--Stroke, #F2EFF6);
-  box-shadow: 0 2px 10px 0 #F2EFF6;
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1em;
-  background: ${({ isEven }) => (isEven ? "var(--grid-box-alt-one)" : "var(--grid-box-alt-two)")};
-  min-height: ${({ isBig }) => (isBig ? "300px" : "200px")};
-
-  @media (min-width: 1024px) {
-    min-height: ${({ isBig }) => (isBig ? "350px" : "250px")};
-    padding: 2em;
   }
 `;
 
@@ -209,11 +191,126 @@ const GridTitle = styled.div`
   font-weight: var(--font-title-weight);
 `;
 
-const StaticGridDescription = styled.div`
-  font-size: var(--font-small-text-size);
-  color: var(--text-secondary);
-  line-height: 1.5;
+
+const BentoContainerTop = styled.div`
+  display: grid;
+  grid-template-columns: 2fr 1fr; /* Big box takes 2/3, small box takes 1/3 */
+  gap: 16px; /* Space between boxes */
+  width: 100%;
+  height: 200px; /* Adjust as needed */
 `;
+
+const BigBoxTop = styled.div`
+  background-color: #f8b400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: bold;
+
+  border-radius: 1em;
+`;
+
+const SmallBoxTop = styled.div`
+  background-color: #4caf50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: bold;
+  
+      border-radius: 1em;
+`;
+
+const BentoContainerDown = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 2fr; /* Big box takes 2/3, small box takes 1/3 */
+  gap: 16px; /* Space between boxes */
+  width: 100%;
+  height: 200px; /* Adjust as needed */
+  
+  
+`;
+
+const BigBoxDown = styled.div`
+  background-color: #4caf50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: bold;
+  
+      border-radius: 1em;
+`;
+
+const SmallBoxDown = styled.div`
+  background-color: #f8b400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: bold;
+  
+      border-radius: 1em;
+`;
+
+const BentoContainer = styled.div`
+
+display: none;
+ @media (min-width: 768px) {
+
+width: 90%;
+display: flex;
+flex-direction: column;
+gap: 1em;
+}
+`;
+
+
+const BoxOne = styled.div`
+border-radius: 12px;
+background: var(--Foundation-Violet-violet-100, #D6CEE3);
+box-shadow: 0 0 0 0 rgba(244, 255, 244, 0.10);
+height: 100%;
+padding: 1em;
+display: flex;
+flex-direction: column;
+gap: 8px;
+`;
+const BoxTwo = styled.div`
+border-radius: 12px;
+background: #C5B0CD;
+box-shadow: 0 0 0 0 rgba(244, 255, 244, 0.10);
+height: 100%;
+padding: 1em;
+display: flex;
+flex-direction: column;
+gap: 8px;
+`;
+const BoxThree = styled.div`
+border-radius: 12px;
+background: #C5B0CD;
+box-shadow: 0 0 0 0 rgba(244, 255, 244, 0.10);
+height: 100%;
+padding: 1em;
+display: flex;
+flex-direction: column;
+gap: 8px;
+`;
+const BoxFour = styled.div`
+border-radius: 12px;
+background: var(--Foundation-Violet-violet-100, #D6CEE3);
+box-shadow: 0 0 0 0 rgba(244, 255, 244, 0.10);
+height: 100%;
+padding: 1em;
+display: flex;
+flex-direction: column;
+gap: 8px;
+`;
+
+
+
+
 
 // ====== Component ======
 const OurCoreValues = () => {
@@ -283,6 +380,76 @@ const OurCoreValues = () => {
             </GridBox>
           ))}
         </CarouselContainer>
+
+
+<BentoContainer>
+  {/* Top Row: First Big, then Small */}
+  <BentoContainerTop>
+    <BigBoxTop>
+      <BoxOne>
+        <GridIcon>
+           <Image
+                  src={CoreValueOne}
+                  height={40}
+                  width={40}
+                  alt='core-value-icon'
+                />
+                </GridIcon>
+        <GridTitle>{teamMembers[0].name}</GridTitle>
+        <GridDescription>{teamMembers[0].designation}</GridDescription>
+      </BoxOne>
+    </BigBoxTop>
+    <SmallBoxTop>
+      <BoxTwo>
+        <GridIcon>
+        <Image
+                  src={CoreValueTwo}
+                  height={40}
+                  width={40}
+                  alt='core-value-icon'
+                />
+                </GridIcon>
+        <GridTitle>{teamMembers[1].name}</GridTitle>
+        <GridDescription>{teamMembers[1].designation}</GridDescription>
+      </BoxTwo>
+    </SmallBoxTop>
+  </BentoContainerTop>
+
+  {/* Bottom Row: First Small, then Big */}
+  <BentoContainerDown>
+    <SmallBoxDown>
+      <BoxThree>
+          <GridIcon>
+        <Image
+                  src={CoreValueThree}
+                  height={40}
+                  width={40}
+                  alt='core-value-icon'
+                />
+                </GridIcon>
+        <GridTitle>{teamMembers[2].name}</GridTitle>
+        <GridDescription>{teamMembers[2].designation}</GridDescription>
+      </BoxThree>
+    </SmallBoxDown>
+    <BigBoxDown>
+      <BoxFour>
+          <GridIcon>
+        <Image
+                  src={CoreValueFour}
+                  height={40}
+                  width={40}
+                  alt='core-value-icon'
+                />
+                </GridIcon>
+        <GridTitle>{teamMembers[3].name}</GridTitle>
+        <GridDescription>{teamMembers[3].designation}</GridDescription>
+      </BoxFour>
+    </BigBoxDown>
+  </BentoContainerDown>
+</BentoContainer>
+
+     
+
 
       </Content>
     </Wrapper>
