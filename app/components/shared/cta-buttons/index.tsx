@@ -38,7 +38,7 @@ const PrimaryButton = styled(motion.button)`
   font-size: var(--font-button-size);
   background: var(--btn-primary-bg);
   color: white;
-  border-radius: 20px;
+  border-radius: 16px;
   padding: 10px 16px;
   font-weight: var(--font-button-weight);
   border: 2px solid var(--btn-primary-bg); /* add border to keep shape visible */
@@ -59,7 +59,7 @@ const OutlineButton = styled(motion.button)`
   border: 2px solid var(--primary-color);
   color: var(--primary-color);
 
-  border-radius: 24px;
+  border-radius: 16px;
   padding: 0rem 1.5rem;
   font-weight: var(--font-button-weight);
   cursor: pointer;
@@ -90,7 +90,7 @@ const OutlineButton = styled(motion.button)`
     padding: 0.625rem 1rem;
     font-size: var(--font-button-size);
     min-height: 40px;
-    border-radius: 20px;
+    border-radius: 16px;
   }
 
   /* Extra small mobile */
@@ -98,7 +98,7 @@ const OutlineButton = styled(motion.button)`
     padding: 0.5rem 0.75rem;
      font-size: var(--font-button-size);
     min-height: 36px;
-    border-radius: 20px;
+    border-radius: 16px;
   }
 `;
 

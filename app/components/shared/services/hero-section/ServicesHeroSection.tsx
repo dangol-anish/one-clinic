@@ -67,7 +67,7 @@ const Description = styled(motion.p)`
 
   @media (min-width: 768px) {
     display: block;
-    font-size: var(--font-small-size);
+    font-size: var(--font-h3-size);
     color: var(--text-secondary);
     width: 100%;
     line-height: 1.6;
@@ -104,12 +104,13 @@ export default function AboutHeroSection() {
     <SectionContainer>
       <SuperTitle>#1 Trusted Dermatology Care in [Your City]</SuperTitle>
       <MainHeadline variants={headlineVariants}>
-        Your Trusted Partner in Skin, Hair & Wellness Care
+       Your Skin. Your <br/>
+       Confidence. Our <br/>
+       Expertise
       </MainHeadline>
 
       <Description variants={descriptionVariants}>
-        Combining clinical expertise, advanced treatments, and a personal touch
-        — to help you feel confident in your skin.
+    Comprehensive dermatology solutions — from advanced procedures to trusted skincare products and accurate lab diagnostics.
       </Description>
       <ServicesCTAButton />
     </SectionContainer>

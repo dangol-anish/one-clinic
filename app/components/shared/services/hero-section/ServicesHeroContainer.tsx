@@ -35,6 +35,7 @@ const Container = styled(motion.div)`
     padding-top: 3rem;
     display: flex;
     justify-content: center;
+   
 
   }
 `;
@@ -75,7 +76,7 @@ const ImageWrapper = styled(motion.div)`
     display: flex;
     justify-content: flex-end;
     align-items: flex-end; /* Align image to bottom */
-    background: black;
+
     border-radius: 100%;
     overflow: hidden;
   }

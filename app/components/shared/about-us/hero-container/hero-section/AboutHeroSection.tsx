@@ -67,7 +67,7 @@ const Description = styled(motion.p)`
 
   @media (min-width: 768px) {
     display: block;
-    font-size: var(--font-small-size);
+    font-size: var(--font-h3-size);
     color: var(--text-secondary);
     width: 100%;
     line-height: 1.6;

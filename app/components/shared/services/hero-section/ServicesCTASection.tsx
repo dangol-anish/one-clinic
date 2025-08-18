@@ -41,7 +41,7 @@ const PrimaryButton = styled(motion.button)`
   font-size: var(--font-button-size);
   background: var(--btn-primary-bg);
   color: white;
-  border-radius: 20px;
+  border-radius: 16px;
   
   font-weight: var(--font-button-weight);
   border: 2px solid var(--btn-primary-bg); /* keep shape visible */
@@ -84,7 +84,7 @@ const OutlineButton = styled(motion.button)`
   border: 2px solid var(--primary-color);
   color: var(--primary-color);
 
-  border-radius: 24px;
+  border-radius: 16px;
   padding: 0rem 1.5rem;
   font-weight: var(--font-button-weight);
   cursor: pointer;
