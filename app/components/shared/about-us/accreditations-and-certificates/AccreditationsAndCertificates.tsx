@@ -30,6 +30,7 @@ const Content = styled.div`
   width: 100%;
   display: flex;
   flex-direction: column;
+     padding: 2em 0;
 
   @media (max-width: 768px) {
     margin: 1em 0;

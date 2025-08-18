@@ -4,9 +4,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 
 const cards = [
-  { id: 1, src: "/doctor1.jpg", name: "Name", designation: "Designation" },
-  { id: 2, src: "/doctor2.jpg", name: "Name", designation: "Designation" },
-  { id: 3, src: "/doctor3.jpg", name: "Name", designation: "Designation" },
+  { id: 1, src: "/meet-the-team/TeamMemberOne.svg", name: "Name", designation: "Designation" },
+  { id: 2, src: "/meet-the-team/TeamMemberTwo.svg", name: "Name", designation: "Designation" },
+  { id: 3, src: "/meet-the-team/TeamMemberThree.svg", name: "Name", designation: "Designation" },
 ];
 
 const sizes = {

@@ -19,6 +19,7 @@ const Wrapper = styled.div`
 `;
 
 const Content = styled.div`
+   padding: 2em 0;
 
   width: 90%;
   display: flex;

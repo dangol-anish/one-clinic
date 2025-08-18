@@ -18,21 +18,28 @@ const Wrapper = styled.div`
   align-items: center;
   background: white;
   width: 100%;
-  
 `;
 
 const Content = styled.div`
 
   width: 90%;
   display: flex;
-  flex-direction: row;
 
-  @media (max-width: 768px) {
-    margin: 1em 0;
-    gap: 1em;
+   padding: 2em 0;
 
-    flex-direction: column;
+flex-direction: row;
+     align-items: center;
+justify: content: center;
+
+ 
+
+  @media (max-width: 768px) { 
+  flex-direction: column;
+
+  gap: 1em;
   }
+
+
 `;
 
 const GridContainer = styled.div`
@@ -48,34 +55,12 @@ const GridContainer = styled.div`
   }
   @media (min-width: 768px) {
     display: none;
-   
   }
-  
-`;
-
-const GridContainerRight = styled.div`
-
-   background: red;
-
-  display: none;
-  flex-direction: row;
-  gap: 1em;
-  overflow-x: hidden;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
-  @media (min-width: 768px) {
-    display: flex;
-    width: 10%;
-  }
-  
 `;
 
 const GridBox = styled.div`
-  border: 1px solid var(--Stroke, #F2EFF6);
-  box-shadow: 0 2px 10px 0 #F2EFF6;
+  border: 1px solid var(--Stroke, #f2eff6);
+  box-shadow: 0 2px 10px 0 #f2eff6;
   border-radius: 12px;
   flex: 0 0 80%;
   display: flex;
@@ -151,26 +136,22 @@ const MainHeadlineSmall = styled.div`
     line-height: 1.2;
 
     text-align: left;
-    
-
   }
 
   @media (min-width: 1024px) {
-
   }
 `;
 
-
 const Description = styled.div`
   color: var(--text-secondary);
-  text-align: left;
+  text-align: center;
   font-size: var(--font-small-text-size);
 
   @media (min-width: 768px) {
     display: block;
-    font-size: var(--font-small-text-size);
+    font-size: var(--font-h4-size);
     color: var(--text-secondary);
-    width: 100%;
+    width: 70%;
     line-height: 1.6;
     text-align: left;
   }
@@ -186,14 +167,35 @@ const PrimaryDarkSpan = styled.span`
 
 const TextContainer = styled.div`
   color: var(--text-primary);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: left;
+
+  @media (min-width: 768px) {
+    gap: 24px;
+  }
 `;
+
+const AnimationContent = styled.span`
+display: none;
+  @media (min-width: 768px) {
+    display: flex;
+  }
+`;
+
 
 // ====== Component ======
 const MeetTheTeam = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const teamMembers = [
-    { src: TeamMemberOne, name: "Dr. Alice Smith", designation: "Dermatologist" },
+    {
+      src: TeamMemberOne,
+      name: "Dr. Alice Smith",
+      designation: "Dermatologist",
+    },
     { src: TeamMemberTwo, name: "John Doe", designation: "Medical Assistant" },
     { src: TeamMemberThree, name: "Mary Johnson", designation: "Receptionist" },
   ];
@@ -239,9 +241,16 @@ const MeetTheTeam = () => {
             exceptional patient care.
           </Description>
 
-          <MeetTheTeamBig/>
-       
+    
+<MeetTheTeamBig />
+  
+          
         </TextContainer>
+        <AnimationContent>
+        <MeetTheTeamAnimation />
+        </AnimationContent>
+
+        {/* <MeetTheTeamButton /> */}
 
         <GridContainer ref={scrollRef}>
           {duplicatedMembers.map((member, index) => (
@@ -255,11 +264,6 @@ const MeetTheTeam = () => {
             </GridBox>
           ))}
         </GridContainer>
-
-        <GridContainerRight>
-<MeetTheTeamAnimation/>
-        </GridContainerRight>
-        <MeetTheTeamButton/>
       </Content>
     </Wrapper>
   );
