@@ -40,7 +40,7 @@ const Content = styled.div`
 `;
 
 const GridContainer = styled.div`
-  width: 100%;
+  width: 80%;
   display: grid;
   gap: 1em;
 
@@ -75,8 +75,9 @@ const GridBox = styled.div`
   padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0.5em;
   align-items: center;
+  max-width: 280px;
 `;
 
 const MainHeadlineSmall = styled.div`
@@ -126,6 +127,10 @@ const GridTitle = styled.div`
   font-size: var(--font-small-text-size);
   font-weight: var(--font-small-text-weight);
   text-align: center;
+
+   @media (min-width: 768px) {
+    font-size: 20px;
+  }
 `;
 
 const GridDescription = styled.div`

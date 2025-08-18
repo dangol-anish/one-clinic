@@ -13,6 +13,7 @@ const Card = styled.div<{ gradient: string }>`
   display: flex;
   flex-direction: column;
   height: 320px;
+
 `;
 
 const Image = styled.img`
@@ -67,6 +68,17 @@ const ItemsText = styled.div`
   font-weight: 600;
 `;
 
+
+const Container = styled.div`
+ @media (min-width: 768px) {
+
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  }
+`;
+
 const LinkContainer = styled.div`
   font-size: var(--font-small-text-size);
   font-weight: 600;
@@ -93,13 +105,16 @@ export default function ServiceFeatureCard({
   return (
     <Card gradient={gradient}>
       <Image src={image} alt={title} />
-      <Title>{title}</Title>
+      <Container>
+ <Title>{title}</Title>
       <Description>{description}</Description>
       <LinkContainer>
         <Link
       href="#"
       >Explore Now</Link>
       </LinkContainer>
+      </Container>
+     
     
     </Card>
   );

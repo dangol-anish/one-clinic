@@ -134,7 +134,7 @@ export default function ServiceHealthSection({
 
         <ServiceFeatureGrid />
 
-        <FeatureButton />
+  
       </Content>
     </Wrapper>
   );

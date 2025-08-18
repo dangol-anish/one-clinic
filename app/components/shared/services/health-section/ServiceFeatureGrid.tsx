@@ -47,12 +47,27 @@ const CarouselItem = styled.div`
   min-width: 280px; /* minimum card width */
 `;
 
-const DesktopGrid = styled(GridContainer)`
+const DesktopGrid = styled.div`
   display: none;
+
   @media (min-width: 768px) {
-    display: grid; /* show grid on tablet+ */
+    display: flex;           /* horizontal row */
+    gap: 24px;               /* spacing between cards */
+    overflow-x: auto;        /* scroll if too wide */
+    padding: 0 16px;
+    max-width: 80%;
+    scroll-behavior: smooth;
+    height: 330px;
+
+    /* optional: hide scrollbar */
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;     /* Firefox */
   }
 `;
+
 
 const features = [
   {

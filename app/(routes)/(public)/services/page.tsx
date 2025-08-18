@@ -35,8 +35,8 @@ export default function Home() {
 
   // Example headline parts
   const headlineParts: HeadlinePart[] = [
-    { text: "Who we ", color: "softPeach" },
-    { text: "Are", color: "primaryDark" },
+    { text: "Featured ", color: "softPeach" },
+    { text: "Services", color: "primaryDark" },
   ];
 
   const description: string =
