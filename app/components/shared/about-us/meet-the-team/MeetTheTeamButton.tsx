@@ -28,7 +28,7 @@ const ButtonContainer = styled(motion.div)`
   @media (min-width: 1024px) {
     flex-direction: row;
     justify-content: flex-start;
-
+    
        gap: 1em;
 
        width: 70%;
@@ -47,6 +47,8 @@ const PrimaryButton = styled(motion.button)`
   border: 2px solid var(--btn-primary-bg); /* keep shape visible */
   cursor: pointer;
   transition: all 0.3s ease;
+  display: none;
+  
 
   &:hover {
     background: transparent;
@@ -66,6 +68,8 @@ const PrimaryButton = styled(motion.button)`
     font-size: calc(var(--font-button-size) * 0.9);
      border: 1px solid var(--btn-primary-bg); /* keep shape visible */
     border-radius: 16px; /* slightly less rounded on tiny screens */
+    display: flex;
+  
     
     /* Remove hover for mobile */
     &:hover {

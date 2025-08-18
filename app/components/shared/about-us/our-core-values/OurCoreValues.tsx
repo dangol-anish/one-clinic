@@ -11,6 +11,7 @@ import CoreValueOne from "@/public/our-core-values/CoreValueOne.svg";
 import CoreValueTwo from "@/public/our-core-values/CoreValueTwo.svg";
 import CoreValueThree from "@/public/our-core-values/CoreValueThree.svg";
 import CoreValueFour from "@/public/our-core-values/CoreValueFour.svg";
+
 // ====== Original styles preserved ======
 const Wrapper = styled.div`
   display: flex;
@@ -22,18 +23,22 @@ const Wrapper = styled.div`
 `;
 
 const Content = styled.div`
-  background: white;
   width: 90%;
   display: flex;
-  flex-direction: column;
+  flex-direction: column; 
+  padding: 2em 0;
+  gap: 1.5em;
+  align-items: center;
+  justify-content: center;
 
-  @media (max-width: 768px) {
-    margin: 1em 0;
+  @media (max-width: 768px) { 
+    width: 90%;
     gap: 1em;
   }
 `;
 
-const GridContainer = styled.div`
+// Carousel container (hidden on large screens)
+const CarouselContainer = styled.div`
   width: 100%;
   display: flex;
   flex-direction: row;
@@ -43,6 +48,24 @@ const GridContainer = styled.div`
   -ms-overflow-style: none;
   &::-webkit-scrollbar {
     display: none;
+  }
+
+  @media (min-width: 1024px) {
+    display: none;
+  }
+`;
+
+// Grid container (hidden on small screens)
+const GridContainer = styled.div`
+  width: 100%;
+  display: none;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 1.5em;
+
+  @media (min-width: 1024px) {
+    display: grid;
+    gap: 2em;
   }
 `;
 
@@ -67,6 +90,24 @@ const GridBox = styled.div<{ isEven: boolean }>`
   }
 `;
 
+// Grid box for static grid layout
+const StaticGridBox = styled.div<{ isEven: boolean; isBig: boolean }>`
+  padding: 1.5em;
+  border: 1px solid var(--Stroke, #F2EFF6);
+  box-shadow: 0 2px 10px 0 #F2EFF6;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1em;
+  background: ${({ isEven }) => (isEven ? "var(--grid-box-alt-one)" : "var(--grid-box-alt-two)")};
+  min-height: ${({ isBig }) => (isBig ? "300px" : "200px")};
+
+  @media (min-width: 1024px) {
+    min-height: ${({ isBig }) => (isBig ? "350px" : "250px")};
+    padding: 2em;
+  }
+`;
 
 const TeamImage = styled(Image)`
   width: 100%;
@@ -104,13 +145,6 @@ const TextOverlay = styled.div`
   color: white;
 `;
 
-// const GridTitle = styled.div`
-//   font-size: var(--font-title-size, 1.2rem);
-//   font-weight: var(--font-title-weight, 600);
-//   margin-bottom: 0.3em;
-//   color: white;
-// `;
-
 const GridDescription = styled.div`
   font-size: var(--font-small-text-size, 0.9rem);
   color: rgba(255, 255, 255, 0.9);
@@ -123,14 +157,9 @@ const MainHeadlineSmall = styled.div`
 
   @media (min-width: 768px) {
     display: block;
-    font-size: var(--font-h1-size);
+    font-size: var(--font-h1half-size);
     line-height: 1.2;
-    font-weight: var(--font-h1-weight);
-    text-align: left;
-  }
-
-  @media (min-width: 1024px) {
-    font-size: var(--font-h1-size);
+    text-align: center;
   }
 `;
 
@@ -141,11 +170,11 @@ const Description = styled.div`
 
   @media (min-width: 768px) {
     display: block;
-    font-size: var(--font-small-text-size);
+    font-size: var(--font-h4-size);
     color: var(--text-secondary);
-    width: 100%;
+    width: 70%;
     line-height: 1.6;
-    text-align: left;
+    text-align: center;
   }
 `;
 
@@ -159,42 +188,45 @@ const PrimaryDarkSpan = styled.span`
 
 const TextContainer = styled.div`
   color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 `;
 
 const GridIcon = styled.div`
-display: flex;
-justify-content: center;
-align-items: center;
-    background: white;
-    height: 32px;;
-    width: 32px;;
-    padding: 8px;
-    border-radius:9999px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: white;
+  height: 32px;
+  width: 32px;
+  padding: 8px;
+  border-radius: 9999px;
 `;
 
 const GridTitle = styled.div`
-font-size: var(--font-title-size);
-font-weight: var(--font-title-weight);
+  font-size: var(--font-title-size);
+  font-weight: var(--font-title-weight);
 `;
 
-// const GridDescription = styled.div`
-// font-size: var(--font-small-text-size);
-// color: var(--text-secondary);
-// `;
-
+const StaticGridDescription = styled.div`
+  font-size: var(--font-small-text-size);
+  color: var(--text-secondary);
+  line-height: 1.5;
+`;
 
 // ====== Component ======
-const OurCoreValues= () => {
+const OurCoreValues = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const teamMembers = [
     { src: CoreValueOne, name: "Compassion First", designation: "We believe every patient deserves to be treated with empathy, respect, and understanding. Our team listens carefully, ensuring your concerns are heard and valued. From the moment you walk in, we make your comfort our priority." },
     { src: CoreValueTwo, name: "Excellence in Care", designation: "We are dedicated to delivering top-quality care using proven techniques and advanced medical practices. Every procedure is carried out with precision and attention to detail." },
-    { src: CoreValueThree, name: "Integrity & Trust", designation: "Honesty, transparency, and trust form the foundation of our clinic. We maintain clear communication so you always understand your options and outcomes. ." },
+    { src: CoreValueThree, name: "Integrity & Trust", designation: "Honesty, transparency, and trust form the foundation of our clinic. We maintain clear communication so you always understand your options and outcomes." },
     { src: CoreValueFour, name: "Innovation in Treatment", designation: "We embrace modern technology and continuous learning to bring you the latest in medical advancements. By staying ahead, we ensure safer, faster, and more effective treatments. Innovation helps us deliver the results you deserve." },
   ];
 
-  // Duplicate members for smooth infinite scroll
+  // Duplicate members for smooth infinite scroll (carousel only)
   const duplicatedMembers = [...teamMembers, ...teamMembers];
 
   useEffect(() => {
@@ -234,31 +266,23 @@ const OurCoreValues= () => {
           </Description>
         </TextContainer>
 
-        <GridContainer ref={scrollRef}>
+        {/* Carousel for small screens */}
+        <CarouselContainer ref={scrollRef}>
           {duplicatedMembers.map((member, index) => (
-            <GridBox key={index}  
-    isEven={index % 2 === 0}>
-              {/* <TeamImage src={member.src} alt={member.name} />
-              <GradientOverlay />
-              <TextOverlay>
-                <GridTitle>{member.name}</GridTitle>
-                <GridDescription>{member.designation}</GridDescription>
-              </TextOverlay> */}
-
-                          <GridIcon>
-                 
+            <GridBox key={`carousel-${index}`} isEven={index % 2 === 0}>
+              <GridIcon>
                 <Image
-                src={member.src}
-                height={40}
-                width={40}
-                alt='mission-image'/>
-            </GridIcon>
-            <GridTitle>{member.name}</GridTitle>
-            <GridDescription>{member.designation}
-</GridDescription>
+                  src={member.src}
+                  height={40}
+                  width={40}
+                  alt='core-value-icon'
+                />
+              </GridIcon>
+              <GridTitle>{member.name}</GridTitle>
+              <GridDescription>{member.designation}</GridDescription>
             </GridBox>
           ))}
-        </GridContainer>
+        </CarouselContainer>
 
       </Content>
     </Wrapper>

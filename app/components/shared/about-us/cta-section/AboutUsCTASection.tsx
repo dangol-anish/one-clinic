@@ -2,90 +2,54 @@
 import React from "react";
 import styled from "@emotion/styled";
 
-// ====== Original styles preserved from OurCoreValues ======
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  background: white;
-  width: 100%;
+  justify-content: center;
+  min-height: 60vh;
+  background-color: #fff;
+  margin: 0;
 
   position: relative;
 
   @media (max-width: 768px) {
+    min-height: 50vh;
+    padding: 1em 0;
   }
 `;
 
-const Content = styled.div`
-  background: white;
-  width: 90%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  @media (max-width: 768px) {
-    margin: 1em 0;
-    gap: 1em;
-  }
-`;
-
-const MainHeadlineSmall = styled.div`
-  font-size: var(--font-h3-size);
+const CTAText = styled.h1`
+  color: black;
+  font-size: 40px;
+  font-weight: 700;
   text-align: center;
-  font-weight: var(--font-button-weight);
-
-  @media (min-width: 768px) {
-    display: block;
-    font-size: var(--font-h1-size);
-    line-height: 1.2;
-    font-weight: var(--font-h1-weight);
-    text-align: center;
-  }
-
-  @media (min-width: 1024px) {
-    font-size: var(--font-h1-size);
-    text-align: center;
-  }
+  margin-bottom: 20px;
 `;
 
-const Description = styled.div`
-  color: var(--text-secondary);
-  text-align: center;
-  font-size: var(--font-small-text-size);
-  max-width: 100%;
+const HighlightText = styled.span`
+  color: #f59080;
+`;
 
+const CTADescription = styled.div`
+  color: #8b8b8b;
+  margin-bottom: 44px;
+  width: 40%;
+  text-align: center;
   line-height: 1.6;
 
-  @media (min-width: 768px) {
-    display: block;
-    font-size: var(--font-small-text-size);
-    color: var(--text-secondary);
-    width: 100%;
-    max-width: 70%;
-    line-height: 1.6;
-    text-align: center;
+  @media (max-width: 768px) {
+    width: 90%;
+    margin-bottom: 32px;
+    font-size: 14px;
   }
 
-  @media (min-width: 1024px) {
-    max-width: 80%;
+  @media (max-width: 480px) {
+    width: 95%;
+    margin-bottom: 24px;
+    font-size: 13px;
+    line-height: 1.5;
   }
-`;
-
-const SoftPeachSpan = styled.span`
-  color: var(--color-highlight) !important;
-`;
-
-const PrimaryDarkSpan = styled.span`
-  color: var(--text-primary);
-`;
-
-const TextContainer = styled.div`
-  color: var(--text-primary);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
 `;
 
 const CTAButton = styled.div`
@@ -122,13 +86,20 @@ const CTAButton = styled.div`
 const CTAMessage = styled.div`
   color: #f59080;
   font-size: 14px;
+  margin-top: 9px;
   text-align: center;
+  padding-bottom: 16px;
+
   @media (max-width: 768px) {
     font-size: 13px;
+    margin-top: 12px;
+    padding-bottom: 16px;
   }
 
   @media (max-width: 480px) {
     font-size: 12px;
+    margin-top: 8px;
+    padding-bottom: 16px;
   }
 `;
 
@@ -136,6 +107,53 @@ const ButterflyWrapper = styled.div`
   position: absolute;
   z-index: 1;
   pointer-events: none;
+`;
+
+const MainHeadline = styled.h2`
+  font-size: var(--font-h3-size); /* Mobile */
+  line-height: 1.3;
+  font-weight: var(--font-h1-weight);
+  text-align: center;
+
+  @media (min-width: 768px) {
+    font-size: var(--font-h2-size); ; /* Tablet */
+  }
+
+  @media (min-width: 1024px) {
+    font-size: var(--font-h1half-size); /* Desktop */
+  }
+`;
+
+const SoftPeachSpan = styled.span`
+  color: var(--color-highlight) !important;
+`;
+
+const PrimaryDarkSpan = styled.span`
+  color: var(--text-primary) !important;
+`;
+
+
+const Description = styled.p`
+  display: block;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 90%;
+  margin: 0 auto;
+  text-align: center;
+  padding: 12px 0px;
+font-size: var(--font-small-text-size);
+
+  @media (min-width: 768px) {
+   display: flex;
+    font-size: var(--font-h4-size);
+    max-width: 70%;
+  }
+
+  @media (min-width: 1024px) {
+    font-size: var(--font-h4-size);
+    max-width: 80%;
+
+  }
 `;
 
 // Butterfly component with the new SVG
@@ -207,24 +225,16 @@ const AboutUsCTASection = () => {
         <Butterfly size={23} opacity={0.4} />
       </ButterflyWrapper>
 
-      <Content>
-        <TextContainer>
-          <MainHeadlineSmall>
-            <SoftPeachSpan>Achieve Healthy </SoftPeachSpan>
-            <PrimaryDarkSpan>Radiant Skin Today</PrimaryDarkSpan>
-          </MainHeadlineSmall>
+        <MainHeadline>
+          <SoftPeachSpan>Achieve Healthy </SoftPeachSpan>
+          <PrimaryDarkSpan>Radiant Skin Today</PrimaryDarkSpan>
+        </MainHeadline>
 
-          <Description>
-            Struggling with acne, persistent rashes, or visible signs of aging?
-            Our board-certified dermatologists specialize in accurately
-            diagnosing your skin concerns and creating customized treatment
-            plans using the most advanced medical techniques available.
-          </Description>
-        </TextContainer>
-
-        <CTAButton>Start Your Healing Journey</CTAButton>
-        <CTAMessage>No spam. Secure booking. Cancel anytime.</CTAMessage>
-      </Content>
+        <Description>
+       Struggling with acne, persistent rashes, or visible signs of aging? Our board-certified dermatologists specialize in accurately diagnosing your skin concerns and creating customized treatment plans using the most advanced medical techniques available.
+        </Description>
+      <CTAButton>Start Your Healing Journey</CTAButton>
+      <CTAMessage>No spam. Secure booking. Cancel anytime.</CTAMessage>
     </Wrapper>
   );
 };

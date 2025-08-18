@@ -6,8 +6,9 @@ import Image from "next/image";
 import TeamMemberOne from "@/public/meet-the-team/TeamMemberOne.svg";
 import TeamMemberTwo from "@/public/meet-the-team/TeamMemberTwo.svg";
 import TeamMemberThree from "@/public/meet-the-team/TeamMemberThree.svg";
-import AboutUsCTAButtons from "../hero-container/cta-button/AboutUsCTAButtons";
 import MeetTheTeamButton from "./MeetTheTeamButton";
+import MeetTheTeamBig from "./MeetTheTeamBig";
+import MeetTheTeamAnimation from "./MeetTheTeamAnimation";
 
 // ====== Original styles preserved ======
 const Wrapper = styled.div`
@@ -17,17 +18,20 @@ const Wrapper = styled.div`
   align-items: center;
   background: white;
   width: 100%;
+  
 `;
 
 const Content = styled.div`
-  background: white;
+
   width: 90%;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
 
   @media (max-width: 768px) {
     margin: 1em 0;
     gap: 1em;
+
+    flex-direction: column;
   }
 `;
 
@@ -42,6 +46,31 @@ const GridContainer = styled.div`
   &::-webkit-scrollbar {
     display: none;
   }
+  @media (min-width: 768px) {
+    display: none;
+   
+  }
+  
+`;
+
+const GridContainerRight = styled.div`
+
+   background: red;
+
+  display: none;
+  flex-direction: row;
+  gap: 1em;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    display: flex;
+    width: 10%;
+  }
+  
 `;
 
 const GridBox = styled.div`
@@ -113,21 +142,24 @@ const GridDescription = styled.div`
 
 const MainHeadlineSmall = styled.div`
   font-size: var(--font-h3-size);
-  text-align: left;
+  text-align: center;
   font-weight: var(--font-button-weight);
 
   @media (min-width: 768px) {
     display: block;
-    font-size: var(--font-h1-size);
+    font-size: var(--font-h1half-size);
     line-height: 1.2;
-    font-weight: var(--font-h1-weight);
+
     text-align: left;
+    
+
   }
 
   @media (min-width: 1024px) {
-    font-size: var(--font-h1-size);
+
   }
 `;
+
 
 const Description = styled.div`
   color: var(--text-secondary);
@@ -206,6 +238,9 @@ const MeetTheTeam = () => {
             receptionists, and lab technicians all working with a shared goal:
             exceptional patient care.
           </Description>
+
+          <MeetTheTeamBig/>
+       
         </TextContainer>
 
         <GridContainer ref={scrollRef}>
@@ -220,6 +255,10 @@ const MeetTheTeam = () => {
             </GridBox>
           ))}
         </GridContainer>
+
+        <GridContainerRight>
+<MeetTheTeamAnimation/>
+        </GridContainerRight>
         <MeetTheTeamButton/>
       </Content>
     </Wrapper>

@@ -22,11 +22,12 @@ const Wrapper = styled.div`
   align-items: center;
   background: white;
   width: 100%;
+
 `;
 
 const Content = styled.div`
-  background: white;
-  width: 90%;
+
+  width: 100%;
   display: flex;
   flex-direction: column;
 
@@ -37,6 +38,7 @@ const Content = styled.div`
 `;
 
 const GridContainer = styled.div`
+
   width: 100%;
   display: flex;
   flex-direction: row;
@@ -50,7 +52,7 @@ const GridContainer = styled.div`
 `;
 
 const GridBox = styled.div<{ isEven: boolean }>`
- 
+
   border-radius: 12px;
   flex: 0 0 40%;
   display: flex;
@@ -60,7 +62,7 @@ const GridBox = styled.div<{ isEven: boolean }>`
 
   @media (min-width: 768px) {
     flex: 0 0 25%;
-    height: 350px;
+   
   }
 `;
 
@@ -128,6 +130,7 @@ const GridDescription = styled.div`
   color: rgba(255, 255, 255, 0.9);
 `;
 
+
 const MainHeadlineSmall = styled.div`
   font-size: var(--font-h3-size);
   text-align: center;
@@ -135,31 +138,34 @@ const MainHeadlineSmall = styled.div`
 
   @media (min-width: 768px) {
     display: block;
-    font-size: var(--font-h1-size);
+    font-size: var(--font-h1half-size);
     line-height: 1.2;
-    font-weight: var(--font-h1-weight);
-    text-align: left;
+
+    text-align: center;
+
   }
 
   @media (min-width: 1024px) {
-    font-size: var(--font-h1-size);
+
   }
 `;
 
 const Description = styled.div`
+
   color: var(--text-secondary);
   text-align: center;
-  font-size: var(--font-small-text-size);
+    font-size: var(--font-small-text-size);
 
   @media (min-width: 768px) {
     display: block;
-    font-size: var(--font-small-text-size);
+    font-size: var(--font-h4-size);
     color: var(--text-secondary);
-    width: 100%;
+    width: 70%;
     line-height: 1.6;
-    text-align: left;
+    text-align: center;
   }
 `;
+
 
 const SoftPeachSpan = styled.span`
   color: var(--color-highlight) !important;
