@@ -1,45 +1,83 @@
-
-
-import React, { useRef, useEffect } from "react";
+import React from "react";
 import styled from "@emotion/styled";
 import Image from "next/image";
-import FeatureGrid from "../../feature-grid";
-import FeatureButton from "../../feature-button";
-import ServiceFeatureGrid from "./ServiceFeatureGrid";
 
-// ====== Original styles preserved from OurCoreValues ======
+import Brain from "@/public/auth/onboard/multi-option/brain.svg";
+import Cardio from "@/public/auth/onboard/multi-option/cardio.svg";
+import Dental from "@/public/auth/onboard/multi-option/dental.svg";
+import Derma from "@/public/auth/onboard/multi-option/derma.svg";
+import Ent from "@/public/auth/onboard/multi-option/ent.svg";
+import Eye from "@/public/auth/onboard/multi-option/eye.svg";
+import Fertility from "@/public/auth/onboard/multi-option/feritility.svg";
+import Gastro from "@/public/auth/onboard/multi-option/gastro.svg";
+import Gyno from "@/public/auth/onboard/multi-option/gyno.svg";
+import Homeo from "@/public/auth/onboard/multi-option/homeo.svg";
+import Ortho from "@/public/auth/onboard/multi-option/ortho.svg";
+import Other from "@/public/auth/onboard/multi-option/other.svg";
+
+
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-
   width: 100%;
-
   background: white;
 `;
 
 const Content = styled.div`
-   padding: 2em 0;
-
   width: 90%;
   display: flex;
-  flex-direction: column; 
-   padding: 2em 0;
-     gap: 1.5em;
+  flex-direction: column;
+  padding: 2em 0;
+  gap: 1.5em;
+  align-items: center;
+  justify-content: center;
 
-     align-items: center;
-justify: content: center;
-
- 
-
-  @media (max-width: 768px) { 
-
-  gap: 1em;
+  @media (max-width: 768px) {
+    gap: 1em;
   }
-
 `;
 
+const GridContainer = styled.div`
+  width: 100%;
+  display: grid;
+  gap: 1em;
+
+  /* Mobile: 2 columns + scroll */
+  grid-template-columns: repeat(2, 1fr);
+  max-height: 400px;
+  overflow-y: auto;
+
+  /* Hide scrollbar */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(3, 1fr);
+    max-height: none;
+    overflow: visible;
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+`;
+
+const GridBox = styled.div`
+  border: 1px solid var(--Stroke, #f2eff6);
+  box-shadow: 0 2px 10px 0 #f2eff6;
+  border-radius: 12px;
+  flex: 1;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+`;
 
 const MainHeadlineSmall = styled.div`
   font-size: var(--font-h3-size);
@@ -47,14 +85,9 @@ const MainHeadlineSmall = styled.div`
   font-weight: var(--font-button-weight);
 
   @media (min-width: 768px) {
-    display: block;
     font-size: var(--font-h1half-size);
     line-height: 1.2;
-
     text-align: center;
-  }
-
-  @media (min-width: 1024px) {
   }
 `;
 
@@ -64,9 +97,7 @@ const Description = styled.div`
   font-size: var(--font-small-text-size);
 
   @media (min-width: 768px) {
-    display: block;
     font-size: var(--font-h4-size);
-    color: var(--text-secondary);
     width: 70%;
     line-height: 1.6;
     text-align: center;
@@ -83,60 +114,77 @@ const PrimaryDarkSpan = styled.span`
 
 const TextContainer = styled.div`
   color: var(--text-primary);
- 
   display: flex;
   flex-direction: column;
+  justify-content: center;
   align-items: center;
 `;
 
-// Props type
-interface HeadlinePart {
-  text: string;
-  color: "softPeach" | "primaryDark";
-}
+const GridIcon = styled.div``;
 
-interface ServiceConsultingSectionProps {
-  headlineParts: HeadlinePart[];
-  description?: string;
-}
+const GridTitle = styled.div`
+  font-size: var(--font-small-text-size);
+  font-weight: var(--font-small-text-weight);
+  text-align: center;
+`;
 
-// ====== Component ======
-export default function ServiceConsultingSection({
-  headlineParts,
-  description,
-}: ServiceConsultingSectionProps) {
-  
-  // Render headline parts with proper styling
-  const renderHeadline = () => {
-    return headlineParts.map((part, index) => {
-      if (part.color === "softPeach") {
-        return <SoftPeachSpan key={index}>{part.text}</SoftPeachSpan>;
-      } else {
-        return <PrimaryDarkSpan key={index}>{part.text}</PrimaryDarkSpan>;
-      }
-    });
-  };
+const GridDescription = styled.div`
+  font-size: var(--font-small-text-size);
+  color: var(--text-secondary);
+  text-align: center;
+`;
 
+const specialitiesArray = [
+  { icon: Brain, name: "Neurology" },
+  { icon: Cardio, name: "Cardiology" },
+  { icon: Dental, name: "Dental" },
+  { icon: Derma, name: "Dermatology" },
+  { icon: Ent, name: "ENT" },
+  { icon: Eye, name: "Ophthalmology" },
+  { icon: Fertility, name: "Fertility" },
+  { icon: Gastro, name: "Gastroenterology" },
+  { icon: Gyno, name: "Gynecology" },
+  { icon: Homeo, name: "Homeopathy" },
+  { icon: Ortho, name: "Orthopedics" },
+  { icon: Other, name: "Other Specialities" },
+  { icon: Gyno, name: "Gynecology" },
+  { icon: Homeo, name: "Homeopathy" },
+  { icon: Ortho, name: "Orthopedics" },
+  { icon: Other, name: "Other Specialities" },
+
+];
+
+const ServiceConsultingSection = () => {
   return (
     <Wrapper>
       <Content>
         <TextContainer>
           <MainHeadlineSmall>
-            {renderHeadline()}
+            <SoftPeachSpan>Our Consulting </SoftPeachSpan>
+            <PrimaryDarkSpan>Specialities</PrimaryDarkSpan>
           </MainHeadlineSmall>
 
-          {description && (
-            <Description>
-              {description}
-            </Description>
-          )}
+          <Description>
+            Ask a doctor online and get quick medical advice for your health
+            queries. Our medical panel consist of over 100+ doctors from 80+
+            specialities.
+          </Description>
         </TextContainer>
-{/* 
-        <ServiceFeatureGrid /> */}
 
-        <FeatureButton />
+        <GridContainer>
+          {specialitiesArray.map((speciality, i) => (
+            <GridBox key={i}>
+              <GridIcon>
+                <Image src={speciality.icon} alt={speciality.name} width={24} height={24} />
+              </GridIcon>
+              <GridTitle>{speciality.name}</GridTitle>
+            
+            </GridBox>
+          ))}
+        </GridContainer>
       </Content>
     </Wrapper>
   );
-}
-  
+};
+
+export default ServiceConsultingSection;

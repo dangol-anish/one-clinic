@@ -56,12 +56,14 @@ export default function Home() {
         description={serviceDescription}
       />
 
-      <ServiceConsultingSection />
+  
 
       <AboutUsFeatureSection
         headlineParts={headlineParts}
         description={description}
       />
+
+          <ServiceConsultingSection />
       <AboutUsFAQSection />
       <HomeCallNow />
       <AboutUsCTASection />

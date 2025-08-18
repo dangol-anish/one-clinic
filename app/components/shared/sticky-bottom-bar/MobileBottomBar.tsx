@@ -58,7 +58,7 @@ const CenterButton = styled(motion.button)`
   position: absolute;
   top: -1.5rem;
   left: 50%;
-  transform: translateX(-60%);
+  transform: translateX(-50%);
   
   color: white;
   border: none;
