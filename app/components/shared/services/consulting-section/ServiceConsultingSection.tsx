@@ -40,7 +40,7 @@ const Content = styled.div`
 `;
 
 const GridContainer = styled.div`
-  width: 80%;
+  
   display: grid;
   gap: 1em;
 
@@ -60,6 +60,7 @@ const GridContainer = styled.div`
     grid-template-columns: repeat(3, 1fr);
     max-height: none;
     overflow: visible;
+    width: 80%;
   }
 
   @media (min-width: 1024px) {

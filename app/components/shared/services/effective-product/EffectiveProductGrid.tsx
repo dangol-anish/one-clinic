@@ -24,16 +24,7 @@ const GridContainer = styled.div`
   }
 `;
 
-const CarouselWrapper = styled.div`
-  margin: 1em 0;
-  width: 100%;
-  position: relative;
-  padding: 0 16px;
 
-  @media (min-width: 768px) {
-    display: none; /* hide carousel on tablet+ */
-  }
-`;
 
 const CarouselTrack = styled(motion.div)`
   display: flex;
@@ -47,17 +38,33 @@ const CarouselItem = styled.div`
   min-width: 280px; /* minimum card width */
 `;
 
-const DesktopGrid = styled(GridContainer)`
-  display: none;
+
+
+
+const CarouselWrapper = styled.div`
+  width: 100%;
+  position: relative;
+  padding: 0 16px;
 
   @media (min-width: 768px) {
- width: 100%;
-
-    display: grid; /* show grid on tablet+ */
-
- background: black;
+    display: none; /* hide carousel on tablet+ */
   }
 `;
+
+const DesktopGrid = styled.div`
+  display: none; /* hide by default on mobile */
+
+  @media (min-width: 768px) {
+    display: grid; /* show on tablet+ */
+    grid-auto-flow: column; /* force single row */
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 18px;
+    width: 100%;
+    padding: 0 2em;
+  }
+`;
+
+
 
 
 const features = [

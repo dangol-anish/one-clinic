@@ -18,8 +18,10 @@ const Wrapper = styled.div`
   width: 100%;
   background: white;
 
+ @media (min-width: 768px) {
+    padding-bottom: 3em;
+  }
 
-padding-bottom: 3em;
 
 `;
 
@@ -95,6 +97,7 @@ const GridBox = styled.div<{ active?: boolean }>`
     background: var(--color-primary);
   }
 `;
+
 
 const CheckIcon = styled.div`
   width: 20px;
@@ -231,6 +234,8 @@ const Features = styled.div`
   }
 `;
 
+
+
 const FeaturesBig = styled.div`
   width: 100%;
   font-weight: var(--font-h2-weight);
@@ -257,7 +262,20 @@ const FeatureBox = styled.div`
 width: 80%;
 display: flex;
 padding-top: 1em;
+
+  @media (min-width: 768px) {
+    display: none;
+  }
 `;
+
+const DesktopFeatureBox = styled(FeatureBox)`
+  display: none;
+
+  @media (min-width: 768px) {
+    display: flex;
+  }
+`;
+
 
 const LeftContainer = styled.div`
 width: 40vw;
@@ -296,6 +314,17 @@ const OverlayImage = styled(Image)`
 
   z-index: 2; /* make sure it's above the main image */
 `;
+
+const MobileDetails = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+
+  @media (min-width: 768px) {
+    display: none;
+  }
+`;
+
 
 const gridData = [
   {
@@ -382,76 +411,69 @@ const LaboratoryService = () => {
           ))}
         </GridContainer>
 
-        <FeatureBox>
-          <LeftContainer>
-            <DescriptionDownBig>
-              {gridData[activeIndex].description}
-            </DescriptionDownBig>
+    <DesktopFeatureBox>
+  <LeftContainer>
+    <DescriptionDownBig>{gridData[activeIndex].description}</DescriptionDownBig>
 
-            <FeaturesBig>
-              <ul>
-                {gridData[activeIndex].features.map((feat, index) => (
-                  <FeatureItem key={index}>
-                    <CheckIcon>
-                      <svg
-                        width="12"
-                        height="12"
-                        viewBox="0 0 12 12"
-                        fill="none"
-                      >
-                        <path
-                          d="M10 3L4.5 8.5L2 6"
-                          stroke="white"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </CheckIcon>
-                    {feat}
-                  </FeatureItem>
-                ))}
-              </ul>
-            </FeaturesBig>
-          </LeftContainer>
-          <RightContainer>
-            <MainImage
-              src={BigOne}
-              alt="Main Feature"
-              width={400}
-              height={250}
-            />
-            <OverlayImage
-              src={SmallOne}
-              alt="Overlay Feature"
-              width={100}
-              height={100}
-            />
-          </RightContainer>
-        </FeatureBox>
+    <FeaturesBig>
+      <ul>
+        {gridData[activeIndex].features.map((feat, index) => (
+          <FeatureItem key={index}>
+            <CheckIcon>
+              <svg
+                width="12"
+                height="12"
+                viewBox="0 0 12 12"
+                fill="none"
+              >
+                <path
+                  d="M10 3L4.5 8.5L2 6"
+                  stroke="white"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </CheckIcon>
+            {feat}
+          </FeatureItem>
+        ))}
+      </ul>
+    </FeaturesBig>
+  </LeftContainer>
+  <RightContainer>
+    <MainImage src={BigOne} alt="Main Feature" width={400} height={250} />
+    <OverlayImage src={SmallOne} alt="Overlay Feature" width={100} height={100} />
+  </RightContainer>
+</DesktopFeatureBox>
 
-        <DescriptionDown>{gridData[activeIndex].description}</DescriptionDown>
 
-        <Features>
-          <ul>
-            {gridData[activeIndex].features.map((feat, index) => (
-              <FeatureItem key={index}>
-                <CheckIcon>
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                    <path
-                      d="M10 3L4.5 8.5L2 6"
-                      stroke="white"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </CheckIcon>
-                {feat}
-              </FeatureItem>
-            ))}
-          </ul>
-        </Features>
+
+<MobileDetails>
+  <DescriptionDown>{gridData[activeIndex].description}</DescriptionDown>
+
+  <Features>
+    <ul>
+      {gridData[activeIndex].features.map((feat, index) => (
+        <FeatureItem key={index}>
+          <CheckIcon>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path
+                d="M10 3L4.5 8.5L2 6"
+                stroke="white"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </CheckIcon>
+          {feat}
+        </FeatureItem>
+      ))}
+    </ul>
+  </Features>
+</MobileDetails>
+
       </Content>
     </Wrapper>
   );
