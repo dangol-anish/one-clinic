@@ -7,7 +7,7 @@ const Wrapper = styled.div`
 background: white;
   background: var(--primary-color);
   border-radius: 16px;
-  width: 90%;
+  width: 80%;
 
   /* Center horizontally */
   margin-left: auto;

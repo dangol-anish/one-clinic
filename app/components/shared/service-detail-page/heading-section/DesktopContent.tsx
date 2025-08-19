@@ -29,6 +29,7 @@ const Thumbnail = styled.img`
   width: 80px;
   height: 80px;
   object-fit: cover;
+  border-radius: 8px;
 
 `;
 

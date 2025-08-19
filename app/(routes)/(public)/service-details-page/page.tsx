@@ -17,6 +17,9 @@ import AboutUsCTASection from "@/app/components/shared/about-us/cta-section/Abou
 import FooterSection from "@/app/components/shared/footer-section";
 import ButtonSection from "@/app/components/shared/service-detail-page/button-section/ButtonSection";
 import DesktopContent from "@/app/components/shared/service-detail-page/heading-section/DesktopContent";
+import MainLayoutDetails from "@/app/components/shared/main-layout-details";
+import NavbarWhite from "@/app/components/shared/navbar/NavbarWhite";
+import ServiceCallNow from "@/app/components/shared/service-detail-page/call-now/ServiceCallNow";
 
 const Layout = styled.div`
   background: white;
@@ -69,8 +72,9 @@ export default function Home() {
   ];
 
   return (
-    <MainLayout>
+    <MainLayoutDetails>
       <Layout>
+        <NavbarWhite/>
         <HeadingLayout>
    <BackButton />
         <ImageSection />
@@ -86,11 +90,11 @@ export default function Home() {
         <DescriptionNav />
         <FeatureSection headlineParts={headlineParts} />
         <FAQSection/>
-        <HomeCallNow/>
+        <ServiceCallNow/>
         <AboutUsCTASection/>
         <FooterSection/>
         <ButtonSection/>
       </Layout>
-    </MainLayout>
+    </MainLayoutDetails>
   );
 }
