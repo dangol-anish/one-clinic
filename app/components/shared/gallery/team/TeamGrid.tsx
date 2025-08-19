@@ -3,11 +3,22 @@
 import React, { useRef, useEffect, useState } from "react";
 import styled from "@emotion/styled";
 import { motion, useAnimation } from "framer-motion";
+import TeamOne from "@/public/gallery/TeamGallery/TeamOne.svg";
+import TeamTwo from "@/public/gallery/TeamGallery/TeamTwo.svg";
+import TeamThree from "@/public/gallery/TeamGallery/TeamThree.svg";
+import TeamFour from "@/public/gallery/TeamGallery/TeamFour.svg";
+import TeamFive from "@/public/gallery/TeamGallery/TeamFive.svg";
+import TeamSix from "@/public/gallery/TeamGallery/TeamSix.svg";
+import Image from "next/image";
 
-const clinics = Array.from({ length: 6}, (_, i) => ({
-  id: i,
-  name: `Clinic ${i + 1}`,
-}));
+const clinics = [
+  { id: 1, img: TeamOne },
+  { id: 2, img: TeamTwo },
+  { id: 3, img: TeamThree },
+  { id: 4, img: TeamFour },
+  { id: 5, img: TeamFive },
+  { id: 6, img: TeamSix },
+];
 
 const Wrapper = styled.div`
   width: 100%;
@@ -16,7 +27,6 @@ const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top:1em;
 `;
 
 const CarouselHeading = styled.div`
@@ -58,25 +68,23 @@ const DesktopGrid = styled.div`
     grid-template-rows: repeat(2, 1fr);
     gap: 24px;
 
-    
   }
 `;
 
 const CarouselItem = styled.div`
+  position: relative;  /* REQUIRED for <Image fill /> */
   min-width: 200px;
   height: 150px;
-  background-color: #eee;
   border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  overflow: hidden; /* crop image */
   flex-shrink: 0;
 
   @media (min-width: 768px) {
     min-width: auto;
-     min-height: 300px;
+    min-height: 300px;
   }
 `;
+
 
 const ClinicGrid: React.FC = () => {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -118,7 +126,7 @@ const ClinicGrid: React.FC = () => {
 
   return (
     <Wrapper>
-      <CarouselHeading>Meet our Team</CarouselHeading>
+      <CarouselHeading>Meet our team</CarouselHeading>
 
       {/* Mobile Carousel */}
       <CarouselTrack
@@ -143,10 +151,12 @@ const ClinicGrid: React.FC = () => {
         animate={controlsTop}
       >
         {clinics.map((clinic) => (
-          <CarouselItem key={clinic.id}>{clinic.name}</CarouselItem>
+          <CarouselItem key={clinic.id}>
+               <Image src={clinic.img} alt={`Clinic ${clinic.id}`} fill />
+          </CarouselItem>
         ))}
         {clinics.map((clinic) => (
-          <CarouselItem key={`dup-${clinic.id}`}>{clinic.name}</CarouselItem>
+          <CarouselItem key={`dup-${clinic.id}`}>   <Image src={clinic.img} alt={`Clinic ${clinic.id}`} fill /></CarouselItem>
         ))}
       </CarouselTrack>
 
@@ -172,17 +182,17 @@ const ClinicGrid: React.FC = () => {
         animate={controlsBottom}
       >
         {clinics.map((clinic) => (
-          <CarouselItem key={clinic.id}>{clinic.name}</CarouselItem>
+          <CarouselItem key={clinic.id}>   <Image src={clinic.img} alt={`Clinic ${clinic.id}`} fill /></CarouselItem>
         ))}
         {clinics.map((clinic) => (
-          <CarouselItem key={`dup-${clinic.id}`}>{clinic.name}</CarouselItem>
+          <CarouselItem key={`dup-${clinic.id}`}>   <Image src={clinic.img} alt={`Clinic ${clinic.id}`} fill /></CarouselItem>
         ))}
       </CarouselTrack>
 
       {/* Desktop Grid */}
       <DesktopGrid>
         {clinics.map((clinic) => (
-          <CarouselItem key={clinic.id}>{clinic.name}</CarouselItem>
+          <CarouselItem key={clinic.id}>   <Image src={clinic.img} alt={`Clinic ${clinic.id}`} fill /></CarouselItem>
         ))}
       </DesktopGrid>
     </Wrapper>
