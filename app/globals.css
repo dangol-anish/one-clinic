@@ -106,6 +106,8 @@
   --font-caption-weight: 400;
 
   --nav-bg:#d6cee333;
+  --foundation-violet: #D6CEE3;
+
 
 
 
@@ -129,6 +131,7 @@
 
     --grid-box-alt-one: #D6CEE3;
   --grid-box-alt-two: #C5B0CD;
+    --primary-text: #584575;
 
 }
 
