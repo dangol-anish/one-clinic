@@ -64,6 +64,7 @@ const Description = styled(motion.p)`
   color: var(--text-secondary);
   text-align: center;
   font-size: var(--font-small-text-size);
+   width: 90%;
 
   @media (min-width: 768px) {
     display: block;
@@ -104,9 +105,9 @@ export default function ServiceHeroSection() {
     <SectionContainer>
       <SuperTitle>#1 Trusted Dermatology Care in [Your City]</SuperTitle>
       <MainHeadline variants={headlineVariants}>
-       Your Skin. Your <br/>
-       Confidence. Our <br/>
-       Expertise
+       A glimpse into our space, <br/>
+       our people, and the care<br/>
+      we provide.
       </MainHeadline>
 
       <Description variants={descriptionVariants}>
