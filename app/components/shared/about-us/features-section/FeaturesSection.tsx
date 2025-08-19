@@ -19,12 +19,12 @@ const Wrapper = styled.div`
 `;
 
 const Content = styled.div`
-   padding: 2em 0;
+   padding: 1em 0;
 
   width: 90%;
   display: flex;
   flex-direction: column; 
-   padding: 2em 0;
+   padding: 1em 0;
      gap: 1.5em;
 
      align-items: center;

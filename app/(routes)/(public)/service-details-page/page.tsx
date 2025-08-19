@@ -9,9 +9,16 @@ import HeadingSection from "@/app/components/shared/service-detail-page/heading-
 import WhatWeOffer from "@/app/components/shared/service-detail-page/heading-section/WhatWeOffer";
 import SpecializedDoctor from "@/app/components/shared/service-detail-page/heading-section/SpecializedDoctor";
 
-const Layout = styled.div`
+import DescriptionNav from "@/app/components/shared/service-detail-page/description-section/DescriptionNav";
+import FeatureSection from "@/app/components/shared/about-us/features-section/FeaturesSection";
+import FAQSection from "@/app/components/shared/about-us/faq-section/AboutUsFAQSection";
+import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";
+import AboutUsCTASection from "@/app/components/shared/about-us/cta-section/AboutUsCTASection";
+import FooterSection from "@/app/components/shared/footer-section";
+import ButtonSection from "@/app/components/shared/service-detail-page/button-section/ButtonSection";
 
-background: white;
+const Layout = styled.div`
+  background: white;
   margin: 0;
 
   position: relative;
@@ -19,6 +26,7 @@ background: white;
   @media (max-width: 768px) {
     min-height: 100vh;
     padding: 1em 0;
+    padding-bottom: 0px;
   }
 `;
 
@@ -29,22 +37,33 @@ const MainLayout = dynamic(
   }
 );
 
-
 export default function Home() {
   type HeadlinePart = {
     text: string;
     color: "softPeach" | "primaryDark";
   };
 
+  const headlineParts: HeadlinePart[] = [
+    { text: "Our specialized ", color: "softPeach" },
+    { text: "Treatments", color: "primaryDark" },
+  ];
+
   return (
     <MainLayout>
-     <Layout>
-        <BackButton/>
-        <ImageSection/>
-        <HeadingSection/>
-        <WhatWeOffer/>
-        <SpecializedDoctor/>
-     </Layout>
+      <Layout>
+        <BackButton />
+        <ImageSection />
+        <HeadingSection />
+        <WhatWeOffer />
+        <SpecializedDoctor />
+        <DescriptionNav />
+        <FeatureSection headlineParts={headlineParts} />
+        <FAQSection/>
+        <HomeCallNow/>
+        <AboutUsCTASection/>
+        <FooterSection/>
+        <ButtonSection/>
+      </Layout>
     </MainLayout>
   );
 }
