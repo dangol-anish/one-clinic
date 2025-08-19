@@ -5,6 +5,7 @@ import BackButtonIcon from "@/public/service-detail/BackButton.svg";
 
 const ImageWrapper = styled.div`
 padding: 16px 16px;
+
 `;
 
 const BackButton = () => {

@@ -9,6 +9,7 @@ const Layout = styled.div`
   gap: 16px;
 
   @media (min-width: 768px) {
+  padding: 0;
   }
 `;
 
@@ -28,10 +29,10 @@ const MainHeadlineSmall = styled.div`
 
   @media (min-width: 768px) {
     display: block;
-    font-size: var(--font-h1half-size);
+    font-size: 16px;
     line-height: 1.2;
 
-    text-align: center;
+    text-align: left;
   }
 
   @media (min-width: 1024px) {

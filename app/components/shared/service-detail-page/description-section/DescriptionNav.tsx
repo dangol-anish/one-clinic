@@ -16,6 +16,19 @@ interface SectionRefs {
   [key: string]: HTMLDivElement | null;
 }
 
+
+const Wrapper = styled.div`
+
+   @media (min-width: 768px) {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+ 
+  }
+`;
+
 const NavWrapper = styled.div`
   display: flex;
   overflow-x: auto;
@@ -26,7 +39,14 @@ const NavWrapper = styled.div`
     display: none; /* Chrome/Safari */
   }
   border-bottom: 1px solid #e0e0e0;
-  margin-bottom: 0em;
+ 
+
+
+   @media (min-width: 768px) {
+   width: 80%;
+
+
+  }
 `;
 
 const NavItem = styled.div<NavItemProps>`
@@ -35,6 +55,14 @@ const NavItem = styled.div<NavItemProps>`
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+
+
+  @media (min-width: 768px) {
+  font-size: 16px;
+ padding: 10px 24px;
+
+  }
+
   color: ${(props) => (props.active ? "var(--color-primary)" : "#333")};
 
   /* Borders when active */
@@ -68,10 +96,56 @@ const ContentContainer = styled.div`
   padding-bottom: 0;
   font-size: 15px;
   color: #444;
+
+  @media (min-width: 768px) {
+   width: 80%;
+
+
+  }
 `;
+
+
+const TwoCol = styled.div`
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+ 
+
+  @media (min-width: 768px) {
+  width: 100%;
+
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch; /* equal height */
+  
+  }
+`;
+
+
 
 const Section = styled.div`
   margin-top: 1em;
+
+    @media (min-width: 768px) {
+ display:flex;
+ justify-content: space-between;
+
+ margin-top: 3em;
+
+  }
+  
+`;
+
+const SectionDirection = styled.div`
+  margin-top: 1em;
+
+    @media (min-width: 768px) {
+ display:flex;
+ justify-content: space-between;
+ flex-direction:column;
+ 
+
+  }
+  
 `;
 
 const SectionTitle = styled.h2`
@@ -94,32 +168,48 @@ const SubTitle = styled.h3`
 
 const DosDontsContainer = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
+  grid-template-columns: 1fr;
+  gap: 24px;
 
-  margin-top: 1.5em;
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
+  @media (min-width: 768px) {
+  display: flex;
+ 
+  width: 100%;
+ 
+
   }
 `;
+
 
 const DosContainer = styled.div`
   background-color: var(--color-secondary);
   padding: 24px 4px;
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
+  border-radius: 16px 0 0 16px;
+
+  @media (min-width: 768px) {
+    flex: 1; /* <-- Take equal space */
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+  }
 `;
 
 const DontsContainer = styled.div`
   background-color: var(--color-secondary);
   padding: 24px 8px;
-  border-bottom-left-radius: 8px;
-  border-bottom-right-radius: 8px;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
+  border-radius: 0 16px 16px 0;
+
+ @media (min-width: 768px) {
+    flex: 1; /* <-- Take equal space */
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+
+  }
 `;
+
 
 
 const DosTitle = styled.h3`
@@ -166,6 +256,11 @@ const ListCare = styled.ul`
   border-radius: 12px;
   margin: 0;
   padding: 12px 12px;
+
+  @media (min-width: 768px) {
+    height: 290px;
+    margin-bottom: 1em;
+  }
 `;
 
 const ListItem = styled.li`
@@ -175,6 +270,10 @@ const ListItem = styled.li`
   margin-bottom: 8px;
   font-size: 14px;
   line-height: 1.5;
+
+   @media (min-width: 768px) {
+     font-size: 16px;
+  }
 `;
 
 const Bullet = styled.span`
@@ -197,12 +296,27 @@ const YellowBullet = styled(Bullet)`
 `;
 
 
+const Box = styled(Bullet)`
+width: 50%;
+`;
+
+
 const Paragraph = styled.p`
   line-height: 1.6;
   margin-bottom: 0px;
   color: var(--text-secondary);
   font-size: var(--font-body-size);
   text-align: justify;
+
+    @media (min-width: 768px) {
+    font-family: Urbanist;
+font-size: 16px;
+font-style: normal;
+font-weight: 400;
+line-height: 140%;
+
+
+  }
 `;
 
 const Text = styled(Bullet)``;
@@ -216,6 +330,8 @@ const ReadMoreButton = styled.button`
   margin-top: 8px;
   font-size: 14px;
   padding: 0;
+
+  
 `;
 
 
@@ -311,7 +427,24 @@ const MAX_CHARS = 280; // tweak as you like
 const overviewText = [sections[0]?.description1, sections[0]?.description2].join(" ").trim();
 
 const isLong = overviewText.length > MAX_CHARS;
-const visibleText = showMore ? overviewText : (isLong ? overviewText.slice(0, MAX_CHARS) + "..." : overviewText);
+
+const [isMobile, setIsMobile] = useState(false);
+
+React.useEffect(() => {
+  const checkScreen = () => setIsMobile(window.innerWidth < 768);
+  checkScreen(); // run on first load
+  window.addEventListener("resize", checkScreen);
+  return () => window.removeEventListener("resize", checkScreen);
+}, []);
+
+const visibleText = isMobile
+  ? (showMore
+      ? overviewText
+      : (isLong ? overviewText.slice(0, MAX_CHARS) + "..." : overviewText))
+  : overviewText; // always full text on desktop
+
+
+
 
 
   const scrollToSection = (sectionKey: string): void => {
@@ -323,7 +456,7 @@ const visibleText = showMore ? overviewText : (isLong ? overviewText.slice(0, MA
   };
 
   return (
-    <div>
+    <Wrapper>
       <NavWrapper>
         {sections.map((section) => (
           <NavItem
@@ -343,11 +476,14 @@ const visibleText = showMore ? overviewText : (isLong ? overviewText.slice(0, MA
             sectionRefs.current["overview"] = el;
           }}
         >
-        <Paragraph>{visibleText} {isLong && (
-  <ReadMoreButton type="button" onClick={() => setShowMore(!showMore)}>
-    {showMore ? "Read less" : "Read more"}
-  </ReadMoreButton>
-)}</Paragraph>
+   <Paragraph>
+  {visibleText}
+  {isMobile && isLong && (
+    <ReadMoreButton type="button" onClick={() => setShowMore(!showMore)}>
+      {showMore ? "Read less" : "Read more"}
+    </ReadMoreButton>
+  )}
+</Paragraph>
 
 
         </Section>
@@ -358,8 +494,10 @@ const visibleText = showMore ? overviewText : (isLong ? overviewText.slice(0, MA
             sectionRefs.current["prepost"] = el;
           }}
         >
+            <TwoCol>
           <div style={{ marginBottom: "24px" }}>
             <SectionTitle>Pre Care Instructions</SectionTitle>
+
 
             <ListCare>
               {sections[1]?.preInstructions?.map((item, idx) => (
@@ -382,6 +520,8 @@ const visibleText = showMore ? overviewText : (isLong ? overviewText.slice(0, MA
               ))}
             </ListCare>
           </div>
+            </TwoCol>
+
         </Section>
 
         {/* Do&apos;s & Don&apos;ts Section */}
@@ -390,7 +530,8 @@ const visibleText = showMore ? overviewText : (isLong ? overviewText.slice(0, MA
             sectionRefs.current["dos"] = el;
           }}
         >
-          <DosDontsContainer>
+           <TwoCol>
+
             <DosContainer>
               <DosTitle>
                 <Image src={LikeIcon} height={36} width={46} alt="" />
@@ -419,7 +560,8 @@ const visibleText = showMore ? overviewText : (isLong ? overviewText.slice(0, MA
                 ))}
               </List>
             </DontsContainer>
-          </DosDontsContainer>
+   
+          </TwoCol>
         </Section>
 
         {/* Symptoms Section */}
@@ -428,6 +570,7 @@ const visibleText = showMore ? overviewText : (isLong ? overviewText.slice(0, MA
             sectionRefs.current["symptoms"] = el;
           }}
         >
+          <Box>
           <SectionTitle>Symptoms</SectionTitle>
           <ListCare>
             {sections[3]?.symptoms?.map((item, idx) => (
@@ -437,14 +580,9 @@ const visibleText = showMore ? overviewText : (isLong ? overviewText.slice(0, MA
               </ListItem>
             ))}
           </ListCare>
-        </Section>
-
-        {/* Risks Section */}
-        <Section
-          ref={(el: HTMLDivElement | null) => {
-            sectionRefs.current["risks"] = el;
-          }}
-        >
+          </Box>
+  
+     <Box>
           <SectionTitle>Risks</SectionTitle>
           <ListCare>
             {sections[4]?.risks?.map((item, idx) => (
@@ -454,19 +592,20 @@ const visibleText = showMore ? overviewText : (isLong ? overviewText.slice(0, MA
               </ListItem>
             ))}
           </ListCare>
+          </Box>
         </Section>
 
         {/* Direction to Use Section */}
-        <Section
+        <SectionDirection
           ref={(el: HTMLDivElement | null) => {
             sectionRefs.current["direction"] = el;
           }}
         >
           <SectionTitle>Direction to Use</SectionTitle>
           <Paragraph>{sections[5]?.directionToUse}</Paragraph>
-        </Section>
+        </SectionDirection>
       </ContentContainer>
-    </div>
+    </Wrapper>
   );
 };
 

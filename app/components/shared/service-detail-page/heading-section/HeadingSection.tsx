@@ -11,6 +11,7 @@ const Layout = styled.div`
   gap: 16px;
 
   @media (min-width: 768px) {
+  display: none;
   }
 `;
 

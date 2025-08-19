@@ -16,6 +16,7 @@ import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow"
 import AboutUsCTASection from "@/app/components/shared/about-us/cta-section/AboutUsCTASection";
 import FooterSection from "@/app/components/shared/footer-section";
 import ButtonSection from "@/app/components/shared/service-detail-page/button-section/ButtonSection";
+import DesktopContent from "@/app/components/shared/service-detail-page/heading-section/DesktopContent";
 
 const Layout = styled.div`
   background: white;
@@ -27,6 +28,25 @@ const Layout = styled.div`
     min-height: 100vh;
     padding: 1em 0;
     padding-bottom: 0px;
+  }
+`;
+
+
+const HeadingLayout = styled.div`
+display: block;
+  @media (min-width: 768px) {
+  display: none;
+  }
+`;
+
+
+const HeadingLayoutDesktop = styled.div`
+display: none;
+  @media (min-width: 768px) {
+  display: block;
+
+  display: flex;
+  justify-content: center;
   }
 `;
 
@@ -51,11 +71,18 @@ export default function Home() {
   return (
     <MainLayout>
       <Layout>
-        <BackButton />
+        <HeadingLayout>
+   <BackButton />
         <ImageSection />
         <HeadingSection />
         <WhatWeOffer />
         <SpecializedDoctor />
+        </HeadingLayout>
+        <HeadingLayoutDesktop>
+          <DesktopContent/>
+
+        </HeadingLayoutDesktop>
+     
         <DescriptionNav />
         <FeatureSection headlineParts={headlineParts} />
         <FAQSection/>

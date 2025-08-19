@@ -13,6 +13,7 @@ const Layout = styled.div`
   margin: 0;
   padding: 0em 1em;
   position: relative;
+
 `;
 
 const Container = styled.div`
