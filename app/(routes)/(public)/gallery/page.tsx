@@ -25,6 +25,8 @@ import ClinicGrid from "@/app/components/shared/gallery/clinic/ClinicGrid";
 import TeamGrid from "@/app/components/shared/gallery/team/TeamGrid";
 import VideoCarousel from "@/app/components/shared/gallery/video-carousel/VideoCarousel";
 import ClinicHeadline from "@/app/components/shared/gallery/clinic-headline/ClinicHeadline";
+import GalleryHeroSection from "@/app/components/shared/gallery/hero/GalleryHeroContainer";
+import GalleryHeroContainer from "@/app/components/shared/gallery/hero/GalleryHeroContainer";
 
 export default function Home() {
   type HeadlinePart = {
@@ -62,7 +64,7 @@ export default function Home() {
 
   return (
     <MainLayout>
-      <ServicesHeroContainer />
+      <GalleryHeroContainer />
       <ClinicHeadline/>
     <ClinicGrid/>
     <TeamGrid/>
