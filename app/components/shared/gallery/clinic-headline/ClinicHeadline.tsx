@@ -9,6 +9,11 @@ display: flex;
 flex-direction: column;
 justify-content: center;
 align-items: center;
+
+@media (min-width: 768px) {
+
+padding-bottom: 2em;
+  }
 `;
 
 
@@ -19,6 +24,8 @@ gap: 4px;
 justify-content: center;
 font-size: 20px;
 font-weight: 600;
+
+
 
 @media (min-width: 768px) {
 
