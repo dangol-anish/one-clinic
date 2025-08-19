@@ -5,6 +5,15 @@ import Image from 'next/image';
 import MobileBannerImage from "../../../../public/home-page/mobiles.svg";
 import FloatingBadge from './floating-badge/FloatingBadge';
 
+const OuterWrapper = styled.div`
+background: white;
+height: 120vh;
+  @media (max-width: 768px) {
+    display: none;
+  }
+`;
+
+
 const Wrapper = styled.div`
   min-height: 110vh;
   background: var(--color-primary);
@@ -12,6 +21,7 @@ const Wrapper = styled.div`
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
+margin-bottom: 5vh;
 
 
   @media (max-width: 768px) {
@@ -100,6 +110,7 @@ const Description = styled.p`
 
 const AppSection = () => {
   return (
+    <OuterWrapper>
     <Wrapper>
 
         <Container>
@@ -130,6 +141,7 @@ const AppSection = () => {
         alt='Mobile banner'
        />
     </Wrapper>
+    </OuterWrapper>
   )
 }
 

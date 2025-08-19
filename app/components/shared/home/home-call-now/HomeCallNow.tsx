@@ -3,6 +3,11 @@ import React from "react";
 import styled from "@emotion/styled";
 
 
+const OuterWrapper = styled.div`
+background: white;
+height: 100%;
+`;
+
 const Wrapper = styled.div`
 background: white;
   background: var(--primary-color);
@@ -12,8 +17,7 @@ background: white;
   /* Center horizontally */
   margin-left: auto;
   margin-right: auto;
-  margin-top: 5em;
-  margin-bottom: 5em;
+
 
   /* Optional: Center vertically if parent has a set height */
   /* display: flex;
@@ -149,8 +153,7 @@ const FlagIcon = styled.svg`
 const HomeCallNow = () => {
   return (
 
-
-   
+<OuterWrapper>
     <Wrapper>
       <Container>
         <CallTextBlock>
@@ -188,6 +191,9 @@ const HomeCallNow = () => {
         </CallNowPhone>
       </Container>
     </Wrapper>
+
+</OuterWrapper>
+   
 
   );
 };

@@ -90,7 +90,7 @@ export default function Home() {
         <DescriptionNav />
         <FeatureSection headlineParts={headlineParts} />
         <FAQSection/>
-        <ServiceCallNow/>
+        <HomeCallNow/>
         <AboutUsCTASection/>
         <FooterSection/>
         <ButtonSection/>
