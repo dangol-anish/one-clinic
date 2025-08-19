@@ -258,7 +258,7 @@ const ListCare = styled.ul`
   padding: 12px 12px;
 
   @media (min-width: 768px) {
-    height: 290px;
+    height: 300px;
     margin-bottom: 1em;
   }
 `;
