@@ -8,7 +8,6 @@ import TickIcon from "@/public/service-detail/tab/Tick.svg";
 import CrossIcon from "@/public/service-detail/tab/Cross.svg";
 import Image from "next/image";
 
-
 interface NavItemProps {
   active: boolean;
 }
@@ -72,20 +71,20 @@ const ContentContainer = styled.div`
 `;
 
 const Section = styled.div`
-margin-top: 1em;
+  margin-top: 1em;
 `;
 
 const SectionTitle = styled.h2`
   font-size: 20px;
   font-weight: bold;
-  color: var(--color-primary);
+  color: var(--color-black);
   margin-bottom: 16px;
 `;
 
 const SubTitle = styled.h3`
   font-size: 16px;
   font-weight: 600;
-   color: var(--color-primary);
+  color: var(--color-primary);
   margin-bottom: 12px;
   padding: 12px;
   border-radius: 8px;
@@ -106,8 +105,8 @@ const DosDontsContainer = styled.div`
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
-  
-    margin-top: 1.5em;
+
+  margin-top: 1.5em;
   @media (max-width: 768px) {
     grid-template-columns: 1fr;
   }
@@ -116,14 +115,21 @@ const DosDontsContainer = styled.div`
 const DosContainer = styled.div`
   background-color: var(--color-secondary);
   padding: 24px 4px;
-  border-radius: 16px;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
 `;
 
 const DontsContainer = styled.div`
   background-color: var(--color-secondary);
   padding: 24px 8px;
-  border-radius: 8px;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 `;
+
 
 const DosTitle = styled.h3`
   font-size: 34px;
@@ -134,10 +140,7 @@ const DosTitle = styled.h3`
   justify-content: center;
   align-items: center;
   text-align: center;
-  gap:4px;
-
-
-
+  gap: 4px;
 `;
 
 const DontsTitle = styled.h3`
@@ -156,25 +159,22 @@ const DontsTitle = styled.h3`
   justify-content: center;
   align-items: center;
   text-align: center;
-  gap:4px;
+  gap: 4px;
 `;
 
 const List = styled.ul`
-
-padding: 10px;
+  padding: 10px;
   list-style: none;
   border-radius: 12px;
   margin: 0;
 `;
 
 const ListCare = styled.ul`
-
-
   list-style: none;
   border: 1px solid var(--foundation-violet);
   border-radius: 12px;
   margin: 0;
-  padding: 12px 12px ;
+  padding: 12px 12px;
 `;
 
 const ListItem = styled.li`
@@ -221,13 +221,22 @@ const Paragraph = styled.p`
   margin-bottom: 0px;
   color: var(--text-secondary);
   font-size: var(--font-body-size);
-   text-align: justify;
-  
+  text-align: justify;
 `;
 
-const Text = styled(Bullet)`
+const Text = styled(Bullet)``;
 
+const ReadMoreButton = styled.button`
+  color: var(--color-primary);
+  font-weight: 600;
+  background: none;
+  border: none;
+  cursor: pointer;
+  margin-top: 8px;
+  font-size: 14px;
+  padding: 0;
 `;
+
 
 const sections = [
   {
@@ -247,7 +256,7 @@ const sections = [
       "Avoid using Retinol, AHAs, or exfoliants on the treatment area 2–3 days before.",
       "Let your provider know if you are pregnant, breastfeeding, or have a neurological condition.",
       "Avoid scheduling during active skin infections or cold sores near the treatment area.",
-      "Stay hydrated and arrive with a clean, makeup-free face."
+      "Stay hydrated and arrive with a clean, makeup-free face.",
     ],
     postInstructions: [
       "Do not lie down or bend over for 4 hours after treatment.",
@@ -256,8 +265,8 @@ const sections = [
       "Refrain from facials, saunas, or steam rooms for 48 hours.",
       "Avoid alcohol and blood-thinners for another 24 hours post-procedure.",
       "Results typically appear in 3–7 days; avoid evaluating too early.",
-      "Contact the clinic if you experience swelling, bruising, or headaches beyond 2–3 days."
-    ]
+      "Contact the clinic if you experience swelling, bruising, or headaches beyond 2–3 days.",
+    ],
   },
   {
     key: "dos",
@@ -275,7 +284,7 @@ const sections = [
       "Don't consume alcohol right before or after",
       "Avoid facial treatments (e.g., facials or peels) for 48 hours",
       "Don't lie flat immediately after the procedure",
-    ]
+    ],
   },
   {
     key: "symptoms",
@@ -286,8 +295,8 @@ const sections = [
       "Temporary bruising (rare but possible) for a few days",
       "Let your provider know if you are pregnant, breastfeeding, or have neurological condition",
       "Avoid scheduling during active skin infections or cold sores near the treatment area",
-      "Stay hydrated and arrive with a clean, makeup-free face"
-    ]
+      "Stay hydrated and arrive with a clean, makeup-free face",
+    ],
   },
   {
     key: "risks",
@@ -299,8 +308,8 @@ const sections = [
       "Refrain from facials, saunas, or steam rooms for 48 hours",
       "Avoid alcohol and blood-thinners for another 24 hours post-procedure",
       "Results typically appear in 3–7 days; avoid evaluating too early",
-      "Contact the clinic if you experience swelling, bruising, or headaches beyond 2–3 days"
-    ]
+      "Contact the clinic if you experience swelling, bruising, or headaches beyond 2–3 days",
+    ],
   },
   {
     key: "direction",
@@ -314,11 +323,21 @@ const DescriptionNav: React.FC = () => {
   const [activeTab, setActiveTab] = useState<string>(sections[0].key);
   const sectionRefs = useRef<SectionRefs>({});
 
+  const [showMore, setShowMore] = useState(false);
+const MAX_CHARS = 280; // tweak as you like
+
+// Join both overview paragraphs into one string
+const overviewText = [sections[0]?.description1, sections[0]?.description2].join(" ").trim();
+
+const isLong = overviewText.length > MAX_CHARS;
+const visibleText = showMore ? overviewText : (isLong ? overviewText.slice(0, MAX_CHARS) + "..." : overviewText);
+
+
   const scrollToSection = (sectionKey: string): void => {
     setActiveTab(sectionKey);
     const element = sectionRefs.current[sectionKey];
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
 
@@ -338,18 +357,29 @@ const DescriptionNav: React.FC = () => {
 
       <ContentContainer>
         {/* Overview Section */}
-        <Section ref={(el: HTMLDivElement | null) => { sectionRefs.current['overview'] = el; }}>
-          
-          <Paragraph>{sections[0]?.description1}</Paragraph>
-          <Paragraph>{sections[0]?.description2}</Paragraph>
+        <Section
+          ref={(el: HTMLDivElement | null) => {
+            sectionRefs.current["overview"] = el;
+          }}
+        >
+        <Paragraph>{visibleText} {isLong && (
+  <ReadMoreButton type="button" onClick={() => setShowMore(!showMore)}>
+    {showMore ? "Read less" : "Read more"}
+  </ReadMoreButton>
+)}</Paragraph>
+
+
         </Section>
 
         {/* Pre & Post Care Section */}
-        <Section ref={(el: HTMLDivElement | null) => { sectionRefs.current['prepost'] = el; }}>
-    
-          <div style={{ marginBottom: '24px' }}>
-                 <SectionTitle>Pre Care Instructions</SectionTitle>
-          
+        <Section
+          ref={(el: HTMLDivElement | null) => {
+            sectionRefs.current["prepost"] = el;
+          }}
+        >
+          <div style={{ marginBottom: "24px" }}>
+            <SectionTitle>Pre Care Instructions</SectionTitle>
+
             <ListCare>
               {sections[1]?.preInstructions?.map((item, idx) => (
                 <ListItem key={idx}>
@@ -361,7 +391,7 @@ const DescriptionNav: React.FC = () => {
           </div>
 
           <div>
-           <SectionTitle>Post Care Instructions</SectionTitle>
+            <SectionTitle>Post Care Instructions</SectionTitle>
             <ListCare>
               {sections[1]?.postInstructions?.map((item, idx) => (
                 <ListItem key={idx}>
@@ -374,53 +404,35 @@ const DescriptionNav: React.FC = () => {
         </Section>
 
         {/* Do's & Don'ts Section */}
-        <Section ref={(el: HTMLDivElement | null) => { sectionRefs.current['dos'] = el; }}>
-         
+        <Section
+          ref={(el: HTMLDivElement | null) => {
+            sectionRefs.current["dos"] = el;
+          }}
+        >
           <DosDontsContainer>
             <DosContainer>
-              
               <DosTitle>
-            <Image
-            src={LikeIcon}
-            height={36}
-            width={46}
-            alt=""/>
+                <Image src={LikeIcon} height={36} width={46} alt="" />
                 <Text>Do's</Text>
               </DosTitle>
               <List>
                 {sections[2]?.dos?.map((item, idx) => (
                   <ListItem key={idx}>
-                     <Image
-
-                    src={TickIcon}
-                    height={24}
-                    width={24}
-                    alt="Tick"/>
+                    <Image src={TickIcon} height={24} width={24} alt="Tick" />
                     <span>{item}</span>
                   </ListItem>
                 ))}
               </List>
             </DosContainer>
             <DontsContainer>
-          
               <List>
-              <DontsTitle>
-            <Image
-            src={DislikeIcon}
-            height={36}
-            width={46}
-            alt=""/>
-            <Text>Dont's</Text>
-                
-              </DontsTitle>
+                <DontsTitle>
+                  <Image src={DislikeIcon} height={36} width={46} alt="" />
+                  <Text>Dont's</Text>
+                </DontsTitle>
                 {sections[2]?.donts?.map((item, idx) => (
                   <ListItem key={idx}>
-                    <Image
-
-                    src={CrossIcon}
-                    height={24}
-                    width={24}
-                    alt="Cross"/>
+                    <Image src={CrossIcon} height={24} width={24} alt="Cross" />
                     <span>{item}</span>
                   </ListItem>
                 ))}
@@ -430,7 +442,11 @@ const DescriptionNav: React.FC = () => {
         </Section>
 
         {/* Symptoms Section */}
-        <Section ref={(el: HTMLDivElement | null) => { sectionRefs.current['symptoms'] = el; }}>
+        <Section
+          ref={(el: HTMLDivElement | null) => {
+            sectionRefs.current["symptoms"] = el;
+          }}
+        >
           <SectionTitle>Symptoms</SectionTitle>
           <ListCare>
             {sections[3]?.symptoms?.map((item, idx) => (
@@ -443,7 +459,11 @@ const DescriptionNav: React.FC = () => {
         </Section>
 
         {/* Risks Section */}
-        <Section ref={(el: HTMLDivElement | null) => { sectionRefs.current['risks'] = el; }}>
+        <Section
+          ref={(el: HTMLDivElement | null) => {
+            sectionRefs.current["risks"] = el;
+          }}
+        >
           <SectionTitle>Risks</SectionTitle>
           <ListCare>
             {sections[4]?.risks?.map((item, idx) => (
@@ -456,7 +476,11 @@ const DescriptionNav: React.FC = () => {
         </Section>
 
         {/* Direction to Use Section */}
-        <Section ref={(el: HTMLDivElement | null) => { sectionRefs.current['direction'] = el; }}>
+        <Section
+          ref={(el: HTMLDivElement | null) => {
+            sectionRefs.current["direction"] = el;
+          }}
+        >
           <SectionTitle>Direction to Use</SectionTitle>
           <Paragraph>{sections[5]?.directionToUse}</Paragraph>
         </Section>
