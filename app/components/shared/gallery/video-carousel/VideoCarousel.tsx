@@ -19,24 +19,39 @@ const videos = [
 
 const Wrapper = styled.div`
   width: 100%;
-  overflow: hidden;
+
   background: white;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+    padding-top: 1em;
+    padding-bottom: 2em;
 `;
 
 
 const CarouselWrapper = styled.div`
   position: relative;
   width: 100%;
-  max-width: 800px;
   margin: auto;
   overflow: hidden;
+
+  /* Mobile: keep 16:9 aspect ratio */
   height: 0;
   padding-top: 56.25%;
+
+  @media (min-width: 768px) {
+    /* Desktop: shrink height */
+    height: 60vh;;
+    padding-top: 0; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2em 0;  /* optional spacing */
+  }
 `;
+
+
 
 const VideoContainer = styled(motion.div)`
   position: absolute;
@@ -44,34 +59,67 @@ const VideoContainer = styled(motion.div)`
   left: 0;
   width: 100%;
   height: 100%;
-  
-  padding: 1em 0;
   display: flex;
   justify-content: center;
-  
+  align-items: center;
+
   video {
     width: 90%;
     height: 100%;
     object-fit: cover;
     border-radius: 12px;
+
+    @media (min-width: 768px) {
+      width: 70%;     /* shrink width too */
+      height: auto;   /* let height shrink naturally */
+      max-height: 70%; /* limit height so it looks smaller */
+    }
+
+    @media (min-width: 1200px) {
+      width: 80%;
+      max-height: 100%;
+    }
   }
 `;
+
 
 const Arrow = styled.div<{ position: "left" | "right" }>`
   position: absolute;
   top: 50%;
-  ${(props) => (props.position === "left" ? "left: 25px;" : "right: 25px;")}
   transform: translateY(-50%);
-  width: 100px;   // bigger arrow
-  height: 100px;  // bigger arrow
   cursor: pointer;
   z-index: 10;
 
-  @media(max-width: 480px){
-    width: 45px;   // slightly smaller on mobile
-    height: 45px;
+  // Default (mobile)
+  width: 45px;
+  height: 45px;
+
+  ${(props) =>
+    props.position === "left"
+      ? "left: 5%;"
+      : "right: 5%;"}
+
+  @media (min-width: 768px) {
+    width: 70px;
+    height: 70px;
+
+    ${(props) =>
+      props.position === "left"
+        ? "left: 12%;"
+        : "right: 12%;"}
+  }
+
+  @media (min-width: 1200px) {
+    width: 90px;
+    height: 90px;
+
+    ${(props) =>
+      props.position === "left"
+        ? "left: 8.5%;"
+        : "right: 8.5%;"}
   }
 `;
+
 
 const PlayButton = styled.div`
   position: absolute;
@@ -97,8 +145,17 @@ const CarouselHeading = styled.div`
   width: 90%;
   font-size: 16px;
   font-weight: 600;
-`;
+  margin-bottom: 16px;
 
+   @media (min-width: 768px) {
+    width: 80%;
+font-family: Urbanist;
+font-size: 28px;
+font-style: normal;
+font-weight: 600;
+line-height: 140%; /* 39.2px */
+  }
+`;
 
 const VideoCarousel = () => {
   const [current, setCurrent] = useState(0);
@@ -136,7 +193,7 @@ const VideoCarousel = () => {
         <Image src={LeftArrowImg} alt="Left" width={100} height={100} />
       </Arrow>
       <Arrow position="right" onClick={next}>
-        <Image src={RightArrowImg} alt="Right" width={40} height={40} />
+        <Image src={RightArrowImg} alt="Right" width={100} height={100} />
       </Arrow>
 
       <AnimatePresence initial={false}>
