@@ -57,7 +57,7 @@ const FeatureItem = styled.li`
   align-items: center;
   gap: 12px;
   font-size: 16px;
-  color: var(--text-primary);
+  color: var(--text-secondary);
   line-height: 1.5;
   font-weight: var(--font-body-weight);
 
@@ -91,11 +91,11 @@ const CheckIcon = styled.div`
 
 
 const features = [
-  "Board-certified dermatologists",
-  "Advanced technology & treatments",
-  "Personalized care plans",
-  "Comfortable, hygienic environment",
-  "Board-certified dermatologists",
+  "Safe and FDA-approved wrinklw treatment",
+  "Safe and FDA-approved wrinklw treatment",
+  "Performed by certified dermatologists",
+  "Minimal discomfort and downtime",
+
 ];
 
 

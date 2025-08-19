@@ -7,6 +7,7 @@ import BackButton from "@/app/components/shared/service-detail-page/BackButton";
 import ImageSection from "@/app/components/shared/service-detail-page/ImageSection";
 import HeadingSection from "@/app/components/shared/service-detail-page/heading-section/HeadingSection";
 import WhatWeOffer from "@/app/components/shared/service-detail-page/heading-section/WhatWeOffer";
+import SpecializedDoctor from "@/app/components/shared/service-detail-page/heading-section/SpecializedDoctor";
 
 const Layout = styled.div`
 
@@ -42,6 +43,7 @@ export default function Home() {
         <ImageSection/>
         <HeadingSection/>
         <WhatWeOffer/>
+        <SpecializedDoctor/>
      </Layout>
     </MainLayout>
   );
