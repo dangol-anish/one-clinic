@@ -91,15 +91,6 @@ const SubTitle = styled.h3`
   border-left: 4px solid;
 `;
 
-const PreCareTitle = styled(SubTitle)`
-  background-color: #eff6ff;
-  border-left-color: #3b82f6;
-`;
-
-const PostCareTitle = styled(SubTitle)`
-  background-color: #f0fdf4;
-  border-left-color: #22c55e;
-`;
 
 const DosDontsContainer = styled.div`
   display: grid;
@@ -200,21 +191,11 @@ const GreenBullet = styled(Bullet)`
   color: #22c55e;
 `;
 
-const CheckBullet = styled(Bullet)`
-  color: #3b82f6;
-`;
-
-const CrossBullet = styled(Bullet)`
-  color: #dc2626;
-`;
 
 const YellowBullet = styled(Bullet)`
   color: #eab308;
 `;
 
-const RedBullet = styled(Bullet)`
-  color: #dc2626;
-`;
 
 const Paragraph = styled.p`
   line-height: 1.6;
@@ -403,7 +384,7 @@ const visibleText = showMore ? overviewText : (isLong ? overviewText.slice(0, MA
           </div>
         </Section>
 
-        {/* Do's & Don'ts Section */}
+        {/* Do&apos;s & Don&apos;ts Section */}
         <Section
           ref={(el: HTMLDivElement | null) => {
             sectionRefs.current["dos"] = el;
@@ -413,7 +394,7 @@ const visibleText = showMore ? overviewText : (isLong ? overviewText.slice(0, MA
             <DosContainer>
               <DosTitle>
                 <Image src={LikeIcon} height={36} width={46} alt="" />
-                <Text>Do's</Text>
+                <Text>Do&apos;s</Text>
               </DosTitle>
               <List>
                 {sections[2]?.dos?.map((item, idx) => (
@@ -428,7 +409,7 @@ const visibleText = showMore ? overviewText : (isLong ? overviewText.slice(0, MA
               <List>
                 <DontsTitle>
                   <Image src={DislikeIcon} height={36} width={46} alt="" />
-                  <Text>Dont's</Text>
+                  <Text>Dont&apos;s</Text>
                 </DontsTitle>
                 {sections[2]?.donts?.map((item, idx) => (
                   <ListItem key={idx}>

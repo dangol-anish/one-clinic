@@ -81,21 +81,7 @@ const DoctorItem = styled.li`
   }
 `;
 
-const CheckIcon = styled.div`
-  width: 20px;
-  height: 20px;
-  background: var(--color-highlight);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 
-  @media (max-width: 640px) {
-    width: 18px;
-    height: 18px;
-  }
-`;
 
 const Text = styled.div`
 color: var(--color-primary);
@@ -104,15 +90,6 @@ font-size: var(--font-small-text-size);
 `;
 
 
-
-
-
-const features = [
-  "Safe and FDA-approved wrinklw treatment",
-  "Safe and FDA-approved wrinklw treatment",
-  "Performed by certified dermatologists",
-  "Minimal discomfort and downtime",
-];
 
 const doctorSection = [
   {

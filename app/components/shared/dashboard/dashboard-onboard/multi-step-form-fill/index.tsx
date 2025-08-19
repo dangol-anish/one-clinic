@@ -762,9 +762,7 @@ const {
     }
   };
 
-  const goBack = () => {
-    if (step > 1) setStep((prev) => prev - 1);
-  };
+
 
 const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
   const file = event.target.files?.[0];
