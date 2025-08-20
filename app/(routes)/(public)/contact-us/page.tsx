@@ -27,6 +27,7 @@ import ContactForm from "@/app/components/shared/contact-us/contact-form/Contact
 import MapImage from "@/public/contact-us/map.svg"
 import { PromoBannerSection } from "@/app/components/shared";
 import Image from "next/image";
+import MapImageSection from "@/app/components/shared/contact-us/map-image/MapImage";
 
 export default function Home() {
   type HeadlinePart = {
@@ -50,11 +51,10 @@ export default function Home() {
         <ContactForm/>
         <PromoBannerSection/>
       <AboutUsFAQSection />
-         <Image
-  src={MapImage}
-  alt="Map Image"
-  style={{ width: '100%', height: 'auto' }}
-/>
+  <MapImageSection/>
+
+
+
 
       <HomeCallNow />
       <AboutUsCTASection />

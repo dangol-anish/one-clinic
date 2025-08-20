@@ -13,7 +13,10 @@ const Container = styled(motion.div)`
 
   /* Mobile (< 640px) */
   @media (max-width: 639px) {
-  
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
   }
 
   /* Tablet (≥ 640px and < 1024px) */
@@ -34,12 +37,16 @@ const Container = styled(motion.div)`
 
 
 const GridContainer = styled.div`
-  display: grid;
+  display: flex;
   
   align-items: stretch; /* <-- ensures children take full height of grid row */
 
   /* Mobile (default) - 1 column */
   grid-template-columns: 1fr;
+
+  display: flex;
+  justify-content: center;
+
 
   /* Tablet (≥ 768px and < 1024px) - 2 columns */
   @media (min-width: 768px) and (max-width: 1023px) {

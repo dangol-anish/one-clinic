@@ -26,7 +26,9 @@ const Container = styled.div`
   align-items: center;
   
 
+
   background: white;
+padding-bottom: 1em;;
 `;
 
 const FormWrapper = styled.div`
@@ -37,7 +39,7 @@ const FormWrapper = styled.div`
 
   overflow: hidden;
 
-  margin-top: 2em;
+
   
     border-radius: 12px;
   @media (max-width: 768px) {
@@ -100,6 +102,7 @@ const ContactInfo = styled.div`
   display: flex;
   flex-direction: column;
   gap: 20px;
+
 `;
 
 const ContactItem = styled.div`

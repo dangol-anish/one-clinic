@@ -14,18 +14,16 @@ const SectionContainer = styled.div`
   justify-content: center;
 
 
+@media (max-width: 768px) {
+  width: 90%;
+  align-items: center; /* horizontal centering */
+  justify-content: center; /* vertical centering */
+  min-height: 35vh; /* or 100vh if you want full screen */
+  font-size: var(--font-body-size);
+  text-align: center;
 
-  /* Mobile adjustments */
-  @media (max-width: 768px) {
-    
-    align-items: center; /* Optional: center for mobile readability */
-    font-size: var(--font-body-size);
-  }
+}
 
-  @media (max-width: 480px) {
- min-height: 35vh;
-   
-  }
 `;
 
 const SuperTitle = styled.div`
@@ -101,10 +99,20 @@ const descriptionVariants = {
 };
 
 const ContactInfo = styled.div`
-display: flex;
+display: none;
 flex-direction: column;
 gap: 1em;
 color: var(--primary-color);
+
+@media (min-width: 768px) {
+    display: flex;
+    font-size: 16px;
+    color: var(--color-primary);
+    width: 100%;
+    line-height: 1.6;
+    text-align: left;
+ 
+  }
 `;
 const ContactItem = styled.div`
 display: flex;

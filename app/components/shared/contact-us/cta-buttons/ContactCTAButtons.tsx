@@ -148,8 +148,8 @@ export default function ContactCTAButtons({ className = "" }: CTAButtonsProps) {
       initial="hidden"
       animate="visible"
     >
-           <OutlineButton>Send Message</OutlineButton>
-      <PrimaryButton>Book Appointment</PrimaryButton>
+           <OutlineButton>Book Appointment</OutlineButton>
+      <PrimaryButton>Explore our services</PrimaryButton>
  
     </ButtonContainer>
   );
