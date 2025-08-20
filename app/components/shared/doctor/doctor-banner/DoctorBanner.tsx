@@ -2,6 +2,9 @@ import styled from "@emotion/styled";
 import Image from "next/image";
 import React from "react";
 import DoctorBannerImage from "@/public/doctor/doctor-banner/BannerImage.svg";
+import ButtonSection from "../../service-detail-page/button-section/ButtonSection";
+import ButtonSectionBig from "../../service-detail-page/button-section/ButtonSectionBig";
+import DoctorButtonSection from "./DoctorButtonSection";
 
 const Wrapper = styled.div`
   max-width: 100%;
@@ -19,6 +22,12 @@ const Container = styled.div`
 
   
   @media (min-width: 768px) {
+
+  display: flex;
+  max-width: 80%;
+  min-height: 80vh;
+  justify-content: flex-start;
+  align-items: center;
   }
 `;
 
@@ -27,6 +36,10 @@ display: flex;
 flex-direction: column;
 gap: 12px;
   @media (min-width: 768px) {
+gap: 18px;
+  width: 50%;
+  height: 100%;
+  padding-top: 2em;
   }
 `;
 
@@ -36,6 +49,10 @@ const Heading = styled.div`
   text-align: center;
 
   @media (min-width: 768px) {
+  font-size: 34px;
+font-style: normal;
+font-weight: 700;
+  text-align: left;
   }
 `;
 
@@ -50,6 +67,8 @@ const Description = styled.div`
   font-weight: 400;
   color: var(--text-secondary);
   @media (min-width: 768px) {
+
+
   }
 `;
 
@@ -73,7 +92,9 @@ const DoctorBanner = () => {
             consultation and treatment. We stay updated with the latest research
             and technology to ensure the best outcomes for you.
           </Description>
+          <DoctorButtonSection/>
         </TextContainer>
+
         <ImageContainer>
           <Image
             src={DoctorBannerImage}

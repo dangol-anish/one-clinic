@@ -81,7 +81,7 @@ export default function Home() {
         <DoctorBanner />
         <DoctorGrid />
 <DoctorSpecialist />
-        <HeadingLayoutDesktop></HeadingLayoutDesktop>
+        
 
         <FAQSection />
         <HomeCallNow />

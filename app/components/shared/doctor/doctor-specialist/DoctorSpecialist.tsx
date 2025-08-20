@@ -23,6 +23,9 @@ const TextContainer = styled.div`
   flex-direction: column;
   gap: 12px;
   @media (min-width: 768px) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   }
 `;
 
@@ -32,6 +35,7 @@ const Heading = styled.div`
   text-align: center;
 
   @media (min-width: 768px) {
+  font-size: 34px;
   }
 `;
 
@@ -46,6 +50,9 @@ const Description = styled.div`
   font-weight: 400;
   color: var(--text-secondary);
   @media (min-width: 768px) {
+  font-size: 16px;
+width: 60%;
+text-align: center;
   }
 `;
 
