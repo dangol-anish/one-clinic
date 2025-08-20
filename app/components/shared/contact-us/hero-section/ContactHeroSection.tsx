@@ -4,6 +4,7 @@ import React from "react";
 import styled from "@emotion/styled";
 import ContactCTAButtons from "../cta-buttons/ContactCTAButtons";
 import { motion } from "framer-motion";
+import { FaClock, FaEnvelope, FaMapMarkerAlt, FaPhone } from "react-icons/fa";
 
 const SectionContainer = styled.div`
   display: flex;
@@ -49,7 +50,7 @@ const MainHeadline = styled(motion.h1)`
   @media (min-width: 768px) {
     display: block;
     font-size: var(--font-h1-size);
-    line-height: 1.2;
+
     font-weight: var(--font-h1-weight);
     text-align: left;
   }
@@ -99,6 +100,27 @@ const descriptionVariants = {
   },
 };
 
+const ContactInfo = styled.div`
+display: flex;
+flex-direction: column;
+gap: 1em;
+color: var(--primary-color);
+`;
+const ContactItem = styled.div`
+display: flex;
+align-items: center;
+gap: 0.5em;
+`;
+const InfoText = styled.div`
+display: flex;
+
+gap: 4px;`;
+const InfoTextBold = styled.div`
+font-weight: 600;
+`;
+
+
+
 export default function ContactHeroSection() {
   return (
     <SectionContainer>
@@ -110,6 +132,29 @@ export default function ContactHeroSection() {
       <Description variants={descriptionVariants}>
         Reach out to us for appointments, questions, or assistance.
       </Description>
+
+        <ContactInfo>
+                    <ContactItem>
+                      <FaEnvelope />
+                      <InfoText><InfoTextBold>Mail us:  </InfoTextBold> oneclinic@gmail.com</InfoText>
+                    </ContactItem>
+                    <ContactItem>
+                      <FaPhone />
+                      <InfoText><InfoTextBold>Call on:</InfoTextBold> 01-5910034</InfoText>
+                    </ContactItem>
+                    <ContactItem>
+                      <FaMapMarkerAlt />
+                      <InfoText>
+                          <InfoTextBold>Reach Us:</InfoTextBold>
+                         Ghattekulo, Anamnagar, Nepal</InfoText>
+                    </ContactItem>
+                        <ContactItem>
+                      <FaClock />
+                      <InfoText>
+                          <InfoTextBold> Mon - Fri:</InfoTextBold>
+                          8:00am - 7:00pm</InfoText>
+                    </ContactItem>
+                  </ContactInfo>
       <ContactCTAButtons />
     </SectionContainer>
   );

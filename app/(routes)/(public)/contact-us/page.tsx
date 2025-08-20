@@ -24,7 +24,9 @@ import AboutUsCTASection from "@/app/components/shared/about-us/cta-section/Abou
 import ContactHeroContainer from "@/app/components/shared/contact-us/ContactHeroContainer";
 import ContactHeadline from "@/app/components/shared/contact-us/contact-headline/ContactHeadline";
 import ContactForm from "@/app/components/shared/contact-us/contact-form/ContactForm";
+import MapImage from "@/public/contact-us/map.svg"
 import { PromoBannerSection } from "@/app/components/shared";
+import Image from "next/image";
 
 export default function Home() {
   type HeadlinePart = {
@@ -48,6 +50,12 @@ export default function Home() {
         <ContactForm/>
         <PromoBannerSection/>
       <AboutUsFAQSection />
+         <Image
+  src={MapImage}
+  alt="Map Image"
+  style={{ width: '100%', height: 'auto' }}
+/>
+
       <HomeCallNow />
       <AboutUsCTASection />
       <FooterSection />

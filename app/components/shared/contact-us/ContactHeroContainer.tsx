@@ -9,40 +9,33 @@ import Image from "next/image";
 
 const Container = styled(motion.div)`
   width: 100%;
-  margin: 0 auto;
-  padding: 0 1rem;
-  padding-top: 2rem;
-  padding-bottom: 2rem;
-  position: relative;
+
 
   /* Mobile (< 640px) */
   @media (max-width: 639px) {
-    padding: 0 0.5rem;
-    padding-top: 1rem;
-    padding-bottom: 1rem;
+  
   }
 
   /* Tablet (≥ 640px and < 1024px) */
   @media (min-width: 640px) and (max-width: 1023px) {
-    padding: 0 2rem;
-    padding-top: 2rem;
-    padding-bottom: 2rem;
+
   }
 
   /* Large (≥ 1024px) */
   @media (min-width: 1024px) {
-    padding: 0 4rem;
-    padding-top: 3rem;
+  
+
     display: flex;
     justify-content: center;
 
+   
   }
 `;
 
 
 const GridContainer = styled.div`
   display: grid;
-  gap: 3rem;
+  
   align-items: stretch; /* <-- ensures children take full height of grid row */
 
   /* Mobile (default) - 1 column */
@@ -51,15 +44,15 @@ const GridContainer = styled.div`
   /* Tablet (≥ 768px and < 1024px) - 2 columns */
   @media (min-width: 768px) and (max-width: 1023px) {
     grid-template-columns: 1fr 1fr;
+
   }
 
   /* Large screens (≥ 1024px) */
   @media (min-width: 1024px) {
 
-    grid-template-columns: 1fr 1fr;
-    width: 90%;
-    justify-content: center;
-    align-items: center;
+  display: flex;
+
+gap: 2em;
   }
 `;
 
@@ -75,6 +68,7 @@ const ImageWrapper = styled(motion.div)`
     display: flex;
     justify-content: flex-end;
     align-items: flex-end; /* Align image to bottom */
+ 
   }
 
   /* Large (≥ 1024px) */
