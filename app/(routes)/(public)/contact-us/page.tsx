@@ -24,6 +24,7 @@ import AboutUsCTASection from "@/app/components/shared/about-us/cta-section/Abou
 import ContactHeroContainer from "@/app/components/shared/contact-us/ContactHeroContainer";
 import ContactHeadline from "@/app/components/shared/contact-us/contact-headline/ContactHeadline";
 import ContactForm from "@/app/components/shared/contact-us/contact-form/ContactForm";
+import { PromoBannerSection } from "@/app/components/shared";
 
 export default function Home() {
   type HeadlinePart = {
@@ -45,6 +46,7 @@ export default function Home() {
       <ContactHeroContainer />
         <ContactHeadline/>
         <ContactForm/>
+        <PromoBannerSection/>
       <AboutUsFAQSection />
       <HomeCallNow />
       <AboutUsCTASection />
