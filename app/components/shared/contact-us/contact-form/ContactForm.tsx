@@ -2,8 +2,13 @@
 import styled from "@emotion/styled";
 import { useForm } from "react-hook-form";
 import React from "react";
-import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaFacebook, FaInstagram, FaWhatsapp, FaSort, FaChevronDown } from "react-icons/fa";
+import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaTimesCircle, FaFacebook, FaInstagram, FaWhatsapp, FaSort, FaChevronDown, FaClock } from "react-icons/fa";
 import Link from "next/link";
+import Facebook from "@/public/contact-us/facebook.svg";
+import X from "@/public/contact-us/x.svg";
+import Youtube from "@/public/contact-us/youtube.svg";
+import Whatsapp from "@/public/contact-us/whatsapp.svg";
+import Image from "next/image";
 
 type FormValues = {
   fullName: string;
@@ -31,11 +36,14 @@ const FormWrapper = styled.div`
   background: white;
 
   overflow: hidden;
-  
 
+  margin-top: 2em;
+  
+    border-radius: 12px;
   @media (max-width: 768px) {
     flex-direction: column;
     max-width: 400px;
+    
   }
 `;
 
@@ -48,16 +56,20 @@ const LeftPanel = styled.div`
   flex-direction: column;
   justify-content: space-between;
   min-height: 600px;
-
-  @media (max-width: 768px) {
   display: none;
+
+  @media (min-width: 768px) {
+  display: flex;
+  background: var(--color-primary);
+  max-width: 30vw;
   }
 `;
 
 const LeftContent = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 30px;
+    justify-content: space-between;
+    height: 100%;
 `;
 
 const WelcomeSection = styled.div`
@@ -98,16 +110,15 @@ const ContactItem = styled.div`
   
   svg {
     font-size: 16px;
-    opacity: 0.8;
+
   }
 `;
 
 const SocialSection = styled.div`
-  h3 {
-    font-size: 16px;
-    font-weight: 600;
-    margin-bottom: 16px;
-  }
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
 `;
 
 const SocialIcons = styled.div`
@@ -118,7 +129,7 @@ const SocialIcons = styled.div`
 const SocialIcon = styled.div`
   width: 36px;
   height: 36px;
-  background: rgba(255, 255, 255, 0.2);
+  background:  white;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -127,7 +138,7 @@ const SocialIcon = styled.div`
   transition: all 0.3s ease;
 
   &:hover {
-    background: rgba(255, 255, 255, 0.3);
+    background: white;
     transform: translateY(-2px);
   }
 
@@ -143,10 +154,18 @@ const RightPanel = styled.form`
   display: flex;
   flex-direction: column;
     gap: 1em;
+ 
 
   @media (min-width: 768px) {
     padding: 30px;
     gap: 20px;
+
+
+    border: 1px solid var(--stroke);
+    border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
   }
 `;
 
@@ -175,6 +194,16 @@ const FormGroup = styled.div`
   gap: 4px;
 
 `;
+
+const InfoText = styled.span`
+  font-size: 16px;
+  color: white;
+`;
+
+const InfoTextBold = styled.span`
+  font-weight: 600;
+`;
+
 
 const Label = styled.label`
   font-size: 16px;
@@ -306,6 +335,17 @@ const SubmitButton = styled.button`
   }
 `;
 
+const TextBottom = styled.button`
+    font-size: 20px;
+    font-weight: 600;
+    text-align: start;
+
+  @media (min-width: 768px) {
+    
+
+  }
+`;
+
 const ContactForm: React.FC = () => {
   const { register, handleSubmit, watch, setValue } = useForm<FormValues>({
     defaultValues: {
@@ -329,39 +369,65 @@ const ContactForm: React.FC = () => {
         <LeftPanel>
           <LeftContent>
             <WelcomeSection>
-              <h2>Get Clue. Endless Care.</h2>
+              <h2>One Clinic. Endless Care.</h2>
               <p>
-                Together, we've helped clients find success and potential
-                and get back on track to living healthier lives.
+              We bring together expert doctors, advanced facilities, and compassionate service under one roof. From routine check-ups to specialized treatments, your health is our priority.
               </p>
             </WelcomeSection>
 
             <ContactInfo>
               <ContactItem>
                 <FaEnvelope />
-                <span>Mail us: clue@gmail.com</span>
+                <InfoText><InfoTextBold>Mail us</InfoTextBold> clue@gmail.com</InfoText>
               </ContactItem>
               <ContactItem>
                 <FaPhone />
-                <span>Call us: 01-5910034</span>
+                <InfoText><InfoTextBold>Call on:</InfoTextBold> 01-5910034</InfoText>
               </ContactItem>
               <ContactItem>
                 <FaMapMarkerAlt />
-                <span>Route 1D: Ghattekulo, Anamnagar, Nepal</span>
+                <InfoText>
+                    <InfoTextBold>Reach Us:</InfoTextBold>
+                   Ghattekulo, Anamnagar, Nepal</InfoText>
+              </ContactItem>
+                  <ContactItem>
+                <FaClock />
+                <InfoText>
+                    <InfoTextBold> Mon - Fri:</InfoTextBold>
+                    8:00am - 7:00pm</InfoText>
               </ContactItem>
             </ContactInfo>
 
             <SocialSection>
-              <h3>Connect with Us</h3>
+              <TextBottom>Connect with Us</TextBottom>
               <SocialIcons>
                 <SocialIcon>
-                  <FaFacebook />
+                  <Image
+                  src={Facebook}
+                  height={24}
+                  width={24}
+                  alt="Facebook"/>
                 </SocialIcon>
                 <SocialIcon>
-                  <FaInstagram />
+                     <Image
+                  src={X}
+                  height={24}
+                  width={24}
+                  alt="X"/>
                 </SocialIcon>
                 <SocialIcon>
-                  <FaWhatsapp />
+                   <Image
+                  src={Youtube}
+                  height={24}
+                  width={24}
+                  alt="Youtube"/>
+                </SocialIcon>
+                 <SocialIcon>
+                   <Image
+                  src={Whatsapp}
+                  height={24}
+                  width={24}
+                  alt="Whatsapp"/>
                 </SocialIcon>
               </SocialIcons>
             </SocialSection>
@@ -369,6 +435,7 @@ const ContactForm: React.FC = () => {
         </LeftPanel>
 
         <RightPanel onSubmit={handleSubmit(onSubmit)}>
+            <FormGrid className="two-column">
           <FormGroup>
             <Label htmlFor="fullName">Full name</Label>
             <Input
@@ -386,6 +453,7 @@ const ContactForm: React.FC = () => {
               {...register("mobileNumber")}
             />
           </FormGroup>
+          </FormGrid>
 
           <FormGroup>
             <Label htmlFor="email">Email</Label>
