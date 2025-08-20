@@ -1,12 +1,9 @@
-import styled from '@emotion/styled';
-import React from 'react'
-import DoctorSpecialistCarousel from './carousel/DoctorSpecialistCarousel';
-
-
+import styled from "@emotion/styled";
+import React from "react";
+import DoctorSpecialistCarousel from "./carousel/DoctorSpecialistCarousel";
 
 const Wrapper = styled.div`
   max-width: 100%;
- 
 
   display: flex;
   justify-content: center;
@@ -14,19 +11,17 @@ const Wrapper = styled.div`
   }
 `;
 
-
 const Container = styled.div`
   max-width: 90%;
 
-  
   @media (min-width: 768px) {
   }
 `;
 
 const TextContainer = styled.div`
-display: flex;
-flex-direction: column;
-gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   @media (min-width: 768px) {
   }
 `;
@@ -54,13 +49,10 @@ const Description = styled.div`
   }
 `;
 
-
 const DoctorSpecialist = () => {
   return (
-     <Wrapper>
-        <Container>
-
-      
+    <Wrapper>
+      <Container>
         <TextContainer>
           <Heading>
             <Highlight>Meet Our </Highlight>
@@ -74,10 +66,10 @@ const DoctorSpecialist = () => {
           </Description>
         </TextContainer>
 
-        <DoctorSpecialistCarousel/>
-          </Container>
-      </Wrapper>
-  )
-}
+        <DoctorSpecialistCarousel />
+      </Container>
+    </Wrapper>
+  );
+};
 
-export default DoctorSpecialist
+export default DoctorSpecialist;
