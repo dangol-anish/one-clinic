@@ -20,6 +20,7 @@ import DesktopContent from "@/app/components/shared/service-detail-page/heading-
 import MainLayoutDetails from "@/app/components/shared/main-layout-details";
 import NavbarWhite from "@/app/components/shared/navbar/NavbarWhite";
 import ServiceCallNow from "@/app/components/shared/service-detail-page/call-now/ServiceCallNow";
+import DoctorBanner from "@/app/components/shared/doctor/doctor-banner/DoctorBanner";
 
 const Layout = styled.div`
   background: white;
@@ -77,18 +78,17 @@ export default function Home() {
         <NavbarWhite/>
         <HeadingLayout>
    <BackButton />
-        <ImageSection />
-        <HeadingSection />
-        <WhatWeOffer />
-        <SpecializedDoctor />
+   <DoctorBanner/>
+      
+        
         </HeadingLayout>
         <HeadingLayoutDesktop>
           <DesktopContent/>
 
         </HeadingLayoutDesktop>
      
-        <DescriptionNav />
-        <FeatureSection headlineParts={headlineParts} />
+       
+
         <FAQSection/>
         <HomeCallNow/>
         <AboutUsCTASection/>
