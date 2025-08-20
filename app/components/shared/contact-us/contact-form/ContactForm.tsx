@@ -9,6 +9,7 @@ import X from "@/public/contact-us/x.svg";
 import Youtube from "@/public/contact-us/youtube.svg";
 import Whatsapp from "@/public/contact-us/whatsapp.svg";
 import Image from "next/image";
+import NepalFlag from "@/public/contact-us/nepal.svg";
 
 type FormValues = {
   fullName: string;
@@ -371,6 +372,25 @@ const GenderAgeRow = styled.div`
   }
 `;
 
+const InputWithIconWrapper = styled.div`
+  position: relative;
+  width: 100%;
+
+  svg, img {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 20px;
+    width: 20px;
+  }
+`;
+
+const PhoneInput = styled(Input)`
+  padding-left: 40px; /* leave space for the icon */
+`;
+
+
 
 
 
@@ -474,13 +494,17 @@ const ContactForm: React.FC = () => {
           </FormGroup>
 
           <FormGroup>
-            <Label htmlFor="mobileNumber">Enter Mobile Number</Label>
-            <Input
-              id="mobileNumber"
-              placeholder="9876543210"
-              {...register("mobileNumber")}
-            />
-          </FormGroup>
+  <Label htmlFor="mobileNumber">Enter Mobile Number</Label>
+  <InputWithIconWrapper>
+    <Image src={NepalFlag} alt="Nepal" width={20} height={20} />
+    <PhoneInput
+      id="mobileNumber"
+      placeholder="9876543210"
+      {...register("mobileNumber")}
+    />
+  </InputWithIconWrapper>
+</FormGroup>
+
           </FormGrid>
 
 <ThreeStack>
