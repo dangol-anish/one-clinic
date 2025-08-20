@@ -27,7 +27,8 @@ const Content = styled.div`
 
     display: flex;
     flex-direction: column;
-
+    justify-content: center;
+align-items: center;
     gap: 1em;
     height: 100%;
     margin: 1em 0;

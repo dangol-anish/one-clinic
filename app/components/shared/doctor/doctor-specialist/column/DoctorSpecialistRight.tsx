@@ -14,11 +14,11 @@ import AvailableIcon from "@/public/doctor/specialist-section/specialist-icon/Av
 import Image from "next/image";
 
 const Wrapper = styled.div`
-  background: white;
+ background: white;
   padding: 16px;
   border: 1px solid var(--stroke);
   border-radius: 40px;
-
+width: 90%;
   display: flex;
   gap: 24px;
 `;
