@@ -78,6 +78,9 @@ const doctorSpecialists = [
 const Container = styled.div`
   width: 100%;
   margin: 1em auto;
+   @media (min-width: 768px) {
+   display: none;
+  }
 `;
 
 const CarouselContainer = styled.div`
