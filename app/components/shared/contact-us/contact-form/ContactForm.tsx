@@ -150,24 +150,22 @@ const SocialIcon = styled.div`
 
 const RightPanel = styled.form`
   flex: 1.5;
-
   display: flex;
   flex-direction: column;
-    gap: 1em;
- 
+  gap: 1em;
+  width: 100%; /* ensure it spans full width */
 
   @media (min-width: 768px) {
     padding: 30px;
     gap: 20px;
-
-
     border: 1px solid var(--stroke);
     border-top-right-radius: 12px;
-  border-bottom-right-radius: 12px;
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
+    border-bottom-right-radius: 12px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
   }
 `;
+
 
 const FormGrid = styled.div`
   display: grid;
@@ -175,15 +173,14 @@ const FormGrid = styled.div`
   gap: 20px;
 
   &.two-column {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 16px;
   }
 
-  /* Remove the mobile override to keep two columns on mobile */
-  @media (max-width: 768px) {
+  @media (min-width: 768px) {
     &.two-column {
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 16px;
     }
   }
 `;
@@ -192,7 +189,7 @@ const FormGroup = styled.div`
   display: flex;
   flex-direction: column;
   gap: 4px;
-
+  width: 100%; /* Ensure full width */
 `;
 
 const InfoText = styled.span`
@@ -220,6 +217,7 @@ const Input = styled.input`
   color: #333;
   background: white;
   transition: border-color 0.3s ease;
+  width: 100%; /* Ensure full width */
 
   &:focus {
     outline: none;
@@ -256,6 +254,7 @@ const SelectWrapper = styled.div`
   position: relative;
   width: 100%;
   display: inline-block;
+  
 
   svg {
     position: absolute;
@@ -345,6 +344,32 @@ const TextBottom = styled.button`
 
   }
 `;
+
+const ThreeStack = styled.div`
+  display: grid;
+  width: 100%; /* important! make the grid stretch */
+  grid-template-columns: 1fr; /* stack on mobile */
+  gap: 16px;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 2fr 1fr 1fr; /* Email takes 2 parts, Gender and Age take 1 part each */
+    gap: 16px;
+  }
+`;
+
+const GenderAgeRow = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+
+  @media (min-width: 768px) {
+    display: contents; /* This makes the children participate in the parent grid */
+  }
+`;
+
+
+
 
 const ContactForm: React.FC = () => {
   const { register, handleSubmit, watch, setValue } = useForm<FormValues>({
@@ -455,6 +480,7 @@ const ContactForm: React.FC = () => {
           </FormGroup>
           </FormGrid>
 
+<ThreeStack>
           <FormGroup>
             <Label htmlFor="email">Email</Label>
             <Input
@@ -465,7 +491,7 @@ const ContactForm: React.FC = () => {
             />
           </FormGroup>
 
-<FormGrid className="two-column">
+<GenderAgeRow>
   <FormGroup>
     <Label htmlFor="gender">Gender</Label>
     <SelectWrapper>
@@ -493,8 +519,8 @@ const ContactForm: React.FC = () => {
       <FaSort size={12} /> {/* up/down icon for age */}
     </SelectWrapper>
   </FormGroup>
-</FormGrid>
-
+</GenderAgeRow>
+</ThreeStack>
 
           <FormGroup>
             <Label>Category</Label>
