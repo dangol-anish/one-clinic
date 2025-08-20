@@ -104,7 +104,7 @@ const ClinicGrid: React.FC = () => {
           x: {
             repeat: Infinity,
             repeatType: "loop",
-            duration: 10,
+            duration: 40,
             ease: "linear",
           },
         },
@@ -116,7 +116,7 @@ const ClinicGrid: React.FC = () => {
           x: {
             repeat: Infinity,
             repeatType: "loop",
-            duration: 10,
+            duration: 40,
             ease: "linear",
           },
         },

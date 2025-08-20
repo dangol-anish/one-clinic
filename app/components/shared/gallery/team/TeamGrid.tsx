@@ -86,7 +86,7 @@ const CarouselItem = styled.div`
 `;
 
 
-const ClinicGrid: React.FC = () => {
+const TeamGrid: React.FC = () => {
   const trackRef = useRef<HTMLDivElement>(null);
   const [trackWidth, setTrackWidth] = useState(0);
   const controlsTop = useAnimation();
@@ -104,7 +104,7 @@ const ClinicGrid: React.FC = () => {
           x: {
             repeat: Infinity,
             repeatType: "loop",
-            duration: 10,
+            duration:40,
             ease: "linear",
           },
         },
@@ -116,7 +116,7 @@ const ClinicGrid: React.FC = () => {
           x: {
             repeat: Infinity,
             repeatType: "loop",
-            duration: 10,
+            duration: 40,
             ease: "linear",
           },
         },
@@ -142,7 +142,7 @@ const ClinicGrid: React.FC = () => {
               x: {
                 repeat: Infinity,
                 repeatType: "loop",
-                duration: 10,
+                duration: 80,
                 ease: "linear",
               },
             },
@@ -199,4 +199,4 @@ const ClinicGrid: React.FC = () => {
   );
 };
 
-export default ClinicGrid;
+export default TeamGrid;
