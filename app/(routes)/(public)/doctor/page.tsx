@@ -23,6 +23,7 @@ import ServiceCallNow from "@/app/components/shared/service-detail-page/call-now
 import DoctorBanner from "@/app/components/shared/doctor/doctor-banner/DoctorBanner";
 import DoctorGrid from "@/app/components/shared/doctor/doctor-grid/DoctorGrid";
 import DoctorSpecialist from "@/app/components/shared/doctor/doctor-specialist/DoctorSpecialist";
+import DiscussionSection from "@/app/components/shared/doctor/doctor-discussion/DiscussionSection";
 
 const Layout = styled.div`
   background: white;
@@ -81,7 +82,7 @@ export default function Home() {
         <DoctorBanner />
         <DoctorGrid />
 <DoctorSpecialist />
-        
+        <DiscussionSection/>
 
         <FAQSection />
         <HomeCallNow />
