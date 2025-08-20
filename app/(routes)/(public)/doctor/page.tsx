@@ -21,6 +21,8 @@ import MainLayoutDetails from "@/app/components/shared/main-layout-details";
 import NavbarWhite from "@/app/components/shared/navbar/NavbarWhite";
 import ServiceCallNow from "@/app/components/shared/service-detail-page/call-now/ServiceCallNow";
 import DoctorBanner from "@/app/components/shared/doctor/doctor-banner/DoctorBanner";
+import DoctorGrid from "@/app/components/shared/doctor/doctor-grid/DoctorGrid";
+import DoctorSpecialist from "@/app/components/shared/doctor/doctor-specialist/DoctorSpecialist";
 
 const Layout = styled.div`
   background: white;
@@ -35,22 +37,20 @@ const Layout = styled.div`
   }
 `;
 
-
 const HeadingLayout = styled.div`
-display: block;
+  display: block;
   @media (min-width: 768px) {
-  display: none;
+    display: none;
   }
 `;
 
-
 const HeadingLayoutDesktop = styled.div`
-display: none;
+  display: none;
   @media (min-width: 768px) {
-  display: block;
+    display: block;
 
-  display: flex;
-  justify-content: center;
+    display: flex;
+    justify-content: center;
   }
 `;
 
@@ -75,25 +75,19 @@ export default function Home() {
   return (
     <MainLayoutDetails>
       <Layout>
-        <NavbarWhite/>
-        <HeadingLayout>
-   <BackButton />
-   <DoctorBanner/>
-      
-        
-        </HeadingLayout>
-        <HeadingLayoutDesktop>
-          <DesktopContent/>
+        <NavbarWhite />
 
-        </HeadingLayoutDesktop>
-     
-       
+        <BackButton />
+        <DoctorBanner />
+        <DoctorGrid />
+<DoctorSpecialist />
+        <HeadingLayoutDesktop></HeadingLayoutDesktop>
 
-        <FAQSection/>
-        <HomeCallNow/>
-        <AboutUsCTASection/>
-        <FooterSection/>
-        <ButtonSection/>
+        <FAQSection />
+        <HomeCallNow />
+        <AboutUsCTASection />
+        <FooterSection />
+        <ButtonSection />
       </Layout>
     </MainLayoutDetails>
   );

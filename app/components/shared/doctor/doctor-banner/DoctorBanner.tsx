@@ -6,7 +6,7 @@ import DoctorBannerImage from "@/public/doctor/doctor-banner/BannerImage.svg";
 const Wrapper = styled.div`
   max-width: 100%;
  
-  height: 70vh;
+
   display: flex;
   justify-content: center;
   @media (min-width: 768px) {
