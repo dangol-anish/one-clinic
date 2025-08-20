@@ -39,7 +39,7 @@ gap: 12px;
 gap: 18px;
   width: 50%;
   height: 100%;
-  padding-top: 2em;
+  padding-top: 3em;
   }
 `;
 

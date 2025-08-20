@@ -1,6 +1,7 @@
 import styled from "@emotion/styled";
 import React from "react";
 import DoctorSpecialistCarousel from "./carousel/DoctorSpecialistCarousel";
+import DoctorSpecialistColumn from "./column/DoctorSpecialistColumn";
 
 const Wrapper = styled.div`
   max-width: 100%;
@@ -72,7 +73,7 @@ const DoctorSpecialist = () => {
             and technology to ensure the best outcomes for you.
           </Description>
         </TextContainer>
-
+      <DoctorSpecialistColumn/>
         <DoctorSpecialistCarousel />
       </Container>
     </Wrapper>
