@@ -55,7 +55,7 @@ const FormWrapper = styled.div`
 `;
 
 const LeftPanel = styled.div`
-  background: var(--violet-linear);
+  background: var(--color-primary);
   color: white;
   display: flex;
   flex-direction: column;
