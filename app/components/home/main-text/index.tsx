@@ -41,7 +41,6 @@ const Description = motion.create(styled.p`
 
   @media (max-width: 768px) {
     font-size: 16px;
-
     width: 80vw;
   }
 
@@ -107,7 +106,14 @@ const StillsContainer = motion.create(styled.div`
   }
 `);
 
-// --- Desktop positioning ---
+// --- Floating Animation Wrapper ---
+const FloatingWrapper = motion.create(styled.div`
+  width: 100%;
+  height: 100%;
+  display: inline-block;
+`);
+
+// --- Desktop positioning (without motion.create) ---
 const TopLeftStill = styled.div`
   position: absolute;
   top: -50px;
@@ -162,6 +168,7 @@ const BottomRightStill = styled.div`
 
 const MainText = () => {
   const router = useRouter();
+
   return (
     <Content>
       <Text
@@ -200,23 +207,65 @@ const MainText = () => {
         </ButtonRow>
       </Text>
 
-      {/* Stills */}
+      {/* Stills with Floating Animation */}
       <StillsContainer
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5, delay: 0.8, ease: "easeOut" }}
       >
         <TopLeftStill>
-          <HomeBannerStills text="Smart Management at Your Fingertips" />
+          <FloatingWrapper
+            animate={{ y: [-5, 5, -5] }}
+            transition={{
+              duration: 3,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+          >
+            <HomeBannerStills text="Smart Management at Your Fingertips" />
+          </FloatingWrapper>
         </TopLeftStill>
+
         <TopRightStill>
-          <HomeBannerStills text="Admin Power. Zero Complexity." />
+          <FloatingWrapper
+            animate={{ y: [-5, 5, -5] }}
+            transition={{
+              duration: 3.2,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 0.5,
+            }}
+          >
+            <HomeBannerStills text="Admin Power. Zero Complexity." />
+          </FloatingWrapper>
         </TopRightStill>
+
         <BottomLeftStill>
-          <HomeBannerStills text="Built for Players. Powered by You." />
+          <FloatingWrapper
+            animate={{ y: [-5, 5, -5] }}
+            transition={{
+              duration: 2.8,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 1,
+            }}
+          >
+            <HomeBannerStills text="Built for Players. Powered by You." />
+          </FloatingWrapper>
         </BottomLeftStill>
+
         <BottomRightStill>
-          <HomeBannerStills text="Quick Appointment Booking" />
+          <FloatingWrapper
+            animate={{ y: [-5, 5, -5] }}
+            transition={{
+              duration: 3.5,
+              repeat: Infinity,
+              ease: "easeInOut",
+              delay: 1.5,
+            }}
+          >
+            <HomeBannerStills text="Quick Appointment Booking" />
+          </FloatingWrapper>
         </BottomRightStill>
       </StillsContainer>
     </Content>

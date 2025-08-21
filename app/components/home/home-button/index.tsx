@@ -47,7 +47,7 @@ const HomeButton = styled.button`
 
 const OutlineButton = styled.button`
   ${commonButtonStyles}
-  background: white;
+
   color: var(--primary-color);
   border: 2px solid var(--primary-color);
 
@@ -57,7 +57,6 @@ const OutlineButton = styled.button`
     transform: translateY(-1px);
   }
 `;
-
 
 interface HomeButtonsProps {
   text: string;
@@ -76,7 +75,7 @@ const HomeButtons: React.FC<HomeButtonsProps> = ({
 
   return (
     <ButtonComponent type={type} onClick={onClick}>
-        {text}
+      {text}
     </ButtonComponent>
   );
 };
