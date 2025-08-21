@@ -443,6 +443,7 @@ const BannerHeadingDescription = styled.div`
   color: var(--text-secondary);
 `;
 const BannerButton = styled.div`
+  margin-top: 1em;
   padding: 10px 16px;
   background: var(--color-primary);
   border-radius: 16px;
