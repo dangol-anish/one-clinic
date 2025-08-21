@@ -6,6 +6,7 @@ type Variant = "full" | "outline";
 interface FeatureBadgeProps {
   variant?: Variant;
   text?: string;
+  onClick?: () => void;
 }
 
 const variantStyles: Record<Variant, string> = {
@@ -36,8 +37,13 @@ const Badge = styled.div<{ variant: Variant }>`
 const FeatureBadge: React.FC<FeatureBadgeProps> = ({
   variant = "full",
   text = "+2500 Appointment",
+  onClick,
 }) => {
-  return <Badge variant={variant}>{text}</Badge>;
+  return (
+    <Badge variant={variant} onClick={onClick} style={{ cursor: "pointer" }}>
+      {text}
+    </Badge>
+  );
 };
 
 export default FeatureBadge;

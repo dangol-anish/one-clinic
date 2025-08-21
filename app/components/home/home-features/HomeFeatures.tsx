@@ -1,6 +1,6 @@
 "use client";
 import styled from "@emotion/styled";
-import React from "react";
+import React, { useState } from "react";
 import FeatureBadge from "./feature-badges/FeatureBadge";
 import Image from "next/image";
 
@@ -28,18 +28,16 @@ const Heading = styled.h1`
   font-weight: var(--font-h1-weight);
   color: var(--heading);
   padding-bottom: 0.5em;
-   color: black;
+  color: black;
 
   @media (min-width: 768px) {
-    font-size: var(--font-h2-size); ; /* Tablet */
+    font-size: var(--font-h2-size); /* Tablet */
   }
 
   @media (min-width: 1024px) {
     font-size: var(--font-h1half-size); /* Desktop */
   }
 `;
-
-
 
 const Description = styled.p`
   font-size: 20px;
@@ -68,14 +66,13 @@ const Text = styled.div`
 
   @media (max-width: 480px) {
     width: 95%;
-     color: black;
+    color: black;
   }
 `;
 
 const FeatureHeading = styled.div`
   font-size: 24px;
   font-weight: 600;
-  margin-bottom: 1rem;
 
   @media (max-width: 768px) {
     font-size: 22px;
@@ -143,6 +140,7 @@ const FeatureListItem = styled.li`
 const FeatureContainer = styled.div`
   display: flex;
   gap: 20px;
+  padding-top: 1em;
 
   @media (max-width: 480px) {
     flex-wrap: wrap;
@@ -156,14 +154,13 @@ const FeaturesDescription = styled.div`
   margin-top: 3vh;
   width: 80%;
   flex-direction: row;
-  
+
   justify-content: space-between;
   gap: 2rem;
 
   @media (max-width: 768px) {
     flex-direction: column;
     width: 90%;
-  
   }
 `;
 
@@ -177,9 +174,8 @@ const FeaturesDescriptionText = styled.div`
   justify-content: center;
 
   @media (max-width: 768px) {
-  text-align: justify;
-  width: 100%;
-
+    text-align: justify;
+    width: 100%;
   }
 `;
 
@@ -189,12 +185,11 @@ const FeaturesDescriptionImage = styled.div`
   margin-top: 1em;
   @media (max-width: 768px) {
     width: 100%;
-  display: flex;
-  justify-content: center;
+    display: flex;
+    justify-content: center;
     border-radius: 15px;
   }
 `;
-
 
 const StyledImage = styled(Image)`
   object-fit: contain;
@@ -219,14 +214,13 @@ const Content = styled.div`
   max-height: 45vh;
 
   @media (max-width: 768px) {
-
     min-width: 95vw;
   }
 `;
 
-     const Highlight = styled.div`
+const Highlight = styled.div`
   color: var(--highlight);
-  display: inline; 
+  display: inline;
 `;
 
 // ========== Component Logic ==========
@@ -239,55 +233,122 @@ const featureList = [
   "Identify peak hours and optimize clinic scheduling accordingly",
 ];
 
+const features = [
+  {
+    id: 0,
+    heading: "Built for seamless clinic management",
+    description:
+      "Designed to simplify operations, elevate patient care, and empower your clinic team — all with ease and precision.",
+    list: [
+      "Track daily appointments, cancellations, and no-shows instantly",
+      "Monitor revenue, outstanding payments, and transactions in real time",
+      "View lab test activity and report readiness status live",
+      "Measure doctor availability, workload, and consultation history",
+      "Identify peak hours and optimize clinic scheduling accordingly",
+    ],
+    image: "/home/mobile.svg",
+  },
+  {
+    id: 1,
+    heading: "Smart Scheduling",
+    description:
+      "Optimize appointments and reduce patient wait times with intelligent scheduling tools.",
+    list: [
+      "Auto-detect overlapping bookings",
+      "View doctor workload in real time",
+      "Notify patients instantly about reschedules",
+    ],
+    image: "/home/mobile.svg", // reuse same image
+  },
+  {
+    id: 2,
+    heading: "Financial Insights",
+    description:
+      "Track revenue and expenses with precision for better financial decisions.",
+    list: [
+      "Monitor transactions live",
+      "Get insights on outstanding payments",
+      "Simplify monthly financial reports",
+    ],
+    image: "/home/mobile.svg", // same image again
+  },
+  {
+    id: 3,
+    heading: "Patient Care",
+    description:
+      "Elevate patient experience with personalized care and instant updates.",
+    list: [
+      "Access patient history instantly",
+      "Share lab results securely",
+      "Track follow-ups and reminders",
+    ],
+    image: "/home/mobile.svg", // same image
+  },
+  {
+    id: 4,
+    heading: "Team Productivity",
+    description:
+      "Empower your staff with tools that streamline collaboration and reduce workload.",
+    list: [
+      "Assign tasks easily",
+      "Measure doctor and nurse workload",
+      "Enable smooth communication",
+    ],
+    image: "/home/mobile.svg", // same image
+  },
+];
+
 const FeaturesSection = () => {
+  const [activeFeature, setActiveFeature] = useState(0);
+
+  const currentFeature = features[activeFeature];
+
   return (
     <Wrapper>
       <Content>
         <Text>
-     
-
- <Heading>
-            <Highlight>Built for seamless </Highlight>
-             clinic management</Heading>
+          <Heading>
+            <Highlight>Built for </Highlight>
+            seamless clinic management
+          </Heading>
           <Description>
-            Designed to simplify operations, elevate patient care, and empower your
-            clinic team — all with ease and precision.
+            Designed to simplify operations, elevate patient care, and empower
+            your clinic team — all with ease and precision.
           </Description>
         </Text>
       </Content>
 
+      {/* Badges */}
       <FeatureContainer>
-        <FeatureBadge variant="full" />
-        <FeatureBadge variant="outline" />
-        <FeatureBadge variant="outline" />
-        <FeatureBadge variant="outline" />
-        <FeatureBadge variant="outline" />
+        {features.map((feature, index) => (
+          <FeatureBadge
+            key={index}
+            variant={activeFeature === index ? "full" : "outline"}
+            onClick={() => setActiveFeature(index)}
+          />
+        ))}
       </FeatureContainer>
 
+      {/* Content below */}
       <FeaturesDescription>
-        {/* one */}
         <FeaturesDescriptionText>
-          <FeatureHeading>Built for seamless clinic management</FeatureHeading>
-          <FeatureDescription>
-            Designed to simplify operations, elevate patient care, and empower your
-            clinic team — all with ease and precision.
-          </FeatureDescription>
+          <FeatureHeading>{currentFeature.heading}</FeatureHeading>
+          <FeatureDescription>{currentFeature.description}</FeatureDescription>
           <FeatureList>
-            {featureList.map((feature, index) => (
-              <FeatureListItem key={index}>{feature}</FeatureListItem>
+            {currentFeature.list.map((item, i) => (
+              <FeatureListItem key={i}>{item}</FeatureListItem>
             ))}
           </FeatureList>
         </FeaturesDescriptionText>
 
         <FeaturesDescriptionImage>
-        <StyledImage
-  src="/home/mobile.svg"
-  width={220}
-  height={10}
-  alt="mobile"
-  priority
-  sizes=""
-/>
+          <StyledImage
+            src={currentFeature.image}
+            width={220}
+            height={10}
+            alt="mobile"
+            priority
+          />
         </FeaturesDescriptionImage>
       </FeaturesDescription>
     </Wrapper>

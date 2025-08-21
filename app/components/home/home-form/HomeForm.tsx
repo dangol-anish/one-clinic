@@ -55,7 +55,7 @@ const FormWrapper = styled.div`
 `;
 
 const LeftPanel = styled.div`
-  background: var(--violet-linear);
+  background: var(--primary-color);
   color: white;
   display: flex;
   flex-direction: column;
@@ -172,7 +172,7 @@ const CheckboxWrapper = styled.label`
 `;
 
 const SubmitButton = styled.button`
-  background: var(--violet-linear);
+  background: var(--primary-color);
   color: white;
   font-weight: 600;
   border: none;

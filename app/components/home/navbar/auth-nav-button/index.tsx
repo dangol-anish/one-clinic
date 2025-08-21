@@ -12,16 +12,19 @@ interface HomeNavButtonProps {
 
 const buttonStyle = css`
   padding: 0.5rem 1rem;
-  border-radius: 0.375rem;
-  background: var(--violet-linear);
+
+  background: var(--primary-color);
+
   color: white;
-  border: none;
+
   cursor: pointer;
   transition: background-color 0.2s;
   border-radius: 18px;
-
+  border: 2px solid var(--primary-color);
   &:hover {
-    background-color: #1d4ed8; /* blue-700 */
+    border: 2px solid var(--primary-color);
+    background: white;
+    color: var(--primary-color);
   }
 
   &:disabled {
