@@ -40,16 +40,6 @@ const Heading = styled(motion.h1)`
   }
 `;
 
-const Description = styled(motion.p)`
-  font-size: 20px;
-  font-weight: 400;
-  color: var(--text-secondary);
-
-  @media (max-width: 768px) {
-    font-size: 18px;
-  }
-`;
-
 const Text = styled(motion.div)`
   color: black;
   width: 60%;
@@ -222,6 +212,59 @@ const Content = styled(motion.div)`
 const Highlight = styled.div`
   color: var(--highlight);
   display: inline;
+`;
+
+const MainHeadlineSmall = styled.div`
+  font-size: var(--font-h3-size);
+  text-align: center;
+  font-weight: var(--font-button-weight);
+
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h1half-size);
+    line-height: 1.2;
+
+    text-align: center;
+  }
+
+  @media (min-width: 1024px) {
+  }
+`;
+
+const Description = styled.div`
+  color: var(--text-secondary);
+  text-align: center;
+  font-size: var(--font-small-text-size);
+
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h4-size);
+    color: var(--text-secondary);
+    width: 70%;
+    line-height: 1.6;
+    text-align: center;
+  }
+`;
+
+const TextContainer = styled.div`
+  color: var(--text-primary);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  @media (max-width: 768px) {
+    padding-top: 1em;
+  }
+`;
+
+const SoftPeachSpan = styled.span`
+  color: var(--color-highlight) !important;
+`;
+
+const PrimaryDarkSpan = styled.span`
+  color: var(--text-primary);
 `;
 
 // ========== Component Logic ==========
@@ -443,16 +486,18 @@ const FeaturesSection = () => {
       animate={isInView ? "visible" : "hidden"}
     >
       <Content variants={contentVariants}>
-        <Text>
-          <Heading variants={headingVariants}>
-            <Highlight>Built for </Highlight>
-            seamless clinic management
-          </Heading>
-          <Description variants={descriptionVariants}>
-            Designed to simplify operations, elevate patient care, and empower
-            your clinic team — all with ease and precision.
+        <TextContainer>
+          <MainHeadlineSmall>
+            <SoftPeachSpan>Our Impact in </SoftPeachSpan>
+            <PrimaryDarkSpan>Real Time</PrimaryDarkSpan>
+          </MainHeadlineSmall>
+
+          <Description>
+            We are a dedicated dermatology clinic committed to delivering
+            advanced skin, hair, and aesthetic care in a comfortable and
+            professional environment.
           </Description>
-        </Text>
+        </TextContainer>
       </Content>
 
       {/* Badges */}

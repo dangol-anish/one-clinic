@@ -1,10 +1,10 @@
 "use client";
 import styled from "@emotion/styled";
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useRef } from "react";
+import { motion, useInView } from "framer-motion";
 
 /* ---------------- Styled Components ---------------- */
-const Wrapper = styled.div`
+const Wrapper = styled(motion.div)`
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -22,7 +22,7 @@ const Wrapper = styled.div`
   }
 `;
 
-const Text = styled.div`
+const Text = styled(motion.div)`
   color: white;
   width: 60%;
   z-index: 999;
@@ -39,7 +39,7 @@ const Text = styled.div`
   }
 `;
 
-const Heading = styled.h1`
+const Heading = styled(motion.h1)`
   font-size: var(--font-h2-size);
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
@@ -59,16 +59,60 @@ const Highlight = styled.span`
   color: var(--highlight);
 `;
 
-const Description = styled.p`
-  font-size: 20px;
-  font-weight: 400;
-  color: var(--text-secondary);
+const MainHeadlineSmall = styled.div`
+  font-size: var(--font-h3-size);
+  text-align: center;
+  font-weight: var(--font-button-weight);
 
-  @media (max-width: 768px) {
-    font-size: 16px;
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h1half-size);
+    line-height: 1.2;
+
+    text-align: center;
+  }
+
+  @media (min-width: 1024px) {
   }
 `;
-const Content = styled.div`
+
+const Description = styled.div`
+  color: var(--text-secondary);
+  text-align: center;
+  font-size: var(--font-small-text-size);
+
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h4-size);
+    color: var(--text-secondary);
+    width: 70%;
+    line-height: 1.6;
+    text-align: center;
+  }
+`;
+
+const TextContainer = styled.div`
+  color: var(--text-primary);
+  padding: 1em 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  @media (min-width: 768px) {
+    padding-top: 2em;
+  }
+`;
+
+const SoftPeachSpan = styled.span`
+  color: var(--color-highlight) !important;
+`;
+
+const PrimaryDarkSpan = styled.span`
+  color: var(--text-primary);
+`;
+
+const Content = styled(motion.div)`
   z-index: 1;
   position: relative;
   display: flex;
@@ -79,7 +123,7 @@ const Content = styled.div`
   height: 100%;
 `;
 
-const PlansGrid = styled.div`
+const PlansGrid = styled(motion.div)`
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
@@ -92,7 +136,7 @@ const PlansGrid = styled.div`
   }
 `;
 
-const CarouselWrapper = styled.div`
+const CarouselWrapper = styled(motion.div)`
   display: none;
 
   @media (max-width: 768px) {
@@ -109,8 +153,7 @@ const CarouselTrack = styled(motion.div)`
   padding-left: 1em; /* ✅ more breathing room on the left */
 `;
 
-
-const PlanBox = styled.div<{ selected?: boolean }>`
+const PlanBox = styled(motion.div)<{ selected?: boolean }>`
   flex: 0 0 80%; /* each card takes 80% of viewport width */
   padding: 12px;
   border-radius: 12px;
@@ -143,6 +186,12 @@ const SelectButton = styled.button`
 
 /* ---------------- Component ---------------- */
 const HomePlan = () => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, {
+    once: true,
+    margin: "-100px 0px -100px 0px",
+  });
+
   const plans = ["Basic Plan", "Standard Plan", "Premium Plan"];
   const carouselRef = React.useRef<HTMLDivElement>(null);
   const [constraints, setConstraints] = React.useState({ left: 0, right: 0 });
@@ -166,23 +215,160 @@ const HomePlan = () => {
     }
   }, []);
 
+  // Animation variants
+  const containerVariants = {
+    hidden: {
+      opacity: 0,
+    },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: 0.6,
+        ease: "easeOut" as const,
+        staggerChildren: 0.2,
+      },
+    },
+  };
+
+  const contentVariants = {
+    hidden: {
+      opacity: 0,
+      y: 30,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.8,
+        ease: "easeOut" as const,
+      },
+    },
+  };
+
+  const headingVariants = {
+    hidden: {
+      opacity: 0,
+      y: 20,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.7,
+        ease: "easeOut" as const,
+        delay: 0.2,
+      },
+    },
+  };
+
+  const descriptionVariants = {
+    hidden: {
+      opacity: 0,
+      y: 20,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.7,
+        ease: "easeOut" as const,
+        delay: 0.3,
+      },
+    },
+  };
+
+  const plansGridVariants = {
+    hidden: {
+      opacity: 0,
+      y: 40,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.8,
+        ease: "easeOut" as const,
+        delay: 0.4,
+        staggerChildren: 0.1,
+      },
+    },
+  };
+
+  const planBoxVariants = {
+    hidden: {
+      opacity: 0,
+      y: 30,
+      scale: 0.95,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        duration: 0.6,
+        ease: "easeOut" as const,
+      },
+    },
+  };
+
+  const carouselVariants = {
+    hidden: {
+      opacity: 0,
+      y: 40,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.8,
+        ease: "easeOut" as const,
+        delay: 0.4,
+      },
+    },
+  };
+
+  const mobileCardVariants = {
+    hidden: {
+      opacity: 0,
+      x: 30,
+      scale: 0.9,
+    },
+    visible: {
+      opacity: 1,
+      x: 0,
+      scale: 1,
+      transition: {
+        duration: 0.6,
+        ease: "easeOut" as const,
+      },
+    },
+  };
+
   return (
-    <Wrapper>
-      <Content>
-        <Text>
-          <Heading>
-            <Highlight>Simple Plans.</Highlight> Powerful Features.
-          </Heading>
+    <Wrapper
+      ref={ref}
+      variants={containerVariants}
+      initial="hidden"
+      animate={isInView ? "visible" : "hidden"}
+    >
+      <Content variants={contentVariants}>
+        <TextContainer>
+          <MainHeadlineSmall>
+            <SoftPeachSpan>Our Impact in </SoftPeachSpan>
+            <PrimaryDarkSpan>Real Time</PrimaryDarkSpan>
+          </MainHeadlineSmall>
+
           <Description>
-            No hidden fees. Just scalable pricing designed for gamers,
-            communities, and competitive organizers.
+            We are a dedicated dermatology clinic committed to delivering
+            advanced skin, hair, and aesthetic care in a comfortable and
+            professional environment.
           </Description>
-        </Text>
+        </TextContainer>
 
         {/* Desktop / Tablet */}
-        <PlansGrid>
+        <PlansGrid variants={plansGridVariants}>
           {plans.map((plan, i) => (
-            <PlanBox key={i} selected={i === 0}>
+            <PlanBox key={i} selected={i === 0} variants={planBoxVariants}>
               <div>
                 <h3 style={{ fontSize: "18px", fontWeight: "600" }}>{plan}</h3>
                 <p style={{ fontSize: "14px", color: "#555" }}>
@@ -195,7 +381,7 @@ const HomePlan = () => {
         </PlansGrid>
 
         {/* Mobile Carousel */}
-        <CarouselWrapper>
+        <CarouselWrapper variants={carouselVariants}>
           <CarouselTrack
             ref={carouselRef}
             drag="x"
@@ -203,9 +389,18 @@ const HomePlan = () => {
             whileTap={{ cursor: "grabbing" }}
           >
             {plans.map((plan, i) => (
-              <PlanBox key={i} selected={i === 0}>
+              <PlanBox
+                key={i}
+                selected={i === 0}
+                variants={mobileCardVariants}
+                initial="hidden"
+                animate={isInView ? "visible" : "hidden"}
+                transition={{ delay: 0.1 * i }}
+              >
                 <div>
-                  <h3 style={{ fontSize: "18px", fontWeight: "600" }}>{plan}</h3>
+                  <h3 style={{ fontSize: "18px", fontWeight: "600" }}>
+                    {plan}
+                  </h3>
                   <p style={{ fontSize: "14px", color: "#555" }}>
                     This is some basic plan content.
                   </p>

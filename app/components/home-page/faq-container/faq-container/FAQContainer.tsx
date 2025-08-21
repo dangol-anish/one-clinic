@@ -1,10 +1,13 @@
 "use client";
+
 import React from "react";
 import styled from "@emotion/styled";
+import { motion } from "framer-motion";
+import { Variants, easeIn, easeOut } from "framer-motion";
 
-const Container = styled.div`
+const Container = styled(motion.div)`
   border: 1px solid #d6cee3;
-  width: 60vw; /* Changed from 100% */
+  width: 60vw;
   border-radius: 20px;
   padding: 24px;
   font-size: 16px;
@@ -27,24 +30,24 @@ const Description = styled.div`
   color: #737373;
   margin-top: 8px;
 `;
-const FAQList = styled.div`
+
+const FAQList = styled(motion.div)`
   display: flex;
   flex-direction: column;
-  gap: 12px; /* default - mobile first */
+  gap: 12px;
 
   @media (min-width: 640px) {
-    gap: 24px; /* tablets */
+    gap: 24px;
   }
 
   @media (min-width: 1024px) {
-    gap: 28px; /* desktops */
+    gap: 28px;
   }
 
   @media (min-width: 1440px) {
-    gap: 32px; /* large desktops */
+    gap: 32px;
   }
 `;
-
 
 const FAQContainer = () => {
   const faqs = [
@@ -69,16 +72,37 @@ const FAQContainer = () => {
     },
   ];
 
+  const listVariants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: 0.2, // delay between each child
+      },
+    },
+  };
+
+  const variants: Variants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: 0.5, ease: "easeOut" as any }, // type override
+    },
+  };
+
   return (
-    <FAQList>
+    <FAQList
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.2 }}
+      variants={listVariants}
+    >
       {faqs.map((faq, index) => (
-        <Container key={index}>
+        <Container key={index} variants={variants}>
           <div>
-            {" "}
             <Title>{faq.question}</Title>
             <Description>{faq.answer}</Description>
           </div>
-
           <svg
             width="49"
             height="49"

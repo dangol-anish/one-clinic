@@ -1,7 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import styled from "@emotion/styled";
+import { motion, useAnimation, Variants } from "framer-motion";
+import { useInView } from "react-intersection-observer";
 import TestimonialHeadline from "../testimonial-headline/TestimonialHeadline";
 import TestimonialGrid from "../testimonial-grid/TestimonialGrid";
 
@@ -46,7 +48,7 @@ const BackgroundWrapper = styled.div`
   }
 `;
 
-const ContentContainer = styled.div`
+const ContentContainer = styled(motion.div)`
   display: flex;
   flex-direction: column;
   width: 90%;
@@ -56,10 +58,33 @@ const ContentContainer = styled.div`
   z-index: 2;
 `;
 
+const containerVariants: Variants = {
+  hidden: { opacity: 0, y: 50 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.8, ease: "easeOut" },
+  },
+};
+
 export default function TestimonialSection() {
+  const controls = useAnimation();
+  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.2 });
+
+  React.useEffect(() => {
+    if (inView) {
+      controls.start("visible");
+    }
+  }, [inView, controls]);
+
   return (
     <BackgroundWrapper>
-      <ContentContainer>
+      <ContentContainer
+        ref={ref}
+        initial="hidden"
+        animate={controls}
+        variants={containerVariants}
+      >
         <TestimonialHeadline />
         <TestimonialGrid />
       </ContentContainer>

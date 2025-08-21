@@ -8,8 +8,8 @@ import Image from "next/image";
 
 const Main = styled.span`
   @media (min-width: 768px) {
-  width: 80%;
-}
+    width: 80%;
+  }
 `;
 
 const Wrapper = styled.div`
@@ -17,15 +17,14 @@ const Wrapper = styled.div`
   justify-content: center;
   background: var(--main-linear);
   gap: 4rem;
-  padding-bottom: 5em;
+  padding-bottom: 2em;
+  padding-top: 2em;
 
   @media (max-width: 900px) {
     flex-direction: column;
 
     align-items: center;
     justify-content: center;
-
-
   }
 `;
 
@@ -51,8 +50,6 @@ const PhoneImageWrapper = styled.div`
 /* Desktop/Tablet right column — hidden on mobile */
 const StepsViewport = styled.div`
   margin-left: 4em;
-
-
 
   @media (max-width: 900px) {
     display: none;
@@ -109,34 +106,46 @@ const MobileStepCard = styled(motion.div)`
   text-align: left;
 `;
 
-/* Headline */
-const HeadlineContainer = styled.div`
-  padding: 4rem 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  align-items: center;
-  justify-content: center;
+const MainHeadlineSmall = styled.div`
+  font-size: var(--font-h3-size);
   text-align: center;
-  background: var(--main-linear);
-
-  @media (max-width: 640px) {
-    gap: 12px;
-  }
-`;
-
-const MainHeadline = styled.h2`
-  font-size: var(--font-h2-size);
-  line-height: 1.3;
-  font-weight: var(--font-h1-weight);
+  font-weight: var(--font-button-weight);
 
   @media (min-width: 768px) {
-    font-size: var(--font-h2-size);
+    display: block;
+    font-size: var(--font-h1half-size);
+    line-height: 1.2;
+
+    text-align: center;
   }
 
   @media (min-width: 1024px) {
-    font-size: var(--font-h1half-size);
   }
+`;
+
+const Description = styled.div`
+  color: var(--text-secondary);
+  text-align: center;
+  font-size: var(--font-small-text-size);
+
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h4-size);
+    color: var(--text-secondary);
+    width: 70%;
+    line-height: 1.6;
+    text-align: center;
+  }
+`;
+
+const TextContainer = styled.div`
+  color: var(--text-primary);
+  background: var(--main-linear);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 1em 0;
 `;
 
 const SoftPeachSpan = styled.span`
@@ -144,19 +153,8 @@ const SoftPeachSpan = styled.span`
 `;
 
 const PrimaryDarkSpan = styled.span`
-  color: var(--text-primary) !important;
+  color: var(--text-primary);
 `;
-
-const Description = styled.p`
-  font-size: 20px;
-  font-weight: 400;
-  color: var(--text-secondary);
-
-  @media (max-width: 768px) {
-    font-size: 18px;
-  }
-`;
-
 /* ---------------- Data ---------------- */
 const steps = [
   {
@@ -216,19 +214,18 @@ export default function AppointmentCarousel() {
   return (
     <>
       <Main>
-        <HeadlineContainer>
-          <MainHeadline>
-            <SoftPeachSpan>Our Promise </SoftPeachSpan>
-            <PrimaryDarkSpan> to you -</PrimaryDarkSpan>
-            <br />
-            <PrimaryDarkSpan> Why Trust Our Dermatology Clinic?</PrimaryDarkSpan>
-          </MainHeadline>
+        <TextContainer>
+          <MainHeadlineSmall>
+            <SoftPeachSpan>Our Impact in </SoftPeachSpan>
+            <PrimaryDarkSpan>Real Time</PrimaryDarkSpan>
+          </MainHeadlineSmall>
+
           <Description>
-            Lorem ipsum dolor sit amet consectetur. Platea sed in velit
-            pellentesque sodales sodales semper. Tempor donec mattis at varius
-            aliquam quis tortor.
+            We are a dedicated dermatology clinic committed to delivering
+            advanced skin, hair, and aesthetic care in a comfortable and
+            professional environment.
           </Description>
-        </HeadlineContainer>
+        </TextContainer>
 
         <Wrapper>
           {/* Left — Phone */}

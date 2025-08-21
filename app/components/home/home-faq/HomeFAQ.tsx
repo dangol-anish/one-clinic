@@ -1,71 +1,83 @@
 "use client";
+
 import React from "react";
 import styled from "@emotion/styled";
+import { motion } from "framer-motion";
 import FAQContainer from "../../home-page/faq-container/faq-container/FAQContainer";
-// import CallNow from "../../call-now-banner";
 
 const Wrapper = styled.div`
   display: flex;
-  flex-direction: column; /* stack children vertically */
-
-  minheight: 100vh;
+  flex-direction: column;
+  min-height: 100vh;
   background-color: #fff;
   margin: 0;
 `;
 
-const Container = styled.div`
-  background-color: #fff;
-  padding: 2rem;
+const TextContainer = styled(motion.div)`
+  color: var(--text-primary);
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 1em;
 `;
 
-const FAQHeader = styled.div`
-  font-size: var(--font-h2-size); /* Mobile */
-  line-height: 1.3;
-  font-weight: var(--font-h1-weight);
-  color: var(--heading);
-  padding-bottom: 0.5em;
-  color: black;
+const MainHeadlineSmall = styled.div`
+  font-size: var(--font-h3-size);
   text-align: center;
+  font-weight: var(--font-button-weight);
+
   @media (min-width: 768px) {
-    font-size: var(--font-h2-size); /* Tablet */
-  }
-
-  @media (min-width: 1024px) {
-    font-size: var(--font-h1half-size); /* Desktop */
-  }
-`;
-
-const Description = styled.p`
-  font-size: 20px;
-  font-weight: 400;
-  color: var(--text-secondary);
-  text-align: center;
-  git @media (max-width: 768px) {
-    font-size: 16px;
+    display: block;
+    font-size: var(--font-h1half-size);
+    line-height: 1.2;
     text-align: center;
   }
 `;
 
-const Highlight = styled.div`
-  color: var(--highlight);
-  display: inline;
+const Description = styled.div`
+  color: var(--text-secondary);
+  text-align: center;
+  font-size: var(--font-small-text-size);
+
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h4-size);
+    width: 70%;
+    line-height: 1.6;
+    text-align: center;
+  }
+`;
+
+const SoftPeachSpan = styled.span`
+  color: var(--color-highlight) !important;
+`;
+
+const PrimaryDarkSpan = styled.span`
+  color: var(--text-primary);
 `;
 
 const FAQSection = () => {
   return (
     <Wrapper>
-      <Container>
-        <FAQHeader>
-          <Highlight>Need Help? </Highlight>
-          We’ve Got You Covered.
-        </FAQHeader>
+      <TextContainer
+        initial={{ opacity: 0, y: 50 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      >
+        <MainHeadlineSmall>
+          <SoftPeachSpan>Our Impact in </SoftPeachSpan>
+          <PrimaryDarkSpan>Real Time</PrimaryDarkSpan>
+        </MainHeadlineSmall>
+
         <Description>
-          No hidden fees. Just scalable pricing designed for gamers,
-          communities, and competitive organizers.
+          We are a dedicated dermatology clinic committed to delivering advanced
+          skin, hair, and aesthetic care in a comfortable and professional
+          environment.
         </Description>
-      </Container>
+      </TextContainer>
+
       <FAQContainer />
     </Wrapper>
   );

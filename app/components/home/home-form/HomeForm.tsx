@@ -204,15 +204,6 @@ const Heading = styled.h1`
   }
 `;
 
-const Description = styled.p`
-  font-size: 20px;
-  font-weight: 400;
-  color: var(--text-secondary);
-
-  @media (max-width: 768px) {
-    font-size: 16px;
-  }
-`;
 const Text = styled.div`
   color: white;
   width: 60%;
@@ -285,6 +276,55 @@ const Highlight = styled.div`
   display: inline;
 `;
 
+const MainHeadlineSmall = styled.div`
+  font-size: var(--font-h3-size);
+  text-align: center;
+  font-weight: var(--font-button-weight);
+
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h1half-size);
+    line-height: 1.2;
+
+    text-align: center;
+  }
+
+  @media (min-width: 1024px) {
+  }
+`;
+
+const Description = styled.div`
+  color: var(--text-secondary);
+  text-align: center;
+  font-size: var(--font-small-text-size);
+
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h4-size);
+    color: var(--text-secondary);
+    width: 70%;
+    line-height: 1.6;
+    text-align: center;
+  }
+`;
+
+const TextContainer = styled.div`
+  color: var(--text-primary);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+`;
+
+const SoftPeachSpan = styled.span`
+  color: var(--color-highlight) !important;
+`;
+
+const PrimaryDarkSpan = styled.span`
+  color: var(--text-primary);
+`;
+
 const HomeForm: React.FC = () => {
   const { register, handleSubmit } = useForm<FormValues>();
 
@@ -294,15 +334,18 @@ const HomeForm: React.FC = () => {
 
   return (
     <Container>
-      <Text>
-        <Heading>
-          <Highlight>Get in touch</Highlight> with our team
-        </Heading>
+      <TextContainer>
+        <MainHeadlineSmall>
+          <SoftPeachSpan>Our Impact in </SoftPeachSpan>
+          <PrimaryDarkSpan>Real Time</PrimaryDarkSpan>
+        </MainHeadlineSmall>
+
         <Description>
-          For support, partnership inquiries, or platform questions — connect
-          with us anytime.
+          We are a dedicated dermatology clinic committed to delivering advanced
+          skin, hair, and aesthetic care in a comfortable and professional
+          environment.
         </Description>
-      </Text>
+      </TextContainer>
 
       <FormWrapper>
         <LeftPanel>

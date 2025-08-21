@@ -1,13 +1,17 @@
 "use client";
 import styled from "@emotion/styled";
-import React from "react";
-
+import React, { useRef } from "react";
+import {
+  motion,
+  TargetAndTransition,
+  TargetResolver,
+  useInView,
+} from "framer-motion";
 import Image from "next/image";
 import HomeBannerStills from "../home-banner-stills";
 import HomeCarousel from "../home-carousel";
-import { motion, TargetAndTransition, TargetResolver } from "framer-motion";
 
-const Wrapper = styled.div`
+const Wrapper = styled(motion.div)`
   margin: 0 2vw;
   border-radius: 50px;
   display: flex;
@@ -16,17 +20,15 @@ const Wrapper = styled.div`
   position: relative;
   color: black;
   gap: 1rem;
-    margin-bottom: 5vh;
-
+  margin-bottom: 5vh;
 
   @media (max-width: 768px) {
-    margin-top:
     border-radius: 20px;
-      margin-bottom: 2vh;
+    margin-bottom: 2vh;
   }
 `;
 
-const Content = styled.div`
+const Content = styled(motion.div)`
   z-index: 1;
   position: relative;
   display: flex;
@@ -44,7 +46,7 @@ const Content = styled.div`
   }
 `;
 
-const Heading = styled.h1`
+const Heading = styled(motion.h1)`
   font-size: var(--font-h2-size); /* Mobile */
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
@@ -61,17 +63,56 @@ const Heading = styled.h1`
   }
 `;
 
-const Description = styled.p`
-  font-size: 20px;
-  font-weight: 400;
-  color: var(--text-secondary);
+const MainHeadlineSmall = styled.div`
+  font-size: var(--font-h3-size);
+  text-align: center;
+  font-weight: var(--font-button-weight);
 
-  @media (max-width: 768px) {
-    font-size: 18px;
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h1half-size);
+    line-height: 1.2;
+
+    text-align: center;
+  }
+
+  @media (min-width: 1024px) {
   }
 `;
 
-const Text = styled.div`
+const Description = styled.div`
+  color: var(--text-secondary);
+  text-align: center;
+  font-size: var(--font-small-text-size);
+
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h4-size);
+    color: var(--text-secondary);
+    width: 70%;
+    line-height: 1.6;
+    text-align: center;
+  }
+`;
+
+const TextContainer = styled.div`
+  color: var(--text-primary);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+`;
+
+const SoftPeachSpan = styled.span`
+  color: var(--color-highlight) !important;
+`;
+
+const PrimaryDarkSpan = styled.span`
+  color: var(--text-primary);
+`;
+
+const Text = styled(motion.div)`
   color: black;
   width: 100%;
   max-width: 700px;
@@ -84,7 +125,7 @@ const Text = styled.div`
   }
 `;
 
-const BannerImage = styled.div`
+const BannerImage = styled(motion.div)`
   height: 60vh;
   width: 100vw;
   display: flex;
@@ -104,7 +145,7 @@ const BannerImage = styled.div`
   }
 `;
 
-const LeftStills = styled.div`
+const LeftStills = styled(motion.div)`
   position: absolute;
   top: 50%;
   left: 5vw;
@@ -123,7 +164,7 @@ const LeftStills = styled.div`
   }
 `;
 
-const RightStills = styled.div`
+const RightStills = styled(motion.div)`
   position: absolute;
   top: 50%;
   right: 5vw;
@@ -140,6 +181,12 @@ const RightStills = styled.div`
   @media (max-width: 600px) {
     display: none;
   }
+`;
+
+const ImageContainer = styled(motion.div)`
+  display: flex;
+  justify-content: center;
+  align-items: center;
 `;
 
 const StyledImage = styled(Image)`
@@ -165,7 +212,7 @@ const Highlight = styled.div`
   display: inline;
 `;
 
-const CarouselWrapper = styled.div`
+const CarouselWrapper = styled(motion.div)`
   width: 50%;
   position: relative;
   display: flex;
@@ -176,7 +223,6 @@ const CarouselWrapper = styled.div`
 
   @media (max-width: 768px) {
     width: 90%;
-
     margin-bottom: 2em;
   }
 `;
@@ -189,7 +235,7 @@ const stillsVariants: Record<string, TargetAndTransition | TargetResolver> = {
     transition: {
       delay: custom,
       duration: 0.6,
-      ease: "easeOut",
+      ease: "easeOut" as const,
     },
   }),
 };
@@ -199,32 +245,173 @@ const floatAnimation: TargetAndTransition = {
   transition: {
     duration: 3,
     repeat: Infinity,
-    repeatType: "loop",
-    ease: "easeInOut",
+    repeatType: "loop" as const,
+    ease: "easeInOut" as const,
   },
 };
 
 const HomeManagement = () => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, {
+    once: true,
+    margin: "-100px 0px -100px 0px",
+  });
+
+  // Animation variants for scroll-triggered animations
+  const containerVariants = {
+    hidden: {
+      opacity: 0,
+    },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: 0.6,
+        ease: "easeOut" as const,
+        staggerChildren: 0.2,
+      },
+    },
+  };
+
+  const contentVariants = {
+    hidden: {
+      opacity: 0,
+      y: 30,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.8,
+        ease: "easeOut" as const,
+      },
+    },
+  };
+
+  const headingVariants = {
+    hidden: {
+      opacity: 0,
+      y: 20,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.7,
+        ease: "easeOut" as const,
+        delay: 0.2,
+      },
+    },
+  };
+
+  const descriptionVariants = {
+    hidden: {
+      opacity: 0,
+      y: 20,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.7,
+        ease: "easeOut" as const,
+        delay: 0.3,
+      },
+    },
+  };
+
+  const bannerVariants = {
+    hidden: {
+      opacity: 0,
+      scale: 0.95,
+    },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      transition: {
+        duration: 0.8,
+        ease: "easeOut" as const,
+        delay: 0.4,
+      },
+    },
+  };
+
+  const laptopVariants = {
+    hidden: {
+      opacity: 0,
+      y: 40,
+      scale: 0.9,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        duration: 1,
+        ease: "easeOut" as const,
+        delay: 0.6,
+      },
+    },
+  };
+
+  const stillsContainerVariants = {
+    hidden: {
+      opacity: 0,
+    },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: 0.6,
+        ease: "easeOut" as const,
+        delay: 0.8,
+        staggerChildren: 0.15,
+      },
+    },
+  };
+
+  const carouselVariants = {
+    hidden: {
+      opacity: 0,
+      y: 50,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.8,
+        ease: "easeOut" as const,
+        delay: 1.2,
+      },
+    },
+  };
+
   return (
-    <Wrapper>
-      <Content>
-        <Text>
-          <Heading>
-            <Highlight>Built for seamless </Highlight>
-            clinic management
-          </Heading>
+    <Wrapper
+      ref={ref}
+      variants={containerVariants}
+      initial="hidden"
+      animate={isInView ? "visible" : "hidden"}
+    >
+      <Content variants={contentVariants}>
+        <TextContainer>
+          <MainHeadlineSmall>
+            <SoftPeachSpan>Our Impact in </SoftPeachSpan>
+            <PrimaryDarkSpan>Real Time</PrimaryDarkSpan>
+          </MainHeadlineSmall>
+
           <Description>
-            Gain full control over matchroom operations, user moderation, wallet
-            transactions, and reporting workflows — all in one place.
+            We are a dedicated dermatology clinic committed to delivering
+            advanced skin, hair, and aesthetic care in a comfortable and
+            professional environment.
           </Description>
-        </Text>
+        </TextContainer>
       </Content>
-      <BannerImage>
-        <LeftStills>
+
+      <BannerImage variants={bannerVariants}>
+        <LeftStills variants={stillsContainerVariants}>
           <motion.div
             custom={0}
             initial="hidden"
-            animate="visible"
+            animate={isInView ? "visible" : "hidden"}
             variants={stillsVariants}
             whileInView={floatAnimation}
             viewport={{ once: true }}
@@ -235,7 +422,7 @@ const HomeManagement = () => {
           <motion.div
             custom={0.2}
             initial="hidden"
-            animate="visible"
+            animate={isInView ? "visible" : "hidden"}
             variants={stillsVariants}
             whileInView={floatAnimation}
             viewport={{ once: true }}
@@ -246,7 +433,7 @@ const HomeManagement = () => {
           <motion.div
             custom={0.4}
             initial="hidden"
-            animate="visible"
+            animate={isInView ? "visible" : "hidden"}
             variants={stillsVariants}
             whileInView={floatAnimation}
             viewport={{ once: true }}
@@ -255,18 +442,30 @@ const HomeManagement = () => {
           </motion.div>
         </LeftStills>
 
-        <StyledImage
-          src="/home/laptop.svg"
-          width={400}
-          height={400}
-          alt="laptop"
-        />
+        <ImageContainer
+          variants={laptopVariants}
+          whileInView={{
+            ...floatAnimation,
+            transition: {
+              ...floatAnimation.transition,
+              delay: 1,
+            },
+          }}
+          viewport={{ once: true }}
+        >
+          <StyledImage
+            src="/home/laptop.svg"
+            width={400}
+            height={400}
+            alt="laptop"
+          />
+        </ImageContainer>
 
-        <RightStills>
+        <RightStills variants={stillsContainerVariants}>
           <motion.div
             custom={0}
             initial="hidden"
-            animate="visible"
+            animate={isInView ? "visible" : "hidden"}
             variants={stillsVariants}
             whileInView={floatAnimation}
             viewport={{ once: true }}
@@ -277,7 +476,7 @@ const HomeManagement = () => {
           <motion.div
             custom={0.2}
             initial="hidden"
-            animate="visible"
+            animate={isInView ? "visible" : "hidden"}
             variants={stillsVariants}
             whileInView={floatAnimation}
             viewport={{ once: true }}
@@ -288,7 +487,7 @@ const HomeManagement = () => {
           <motion.div
             custom={0.4}
             initial="hidden"
-            animate="visible"
+            animate={isInView ? "visible" : "hidden"}
             variants={stillsVariants}
             whileInView={floatAnimation}
             viewport={{ once: true }}
@@ -297,7 +496,8 @@ const HomeManagement = () => {
           </motion.div>
         </RightStills>
       </BannerImage>
-      <CarouselWrapper>
+
+      <CarouselWrapper variants={carouselVariants}>
         <HomeCarousel />
       </CarouselWrapper>
     </Wrapper>

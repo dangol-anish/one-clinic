@@ -65,15 +65,15 @@ const Heading = styled(motion.h1)`
   }
 `;
 
-const Description = styled(motion.p)`
-  font-size: 20px;
-  font-weight: 400;
-  color: var(--text-secondary);
+// const Description = styled(motion.p)`
+// //   font-size: 20px;
+// //   font-weight: 400;
+// //   color: var(--text-secondary);
 
-  @media (max-width: 768px) {
-    font-size: 18px;
-  }
-`;
+// //   @media (max-width: 768px) {
+// //     font-size: 18px;
+// //   }
+// // `;
 
 const Content = styled(motion.div)`
   z-index: 1;
@@ -89,6 +89,7 @@ const Content = styled(motion.div)`
 
   @media (max-width: 768px) {
     min-width: 95vw;
+    padding-bottom: 0em;
   }
 `;
 
@@ -137,6 +138,55 @@ const CarouselCard = styled.div`
 const Highlight = styled.div`
   color: var(--highlight);
   display: inline;
+`;
+
+const MainHeadlineSmall = styled.div`
+  font-size: var(--font-h3-size);
+  text-align: center;
+  font-weight: var(--font-button-weight);
+
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h1half-size);
+    line-height: 1.2;
+
+    text-align: center;
+  }
+
+  @media (min-width: 1024px) {
+  }
+`;
+
+const Description = styled.div`
+  color: var(--text-secondary);
+  text-align: center;
+  font-size: var(--font-small-text-size);
+
+  @media (min-width: 768px) {
+    display: block;
+    font-size: var(--font-h4-size);
+    color: var(--text-secondary);
+    width: 70%;
+    line-height: 1.6;
+    text-align: center;
+  }
+`;
+
+const TextContainer = styled.div`
+  color: var(--text-primary);
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+`;
+
+const SoftPeachSpan = styled.span`
+  color: var(--color-highlight) !important;
+`;
+
+const PrimaryDarkSpan = styled.span`
+  color: var(--text-primary);
 `;
 
 const HomeImpact: React.FC = () => {
@@ -281,7 +331,19 @@ const HomeImpact: React.FC = () => {
       animate={isInView ? "visible" : "hidden"}
     >
       <Content variants={contentVariants}>
-        <Text>
+        <TextContainer>
+          <MainHeadlineSmall>
+            <SoftPeachSpan>Our Impact in </SoftPeachSpan>
+            <PrimaryDarkSpan>Real Time</PrimaryDarkSpan>
+          </MainHeadlineSmall>
+
+          <Description>
+            We are a dedicated dermatology clinic committed to delivering
+            advanced skin, hair, and aesthetic care in a comfortable and
+            professional environment.
+          </Description>
+        </TextContainer>
+        {/* <Text>
           <Heading variants={headingVariants}>
             <Highlight>Our Impact in </Highlight>
             Real Time
@@ -290,7 +352,7 @@ const HomeImpact: React.FC = () => {
             Track the growth, engagement, and reliability of your clinic — from
             appointments booked to daily active patients and team activity.
           </Description>
-        </Text>
+        </Text> */}
       </Content>
 
       {/* Desktop/Tablet Grid */}
