@@ -1,7 +1,8 @@
 "use client";
 import styled from "@emotion/styled";
 import React, { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
+import { useRef } from "react";
 import HomeImpactCards from "./home-impact-cards/HomeImpactCards";
 
 interface CardData {
@@ -12,7 +13,7 @@ interface CardData {
   icon: string;
 }
 
-const Wrapper = styled.div`
+const Wrapper = styled(motion.div)`
   min-height: 70vh;
   border-radius: 50px;
   display: flex;
@@ -35,7 +36,7 @@ const Wrapper = styled.div`
   }
 `;
 
-const Text = styled.div`
+const Text = styled(motion.div)`
   color: white;
   width: 60%;
   height: 100%;
@@ -48,7 +49,7 @@ const Text = styled.div`
   }
 `;
 
-const Heading = styled.h1`
+const Heading = styled(motion.h1)`
   font-size: var(--font-h2-size); /* Mobile */
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
@@ -64,7 +65,7 @@ const Heading = styled.h1`
   }
 `;
 
-const Description = styled.p`
+const Description = styled(motion.p)`
   font-size: 20px;
   font-weight: 400;
   color: var(--text-secondary);
@@ -74,7 +75,7 @@ const Description = styled.p`
   }
 `;
 
-const Content = styled.div`
+const Content = styled(motion.div)`
   z-index: 1;
   position: relative;
   display: flex;
@@ -91,7 +92,7 @@ const Content = styled.div`
   }
 `;
 
-const CardsContainer = styled.div`
+const CardsContainer = styled(motion.div)`
   display: grid;
   gap: 2rem;
   width: 100%;
@@ -110,7 +111,7 @@ const CardsContainer = styled.div`
   }
 `;
 
-const MobileCarouselContainer = styled.div`
+const MobileCarouselContainer = styled(motion.div)`
   display: none;
 
   @media (max-width: 768px) {
@@ -133,71 +134,159 @@ const CarouselCard = styled.div`
   scroll-snap-align: start;
 `;
 
-
 const Highlight = styled.div`
   color: var(--highlight);
-  display: inline; 
+  display: inline;
 `;
 
 const HomeImpact: React.FC = () => {
-  const cards: CardData[] = [
-    { 
-      id: 1, 
-      title: "Appointments Managed", 
-      description: "Track appointments booked and managed through your platform", 
-      badge: "+2500 Appointments", 
-      icon: "card1.svg" 
-    },
-    { 
-      id: 2, 
-      title: "Active Patients", 
-      description: "Monitor daily active patients engaging with your clinic", 
-      badge: "+1800 Patients", 
-      icon: "card2.svg" 
-    },
-    { 
-      id: 3, 
-      title: "Team Activity", 
-      description: "View real-time team member activity and productivity", 
-      badge: "+95% Efficiency", 
-      icon: "card3.svg" 
-    },
-    { 
-      id: 4, 
-      title: "System Reliability", 
-      description: "Track uptime and system performance metrics", 
-      badge: "99.9% Uptime", 
-      icon: "card4.svg" 
-    }
-  ];
+  const ref = useRef(null);
+  const isInView = useInView(ref, {
+    once: true,
+    margin: "-100px 0px -100px 0px", // Trigger when 100px before entering viewport
+  });
 
+  const cards: CardData[] = [
+    {
+      id: 1,
+      title: "Appointments Managed",
+      description:
+        "Track appointments booked and managed through your platform",
+      badge: "+2500 Appointments",
+      icon: "card1.svg",
+    },
+    {
+      id: 2,
+      title: "Active Patients",
+      description: "Monitor daily active patients engaging with your clinic",
+      badge: "+1800 Patients",
+      icon: "card2.svg",
+    },
+    {
+      id: 3,
+      title: "Team Activity",
+      description: "View real-time team member activity and productivity",
+      badge: "+95% Efficiency",
+      icon: "card3.svg",
+    },
+    {
+      id: 4,
+      title: "System Reliability",
+      description: "Track uptime and system performance metrics",
+      badge: "99.9% Uptime",
+      icon: "card4.svg",
+    },
+  ];
 
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-  const checkMobile = () => setIsMobile(window.innerWidth <= 768);
-  checkMobile();
-  window.addEventListener("resize", checkMobile);
-  return () => window.removeEventListener("resize", checkMobile);
-}, []);
+    const checkMobile = () => setIsMobile(window.innerWidth <= 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
- const [scrollDistance, setScrollDistance] = useState(0);
+  const [scrollDistance, setScrollDistance] = useState(0);
 
+  useEffect(() => {
+    if (isMobile) {
+      setScrollDistance(-(cards.length - 1) * (window.innerWidth * 0.85 + 16));
+    }
+  }, [isMobile, cards.length]);
 
- useEffect(() => {
-  if (isMobile) {
-    setScrollDistance(-(cards.length - 1) * (window.innerWidth * 0.85 + 16));
-  }
-}, [isMobile, cards.length]);
+  // Animation variants
+  const containerVariants = {
+    hidden: {
+      opacity: 0,
+    },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: 0.6,
+        ease: "easeOut" as const,
+        staggerChildren: 0.1,
+      },
+    },
+  };
+
+  const contentVariants = {
+    hidden: {
+      opacity: 0,
+      y: 30,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.8,
+        ease: "easeOut" as const,
+      },
+    },
+  };
+
+  const headingVariants = {
+    hidden: {
+      opacity: 0,
+      y: 20,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.7,
+        ease: "easeOut" as const,
+        delay: 0.2,
+      },
+    },
+  };
+
+  const descriptionVariants = {
+    hidden: {
+      opacity: 0,
+      y: 20,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.7,
+        ease: "easeOut" as const,
+        delay: 0.3,
+      },
+    },
+  };
+
+  const cardsVariants = {
+    hidden: {
+      opacity: 0,
+      y: 40,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.8,
+        ease: "easeOut" as const,
+        delay: 0.4,
+      },
+    },
+  };
 
   return (
-    <Wrapper>
-      <Content>
+    <Wrapper
+      ref={ref}
+      variants={containerVariants}
+      initial="hidden"
+      animate={isInView ? "visible" : "hidden"}
+    >
+      <Content variants={contentVariants}>
         <Text>
-          <Heading>
+          <Heading variants={headingVariants}>
             <Highlight>Our Impact in </Highlight>
-             Real Time</Heading>
-          <Description>
+            Real Time
+          </Heading>
+          <Description variants={descriptionVariants}>
             Track the growth, engagement, and reliability of your clinic — from
             appointments booked to daily active patients and team activity.
           </Description>
@@ -205,60 +294,69 @@ const HomeImpact: React.FC = () => {
       </Content>
 
       {/* Desktop/Tablet Grid */}
-      <CardsContainer>
-        {cards.map((card) => (
-          <HomeImpactCards key={card.id} cardData={card} />
+      <CardsContainer variants={cardsVariants}>
+        {cards.map((card, index) => (
+          <motion.div
+            key={card.id}
+            variants={{
+              hidden: { opacity: 0, y: 30, scale: 0.9 },
+              visible: {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                transition: {
+                  duration: 0.6,
+                  ease: "easeOut" as const,
+                  delay: 0.1 * index, // Stagger each card slightly
+                },
+              },
+            }}
+          >
+            <HomeImpactCards cardData={card} />
+          </motion.div>
         ))}
       </CardsContainer>
 
       {/* Mobile Carousel */}
-      {/* <MobileCarouselContainer>
-        <CarouselTrack
-          drag="x"
-          dragConstraints={{ left: scrollDistance, right: 0 }}
-          dragElastic={0.1}
-          animate={
-            isMobile
-              ? { x: [0, scrollDistance] }
-              : {}
-          }
-          transition={
-            isMobile
-              ? { duration: 20, ease: "linear", repeat: Infinity, repeatType: "reverse" }
-              : {}
-          }
-        >
-          {cards.map((card) => (
-            <CarouselCard key={card.id}>
-              <HomeImpactCards cardData={card} />
-            </CarouselCard>
-          ))}
-        </CarouselTrack>
-      </MobileCarouselContainer> */}
-
       {isMobile && (
-  <MobileCarouselContainer>
-    <CarouselTrack
-      drag="x"
-      dragConstraints={{ left: scrollDistance, right: 0 }}
-      dragElastic={0.1}
-      animate={{ x: [0, scrollDistance] }}
-      transition={{ duration: 20, ease: "linear", repeat: Infinity, repeatType: "reverse" }}
-    >
-      {cards.map((card) => (
-        <CarouselCard key={card.id}>
-          <HomeImpactCards cardData={card} />
-        </CarouselCard>
-      ))}
-    </CarouselTrack>
-  </MobileCarouselContainer>
-)}
-
+        <MobileCarouselContainer variants={cardsVariants}>
+          <CarouselTrack
+            drag="x"
+            dragConstraints={{ left: scrollDistance, right: 0 }}
+            dragElastic={0.1}
+            animate={{ x: [0, scrollDistance] }}
+            transition={{
+              duration: 20,
+              ease: "linear",
+              repeat: Infinity,
+              repeatType: "reverse",
+            }}
+          >
+            {cards.map((card, index) => (
+              <CarouselCard key={card.id}>
+                <motion.div
+                  variants={{
+                    hidden: { opacity: 0, scale: 0.9 },
+                    visible: {
+                      opacity: 1,
+                      scale: 1,
+                      transition: {
+                        duration: 0.6,
+                        ease: "easeOut" as const,
+                        delay: 0.1 * index,
+                      },
+                    },
+                  }}
+                >
+                  <HomeImpactCards cardData={card} />
+                </motion.div>
+              </CarouselCard>
+            ))}
+          </CarouselTrack>
+        </MobileCarouselContainer>
+      )}
     </Wrapper>
   );
 };
 
 export default HomeImpact;
-
-
-
