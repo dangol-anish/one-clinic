@@ -7,13 +7,13 @@ import AppointmentsAndOrders from "@/app/components/dashboard/admin/Appointments
 import PatientList from "@/app/components/dashboard/admin/PatientList";
 
 const Wrapper = styled.span`
-  display: block;
   @media (min-width: 768px) {
-    background: black;
     min-width: 100vw;
     min-height: 100vh;
     display: flex;
-    justify-content: center;
+
+    flex-direction: column;
+    align-items: center;
   }
 `;
 
@@ -27,14 +27,22 @@ const Container = styled.span`
   }
 `;
 
+const DashboardContent = styled.span`
+  @media (min-width: 768px) {
+    background: var(--dashboard-bg);
+  }
+`;
+
 const page = () => {
   return (
     <Wrapper>
+      <AdminNavbar />
       <Container>
-        <AdminNavbar />
-        <DashboardStats />
-        <AppointmentsAndOrders />
-        <PatientList />
+        <DashboardContent>
+          <DashboardStats />
+          <AppointmentsAndOrders />
+          <PatientList />
+        </DashboardContent>
       </Container>
     </Wrapper>
   );

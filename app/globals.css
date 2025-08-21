@@ -34,43 +34,42 @@
   --primary-color: #7c61a5;
   --sec-color: #feedde;
 
-
-
   /* saas full color guide */
 
+  --dashboard-bg: #fffdfd;
 
   /* ====== Brand Colors ====== */
-  --color-primary: #7C61A5;
-  --color-secondary: #FEEDDE;
-  --color-highlight: #F59080;
+  --color-primary: #7c61a5;
+  --color-secondary: #feedde;
+  --color-highlight: #f59080;
   --color-black: #000000;
-  --color-white: #FFFFFF;
+  --color-white: #ffffff;
 
   /* ====== Text Colors ====== */
   --text-primary: #342945;
-  --text-secondary: #8B8B8B;
-  --text-secondary-dark: #7E7E7E;
+  --text-secondary: #8b8b8b;
+  --text-secondary-dark: #7e7e7e;
 
   /* ====== UI Colors ====== */
-  --stroke: #F2EFF6;
-  --banner-gradient-start: #FFF8F1;
-  --banner-gradient-end: #FFFFFF;
+  --stroke: #f2eff6;
+  --banner-gradient-start: #fff8f1;
+  --banner-gradient-end: #ffffff;
 
   /* ====== Service Card Gradients ====== */
-  --service-card-1-start: #1D6E7B;
-  --service-card-1-end: #66CDDF;
+  --service-card-1-start: #1d6e7b;
+  --service-card-1-end: #66cddf;
 
-  --service-card-2-start: #7C61A5;
-  --service-card-2-end: #CFB4F9;
+  --service-card-2-start: #7c61a5;
+  --service-card-2-end: #cfb4f9;
 
-  --service-card-3-start: #7B1D3C;
-  --service-card-3-end: #DF6B87;
+  --service-card-3-start: #7b1d3c;
+  --service-card-3-end: #df6b87;
 
-  --service-card-4-start: #A58B61;
-  --service-card-4-end: #F9D9B4;
+  --service-card-4-start: #a58b61;
+  --service-card-4-end: #f9d9b4;
 
   /* ====== Typography ====== */
-  --font-family-primary: 'Urbanist', sans-serif;
+  --font-family-primary: "Urbanist", sans-serif;
 
   --font-h1-size: 54px;
   --font-h1-weight: 700;
@@ -105,14 +104,11 @@
   --font-caption-size: 12px;
   --font-caption-weight: 400;
 
-  --nav-bg:#d6cee333;
-  --foundation-violet: #D6CEE3;
+  --nav-bg: #d6cee333;
+  --foundation-violet: #d6cee3;
 
-
-
-
-   --banner-gradient-start: #FFF8F1;
-  --banner-gradient-end: #FFFFFF;
+  --banner-gradient-start: #fff8f1;
+  --banner-gradient-end: #ffffff;
   --banner-gradient: linear-gradient(
     to right,
     var(--banner-gradient-start),
@@ -124,15 +120,13 @@
   --btn-secondary-bg: var(--color-white);
   --btn-tertiary-bg: transparent;
   --btn-outlined-border: var(--color-primary);
-  --btn-muted-bg: #D9D9D9; /* sampled from screenshot */
-  --btn-hovered-primary-bg: #9A84C7; /* approximated lighter purple */
-  --btn-hovered-secondary-bg: #FEE5DB; /* approximated peach */
+  --btn-muted-bg: #d9d9d9; /* sampled from screenshot */
+  --btn-hovered-primary-bg: #9a84c7; /* approximated lighter purple */
+  --btn-hovered-secondary-bg: #fee5db; /* approximated peach */
 
-
-    --grid-box-alt-one: #D6CEE3;
-  --grid-box-alt-two: #C5B0CD;
-    --primary-text: #584575;
-
+  --grid-box-alt-one: #d6cee3;
+  --grid-box-alt-two: #c5b0cd;
+  --primary-text: #584575;
 }
 
 /* globals.css or similar global stylesheet */
@@ -141,7 +135,6 @@
 *::after {
   box-sizing: border-box;
 }
-
 
 * {
   box-sizing: border-box;

@@ -20,12 +20,14 @@ const Wrapper = styled.nav`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 20px;
+
   background: #fff;
-  border-bottom: 1px solid #eee;
 
   @media (min-width: 768px) {
-    padding: 14px 40px;
+    width: 100%;
+
+    padding: 14px 75px;
+    border-bottom: 1px solid var(--stroke);
   }
 `;
 
