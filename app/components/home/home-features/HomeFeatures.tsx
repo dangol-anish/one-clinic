@@ -1,12 +1,13 @@
 "use client";
 import styled from "@emotion/styled";
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
+import { motion, useInView, AnimatePresence } from "framer-motion";
 import FeatureBadge from "./feature-badges/FeatureBadge";
 import Image from "next/image";
 
 // ========== Styled Components ==========
 
-const Wrapper = styled.div`
+const Wrapper = styled(motion.div)`
   min-height: 100vh;
   margin: 0 2vw;
   border-radius: 50px;
@@ -22,7 +23,7 @@ const Wrapper = styled.div`
   }
 `;
 
-const Heading = styled.h1`
+const Heading = styled(motion.h1)`
   font-size: var(--font-h2-size); /* Mobile */
   line-height: 1.3;
   font-weight: var(--font-h1-weight);
@@ -39,7 +40,7 @@ const Heading = styled.h1`
   }
 `;
 
-const Description = styled.p`
+const Description = styled(motion.p)`
   font-size: 20px;
   font-weight: 400;
   color: var(--text-secondary);
@@ -49,7 +50,7 @@ const Description = styled.p`
   }
 `;
 
-const Text = styled.div`
+const Text = styled(motion.div)`
   color: black;
   width: 60%;
   height: 100%;
@@ -70,7 +71,7 @@ const Text = styled.div`
   }
 `;
 
-const FeatureHeading = styled.div`
+const FeatureHeading = styled(motion.div)`
   font-size: 24px;
   font-weight: 600;
 
@@ -83,7 +84,7 @@ const FeatureHeading = styled.div`
   }
 `;
 
-const FeatureDescription = styled.div`
+const FeatureDescription = styled(motion.div)`
   color: var(--text-light);
   font-size: 18px;
   line-height: 1.4;
@@ -97,7 +98,7 @@ const FeatureDescription = styled.div`
   }
 `;
 
-const FeatureListItem = styled.li`
+const FeatureListItem = styled(motion.li)`
   position: relative;
   padding-left: 1.5rem;
   margin-bottom: 0.75rem;
@@ -137,7 +138,7 @@ const FeatureListItem = styled.li`
   }
 `;
 
-const FeatureContainer = styled.div`
+const FeatureContainer = styled(motion.div)`
   display: flex;
   gap: 20px;
   padding-top: 1em;
@@ -149,7 +150,7 @@ const FeatureContainer = styled.div`
   }
 `;
 
-const FeaturesDescription = styled.div`
+const FeaturesDescription = styled(motion.div)`
   display: flex;
   margin-top: 3vh;
   width: 80%;
@@ -164,7 +165,7 @@ const FeaturesDescription = styled.div`
   }
 `;
 
-const FeaturesDescriptionText = styled.div`
+const FeaturesDescriptionText = styled(motion.div)`
   flex: 1;
   width: 100vw;
   color: black;
@@ -179,7 +180,7 @@ const FeaturesDescriptionText = styled.div`
   }
 `;
 
-const FeaturesDescriptionImage = styled.div`
+const FeaturesDescriptionImage = styled(motion.div)`
   display: flex;
   justify-content: flex-end;
   margin-top: 1em;
@@ -196,12 +197,12 @@ const StyledImage = styled(Image)`
   border-radius: 20px;
 `;
 
-const FeatureList = styled.ul`
+const FeatureList = styled(motion.ul)`
   list-style: none;
   margin-top: 1rem;
 `;
 
-const Content = styled.div`
+const Content = styled(motion.div)`
   z-index: 1;
   position: relative;
   display: flex;
@@ -299,19 +300,155 @@ const features = [
 ];
 
 const FeaturesSection = () => {
-  const [activeFeature, setActiveFeature] = useState(0);
+  const ref = useRef(null);
+  const isInView = useInView(ref, {
+    once: true,
+    margin: "-100px 0px -100px 0px",
+  });
 
+  const [activeFeature, setActiveFeature] = useState(0);
   const currentFeature = features[activeFeature];
 
+  // Animation variants
+  const containerVariants = {
+    hidden: {
+      opacity: 0,
+    },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: 0.6,
+        ease: "easeOut" as const,
+        staggerChildren: 0.15,
+      },
+    },
+  };
+
+  const contentVariants = {
+    hidden: {
+      opacity: 0,
+      y: 30,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.8,
+        ease: "easeOut" as const,
+      },
+    },
+  };
+
+  const headingVariants = {
+    hidden: {
+      opacity: 0,
+      y: 20,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.7,
+        ease: "easeOut" as const,
+        delay: 0.2,
+      },
+    },
+  };
+
+  const descriptionVariants = {
+    hidden: {
+      opacity: 0,
+      y: 20,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.7,
+        ease: "easeOut" as const,
+        delay: 0.3,
+      },
+    },
+  };
+
+  const badgesVariants = {
+    hidden: {
+      opacity: 0,
+      y: 30,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.6,
+        ease: "easeOut" as const,
+        delay: 0.4,
+      },
+    },
+  };
+
+  const featureContentVariants = {
+    hidden: {
+      opacity: 0,
+      y: 40,
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.8,
+        ease: "easeOut" as const,
+        delay: 0.5,
+      },
+    },
+  };
+
+  const listItemVariants = {
+    hidden: {
+      opacity: 0,
+      x: -20,
+    },
+    visible: {
+      opacity: 1,
+      x: 0,
+      transition: {
+        duration: 0.5,
+        ease: "easeOut" as const,
+      },
+    },
+  };
+
+  const imageVariants = {
+    hidden: {
+      opacity: 0,
+      scale: 0.9,
+      x: 20,
+    },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      x: 0,
+      transition: {
+        duration: 0.7,
+        ease: "easeOut" as const,
+      },
+    },
+  };
+
   return (
-    <Wrapper>
-      <Content>
+    <Wrapper
+      ref={ref}
+      variants={containerVariants}
+      initial="hidden"
+      animate={isInView ? "visible" : "hidden"}
+    >
+      <Content variants={contentVariants}>
         <Text>
-          <Heading>
+          <Heading variants={headingVariants}>
             <Highlight>Built for </Highlight>
             seamless clinic management
           </Heading>
-          <Description>
+          <Description variants={descriptionVariants}>
             Designed to simplify operations, elevate patient care, and empower
             your clinic team — all with ease and precision.
           </Description>
@@ -319,36 +456,85 @@ const FeaturesSection = () => {
       </Content>
 
       {/* Badges */}
-      <FeatureContainer>
+      <FeatureContainer variants={badgesVariants}>
         {features.map((feature, index) => (
-          <FeatureBadge
+          <motion.div
             key={index}
-            variant={activeFeature === index ? "full" : "outline"}
-            onClick={() => setActiveFeature(index)}
-          />
+            variants={{
+              hidden: { opacity: 0, y: 20, scale: 0.9 },
+              visible: {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                transition: {
+                  duration: 0.5,
+                  ease: "easeOut" as const,
+                  delay: 0.1 * index,
+                },
+              },
+            }}
+          >
+            <FeatureBadge
+              variant={activeFeature === index ? "full" : "outline"}
+              onClick={() => setActiveFeature(index)}
+            />
+          </motion.div>
         ))}
       </FeatureContainer>
 
       {/* Content below */}
-      <FeaturesDescription>
+      <FeaturesDescription variants={featureContentVariants}>
         <FeaturesDescriptionText>
-          <FeatureHeading>{currentFeature.heading}</FeatureHeading>
-          <FeatureDescription>{currentFeature.description}</FeatureDescription>
-          <FeatureList>
-            {currentFeature.list.map((item, i) => (
-              <FeatureListItem key={i}>{item}</FeatureListItem>
-            ))}
-          </FeatureList>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeFeature}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.4, ease: "easeOut" as const }}
+            >
+              <FeatureHeading>{currentFeature.heading}</FeatureHeading>
+              <FeatureDescription>
+                {currentFeature.description}
+              </FeatureDescription>
+              <FeatureList>
+                {currentFeature.list.map((item, i) => (
+                  <FeatureListItem
+                    key={i}
+                    variants={listItemVariants}
+                    initial="hidden"
+                    animate="visible"
+                    transition={{
+                      delay: 0.1 * i,
+                    }}
+                  >
+                    {item}
+                  </FeatureListItem>
+                ))}
+              </FeatureList>
+            </motion.div>
+          </AnimatePresence>
         </FeaturesDescriptionText>
 
         <FeaturesDescriptionImage>
-          <StyledImage
-            src={currentFeature.image}
-            width={220}
-            height={10}
-            alt="mobile"
-            priority
-          />
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeFeature}
+              variants={imageVariants}
+              initial="hidden"
+              animate="visible"
+              exit={{ opacity: 0, scale: 0.9 }}
+              transition={{ duration: 0.5, ease: "easeOut" as const }}
+            >
+              <StyledImage
+                src={currentFeature.image}
+                width={220}
+                height={10}
+                alt="mobile"
+                priority
+              />
+            </motion.div>
+          </AnimatePresence>
         </FeaturesDescriptionImage>
       </FeaturesDescription>
     </Wrapper>
