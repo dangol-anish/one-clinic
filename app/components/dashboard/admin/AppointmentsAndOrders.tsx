@@ -209,6 +209,7 @@ const Badge = styled.div<FilterProps>`
   border-radius: 12px;
   cursor: pointer;
   font-weight: 500;
+  font-size: 14px;
   transition: 0.2s all ease-in-out;
 `;
 

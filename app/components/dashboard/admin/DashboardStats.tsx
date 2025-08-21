@@ -19,7 +19,6 @@ const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1em;
-  margin: 1em 0;
 `;
 
 const TopRow = styled.div`

@@ -29,7 +29,9 @@ const Container = styled.span`
 
 const DashboardContent = styled.span`
   @media (min-width: 768px) {
-    background: var(--dashboard-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
   }
 `;
 
