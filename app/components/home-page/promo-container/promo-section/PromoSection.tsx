@@ -1,0 +1,46 @@
+"use client";
+
+import React from "react";
+import styled from "@emotion/styled";
+
+import PromoContent from "../promo-content/PromoContent";
+
+const BackgroundWrapper = styled.div`
+  background-color: var(--color-white);
+  display: flex;
+  flex-direction: column;
+  gap: 24px; /* smaller gap on mobile */
+  padding: 16px 1em; /* mobile padding */
+
+  /* Tablet (≥768px) */
+  @media (min-width: 768px) {
+    gap: 30px;
+    padding: 24px 2em;
+  }
+
+  /* Desktop (≥1024px) */
+  @media (min-width: 1024px) {
+    gap: 40px;
+    padding: 32px 4em;
+  }
+`;
+
+const ContentContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 0 auto;
+`;
+
+export default function PromoSection() {
+  return (
+    <BackgroundWrapper>
+      <ContentContainer>
+        <PromoContent />
+      </ContentContainer>
+    </BackgroundWrapper>
+  );
+}

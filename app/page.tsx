@@ -1,17 +1,17 @@
 "use client";
-import {  TestimonialSection } from "@/app/components/shared";
+import { TestimonialSection } from "@/app/components/shared";
 // import FooterSection from "@/app/components/shared/footer-section";
-import HomeAppointment from "@/app/components/shared/home/home-appointment/HomeAppointment";
-import HomeBanner from "@/app/components/shared/home/home-banner";
-import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";
-import HomeFAQ from "@/app/components/shared/home/home-faq/HomeFAQ";
-import FeaturesSection from "@/app/components/shared/home/home-features/HomeFeatures";
-import HomeFooter from "@/app/components/shared/home/home-footer/HomeFooter";
-import HomeForm from "@/app/components/shared/home/home-form/HomeForm";
-import HomeImpact from "@/app/components/shared/home/home-impact-section/HomeImpact";
-import HomeManagement from "@/app/components/shared/home/home-management/HomeManagement";
-import HomePlan from "@/app/components/shared/home/home-plan/HomePlan";
-import HomeNavbar from "@/app/components/shared/home/navbar";
+import HomeAppointment from "@/app/components/home/home-appointment/HomeAppointment";
+import HomeBanner from "./components/home/home-banner/HomeBanner";
+import HomeCallNow from "@/app/components/home/home-call-now/HomeCallNow";
+import HomeFAQ from "@/app/components/home/home-faq/HomeFAQ";
+import FeaturesSection from "@/app/components/home/home-features/HomeFeatures";
+import HomeFooter from "@/app/components/home/home-footer/HomeFooter";
+import HomeForm from "@/app/components/home/home-form/HomeForm";
+import HomeImpact from "@/app/components/home/home-impact-section/HomeImpact";
+import HomeManagement from "@/app/components/home/home-management/HomeManagement";
+import HomePlan from "@/app/components/home/home-plan/HomePlan";
+import HomeNavbar from "@/app/components/home/navbar";
 import styled from "@emotion/styled";
 import React from "react";
 
@@ -28,23 +28,23 @@ const page = () => {
       <HomeCallNow />
       <HomeImpact />
       <section id="features">
-      <FeaturesSection />
+        <FeaturesSection />
       </section>
       <HomeManagement />
       <section id="how-it-works">
-      <HomeAppointment /> 
+        <HomeAppointment />
       </section>
-        <section id="pricing">
-      <HomePlan />
+      <section id="pricing">
+        <HomePlan />
       </section>
-      <TestimonialSection/>
-        <section id="faqs">
-      <HomeFAQ/>
+      <TestimonialSection />
+      <section id="faqs">
+        <HomeFAQ />
       </section>
-       <section id="contact">
-      <HomeForm/>
+      <section id="contact">
+        <HomeForm />
       </section>
-      <HomeFooter/>
+      <HomeFooter />
     </LandingHome>
   );
 };
@@ -52,13 +52,3 @@ const page = () => {
 // home appointment causing width issues
 
 export default page;
-
-
-
-
-
-
-
-
-
-

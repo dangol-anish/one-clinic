@@ -2,12 +2,12 @@
 import React, { useState } from "react";
 import styled from "@emotion/styled";
 // import AuthInput from "@/app/components/shared/auth/auth-inputs";
-import AuthButtons from "@/app/components/shared/auth/auth-buttons";
-import AuthRedirection from "@/app/components/shared/auth/auth-redirection";
-import AuthNavbar from "@/app/components/shared/auth/auth-nav";
-import AuthCarousel from "@/app/components/shared/auth/auth-carousel";
+import AuthButtons from "@/app/components/auth/auth-buttons/AuthButtons";
+import AuthRedirection from "@/app/components/auth/auth-redirection";
+import AuthNavbar from "@/app/components/auth/auth-nav";
+import AuthCarousel from "@/app/components/auth/auth-carousel/AuthCarousel";
 import Image from "next/image";
-import OtpInput from "@/app/components/shared/auth/auth-otp-input";
+import OtpInput from "@/app/components/auth/auth-otp-input";
 import { useRouter } from "next/navigation";
 
 // ================= Styled Components =================

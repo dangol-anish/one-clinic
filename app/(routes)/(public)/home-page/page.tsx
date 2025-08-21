@@ -1,11 +1,13 @@
-
 "use client";
 
 import dynamic from "next/dynamic";
 
-const MainLayout = dynamic(() => import("../../../components/shared/main-layout"), {
-  ssr: false,
-});
+const MainLayout = dynamic(
+  () => import("../../../components/shared/main-layout/MainLayout"),
+  {
+    ssr: false,
+  }
+);
 
 import {
   HeroContainer,
@@ -16,21 +18,19 @@ import {
   PromoBannerSection,
   FAQSection,
 } from "../../../components/shared";
-import CTASection from "../../../components/shared/cta-section/page";
-import FooterSection from "../../../components/shared/footer-section";
-import AppSection from "../../../components/shared/app-section/AppSection";
+import CTASection from "@/app/components/home-page/cta-container/cta-section/CTASection";
+import FooterSection from "../../../components/home-page/footer-section/FooterSection";
+import AppSection from "../../../components/home-page/app-container/app-section/AppSection";
 import { MobileBottomBar } from "@/app/components/shared/sticky-bottom-bar/MobileBottomBar";
-import HomeCallNow from "@/app/components/shared/home/home-call-now/HomeCallNow";
+import HomeCallNow from "@/app/components/home/home-call-now/HomeCallNow";
 
 export default function Home() {
+  type HeadlinePart = {
+    text: string;
+    color: "softPeach" | "primaryDark";
+  };
 
-
-      type HeadlinePart = {
-  text: string;
-  color: "softPeach" | "primaryDark";
-};
-
-    // Example headline parts
+  // Example headline parts
   const headlineParts: HeadlinePart[] = [
     { text: "Our Specialized ", color: "softPeach" },
     { text: "Treatments", color: "primaryDark" },
@@ -42,19 +42,18 @@ export default function Home() {
   return (
     <MainLayout>
       <HeroContainer />
-       <FeatureSection headlineParts={headlineParts} description={description} />
+      <FeatureSection headlineParts={headlineParts} description={description} />
       <PromoSection />
       <SpecialistSection />
       <TestimonialSection />
       <PromoBannerSection />
       <FAQSection />
       <AppSection />
-<HomeCallNow />
-<CTASection/>
+      <HomeCallNow />
+      <CTASection />
       <FooterSection />
-    
-            <MobileBottomBar />
 
+      <MobileBottomBar />
     </MainLayout>
   );
 }

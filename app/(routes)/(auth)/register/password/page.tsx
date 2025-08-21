@@ -3,13 +3,13 @@
 import React from "react";
 import styled from "@emotion/styled";
 import { useForm, Controller } from "react-hook-form";
-import AuthInput from "@/app/components/shared/auth/auth-inputs";
-import AuthButtons from "@/app/components/shared/auth/auth-buttons";
-import AuthRedirection from "@/app/components/shared/auth/auth-redirection";
-import AuthNavbar from "@/app/components/shared/auth/auth-nav";
-import AuthCarousel from "@/app/components/shared/auth/auth-carousel";
+import AuthInput from "@/app/components/auth/auth-inputs";
+import AuthButtons from "@/app/components/auth/auth-buttons/AuthButtons";
+import AuthRedirection from "@/app/components/auth/auth-redirection";
+import AuthNavbar from "@/app/components/auth/auth-nav";
+import AuthCarousel from "@/app/components/auth/auth-carousel/AuthCarousel";
 import Image from "next/image";
-import BlurredColorBlobs from "@/app/components/shared/blurred-color-blobs";
+import BlurredColorBlobs from "@/app/components/auth/blurred-color-blobs";
 import { useDispatch, useSelector } from "react-redux";
 import { setPassword } from "../../../../store/slices/registrationSlice";
 import { useRouter } from "next/navigation";
@@ -138,7 +138,7 @@ const PasswordPage: React.FC = () => {
   const {
     control,
     handleSubmit,
-   
+
     formState: { errors },
   } = useForm<PasswordFormValues>({
     defaultValues: {
