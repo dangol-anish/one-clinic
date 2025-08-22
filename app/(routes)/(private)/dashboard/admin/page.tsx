@@ -4,7 +4,8 @@ import styled from "@emotion/styled";
 import AdminNavbar from "@/app/components/dashboard/admin/AdminNavbar";
 import DashboardStats from "@/app/components/dashboard/admin/DashboardStats";
 import AppointmentsAndOrders from "@/app/components/dashboard/admin/AppointmentsAndOrders";
-import PatientList from "@/app/components/dashboard/admin/PatientList";
+import PatientList from "@/app/components/dashboard/admin/AdminPatientList";
+import AdminPatientList from "@/app/components/dashboard/admin/AdminPatientList";
 
 const Wrapper = styled.span`
   @media (min-width: 768px) {
@@ -43,7 +44,7 @@ const page = () => {
         <DashboardContent>
           <DashboardStats />
           <AppointmentsAndOrders />
-          <PatientList />
+          <AdminPatientList />
         </DashboardContent>
       </Container>
     </Wrapper>

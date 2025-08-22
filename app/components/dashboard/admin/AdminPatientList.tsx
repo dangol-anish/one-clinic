@@ -258,7 +258,7 @@ const StatusBadge = styled.span<StatusBadgeProps>`
   }};
 `;
 
-const PatientList = () => {
+const AdminPatientList = () => {
   const filters: string[] = ["All", "Active", "Inactive", "Recovered"];
   const [activeFilter, setActiveFilter] = useState<string>("All");
 
@@ -564,4 +564,4 @@ const PatientList = () => {
   );
 };
 
-export default PatientList;
+export default AdminPatientList;
