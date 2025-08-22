@@ -1,4 +1,3 @@
-import React from "react";
 import styled from "@emotion/styled";
 import { AiOutlinePlus } from "react-icons/ai";
 import DoctorOne from "@/public/dashboard/admin/doctor-list/DoctorOne.svg";
@@ -14,6 +13,9 @@ import ServiceThree from "@/public/dashboard/admin/service/ServiceThree.svg";
 import ServiceFour from "@/public/dashboard/admin/service/ServiceFour.svg";
 import ServiceFive from "@/public/dashboard/admin/service/ServiceFive.svg";
 import ServiceSix from "@/public/dashboard/admin/service/ServiceSix.svg";
+
+import React, { useState } from "react";
+import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal";
 
 const Wrapper = styled.div`
   display: flex;
@@ -499,6 +501,16 @@ const AddPatientButton = styled.div`
 `;
 
 const PatientDashboardStats = () => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const handleOpenModal = () => setIsModalOpen(true);
+  const handleCloseModal = () => setIsModalOpen(false);
+
+  const handleSubmitPatient = (patientData: any) => {
+    console.log("New Patient Data:", patientData);
+    // Here you can send data to API or update state
+  };
+
   return (
     <Wrapper>
       <BottomRow>
@@ -541,11 +553,16 @@ const PatientDashboardStats = () => {
                 <BannerHeadingDescription>
                   A few more details for a complete experience
                 </BannerHeadingDescription>
-                <AddPatientButton>
+                <AddPatientButton onClick={handleOpenModal}>
                   <AiOutlinePlus />
                   Add New Patient
                 </AddPatientButton>
               </BannerColumn>
+              <AddPatientModal
+                isOpen={isModalOpen}
+                onClose={handleCloseModal}
+                onSubmit={handleSubmitPatient}
+              />
             </BannerText>
           </BannerSection>
         </LeftSection>

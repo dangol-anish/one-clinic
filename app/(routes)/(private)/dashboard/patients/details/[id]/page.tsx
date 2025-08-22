@@ -13,6 +13,7 @@ import ProfileIcon from "@/public/dashboard/patient/patient-details/ProfileIcon.
 import Buttons from "@/app/components/dashboard/patient/ButtonContainer";
 import TreatmentImage from "@/public/dashboard/patient/patient-details/TreatmentImg.svg";
 import { CiCalendar, CiClock1 } from "react-icons/ci";
+import NepalFlag from "@/public/dashboard/NepalFlag.svg";
 
 const Container = styled.span`
   @media (min-width: 768px) {
@@ -444,6 +445,26 @@ const StatusBadge = styled.span<StatusBadgeProps>`
   }};
 `;
 
+const InputWithFlagWrapper = styled.div`
+  position: relative;
+  width: 100%;
+`;
+
+const FlagIcon = styled.div`
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  z-index: 2;
+  pointer-events: none;
+`;
+
+const InputWithFlag = styled(Input)`
+  padding-left: 44px;
+`;
+
 interface StatusBadgeProps {
   status: string;
 }
@@ -664,13 +685,23 @@ export default function PatientDetails() {
             </Label>
             <Label>
               Enter Mobile Number
-              <Input
-                placeholder="Mobile Number"
-                defaultValue={selectedPatient.patientPhoneNumber}
-                isEditable={isEditing}
-                readOnly={!isEditing}
-                {...register("mobile")}
-              />
+              <InputWithFlagWrapper>
+                <FlagIcon>
+                  <Image
+                    src={NepalFlag}
+                    alt="Nepal Flag"
+                    width={24}
+                    height={18}
+                  />
+                </FlagIcon>
+                <InputWithFlag
+                  placeholder="Mobile Number"
+                  defaultValue={selectedPatient.patientPhoneNumber}
+                  isEditable={isEditing}
+                  readOnly={!isEditing}
+                  {...register("mobile")}
+                />
+              </InputWithFlagWrapper>
             </Label>
           </FormRowOne>
 
