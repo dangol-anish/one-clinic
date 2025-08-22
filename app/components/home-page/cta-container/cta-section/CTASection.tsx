@@ -1,25 +1,60 @@
 "use client";
 import React from "react";
 import styled from "@emotion/styled";
+import { motion, Variants } from "framer-motion";
 
-const Wrapper = styled.div`
+// Motion wrapper for scroll animation
+const MotionWrapper = styled(motion.div)`
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 60vh;
   background-color: #fff;
-  margin: 0;
-
   position: relative;
+  margin: 0;
+  padding: 0 1em;
 
   @media (max-width: 768px) {
     min-height: 50vh;
-    padding: 1em 0;
   }
 `;
 
-const CTAButton = styled.div`
+// Text, button, and message
+const MainHeadline = styled(motion.h2)`
+  font-size: var(--font-h3-size); /* Mobile */
+  line-height: 1.3;
+  font-weight: var(--font-h1-weight);
+  text-align: center;
+  @media (min-width: 768px) {
+    font-size: var(--font-h2-size); /* Tablet */
+  }
+  @media (min-width: 1024px) {
+    font-size: var(--font-h1half-size); /* Desktop */
+  }
+`;
+
+const Description = styled(motion.p)`
+  display: block;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 90%;
+  margin: 0 auto;
+  text-align: center;
+  padding: 12px 0px;
+  font-size: var(--font-small-text-size);
+  @media (min-width: 768px) {
+    display: flex;
+    font-size: var(--font-h4-size);
+    max-width: 70%;
+  }
+  @media (min-width: 1024px) {
+    font-size: var(--font-h4-size);
+    max-width: 80%;
+  }
+`;
+
+const CTAButton = styled(motion.button)`
   font-size: 16px;
   background: var(--primary-color);
   color: white;
@@ -35,62 +70,17 @@ const CTAButton = styled.div`
     transform: translateY(-2px);
     box-shadow: 0 8px 25px rgba(107, 70, 193, 0.3);
   }
-
-  @media (max-width: 768px) {
-    padding: 12px 20px;
-    font-size: 15px;
-    width: auto;
-    min-width: 200px;
-  }
-
-  @media (max-width: 480px) {
-    padding: 10px 16px;
-    font-size: 14px;
-    min-width: 180px;
-  }
 `;
 
-const CTAMessage = styled.div`
+const CTAMessage = styled(motion.div)`
   color: #f59080;
   font-size: 14px;
   margin-top: 9px;
   text-align: center;
   padding-bottom: 16px;
-
-  @media (max-width: 768px) {
-    font-size: 13px;
-    margin-top: 12px;
-    padding-bottom: 16px;
-  }
-
-  @media (max-width: 480px) {
-    font-size: 12px;
-    margin-top: 8px;
-    padding-bottom: 16px;
-  }
 `;
 
-const ButterflyWrapper = styled.div`
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-`;
-
-const MainHeadline = styled.h2`
-  font-size: var(--font-h3-size); /* Mobile */
-  line-height: 1.3;
-  font-weight: var(--font-h1-weight);
-  text-align: center;
-
-  @media (min-width: 768px) {
-    font-size: var(--font-h2-size); /* Tablet */
-  }
-
-  @media (min-width: 1024px) {
-    font-size: var(--font-h1half-size); /* Desktop */
-  }
-`;
-
+// Spans
 const SoftPeachSpan = styled.span`
   color: var(--color-highlight) !important;
 `;
@@ -99,29 +89,13 @@ const PrimaryDarkSpan = styled.span`
   color: var(--text-primary) !important;
 `;
 
-const Description = styled.p`
-  display: block;
-  color: var(--text-secondary);
-  line-height: 1.6;
-  max-width: 90%;
-  margin: 0 auto;
-  text-align: center;
-  padding: 12px 0px;
-  font-size: var(--font-small-text-size);
-
-  @media (min-width: 768px) {
-    display: flex;
-    font-size: var(--font-h4-size);
-    max-width: 70%;
-  }
-
-  @media (min-width: 1024px) {
-    font-size: var(--font-h4-size);
-    max-width: 80%;
-  }
+// Butterflies
+const ButterflyWrapper = styled.div`
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
 `;
 
-// Butterfly component with the new SVG
 const Butterfly = ({ size = 34, opacity = 1 }) => (
   <svg
     width={size}
@@ -150,61 +124,63 @@ const Butterfly = ({ size = 34, opacity = 1 }) => (
   </svg>
 );
 
-const CTASection = () => {
-  return (
-    <Wrapper>
-      {/* Butterflies positioned to match the reference image */}
-
-      {/* Top left corner */}
-      <ButterflyWrapper style={{ top: "8%", left: "8%" }}>
-        <Butterfly size={24} opacity={0.4} />
-      </ButterflyWrapper>
-
-      {/* Top right corner */}
-      <ButterflyWrapper style={{ top: "10%", right: "12%" }}>
-        <Butterfly size={28} opacity={0.5} />
-      </ButterflyWrapper>
-
-      {/* Left side - middle */}
-      <ButterflyWrapper style={{ top: "45%", left: "5%" }}>
-        <Butterfly size={22} opacity={0.4} />
-      </ButterflyWrapper>
-
-      {/* Right side - upper middle */}
-      <ButterflyWrapper style={{ top: "30%", right: "8%" }}>
-        <Butterfly size={26} opacity={0.6} />
-      </ButterflyWrapper>
-
-      {/* Right side - lower middle */}
-      <ButterflyWrapper style={{ top: "65%", right: "10%" }}>
-        <Butterfly size={20} opacity={0.3} />
-      </ButterflyWrapper>
-
-      {/* Bottom left */}
-      <ButterflyWrapper style={{ bottom: "12%", left: "15%" }}>
-        <Butterfly size={25} opacity={0.5} />
-      </ButterflyWrapper>
-
-      {/* Bottom right */}
-      <ButterflyWrapper style={{ bottom: "8%", right: "18%" }}>
-        <Butterfly size={23} opacity={0.4} />
-      </ButterflyWrapper>
-
-      <MainHeadline>
-        <SoftPeachSpan>Achieve Healthy </SoftPeachSpan>
-        <PrimaryDarkSpan>Radiant Skin Today</PrimaryDarkSpan>
-      </MainHeadline>
-
-      <Description>
-        Struggling with acne, persistent rashes, or visible signs of aging? Our
-        board-certified dermatologists specialize in accurately diagnosing your
-        skin concerns and creating customized treatment plans using the most
-        advanced medical techniques available.
-      </Description>
-      <CTAButton>Start Your Healing Journey</CTAButton>
-      <CTAMessage>No spam. Secure booking. Cancel anytime.</CTAMessage>
-    </Wrapper>
-  );
+// Scroll animation variants
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } },
 };
+
+const containerVariants: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.2 } },
+};
+
+const CTASection: React.FC = () => (
+  <MotionWrapper
+    initial="hidden"
+    whileInView="visible"
+    viewport={{ once: true, amount: 0.2 }}
+    variants={containerVariants}
+  >
+    {/* Butterflies */}
+    <ButterflyWrapper style={{ top: "8%", left: "8%" }}>
+      <Butterfly size={24} opacity={0.4} />
+    </ButterflyWrapper>
+    <ButterflyWrapper style={{ top: "10%", right: "12%" }}>
+      <Butterfly size={28} opacity={0.5} />
+    </ButterflyWrapper>
+    <ButterflyWrapper style={{ top: "45%", left: "5%" }}>
+      <Butterfly size={22} opacity={0.4} />
+    </ButterflyWrapper>
+    <ButterflyWrapper style={{ top: "30%", right: "8%" }}>
+      <Butterfly size={26} opacity={0.6} />
+    </ButterflyWrapper>
+    <ButterflyWrapper style={{ top: "65%", right: "10%" }}>
+      <Butterfly size={20} opacity={0.3} />
+    </ButterflyWrapper>
+    <ButterflyWrapper style={{ bottom: "12%", left: "15%" }}>
+      <Butterfly size={25} opacity={0.5} />
+    </ButterflyWrapper>
+    <ButterflyWrapper style={{ bottom: "8%", right: "18%" }}>
+      <Butterfly size={23} opacity={0.4} />
+    </ButterflyWrapper>
+
+    {/* Animated Text */}
+    <MainHeadline variants={fadeUp}>
+      <SoftPeachSpan>Achieve Healthy </SoftPeachSpan>
+      <PrimaryDarkSpan>Radiant Skin Today</PrimaryDarkSpan>
+    </MainHeadline>
+    <Description variants={fadeUp}>
+      Struggling with acne, persistent rashes, or visible signs of aging? Our
+      board-certified dermatologists specialize in accurately diagnosing your
+      skin concerns and creating customized treatment plans using the most
+      advanced medical techniques available.
+    </Description>
+    <CTAButton variants={fadeUp}>Start Your Healing Journey</CTAButton>
+    <CTAMessage variants={fadeUp}>
+      No spam. Secure booking. Cancel anytime.
+    </CTAMessage>
+  </MotionWrapper>
+);
 
 export default CTASection;

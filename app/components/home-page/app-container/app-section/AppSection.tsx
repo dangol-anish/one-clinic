@@ -102,6 +102,13 @@ const Description = styled(motion.p)`
   }
 `;
 
+const FloatingImage = styled(motion.div)`
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 2rem 0;
+`;
+
 // Explicitly type variants to avoid TS errors
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 50 },

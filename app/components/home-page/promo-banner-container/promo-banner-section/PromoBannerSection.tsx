@@ -2,13 +2,14 @@
 
 import React from "react";
 import styled from "@emotion/styled";
+import { motion, Variants } from "framer-motion";
 import PromoBanner from "../../promo-container/promo-banner/PromoBanner";
 
-const SectionContainer = styled.section`
+// Motion-wrapped container
+const MotionSectionContainer = styled(motion.section)`
   width: 100%;
   background: white;
   padding: 1em 0;
-
   display: flex;
   justify-content: center;
 
@@ -24,9 +25,27 @@ const ContentWrapper = styled.div`
   }
 `;
 
+// Animation variant
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.7,
+      ease: "easeOut", // valid easing value
+    },
+  },
+};
+
 export default function PromoBannerSection() {
   return (
-    <SectionContainer>
+    <MotionSectionContainer
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.2 }}
+      variants={fadeUp}
+    >
       <ContentWrapper>
         <PromoBanner
           limitedText="Limited Bookings"
@@ -36,6 +55,6 @@ export default function PromoBannerSection() {
           imageSrc="/promo-banner/promobanner1.jpg"
         />
       </ContentWrapper>
-    </SectionContainer>
+    </MotionSectionContainer>
   );
 }
