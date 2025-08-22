@@ -11,6 +11,8 @@ import HealthThree from "@/public/dashboard/patient/patient-details/HealthThree.
 import HealthFour from "@/public/dashboard/patient/patient-details/HealthFour.svg";
 import ProfileIcon from "@/public/dashboard/patient/patient-details/ProfileIcon.svg";
 import Buttons from "@/app/components/dashboard/patient/ButtonContainer";
+import TreatmentImage from "@/public/dashboard/patient/patient-details/TreatmentImg.svg";
+import { CiCalendar, CiClock1 } from "react-icons/ci";
 
 const Container = styled.span`
   @media (min-width: 768px) {
@@ -36,17 +38,51 @@ const LeftContainer = styled.span`
 
 const RightContainer = styled.span`
   @media (min-width: 768px) {
-    background: green;
     width: 50%;
     border: 1px solid var(--stroke);
     padding: 1em;
     border-radius: 16px;
+    height: 600px; // Add this line - adjust height as needed
+    display: flex;
+    flex-direction: column;
   }
 `;
 
 const TopRow = styled.div`
   display: flex;
   justify-content: space-between;
+  align-items: center;
+`;
+
+const FilterRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+`;
+
+const FiltersContainer = styled.div`
+  display: flex;
+  gap: 0.5em;
+`;
+
+interface FilterProps {
+  active: boolean;
+}
+
+const Filter = styled.div<FilterProps>`
+  border: ${(props) =>
+    props.active
+      ? "1px solid var(--primary-color);"
+      : "1px solid var(--stroke);"};
+  background: ${(props) =>
+    props.active ? "var(--foundation)" : "transparent"};
+  padding: 4px 12px;
+  color: var(--primary-color);
+  border-radius: 12px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.2s all ease-in-out;
+  display: flex;
+  justify-content: center;
   align-items: center;
 `;
 
@@ -61,6 +97,25 @@ const BadgeRow = styled.div`
 const HeadingText = styled.div`
   font-size: 20px;
   padding-bottom: 4px;
+`;
+const PrimaryButton = styled.div`
+  font-size: var(--font-button-size);
+  background: var(--btn-primary-bg);
+  color: white;
+  border-radius: 16px;
+  padding: 8px 12px;
+
+  font-weight: var(--font-button-weight);
+  border: 1px solid var(--btn-primary-bg);
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: transparent;
+    color: var(--btn-primary-bg);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 25px var(--nav-bg);
+  }
 `;
 
 const BoxSection = styled.div`
@@ -90,6 +145,60 @@ const IconWrapper = styled.div`
   border: 1px solid black;
   border-radius: 8px;
   padding: 2px;
+`;
+
+const TreatmentContainer = styled.div`
+  flex: 1;
+  overflow-y: auto;
+  margin-top: 1em;
+`;
+
+const TreatmentCard = styled.div`
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-bottom: 1em; // Change from margin-top to margin-bottom
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+`;
+
+const Separator = styled.div`
+  display: flex;
+  gap: 1em;
+`;
+
+const TreatmentTopRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+`;
+const TreatmentTopRowOne = styled.div`
+  display: flex;
+  gap: 0.5em;
+`;
+
+const InfoContainer = styled.div``;
+
+const StatusCard = styled.div`
+  padding: 4px;
+  border: 1px solid var(--highlight);
+  color: var(--highlight);
+  border-radius: 8px;
+`;
+const InfoContainerTop = styled.div`
+  display: flex;
+`;
+const TreatmentName = styled.div``;
+const TreatmentDuration = styled.div``;
+
+const InfoContainerDown = styled.div``;
+
+const DoctorName = styled.div``;
+
+const TreatmentBottomRow = styled.div`
+  display: flex;
+  justify-content: space-between;
 `;
 
 const BoxWrapper = styled.div`
@@ -230,6 +339,20 @@ const FormRowFour = styled.div`
   justify-content: space-between;
 `;
 
+const RightPayment = styled.div`
+  display: flex;
+  gap: 0.5em;
+`;
+const Amount = styled.div`
+  display: flex;
+  align-items: center;
+`;
+const Status = styled.div`
+  color: #22c55e;
+  background: #e9fff1;
+  padding: 4px;
+  border-radius: 8px;
+`;
 const HealthProblemRow = styled.div``;
 
 const HealthProblemTitle = styled.div`
@@ -247,14 +370,33 @@ const FormRowFive = styled.div`
   flex-direction: column;
 `;
 
+const TextBottom = styled.div``;
+
+const CardBottomRow = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.2em;
+  background: var(--color-secondary);
+  padding: 2px;
+  border-radius: 8px;
+  color: var(--color-primary);
+`;
+
 const TextArea = styled.textarea<{ isEditable?: boolean }>`
   width: 100%;
   padding: 8px 12px;
   border: 1px solid #ccc;
   border-radius: 8px;
+
   background: ${(props) => (props.isEditable ? "white" : "#f5f5f5")};
   cursor: ${(props) => (props.isEditable ? "text" : "not-allowed")};
   resize: ${(props) => (props.isEditable ? "vertical" : "none")};
+
+  &:focus {
+    border-color: var(--color-primary); /* active state border color */
+    outline: none; /* removes default browser outline */
+  }
 `;
 
 const PinInput = styled.input<{ isEditable?: boolean }>`
@@ -329,6 +471,7 @@ export default function PatientDetails() {
   >([]);
 
   const [isEditing, setIsEditing] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<string>("Consultations");
 
   const handleHealthProblemClick = (problemId: string) => {
     if (!isEditing) return; // Only allow clicking when editing
@@ -429,6 +572,66 @@ export default function PatientDetails() {
       photo: ProfileIcon,
     },
   ];
+
+  const treatmentCard = [
+    {
+      treatmentName: "Botox",
+      treatmentImage: TreatmentImage,
+      treatmentDuration: "4-8 Hrs",
+      treatmentDoctor: "Dr. Cameron Williamson",
+      treatmentDate: "Mon, Feb 3rd ",
+      treatmentTime: "12:00-1:30pm",
+      treatmentPrice: "500",
+      treatmentPayment: "Paid",
+      treatmentStatus: "Upcoming",
+    },
+    {
+      treatmentName: "Botox",
+      treatmentImage: TreatmentImage,
+      treatmentDuration: "4-8 Hrs",
+      treatmentDoctor: "Dr. Cameron Williamson",
+      treatmentDate: "Mon, Feb 3rd ",
+      treatmentTime: "12:00-1:30pm",
+      treatmentPrice: "500",
+      treatmentPayment: "Paid",
+      treatmentStatus: "Upcoming",
+    },
+    {
+      treatmentName: "Botox",
+      treatmentImage: TreatmentImage,
+      treatmentDuration: "4-8 Hrs",
+      treatmentDoctor: "Dr. Cameron Williamson",
+      treatmentDate: "Mon, Feb 3rd ",
+      treatmentTime: "12:00-1:30pm",
+      treatmentPrice: "500",
+      treatmentPayment: "Paid",
+      treatmentStatus: "Upcoming",
+    },
+    {
+      treatmentName: "Botox",
+      treatmentImage: TreatmentImage,
+      treatmentDuration: "4-8 Hrs",
+      treatmentDoctor: "Dr. Cameron Williamson",
+      treatmentDate: "Mon, Feb 3rd ",
+      treatmentTime: "12:00-1:30pm",
+      treatmentPrice: "500",
+      treatmentPayment: "Paid",
+      treatmentStatus: "Upcoming",
+    },
+    {
+      treatmentName: "Botox",
+      treatmentImage: TreatmentImage,
+      treatmentDuration: "4-8 Hrs",
+      treatmentDoctor: "Dr. Cameron Williamson",
+      treatmentDate: "Mon, Feb 3rd ",
+      treatmentTime: "12:00-1:30pm",
+      treatmentPrice: "500",
+      treatmentPayment: "Paid",
+      treatmentStatus: "Upcoming",
+    },
+  ];
+
+  const filters: string[] = ["Consultations", "Lab Report", "Medication"];
 
   const { register, handleSubmit } = useForm<PatientFormInputs>();
 
@@ -611,7 +814,70 @@ export default function PatientDetails() {
         />
       </LeftContainer>
 
-      <RightContainer>there</RightContainer>
+      <RightContainer>
+        <TopRow>
+          <HeadingText>Appointment History</HeadingText>
+          <PrimaryButton>Create Appointment</PrimaryButton>
+        </TopRow>
+        <FilterRow>
+          <FiltersContainer>
+            {filters.map((filter) => (
+              <Filter
+                key={filter}
+                active={activeFilter === filter}
+                onClick={() => setActiveFilter(filter)}
+              >
+                {filter}
+              </Filter>
+            ))}
+          </FiltersContainer>
+        </FilterRow>
+        <TreatmentContainer>
+          {treatmentCard.map((treatment) => (
+            <TreatmentCard>
+              <TreatmentTopRow>
+                <Separator>
+                  <Image
+                    src={treatment.treatmentImage}
+                    height={40}
+                    width={40}
+                    alt="Treatment Image"
+                  />
+                  <InfoContainer>
+                    <InfoContainerTop>
+                      <TreatmentTopRowOne>
+                        <TreatmentName>{treatment.treatmentName}</TreatmentName>
+
+                        <TreatmentDuration>
+                          {treatment.treatmentDuration}
+                        </TreatmentDuration>
+                      </TreatmentTopRowOne>
+                    </InfoContainerTop>
+                    <InfoContainerDown>
+                      <DoctorName> {treatment.treatmentDoctor}</DoctorName>
+                    </InfoContainerDown>
+                  </InfoContainer>
+                </Separator>
+
+                <StatusCard>{treatment.treatmentStatus}</StatusCard>
+              </TreatmentTopRow>
+              <TreatmentBottomRow>
+                {" "}
+                <CardBottomRow>
+                  <CiCalendar />
+                  <TextBottom>{treatment.treatmentDate}</TextBottom>
+                  <CiClock1 />
+                  <TextBottom>{treatment.treatmentTime}</TextBottom>
+                </CardBottomRow>
+                <RightPayment>
+                  <Amount>Rs. {treatment.treatmentPrice}</Amount>
+                  <Status>{treatment.treatmentPayment}</Status>
+                </RightPayment>
+              </TreatmentBottomRow>
+            </TreatmentCard>
+          ))}
+        </TreatmentContainer>
+      </RightContainer>
     </Container>
   );
 }
