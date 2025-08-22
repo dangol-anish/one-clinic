@@ -1,7 +1,6 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-import { motion } from 'framer-motion';
-import Image from 'next/image';
+import styled from "@emotion/styled";
+import { motion } from "framer-motion";
+import Image from "next/image";
 
 import Face1 from "@/public/home-page/faces/face1.svg";
 import Face2 from "@/public/home-page/faces/face2.svg";
@@ -12,69 +11,69 @@ export default function FloatingBadge() {
   const faces = [Face1, Face2, Face3, Face4];
 
   return (
-    <motion.div
+    <Card
       initial={{ y: 0 }}
       animate={{ y: [0, -5, 0] }}
-      transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
-      css={cardStyle}
+      transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
     >
-      <h2 css={numberStyle}>500+</h2>
-      <p css={labelStyle}>Active Users</p>
-      <div css={avatarsStyle}>
+      <Number>500+</Number>
+      <Label>Active Users</Label>
+      <Avatars>
         {faces.map((face, i) => (
-          <div key={i} css={avatarWrapper}>
-            <Image
+          <AvatarWrapper key={i}>
+            <StyledImage
               src={face}
               alt={`User ${i + 1}`}
-              css={avatarStyle}
               width={40}
               height={40}
             />
-          </div>
+          </AvatarWrapper>
         ))}
-      </div>
-    </motion.div>
+      </Avatars>
+    </Card>
   );
 }
 
-// Emotion styles
-const cardStyle = css`
+// Make the styled component a motion element so motion props are typed.
+const Card = styled(motion.div)`
   background: rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(12px);
   border-radius: 16px;
   padding: 8px;
-  width: 220px;
+  width: 400px;
   text-align: center;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5em;
 `;
 
-const numberStyle = css`
-  font-size: 28px;
+const Number = styled.h2`
+  font-size: 24px;
   font-weight: bold;
   color: white;
   margin: 0;
 `;
 
-const labelStyle = css`
-  font-size: 16px;
+const Label = styled.p`
+  font-size: 24px;
+  font-weight: bold;
   color: white;
-  margin: 4px 0 12px;
 `;
 
-const avatarsStyle = css`
+const Avatars = styled.div`
   display: flex;
   justify-content: center;
 `;
 
-const avatarWrapper = css`
-  margin-left: -8px;
-  &:first-of-type {
-    margin-left: 0;
+const AvatarWrapper = styled.div`
+  &:not(:first-child) {
+    margin-left: -8px;
   }
 `;
 
-const avatarStyle = css`
+const StyledImage = styled(Image)`
   border-radius: 50%;
-
   overflow: hidden;
 `;
