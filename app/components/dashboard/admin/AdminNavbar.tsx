@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styled from "@emotion/styled";
 import Link from "next/link";
 import Image from "next/image";
@@ -15,17 +15,17 @@ import POSIcon from "@/public/dashboard/admin/POS.svg";
 import CalendarIcon from "@/public/dashboard/admin/Calendar.svg";
 import BellIcon from "@/public/dashboard/admin/Bell.svg";
 import HospitalIcon from "@/public/dashboard/admin/Hospital.svg";
+import AccountSettings from "./AccountSettings";
 
 const Wrapper = styled.nav`
   display: flex;
   align-items: center;
   justify-content: space-between;
-
   background: #fff;
+  position: relative; /* <--- ADD THIS */
 
   @media (min-width: 768px) {
     width: 100%;
-
     padding: 14px 75px;
     border-bottom: 1px solid var(--stroke);
   }
@@ -104,6 +104,14 @@ const MenuArea = styled.div`
   gap: 1em;
 `;
 
+const DropdownWrapper = styled.div`
+  position: absolute;
+  margin-top: 1em;
+  right: 75px; /* same padding as navbar */
+
+  z-index: 1000;
+`;
+
 const menuItems = [
   { name: "Calendar", icon: CalendarIcon, href: "/dashboard/calendar" },
   { name: "Bell", icon: BellIcon, href: "/dashboard/bell" },
@@ -124,12 +132,31 @@ const navItems = [
 
 const AdminNavbar = () => {
   const pathname = usePathname();
+  const [showSettings, setShowSettings] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // close when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node)
+      ) {
+        setShowSettings(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   return (
     <Wrapper>
       <MainText>
         <HighlightText> One </HighlightText>Clinic.
       </MainText>
+
       <NavLinks>
         {navItems.map((item) => {
           const isActive =
@@ -145,6 +172,7 @@ const AdminNavbar = () => {
           );
         })}
       </NavLinks>
+
       <MenuArea>
         <LinkContainer>
           {menuItems.map((item) => {
@@ -162,7 +190,18 @@ const AdminNavbar = () => {
             );
           })}
         </LinkContainer>
-        <NameText>One Clinic Admin</NameText>
+
+        {/* Name Click Dropdown */}
+        <div ref={dropdownRef}>
+          <NameText onClick={() => setShowSettings((prev) => !prev)}>
+            One Clinic Admin
+          </NameText>
+          {showSettings && (
+            <DropdownWrapper>
+              <AccountSettings />
+            </DropdownWrapper>
+          )}
+        </div>
       </MenuArea>
     </Wrapper>
   );
