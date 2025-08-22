@@ -9,6 +9,8 @@ import HealthOne from "@/public/dashboard/patient/patient-details/HealthOne.svg"
 import HealthTwo from "@/public/dashboard/patient/patient-details/HealthTwo.svg";
 import HealthThree from "@/public/dashboard/patient/patient-details/HealthThree.svg";
 import HealthFour from "@/public/dashboard/patient/patient-details/HealthFour.svg";
+import ProfileIcon from "@/public/dashboard/patient/patient-details/ProfileIcon.svg";
+import Buttons from "@/app/components/dashboard/patient/ButtonContainer";
 
 const Container = styled.span`
   @media (min-width: 768px) {
@@ -48,6 +50,8 @@ const TopRow = styled.div`
   align-items: center;
 `;
 
+const BottomRow = styled.div``;
+
 const BadgeRow = styled.div`
   display: flex;
   justify-content: flex-end;
@@ -56,6 +60,62 @@ const BadgeRow = styled.div`
 
 const HeadingText = styled.div`
   font-size: 20px;
+  padding-bottom: 4px;
+`;
+
+const BoxSection = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1em;
+  max-height: 300px;
+  overflow-y: auto;
+`;
+
+const Box = styled.div<{ isEditable?: boolean }>`
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  gap: 12px;
+  cursor: ${(props) => (props.isEditable ? "pointer" : "default")};
+  opacity: ${(props) => (props.isEditable ? 1 : 0.7)};
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    opacity: ${(props) => (props.isEditable ? 0.8 : 0.7)};
+  }
+`;
+
+const IconWrapper = styled.div`
+  border: 1px solid black;
+  border-radius: 8px;
+  padding: 2px;
+`;
+
+const BoxWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2em;
+`;
+
+const BoxRowOne = styled.div`
+  font-weight: 600;
+`;
+
+const BoxRowTwo = styled.div`
+  color: var(--text-secondary);
+`;
+
+const BoxRowThree = styled.div`
+  display: flex;
+  gap: 8px;
+`;
+
+const Badge = styled.div`
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  padding: 2px 4px;
 `;
 
 const Form = styled.form`
@@ -70,32 +130,42 @@ const FormRowOne = styled.div`
   width: 100%;
 `;
 
-const Input = styled.input`
-  flex: 1; /* Each input will share available space equally */
+const Input = styled.input<{ isEditable?: boolean }>`
+  flex: 1;
   padding: 8px 12px;
   border: 1px solid #ccc;
   border-radius: 8px;
-  width: 100%; /* Ensures input fills its flex item */
+  width: 100%;
+  outline: none;
+  background: ${(props) => (props.isEditable ? "white" : "#f5f5f5")};
+  cursor: ${(props) => (props.isEditable ? "text" : "not-allowed")};
+
+  &:focus {
+    border-color: ${(props) =>
+      props.isEditable ? "var(--color-primary)" : "#ccc"};
+  }
 `;
 
-const BloodGroupInput = styled.input`
+const BloodGroupInput = styled.input<{ isEditable?: boolean }>`
   padding: 4px 8px;
   border: 1px solid #ccc;
   border-radius: 8px;
   width: 50px;
   height: 50px;
+  background: ${(props) => (props.isEditable ? "white" : "#f5f5f5")};
+  cursor: ${(props) => (props.isEditable ? "text" : "not-allowed")};
 `;
 
 const Label = styled.label`
-  flex: 1; /* Makes each label (with its input) take 50% width */
+  flex: 1;
   display: flex;
-  flex-direction: column; /* So label text is above the input */
+  flex-direction: column;
   gap: 0.3em;
 `;
 
 const LabelBold = styled.label`
   display: flex;
-  flex-direction: row; /* So label text is above the input */
+  flex-direction: row;
   font-weight: 600;
 `;
 
@@ -115,11 +185,14 @@ const FormRowTwo = styled.div`
   gap: 1em;
 `;
 
-const HealthIconContainer = styled.div<{ isSelected: boolean }>`
+const HealthIconContainer = styled.div<{
+  isSelected: boolean;
+  isEditable?: boolean;
+}>`
   display: flex;
   flex-direction: column;
   align-items: center;
-  cursor: pointer;
+  cursor: ${(props) => (props.isEditable ? "pointer" : "not-allowed")};
   padding: 8px;
   border-radius: 12px;
   background: ${(props) =>
@@ -129,9 +202,11 @@ const HealthIconContainer = styled.div<{ isSelected: boolean }>`
       ? "1px solid var(--color-primary)"
       : "1px solid transparent"};
   transition: all 0.2s ease;
+  opacity: ${(props) => (props.isEditable ? 1 : 0.6)};
 
   &:hover {
-    background: var(--foundation);
+    background: ${(props) =>
+      props.isEditable ? "var(--foundation)" : "transparent"};
   }
 `;
 
@@ -152,7 +227,6 @@ const FormRowThree = styled.div``;
 
 const FormRowFour = styled.div`
   display: flex;
-
   justify-content: space-between;
 `;
 
@@ -164,7 +238,6 @@ const HealthProblemTitle = styled.div`
 
 const HealthProblemRowInner = styled.div`
   display: flex;
-
   gap: 1em;
 `;
 
@@ -174,19 +247,24 @@ const FormRowFive = styled.div`
   flex-direction: column;
 `;
 
-const TextArea = styled.textarea`
+const TextArea = styled.textarea<{ isEditable?: boolean }>`
   width: 100%;
   padding: 8px 12px;
   border: 1px solid #ccc;
   border-radius: 8px;
+  background: ${(props) => (props.isEditable ? "white" : "#f5f5f5")};
+  cursor: ${(props) => (props.isEditable ? "text" : "not-allowed")};
+  resize: ${(props) => (props.isEditable ? "vertical" : "none")};
 `;
 
-const PinInput = styled.input`
+const PinInput = styled.input<{ isEditable?: boolean }>`
   width: 40px;
   text-align: center;
   padding: 8px;
   border: 1px solid #ccc;
   border-radius: 8px;
+  background: ${(props) => (props.isEditable ? "white" : "#f5f5f5")};
+  cursor: ${(props) => (props.isEditable ? "text" : "not-allowed")};
 `;
 
 const StatusBadge = styled.span<StatusBadgeProps>`
@@ -250,16 +328,33 @@ export default function PatientDetails() {
     string[]
   >([]);
 
+  const [isEditing, setIsEditing] = useState(false);
+
   const handleHealthProblemClick = (problemId: string) => {
+    if (!isEditing) return; // Only allow clicking when editing
+
     setSelectedHealthProblems((prev) => {
       if (prev.includes(problemId)) {
-        // Remove if already selected
         return prev.filter((id) => id !== problemId);
       } else {
-        // Add if not selected
         return [...prev, problemId];
       }
     });
+  };
+
+  const handleEditToggle = () => {
+    setIsEditing(!isEditing);
+  };
+
+  const handleSave = (data: PatientFormInputs) => {
+    console.log("Saving data:", data);
+    setIsEditing(false);
+    // Add your save logic here
+  };
+
+  const handleDelete = () => {
+    console.log("Delete patient");
+    // Add your delete logic here
   };
 
   const healthProblems = [
@@ -268,10 +363,74 @@ export default function PatientDetails() {
     { id: "skin", label: "Skin", icon: HealthThree },
     { id: "jointPain", label: "Joint Pain", icon: HealthFour },
   ];
+
+  const parentsList = [
+    {
+      name: "Amanda Hart",
+      phone: "+977 9876543210",
+      relation: "Father",
+      gender: "Male",
+      age: 28,
+      bloodGroup: "A+",
+      photo: ProfileIcon,
+    },
+    {
+      name: "Amanda Hart",
+      phone: "+977 9876543210",
+      relation: "Father",
+      gender: "Male",
+      age: 28,
+      bloodGroup: "A+",
+      photo: ProfileIcon,
+    },
+    {
+      name: "Amanda Hart",
+      phone: "+977 9876543210",
+      relation: "Father",
+      gender: "Male",
+      age: 28,
+      bloodGroup: "A+",
+      photo: ProfileIcon,
+    },
+    {
+      name: "Amanda Hart",
+      phone: "+977 9876543210",
+      relation: "Father",
+      gender: "Male",
+      age: 28,
+      bloodGroup: "A+",
+      photo: ProfileIcon,
+    },
+    {
+      name: "Amanda Hart",
+      phone: "+977 9876543210",
+      relation: "Father",
+      gender: "Male",
+      age: 28,
+      bloodGroup: "A+",
+      photo: ProfileIcon,
+    },
+    {
+      name: "Amanda Hart",
+      phone: "+977 9876543210",
+      relation: "Father",
+      gender: "Male",
+      age: 28,
+      bloodGroup: "A+",
+      photo: ProfileIcon,
+    },
+    {
+      name: "Amanda Hart",
+      phone: "+977 9876543210",
+      relation: "Father",
+      gender: "Male",
+      age: 28,
+      bloodGroup: "A+",
+      photo: ProfileIcon,
+    },
+  ];
+
   const { register, handleSubmit } = useForm<PatientFormInputs>();
-  const onSubmit = (data: PatientFormInputs) => {
-    console.log(data);
-  };
 
   if (!selectedPatient) {
     return <Container>No patient selected.</Container>;
@@ -288,14 +447,15 @@ export default function PatientDetails() {
             {selectedPatient.patientStatus}
           </StatusBadge>
         </BadgeRow>
-
-        <Form onSubmit={handleSubmit(onSubmit)}>
+        <Form onSubmit={handleSubmit(handleSave)}>
           <FormRowOne>
             <Label>
               Full name
               <Input
                 placeholder="Full Name"
-                value={selectedPatient.patientFullName}
+                defaultValue={selectedPatient.patientFullName}
+                isEditable={isEditing}
+                readOnly={!isEditing}
                 {...register("fullName")}
               />
             </Label>
@@ -303,7 +463,9 @@ export default function PatientDetails() {
               Enter Mobile Number
               <Input
                 placeholder="Mobile Number"
-                value={selectedPatient.patientPhoneNumber}
+                defaultValue={selectedPatient.patientPhoneNumber}
+                isEditable={isEditing}
+                readOnly={!isEditing}
                 {...register("mobile")}
               />
             </Label>
@@ -312,13 +474,21 @@ export default function PatientDetails() {
           <FormRowTwo>
             <Label>
               Email
-              <Input placeholder="Email" type="email" {...register("email")} />
+              <Input
+                placeholder="Email"
+                type="email"
+                isEditable={isEditing}
+                readOnly={!isEditing}
+                {...register("email")}
+              />
             </Label>
             <Label>
               Gender
               <Input
                 placeholder="Gender"
-                value={selectedPatient.patientGender}
+                defaultValue={selectedPatient.patientGender}
+                isEditable={isEditing}
+                readOnly={!isEditing}
                 {...register("gender")}
               />
             </Label>
@@ -326,8 +496,10 @@ export default function PatientDetails() {
               Age
               <Input
                 placeholder="Age"
-                value={selectedPatient.patientAge}
+                defaultValue={selectedPatient.patientAge}
                 type="number"
+                isEditable={isEditing}
+                readOnly={!isEditing}
                 {...register("age")}
               />
             </Label>
@@ -339,6 +511,8 @@ export default function PatientDetails() {
               <TextArea
                 placeholder="Remarks"
                 rows={3}
+                isEditable={isEditing}
+                readOnly={!isEditing}
                 {...register("remarks")}
               />
             </Label>
@@ -348,7 +522,9 @@ export default function PatientDetails() {
               Blood Group
               <BloodGroupInput
                 placeholder="Blood Group"
-                value="A+"
+                defaultValue="A+"
+                isEditable={isEditing}
+                readOnly={!isEditing}
                 {...register("bloodGroup")}
               />
             </Label>
@@ -359,6 +535,7 @@ export default function PatientDetails() {
                   <HealthIconContainer
                     key={problem.id}
                     isSelected={selectedHealthProblems.includes(problem.id)}
+                    isEditable={isEditing}
                     onClick={() => handleHealthProblemClick(problem.id)}
                   >
                     <Image
@@ -373,11 +550,11 @@ export default function PatientDetails() {
                       {problem.label}
                     </HealthIconLabel>
 
-                    {/* Hidden input for form submission */}
                     <input
                       type="checkbox"
                       value={problem.id}
                       checked={selectedHealthProblems.includes(problem.id)}
+                      disabled={!isEditing}
                       {...register("healthProblems")}
                       style={{ display: "none" }}
                     />
@@ -390,13 +567,48 @@ export default function PatientDetails() {
             <LabelBold>Account Pin Code</LabelBold>
             <PinCode>
               {Array.from({ length: 4 }).map((_, idx) => (
-                <PinInput key={idx} maxLength={1} {...register(`pin.${idx}`)} />
+                <PinInput
+                  key={idx}
+                  maxLength={1}
+                  isEditable={isEditing}
+                  readOnly={!isEditing}
+                  {...register(`pin.${idx}`)}
+                />
               ))}
             </PinCode>
           </FormRowFive>
-
-          <button type="submit">Submit</button>
         </Form>
+        <BottomRow>
+          <HeadingText>Family Members</HeadingText>
+          <BoxSection>
+            {parentsList.map((parent, index) => (
+              <Box key={index} isEditable={isEditing}>
+                <Image
+                  src={parent.photo}
+                  alt="Parent Image"
+                  height={50}
+                  width={50}
+                />
+                <BoxWrapper>
+                  <BoxRowOne>{parent.name}</BoxRowOne>
+                  <BoxRowTwo>{parent.phone}</BoxRowTwo>
+                  <BoxRowThree>
+                    <Badge>{parent.relation}</Badge>
+                    <Badge>{parent.gender}</Badge>
+                    <Badge>{parent.age}</Badge>
+                    <Badge>{parent.bloodGroup}</Badge>
+                  </BoxRowThree>
+                </BoxWrapper>
+              </Box>
+            ))}
+          </BoxSection>
+        </BottomRow>
+        <Buttons
+          isEditing={isEditing}
+          onEdit={handleEditToggle}
+          onSave={handleSubmit(handleSave)}
+          onDelete={handleDelete}
+        />
       </LeftContainer>
 
       <RightContainer>there</RightContainer>
