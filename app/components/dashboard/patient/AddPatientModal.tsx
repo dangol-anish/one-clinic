@@ -64,7 +64,7 @@ const ModalContainer = styled.div`
 
   width: 90%;
   max-width: 520px;
-  min-height: 95vh;
+  min-height: 60vh;
   max-height: 100vh;
   overflow-y: auto;
   position: relative;
@@ -164,6 +164,7 @@ const FormRowThree = styled.div``;
 const FormRowFour = styled.div``;
 const FormRowFive = styled.div``;
 const FormRowSix = styled.div``;
+const SymptomsContainer = styled.div``;
 
 const Label = styled.label`
   display: block;
@@ -382,6 +383,7 @@ const FamilyMemberCard = styled.div`
   display: flex;
   gap: 0.5em;
   padding: 2px 8px;
+  min-width: 100px;
 `;
 
 const FamilyMemberTitle = styled.h4`
@@ -401,6 +403,9 @@ const InputWithFlag = styled(Input)`
 `;
 const FamilyCardContainer = styled.div`
   display: flex;
+  gap: 0.5em;
+  max-width: 100%;
+  overflow-x: auto;
 `;
 
 const AddPatientModal: React.FC<AddPatientModalProps> = ({
@@ -444,6 +449,9 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
     }));
   };
 
+  const handleAddHealthProblem = () => {
+    setCurrentStep(3); // Go to custom health problem step
+  };
   const handleBloodGroupSelect = (group: string) => {
     handleInputChange("bloodGroup", group);
   };
@@ -537,7 +545,7 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
   const handleNext = () => {
     if (currentStep === 1) {
       setCurrentStep(2);
-    } else {
+    } else if (currentStep === 2) {
       // Save family member
       let updatedMembers = [...formData.familyMembers];
       if (editingFamilyIndex !== null) {
@@ -558,6 +566,9 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
         healthProblems: [],
         remarks: "",
       });
+    } else if (currentStep === 3) {
+      // For now, just go back to step 1 (or previous step)
+      setCurrentStep(1);
     }
   };
 
@@ -565,6 +576,8 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
     if (currentStep === 2) {
       setCurrentStep(1);
       setEditingFamilyIndex(null);
+    } else if (currentStep === 3) {
+      setCurrentStep(1); // Return to main form
     } else {
       onClose();
     }
@@ -594,7 +607,9 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
             <ModalTitle>
               {currentStep === 1
                 ? "Add Patient details"
-                : "Add family member details"}
+                : currentStep === 2
+                ? "Add family member details"
+                : "Add Custom Health Problem"}
             </ModalTitle>
             <CloseButton onClick={onClose}>
               <AiOutlineClose />
@@ -672,63 +687,105 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
               <FormRowFive>
                 <Label>Health Problems</Label>
                 <HealthProblemsContainer>
-                  {healthProblemsOptions.map((problem) => (
-                    <HealthProblemItem
-                      key={problem.id}
-                      onClick={() => handleHealthProblemToggle(problem.id)}
-                      style={{
-                        alignItems: "center",
-                        cursor: "pointer",
-                        flex: "0 0 auto",
-                      }}
-                    >
-                      <div
+                  {healthProblemsOptions.map((problem) =>
+                    problem.id === "add" ? (
+                      <HealthProblemItem
+                        key={problem.id}
+                        onClick={handleAddHealthProblem}
                         style={{
-                          borderRadius: "50%",
-                          background: formData.healthProblems.includes(
-                            problem.id
-                          )
-                            ? "#F2EFF6"
-                            : "#fff",
-                          border: formData.healthProblems.includes(problem.id)
-                            ? "2px solid var(--color-primary)"
-                            : "2px solid transparent",
+                          alignItems: "center",
+                          cursor: "pointer",
+                          flex: "0 0 auto",
+                        }}
+                      >
+                        <div
+                          style={{
+                            borderRadius: "50%",
+                            background: "#fff",
+                            border: "2px solid transparent",
+                            transition: "all 0.2s",
+                          }}
+                        >
+                          <Image
+                            src={problem.img}
+                            alt="Image"
+                            width={36}
+                            height={36}
+                            style={{ display: "block" }}
+                          />
+                        </div>
+                        <HealthProblemLabel
+                          selected={false}
+                          style={{
+                            color: "#666",
+                            fontWeight: 400,
+                            fontSize: 14,
+                            textAlign: "center",
+                          }}
+                        >
+                          {problem.label}
+                        </HealthProblemLabel>
+                      </HealthProblemItem>
+                    ) : (
+                      <HealthProblemItem
+                        key={problem.id}
+                        onClick={() => handleHealthProblemToggle(problem.id)}
+                        style={{
+                          alignItems: "center",
+                          cursor: "pointer",
+                          flex: "0 0 auto",
+                        }}
+                      >
+                        <div
+                          style={{
+                            borderRadius: "50%",
+                            background: formData.healthProblems.includes(
+                              problem.id
+                            )
+                              ? "#F2EFF6"
+                              : "#fff",
+                            border: formData.healthProblems.includes(problem.id)
+                              ? "2px solid var(--color-primary)"
+                              : "2px solid transparent",
 
-                          transition: "all 0.2s",
-                          boxShadow: formData.healthProblems.includes(
+                            transition: "all 0.2s",
+                            boxShadow: formData.healthProblems.includes(
+                              problem.id
+                            )
+                              ? "0 0 0 2px #ede9fe"
+                              : "none",
+                          }}
+                        >
+                          <Image
+                            src={problem.img}
+                            alt="Image"
+                            width={36}
+                            height={36}
+                            style={{ display: "block" }}
+                          />
+                        </div>
+                        <HealthProblemLabel
+                          selected={formData.healthProblems.includes(
                             problem.id
-                          )
-                            ? "0 0 0 2px #ede9fe"
-                            : "none",
-                        }}
-                      >
-                        <Image
-                          src={problem.img}
-                          alt="Image"
-                          width={36}
-                          height={36}
-                          style={{ display: "block" }}
-                        />
-                      </div>
-                      <HealthProblemLabel
-                        selected={formData.healthProblems.includes(problem.id)}
-                        style={{
-                          color: formData.healthProblems.includes(problem.id)
-                            ? "var(--color-primary, #7c3aed)"
-                            : "#666",
-                          fontWeight: formData.healthProblems.includes(
-                            problem.id
-                          )
-                            ? 600
-                            : 400,
-                          fontSize: 14,
-                          textAlign: "center",
-                        }}
-                      >
-                        {problem.label}
-                      </HealthProblemLabel>
-                    </HealthProblemItem>
-                  ))}
+                          )}
+                          style={{
+                            color: formData.healthProblems.includes(problem.id)
+                              ? "var(--color-primary, #7c3aed)"
+                              : "#666",
+                            fontWeight: formData.healthProblems.includes(
+                              problem.id
+                            )
+                              ? 600
+                              : 400,
+                            fontSize: 14,
+                            textAlign: "center",
+                          }}
+                        >
+                          {problem.label}
+                        </HealthProblemLabel>
+                      </HealthProblemItem>
+                    )
+                  )}
                 </HealthProblemsContainer>
               </FormRowFive>
 
@@ -777,7 +834,7 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                 </AddFamilyButton>
               </FormRowSix>
             </FormGroup>
-          ) : (
+          ) : currentStep === 2 ? (
             <>
               <FormGroup>
                 <FormRowOne>
@@ -889,79 +946,121 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                 <FormRowFive>
                   <Label>Health Problems</Label>
                   <HealthProblemsContainer>
-                    {healthProblemsOptions.map((problem) => (
-                      <HealthProblemItem
-                        key={problem.id}
-                        onClick={() => {
-                          const selected = familyForm.healthProblems.includes(
-                            problem.id
-                          );
-                          setFamilyForm({
-                            ...familyForm,
-                            healthProblems: selected
-                              ? familyForm.healthProblems.filter(
-                                  (p) => p !== problem.id
-                                )
-                              : [...familyForm.healthProblems, problem.id],
-                          });
-                        }}
-                      >
-                        <div
+                    {healthProblemsOptions.map((problem) =>
+                      problem.id === "add" ? (
+                        <HealthProblemItem
+                          key={problem.id}
+                          onClick={handleAddHealthProblem}
                           style={{
-                            borderRadius: "50%",
-                            background: familyForm.healthProblems.includes(
-                              problem.id
-                            )
-                              ? "#F2EFF6"
-                              : "#fff",
-                            border: familyForm.healthProblems.includes(
-                              problem.id
-                            )
-                              ? "2px solid var(--color-primary)"
-                              : "2px solid transparent",
-                            transition: "all 0.2s",
-                            boxShadow: familyForm.healthProblems.includes(
-                              problem.id
-                            )
-                              ? "0 0 0 2px #ede9fe"
-                              : "none",
+                            alignItems: "center",
+                            cursor: "pointer",
+                            flex: "0 0 auto",
                           }}
                         >
-                          <Image
-                            src={problem.img}
-                            alt="Image"
-                            width={36}
-                            height={36}
-                            style={{ display: "block" }}
-                          />
-                        </div>
-                        <HealthProblemLabel
-                          selected={familyForm.healthProblems.includes(
-                            problem.id
-                          )}
-                          style={{
-                            color: familyForm.healthProblems.includes(
+                          <div
+                            style={{
+                              borderRadius: "50%",
+                              background: "#fff",
+                              border: "2px solid transparent",
+                              transition: "all 0.2s",
+                            }}
+                          >
+                            <Image
+                              src={problem.img}
+                              alt="Image"
+                              width={36}
+                              height={36}
+                              style={{ display: "block" }}
+                            />
+                          </div>
+                          <HealthProblemLabel
+                            selected={false}
+                            style={{
+                              color: "#666",
+                              fontWeight: 400,
+                              fontSize: 14,
+                              textAlign: "center",
+                            }}
+                          >
+                            {problem.label}
+                          </HealthProblemLabel>
+                        </HealthProblemItem>
+                      ) : (
+                        <HealthProblemItem
+                          key={problem.id}
+                          onClick={() => {
+                            const selected = familyForm.healthProblems.includes(
                               problem.id
-                            )
-                              ? "var(--color-primary, #7c3aed)"
-                              : "#666",
-                            fontWeight: familyForm.healthProblems.includes(
-                              problem.id
-                            )
-                              ? 600
-                              : 400,
-                            fontSize: 14,
-                            textAlign: "center",
+                            );
+                            setFamilyForm({
+                              ...familyForm,
+                              healthProblems: selected
+                                ? familyForm.healthProblems.filter(
+                                    (p) => p !== problem.id
+                                  )
+                                : [...familyForm.healthProblems, problem.id],
+                            });
                           }}
                         >
-                          {problem.label}
-                        </HealthProblemLabel>
-                      </HealthProblemItem>
-                    ))}
+                          <div
+                            style={{
+                              borderRadius: "50%",
+                              background: familyForm.healthProblems.includes(
+                                problem.id
+                              )
+                                ? "#F2EFF6"
+                                : "#fff",
+                              border: familyForm.healthProblems.includes(
+                                problem.id
+                              )
+                                ? "2px solid var(--color-primary)"
+                                : "2px solid transparent",
+                              transition: "all 0.2s",
+                              boxShadow: familyForm.healthProblems.includes(
+                                problem.id
+                              )
+                                ? "0 0 0 2px #ede9fe"
+                                : "none",
+                            }}
+                          >
+                            <Image
+                              src={problem.img}
+                              alt="Image"
+                              width={36}
+                              height={36}
+                              style={{ display: "block" }}
+                            />
+                          </div>
+                          <HealthProblemLabel
+                            selected={familyForm.healthProblems.includes(
+                              problem.id
+                            )}
+                            style={{
+                              color: familyForm.healthProblems.includes(
+                                problem.id
+                              )
+                                ? "var(--color-primary, #7c3aed)"
+                                : "#666",
+                              fontWeight: familyForm.healthProblems.includes(
+                                problem.id
+                              )
+                                ? 600
+                                : 400,
+                              fontSize: 14,
+                              textAlign: "center",
+                            }}
+                          >
+                            {problem.label}
+                          </HealthProblemLabel>
+                        </HealthProblemItem>
+                      )
+                    )}
                   </HealthProblemsContainer>
                 </FormRowFive>
               </FormGroup>
             </>
+          ) : (
+            <SymptomsContainer></SymptomsContainer>
           )}
         </ModalBody>
         {currentStep === 1 && (
@@ -999,7 +1098,11 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
             {currentStep === 1 ? "Cancel" : "Back"}
           </BackButton>
           <NextButton onClick={handleNext}>
-            {currentStep === 1 ? "Continue" : "Save"}
+            {currentStep === 1
+              ? "Continue"
+              : currentStep === 2
+              ? "Save"
+              : "Save"}
           </NextButton>
         </ButtonContainer>
       </ModalContainer>
