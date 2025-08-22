@@ -40,8 +40,7 @@ const DashboardContent = styled.span`
 
 const page = () => {
   return (
-    <Wrapper>
-      <PatientNavbar />
+    <>
       <Container>
         <DashboardContent>
           <PatientDashboardStats />
@@ -49,7 +48,7 @@ const page = () => {
           <PatientList />
         </DashboardContent>
       </Container>
-    </Wrapper>
+    </>
   );
 };
 
