@@ -22,7 +22,7 @@ const Wrapper = styled.nav`
   align-items: center;
   justify-content: space-between;
   background: #fff;
-  position: relative; /* <--- ADD THIS */
+  position: relative;
 
   @media (min-width: 768px) {
     width: 100%;
@@ -58,6 +58,7 @@ const LinkContainer = styled.div`
 const NameText = styled.div`
   font-size: 16px;
   font-weight: 400;
+  cursor: pointer;
 `;
 
 const NavLink = styled.div<{ active?: boolean }>`
@@ -67,7 +68,7 @@ const NavLink = styled.div<{ active?: boolean }>`
   align-items: center;
   gap: 0.3em;
   position: relative;
-  padding-bottom: 4px; /* space for underline */
+  padding-bottom: 4px;
 
   span {
     font-size: 14px;
@@ -85,7 +86,6 @@ const NavLink = styled.div<{ active?: boolean }>`
     transition: filter 0.2s ease;
   }
 
-  /* underline effect */
   &::after {
     content: "";
     position: absolute;
@@ -107,8 +107,7 @@ const MenuArea = styled.div`
 const DropdownWrapper = styled.div`
   position: absolute;
   margin-top: 1em;
-  right: 75px; /* same padding as navbar */
-
+  right: 75px;
   z-index: 1000;
 `;
 
@@ -119,8 +118,8 @@ const menuItems = [
 ];
 
 const navItems = [
-  { name: "Dashboard", icon: DashboardIcon, href: "/dashboard/admin" },
-  { name: "Patients", icon: PatientsIcon, href: "/dashboard/patients" },
+  { name: "Dashboard", icon: DashboardIcon, href: "/dashboard/admin/home" },
+  { name: "Patients", icon: PatientsIcon, href: "/dashboard/admin/patients" },
   {
     name: "Appointments",
     icon: AppointmentsIcon,
@@ -135,7 +134,13 @@ const DashboardNavbar = () => {
   const [showSettings, setShowSettings] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // close when clicking outside
+  // Determine the single active link (longest matching prefix)
+  const activeHref = navItems
+    .map((i) => i.href)
+    .filter((h) => pathname === h || pathname.startsWith(`${h}/`))
+    .sort((a, b) => b.length - a.length)[0];
+
+  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (
@@ -159,9 +164,7 @@ const DashboardNavbar = () => {
 
       <NavLinks>
         {navItems.map((item) => {
-          const isActive =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
-
+          const isActive = item.href === activeHref;
           return (
             <Link key={item.name} href={item.href}>
               <NavLink active={isActive}>
@@ -175,23 +178,15 @@ const DashboardNavbar = () => {
 
       <MenuArea>
         <LinkContainer>
-          {menuItems.map((item) => {
-            return (
-              <Link key={item.name} href={item.href}>
-                <NavLink>
-                  <Image
-                    src={item.icon}
-                    alt={item.name}
-                    width={24}
-                    height={24}
-                  />
-                </NavLink>
-              </Link>
-            );
-          })}
+          {menuItems.map((item) => (
+            <Link key={item.name} href={item.href}>
+              <NavLink>
+                <Image src={item.icon} alt={item.name} width={24} height={24} />
+              </NavLink>
+            </Link>
+          ))}
         </LinkContainer>
 
-        {/* Name Click Dropdown */}
         <div ref={dropdownRef}>
           <NameText onClick={() => setShowSettings((prev) => !prev)}>
             One Clinic Admin

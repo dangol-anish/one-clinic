@@ -130,7 +130,7 @@ const CongratulatoryMessageInnerContainer = styled.div`
   }
 `;
 
-const IndexPage: React.FC = () => {
+const MultiStepForm: React.FC = () => {
   // State to track whether to show congrats or form
   const [showForm, setShowForm] = useState(false);
 
@@ -176,4 +176,4 @@ const IndexPage: React.FC = () => {
   );
 };
 
-export default IndexPage;
+export default MultiStepForm;
