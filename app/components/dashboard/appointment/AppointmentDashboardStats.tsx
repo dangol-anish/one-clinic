@@ -25,6 +25,7 @@ import AppointmentBanner from "@/public/dashboard/appointment/Banner.svg";
 import App from "next/app";
 import Profile from "@/public/dashboard/appointment/profile/Profile.svg";
 import Doctor from "@/public/dashboard/appointment/profile/Doctor.svg";
+import { useRouter } from "next/navigation";
 
 const Wrapper = styled.div`
   display: flex;
@@ -576,18 +577,19 @@ const BannerButton = styled.div`
 const AddPatientButton = styled.div`
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5em;
   padding: 8px 16px;
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--color-highlight);
   border-radius: 16px;
   cursor: pointer;
   font-weight: 500;
   font-size: 14px;
-  color: var(--color-primary);
+  color: var(--color-highlight);
   transition: all 0.3s;
 
   &:hover {
-    background-color: var(--color-primary);
+    background-color: var(--color-highlight);
     color: white;
 
     svg {
@@ -599,18 +601,21 @@ const AddPatientButton = styled.div`
   svg {
     width: 20px;
     height: 20px;
-    border: 1px solid var(--color-primary);
+    border: 1px solid var(--color-highlight);
     border-radius: 50%;
     padding: 2px;
     transition: all 0.3s;
-    color: var(--color-primary);
+    color: var(--color-highlight);
   }
 `;
 
 const AppointmentDashboardStats = () => {
+  const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleOpenModal = () => setIsModalOpen(true);
+  const handleOpenModal = () => {
+    router.push("/dashboard/admin/appointments/new");
+  };
   const handleCloseModal = () => setIsModalOpen(false);
 
   const handleSubmitPatient = (patientData: any) => {

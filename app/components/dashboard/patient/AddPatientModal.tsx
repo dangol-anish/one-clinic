@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styled from "@emotion/styled";
 import {
   AiOutlinePlus,
@@ -17,6 +17,8 @@ import FamilyIcon from "@/public/dashboard/patient/patient-form/FamilyIcon.svg";
 import ProfileIcon from "@/public/dashboard/patient/patient-form/Profile.svg";
 import Separator from "../../home-page/testimonial-container/separator/Separator";
 import NotFound from "@/public/dashboard/admin/search/NotFound.svg";
+import Success from "@/public/dashboard/patient/success/FormSuccess.svg";
+import AddAppointmentModal from "../appointment/AddAppointmentModal";
 
 interface AddPatientModalProps {
   isOpen: boolean;
@@ -68,9 +70,10 @@ const ModalContainer = styled.div`
   justify-content: space-between;
   gap: 8px;
 
-  width: 90%;
   max-width: 520px;
-  min-height: 60vh;
+  min-width: 10%;
+
+  min-height: 20vh;
   max-height: 100vh;
   overflow-y: auto;
   position: relative;
@@ -145,6 +148,14 @@ const CustomModalBody = styled.div`
   min-height: 300px;
   max-height: 300px;
   background: white;
+`;
+
+const ModalBodySuccess = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  justify-content: center;
+  align-items: center;
 `;
 
 const FormGroup = styled.div`
@@ -541,6 +552,38 @@ const AddSymptomButton = styled.button`
   }
 `;
 
+const ModalDescription = styled.p`
+  font-size: 14px;
+`;
+const ButtonGroup = styled.div`
+  display: flex;
+  gap: 12px;
+`;
+const ButtonOutline = styled.button`
+  color: var(--color-primary);
+  background: white;
+  border: 1px solid var(--color-primary);
+  padding: 4px 32px;
+  border-radius: 16px;
+
+  &:hover {
+    background: var(--color-primary);
+    color: white;
+  }
+`;
+const Button = styled.button`
+  color: white;
+  background: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  padding: 4px 24px;
+  border-radius: 16px;
+
+  &:hover {
+    background: white;
+    color: var(--color-primary);
+  }
+`;
+
 const allDiseases = [
   { id: "fever", label: "Fever", img: FeverIcon },
   { id: "digestive", label: "Digestive", img: DigestionIcon },
@@ -591,6 +634,9 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [searchActive, setSearchActive] = useState(false);
 
+  // Add a state for saved message
+  const [savedMessage, setSavedMessage] = useState("");
+
   const bloodGroups = ["A+", "B+", "AB+", "O+", "A-", "B-", "AB-", "O-"];
 
   const handleInputChange = (field: keyof PatientFormData, value: any) => {
@@ -599,6 +645,27 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
       [field]: value,
     }));
   };
+
+  useEffect(() => {
+    if (isOpen) {
+      // Reset to step 1 whenever the modal opens
+      setCurrentStep(1);
+      setEditingFamilyIndex(null);
+      setFamilyForm({
+        fullName: "",
+        mobileNumber: "",
+        relation: "",
+        gender: "",
+        age: "",
+        bloodGroup: "",
+        healthProblems: [],
+        remarks: "",
+      });
+      setSavedMessage("");
+      // Optionally reset other fields if needed:
+      // setFormData({...initialEmptyFormData});
+    }
+  }, [isOpen]);
 
   const handleAddHealthProblem = () => {
     setCurrentStep(3); // Go to custom health problem step
@@ -663,6 +730,16 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
       i === index ? { ...member, [field]: value } : member
     );
     handleInputChange("familyMembers", updatedMembers);
+  };
+
+  const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
+
+  const handleScheduleClick = () => {
+    setIsAppointmentModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsAppointmentModalOpen(false);
   };
 
   const healthProblemsOptions = [
@@ -886,6 +963,21 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
               <NextButton onClick={handleNext}>Save</NextButton>
             </ButtonContainer>
           </CustomHealthProblemModalBody>
+        ) : currentStep === 4 ? (
+          <ModalBodySuccess>
+            <Image src={Success} height={140} width={140} alt="Success" />
+            <ModalTitle>Patient Record Saved</ModalTitle>
+
+            <ModalDescription>
+              Do you want to create an appointment for this patient now?
+            </ModalDescription>
+            <ButtonGroup>
+              <ButtonOutline onClick={onClose}>Not Now</ButtonOutline>
+              <Button onClick={handleScheduleClick}>
+                Schedule Appointment
+              </Button>
+            </ButtonGroup>
+          </ModalBodySuccess>
         ) : (
           <>
             <ModalBody>
@@ -1412,17 +1504,26 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
               <BackButton onClick={handleBack}>
                 {currentStep === 1 ? "Cancel" : "Back"}
               </BackButton>
-              <NextButton onClick={handleNext}>
-                {currentStep === 1
-                  ? "Continue"
-                  : currentStep === 2
-                  ? "Save"
-                  : "Save"}
-              </NextButton>
+              {currentStep === 1 && (
+                <NextButton
+                  onClick={() => {
+                    onSubmit(formData);
+                    setCurrentStep(4); // <-- Add this line to show the saved step
+                  }}
+                >
+                  Save
+                </NextButton>
+              )}
             </ButtonContainer>
           </>
         )}
       </ModalContainer>
+      <AddAppointmentModal
+        isOpen={isAppointmentModalOpen}
+        onClose={handleCloseModal}
+        patientId="12345" // Pass actual patientId dynamically if available
+        patientName="John Doe" // Pass actual patientName dynamically if available
+      />
     </ModalOverlay>
   );
 };

@@ -1,0 +1,1307 @@
+import React, { useState } from "react";
+import styled from "@emotion/styled";
+import {
+  AiOutlinePlus,
+  AiOutlineClose,
+  AiOutlineSearch,
+  AiOutlineCheck,
+} from "react-icons/ai";
+import NepalFlag from "@/public/dashboard/NepalFlag.svg";
+import Image from "next/image";
+import AddIcon from "@/public/dashboard/patient/patient-form/AddIcon.svg";
+import NoneIcon from "@/public/dashboard/patient/patient-form/NoneIcon.svg";
+import FeverIcon from "@/public/dashboard/patient/patient-form/FeverIcon.svg";
+import DigestionIcon from "@/public/dashboard/patient/patient-form/DigestionIcon.svg";
+import SkinIcon from "@/public/dashboard/patient/patient-form/SkinIcon.svg";
+import FamilyIcon from "@/public/dashboard/patient/patient-form/FamilyIcon.svg";
+import ProfileIcon from "@/public/dashboard/patient/patient-form/Profile.svg";
+import NotFound from "@/public/dashboard/admin/search/NotFound.svg";
+
+const FormContainer = styled.div`
+  border-radius: 24px;
+  border: 1.5px solid #e0e0e0;
+  background: var(
+    --Yellow-Linear,
+    linear-gradient(245deg, #fff 0%, #fff8f1 97.81%)
+  );
+  padding: 16px;
+
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 1em;
+`;
+
+const InputWithFlagWrapper = styled.div`
+  position: relative;
+  width: 100%;
+`;
+
+const FlagIcon = styled.div`
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  z-index: 2;
+  pointer-events: none;
+`;
+
+const ModalHeader = styled.div`
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  padding: 12px 0;
+`;
+
+const ModalTitle = styled.h2`
+  color: #000;
+
+  /* Button */
+  font-family: Urbanist;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+`;
+
+const CloseButton = styled.button`
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: #666;
+  padding: 4px;
+
+  &:hover {
+    color: #333;
+  }
+`;
+
+const ModalBody = styled.div`
+  border-radius: 16px;
+  padding-bottom: 24px;
+  padding: 12px;
+  width: 100%;
+`;
+
+const CustomModalBody = styled.div`
+  border-radius: 16px;
+  padding-bottom: 24px;
+  padding: 12px 12px;
+  margin-top: 12px;
+  width: 100%;
+  min-height: 300px;
+  max-height: 300px;
+  background: white;
+`;
+
+const FormGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+`;
+const TopRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+`;
+
+const PinLabel = styled.label`
+  font-weight: 600;
+  font-size: 14px;
+`;
+
+const FormRowOne = styled.div`
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+
+  gap: 1em;
+`;
+
+const FormRowTwo = styled.div`
+  display: flex;
+  gap: 1em;
+`;
+
+const FormRowThree = styled.div``;
+const FormRowFour = styled.div``;
+const FormRowFive = styled.div``;
+const FormRowSix = styled.div``;
+const SymptomsContainer = styled.div``;
+
+const Label = styled.label`
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+`;
+
+const Input = styled.input`
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+
+  &:focus {
+    border-color: var(--color-primary, #7c3aed);
+  }
+
+  &::placeholder {
+    color: #999;
+  }
+`;
+
+const Select = styled.select`
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 14px;
+  outline: none;
+  background: white;
+  transition: border-color 0.2s;
+
+  &:focus {
+    border-color: var(--color-primary, #7c3aed);
+  }
+`;
+
+const TextArea = styled.textarea`
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  font-size: 14px;
+  outline: none;
+  min-height: 80px;
+  resize: vertical;
+  transition: border-color 0.2s;
+
+  &:focus {
+    border-color: var(--color-primary, #7c3aed);
+  }
+
+  &::placeholder {
+    color: #999;
+  }
+`;
+
+const Row = styled.div`
+  display: flex;
+  gap: 12px;
+`;
+
+const Column = styled.div`
+  flex: 1;
+`;
+
+const BloodGroupContainer = styled.div`
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  margin-top: 8px;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding-bottom: 4px;
+
+  /* Hide scrollbar for Webkit browsers */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+`;
+const BloodGroupOption = styled.button<{ selected: boolean }>`
+  padding: 8px 16px;
+  border: 1px solid
+    ${({ selected }) =>
+      selected ? "var(--color-primary, #7c3aed)" : "#e0e0e0"};
+  border-radius: 12px;
+  background: ${({ selected }) =>
+    selected ? "var(--color-primary, #7c3aed)" : "white"};
+  color: ${({ selected }) => (selected ? "white" : "#666")};
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    border-color: var(--color-primary, #7c3aed);
+  }
+`;
+
+const HealthProblemsContainer = styled.div`
+  display: flex;
+  justify-content: space-around;
+
+  gap: 16px;
+`;
+
+const HealthProblemItem = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+`;
+
+const HealthProblemIcon = styled.div<{ selected: boolean; color: string }>`
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: ${({ color, selected }) => (selected ? color : "#f0f0f0")};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  transition: all 0.2s;
+  border: 2px solid
+    ${({ selected, color }) => (selected ? color : "transparent")};
+`;
+
+const HealthProblemLabel = styled.span<{ selected: boolean }>`
+  font-size: 10px;
+  color: ${({ selected }) => (selected ? "#333" : "#666")};
+  font-weight: ${({ selected }) => (selected ? "600" : "400")};
+`;
+
+const PinInputContainer = styled.div`
+  display: flex;
+  gap: 12px;
+  justify-content: left;
+  m
+`;
+
+const PinInput = styled.input`
+  width: 32px;
+  height: 32px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s;
+
+  &:focus {
+    border-color: var(--color-primary, #7c3aed);
+  }
+`;
+
+const GeneratePinButton = styled.button`
+  background: none;
+  border: none;
+  color: var(--color-primary, #7c3aed);
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: underline;
+  font-weight: 600;
+
+  &:hover {
+    opacity: 0.8;
+  }
+`;
+
+const ButtonContainer = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  gap: 1em;
+  margin-top: 12px;
+`;
+
+const BackButton = styled.button`
+  background: white;
+  color: var(--color-primary);
+  width: 100px;
+  padding: 4px 8px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 600;
+`;
+
+const NextButton = styled.button`
+  background: var(--color-primary);
+  color: white;
+  width: 100px;
+  padding: 4px 8px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 600;
+`;
+
+const AddFamilyButton = styled.button`
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  border-radius: 16px;
+  padding: 0 4px;
+  font-size: 12px;
+  cursor: pointer;
+  margin-top: 8px;
+`;
+
+const SearchBarContainer = styled.div`
+  display: flex;
+  align-items: center;
+
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+
+  width: 100%;
+  background: white;
+`;
+
+const SearchInput = styled.input`
+  flex: 1;
+  border: none;
+  outline: none;
+
+  font-size: 14px;
+  border-radius: 12px 0 0 12px;
+  background: transparent;
+`;
+
+const SearchButton = styled.button`
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 0 12px 12px 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+
+  &:hover {
+    opacity: 0.9;
+  }
+`;
+
+const SearchIconWrapper = styled.div`
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  color: #7e7e7e;
+`;
+
+const FamilyMemberCard = styled.div`
+  border: 1px solid var(--stroke);
+  border-radius: 8px;
+  display: flex;
+  gap: 0.5em;
+  padding: 2px 8px;
+  min-width: 100px;
+`;
+
+const FamilyMemberTitle = styled.h4`
+  font-size: 14px;
+  font-weight: 600;
+`;
+
+const Divider = styled.div``;
+
+const FamilyMemberRelation = styled.h4`
+  font-size: 12px;
+  font-weight: 400;
+`;
+
+const InputWithFlag = styled(Input)`
+  padding-left: 44px;
+`;
+const FamilyCardContainer = styled.div`
+  display: flex;
+  gap: 0.5em;
+  max-width: 100%;
+  overflow-x: auto;
+`;
+
+const CustomHealthProblemModalBody = styled.div`
+  border-radius: 16px;
+  min-height: 180px;
+
+  width: 100%; // <-- Add this line to ensure full width
+  display: flex;
+  flex-direction: column;
+`;
+
+const DiseasesGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-auto-rows: minmax(60px, auto);
+  gap: 12px;
+  width: 100%;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 8px 0;
+`;
+
+const TickIconWrapper = styled.div`
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: var(--color-highlight);
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  z-index: 2;
+`;
+
+const NoResultsContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  padding: 24px 0;
+  width: 100%;
+  text-align: center;
+  gap: 12px;
+`;
+
+const NoResultsIcon = styled.div`
+  margin-bottom: 8px;
+`;
+
+const AddSymptomButton = styled.button`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: white;
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+
+  border-radius: 12px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover {
+    background: var(--color-primary);
+    color: white;
+  }
+`;
+
+const allDiseases = [
+  { id: "fever", label: "Fever", img: FeverIcon },
+  { id: "digestive", label: "Digestive", img: DigestionIcon },
+  { id: "skin", label: "Skin", img: SkinIcon },
+  { id: "none", label: "None", img: NoneIcon },
+  // Add more diseases to fill 50 items for 5x10 grid
+  ...Array.from({ length: 46 }, (_, i) => ({
+    id: `disease${i + 1}`,
+    label: `Disease ${i + 1}`,
+    img: NoneIcon,
+  })),
+];
+
+interface PatientFormData {
+  fullName: string;
+  mobileNumber: string;
+  email: string;
+  gender: string;
+  age: string;
+  remarks: string;
+  bloodGroup: string;
+  healthProblems: string[];
+  accountPin: string;
+  familyMembers: FamilyMember[];
+}
+
+interface FamilyMember {
+  remarks: string;
+  fullName: string;
+  mobileNumber: string;
+  relation: string;
+  gender: string;
+  age: string;
+  bloodGroup: string;
+  healthProblems: string[];
+}
+
+interface AddAppointmentFormProps {
+  onSubmit: (patientData: PatientFormData) => void;
+}
+
+const AddAppointmentForm: React.FC<AddAppointmentFormProps> = ({
+  onSubmit,
+}) => {
+  const [currentStep, setCurrentStep] = useState(1);
+  const [formData, setFormData] = useState<PatientFormData>({
+    fullName: "",
+    mobileNumber: "",
+    email: "",
+    gender: "",
+    age: "",
+    remarks: "",
+    bloodGroup: "",
+    healthProblems: [],
+    accountPin: "",
+    familyMembers: [],
+  });
+  const [editingFamilyIndex, setEditingFamilyIndex] = useState<number | null>(
+    null
+  );
+  const [familyForm, setFamilyForm] = useState<FamilyMember>({
+    fullName: "",
+    mobileNumber: "",
+    relation: "",
+    gender: "",
+    age: "",
+    bloodGroup: "",
+    healthProblems: [],
+    remarks: "",
+  });
+  const [selectedCustomDiseases, setSelectedCustomDiseases] = useState<
+    string[]
+  >([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [searchActive, setSearchActive] = useState(false);
+
+  const bloodGroups = ["A+", "B+", "AB+", "O+", "A-", "B-", "AB-", "O-"];
+
+  const handleInputChange = (field: keyof PatientFormData, value: any) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
+  const handleAddHealthProblem = () => {
+    setCurrentStep(3);
+  };
+  const handleBloodGroupSelect = (group: string) => {
+    handleInputChange("bloodGroup", group);
+  };
+
+  const handleHealthProblemToggle = (problemId: string) => {
+    const currentProblems = formData.healthProblems;
+    if (currentProblems.includes(problemId)) {
+      handleInputChange(
+        "healthProblems",
+        currentProblems.filter((p) => p !== problemId)
+      );
+    } else {
+      handleInputChange("healthProblems", [...currentProblems, problemId]);
+    }
+  };
+
+  const handlePinChange = (index: number, value: string) => {
+    if (value.length <= 1) {
+      const newPin = formData.accountPin.split("");
+      newPin[index] = value;
+      handleInputChange("accountPin", newPin.join(""));
+      if (value && index < 5) {
+        const nextInput = document.querySelector(
+          `input[data-pin-index="${index + 1}"]`
+        ) as HTMLInputElement;
+        if (nextInput) nextInput.focus();
+      }
+    }
+  };
+
+  const generateRandomPin = () => {
+    const pin = Math.floor(100000 + Math.random() * 900000).toString();
+    handleInputChange("accountPin", pin);
+  };
+
+  const healthProblemsOptions = [
+    { id: "add", label: "Add", img: AddIcon },
+    { id: "none", label: "None", img: NoneIcon },
+    { id: "fever", label: "Fever", img: FeverIcon },
+    { id: "digestive", label: "Digestive", img: DigestionIcon },
+    { id: "skin", label: "Skin", img: SkinIcon },
+  ];
+
+  const handleNext = () => {
+    if (currentStep === 1) {
+      setCurrentStep(2);
+    } else if (currentStep === 2) {
+      let updatedMembers = [...formData.familyMembers];
+      if (editingFamilyIndex !== null) {
+        updatedMembers[editingFamilyIndex] = familyForm;
+      } else {
+        updatedMembers.push(familyForm);
+      }
+      setFormData({ ...formData, familyMembers: updatedMembers });
+      setCurrentStep(1);
+      setEditingFamilyIndex(null);
+      setFamilyForm({
+        fullName: "",
+        mobileNumber: "",
+        relation: "",
+        gender: "",
+        age: "",
+        bloodGroup: "",
+        healthProblems: [],
+        remarks: "",
+      });
+    } else if (currentStep === 3) {
+      setCurrentStep(1);
+    }
+  };
+
+  const handleBack = () => {
+    if (currentStep === 2) {
+      setCurrentStep(1);
+      setEditingFamilyIndex(null);
+    } else if (currentStep === 3) {
+      setCurrentStep(1);
+    }
+  };
+
+  // Handler for selecting/deselecting diseases in custom modal
+  const handleCustomDiseaseToggle = (id: string) => {
+    setSelectedCustomDiseases((prev) =>
+      prev.includes(id) ? prev.filter((d) => d !== id) : [...prev, id]
+    );
+  };
+
+  // Filter diseases by search term
+  const filteredDiseases = allDiseases.filter((d) =>
+    d.label.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <FormContainer>
+      {currentStep === 3 ? (
+        <CustomHealthProblemModalBody>
+          <ModalHeader>
+            <ModalTitle>Search Symptoms</ModalTitle>
+          </ModalHeader>
+          <SearchBarContainer>
+            <SearchIconWrapper>
+              <AiOutlineSearch size={18} />
+            </SearchIconWrapper>
+            <SearchInput
+              placeholder="Search By Patient name or ID"
+              value={searchTerm}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setSearchActive(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") setSearchActive(true);
+              }}
+            />
+            <SearchButton onClick={() => setSearchActive(true)} type="button">
+              Search
+            </SearchButton>
+          </SearchBarContainer>
+          <CustomModalBody>
+            {searchActive && searchTerm && filteredDiseases.length === 0 ? (
+              <NoResultsContainer>
+                <NoResultsIcon>
+                  <Image
+                    src={NotFound}
+                    alt="No Symptom"
+                    width={80}
+                    height={80}
+                  />
+                </NoResultsIcon>
+                <div
+                  style={{
+                    color: "#7e7e7e",
+                    fontWeight: 500,
+                    marginBottom: 8,
+                  }}
+                >
+                  Couldn't Find your Symptom ?
+                </div>
+                <AddSymptomButton>
+                  <AiOutlinePlus size={18} />
+                  Add New Symptom
+                </AddSymptomButton>
+              </NoResultsContainer>
+            ) : (
+              <DiseasesGrid>
+                {(searchActive && searchTerm
+                  ? filteredDiseases
+                  : allDiseases
+                ).map((problem) => {
+                  const selected = selectedCustomDiseases.includes(problem.id);
+                  return (
+                    <HealthProblemItem
+                      key={problem.id}
+                      onClick={() => handleCustomDiseaseToggle(problem.id)}
+                      style={{ userSelect: "none", position: "relative" }}
+                    >
+                      <div
+                        style={{
+                          borderRadius: "50%",
+                          background: selected ? "#F2EFF6" : "#fff",
+                          transition: "all 0.2s",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: 36,
+                          height: 36,
+                          margin: "0 auto",
+                          boxShadow: selected ? "0 0 0 2px #ede9fe" : "none",
+                          position: "relative",
+                        }}
+                      >
+                        <Image
+                          src={problem.img}
+                          alt="Image"
+                          width={28}
+                          height={28}
+                          style={{ display: "block" }}
+                        />
+                        {selected && (
+                          <TickIconWrapper>
+                            <AiOutlineCheck size={14} color="white" />
+                          </TickIconWrapper>
+                        )}
+                      </div>
+                      <HealthProblemLabel
+                        selected={selected}
+                        style={{
+                          color: selected
+                            ? "var(--color-primary, #7c3aed)"
+                            : "#666",
+                          fontWeight: selected ? 600 : 400,
+                          fontSize: 12,
+                          textAlign: "center",
+                          marginTop: 4,
+                        }}
+                      >
+                        {problem.label}
+                      </HealthProblemLabel>
+                    </HealthProblemItem>
+                  );
+                })}
+              </DiseasesGrid>
+            )}
+          </CustomModalBody>
+          <ButtonContainer>
+            <BackButton onClick={handleBack}>Back</BackButton>
+            <NextButton onClick={handleNext}>Save</NextButton>
+          </ButtonContainer>
+        </CustomHealthProblemModalBody>
+      ) : (
+        <>
+          <ModalBody>
+            <ModalHeader>
+              <ModalTitle>
+                {currentStep === 1
+                  ? "Add Patient details"
+                  : currentStep === 2
+                  ? "Add family member details"
+                  : "Add Custom Health Problem"}
+              </ModalTitle>
+            </ModalHeader>
+            {currentStep === 1 ? (
+              <FormGroup>
+                <FormRowOne>
+                  <Label>
+                    Full name
+                    <Input
+                      placeholder="Full Name"
+                      value={formData.fullName}
+                      onChange={(e) =>
+                        handleInputChange("fullName", e.target.value)
+                      }
+                    />
+                  </Label>
+                  <Label>
+                    Enter Mobile Number
+                    <InputWithFlagWrapper>
+                      <FlagIcon>
+                        <Image
+                          src={NepalFlag}
+                          alt="Nepal Flag"
+                          width={24}
+                          height={18}
+                        />
+                      </FlagIcon>
+                      <InputWithFlag
+                        placeholder="Mobile Number"
+                        value={formData.mobileNumber}
+                        onChange={(e) =>
+                          handleInputChange("mobileNumber", e.target.value)
+                        }
+                      />
+                    </InputWithFlagWrapper>
+                  </Label>
+                </FormRowOne>
+                <FormRowTwo>
+                  <Label>
+                    Email
+                    <Input
+                      placeholder="Email"
+                      type="Email"
+                      value={formData.email}
+                      onChange={(e) =>
+                        handleInputChange("email", e.target.value)
+                      }
+                    />
+                  </Label>
+                  <Label>
+                    Gender
+                    <Input
+                      placeholder="Gender"
+                      value={formData.gender}
+                      onChange={(e) =>
+                        handleInputChange("gender", e.target.value)
+                      }
+                    />
+                  </Label>
+                  <Label>
+                    Age
+                    <Input
+                      placeholder="Age"
+                      value={formData.age}
+                      onChange={(e) => handleInputChange("age", e.target.value)}
+                    />
+                  </Label>
+                </FormRowTwo>
+                <FormRowThree>
+                  <Label>
+                    Remarks
+                    <TextArea
+                      placeholder="Remarks"
+                      rows={3}
+                      value={formData.remarks}
+                      onChange={(e) =>
+                        handleInputChange("remarks", e.target.value)
+                      }
+                    />
+                  </Label>
+                </FormRowThree>
+
+                <FormRowFour>
+                  <Label>BloodGroup</Label>
+                  <BloodGroupContainer>
+                    {bloodGroups.map((group) => (
+                      <BloodGroupOption
+                        key={group}
+                        selected={formData.bloodGroup === group}
+                        onClick={() => handleBloodGroupSelect(group)}
+                        type="button"
+                        style={
+                          formData.bloodGroup === group
+                            ? {
+                                border:
+                                  "1.5px solid var(--color-primary, #7c3aed)",
+                                background: "var(--color-foundation, #f5f3ff)",
+                                color: "var(--color-primary, #7c3aed)",
+                              }
+                            : {}
+                        }
+                      >
+                        {group}
+                      </BloodGroupOption>
+                    ))}
+                  </BloodGroupContainer>
+                </FormRowFour>
+
+                <FormRowFive>
+                  <Label>Health Problems</Label>
+                  <HealthProblemsContainer>
+                    {healthProblemsOptions.map((problem) =>
+                      problem.id === "add" ? (
+                        <HealthProblemItem
+                          key={problem.id}
+                          onClick={handleAddHealthProblem}
+                          style={{
+                            alignItems: "center",
+                            cursor: "pointer",
+                            flex: "0 0 auto",
+                          }}
+                        >
+                          <div
+                            style={{
+                              borderRadius: "50%",
+                              background: "#fff",
+                              border: "2px solid transparent",
+                              transition: "all 0.2s",
+                            }}
+                          >
+                            <Image
+                              src={problem.img}
+                              alt="Image"
+                              width={36}
+                              height={36}
+                              style={{ display: "block" }}
+                            />
+                          </div>
+                          <HealthProblemLabel
+                            selected={false}
+                            style={{
+                              color: "#666",
+                              fontWeight: 400,
+                              fontSize: 14,
+                              textAlign: "center",
+                            }}
+                          >
+                            {problem.label}
+                          </HealthProblemLabel>
+                        </HealthProblemItem>
+                      ) : (
+                        <HealthProblemItem
+                          key={problem.id}
+                          onClick={() => handleHealthProblemToggle(problem.id)}
+                          style={{
+                            alignItems: "center",
+                            cursor: "pointer",
+                            flex: "0 0 auto",
+                          }}
+                        >
+                          <div
+                            style={{
+                              borderRadius: "50%",
+                              background: formData.healthProblems.includes(
+                                problem.id
+                              )
+                                ? "#F2EFF6"
+                                : "#fff",
+                              border: formData.healthProblems.includes(
+                                problem.id
+                              )
+                                ? "2px solid var(--color-primary)"
+                                : "2px solid transparent",
+                              transition: "all 0.2s",
+                              boxShadow: formData.healthProblems.includes(
+                                problem.id
+                              )
+                                ? "0 0 0 2px #ede9fe"
+                                : "none",
+                            }}
+                          >
+                            <Image
+                              src={problem.img}
+                              alt="Image"
+                              width={36}
+                              height={36}
+                              style={{ display: "block" }}
+                            />
+                          </div>
+                          <HealthProblemLabel
+                            selected={formData.healthProblems.includes(
+                              problem.id
+                            )}
+                            style={{
+                              color: formData.healthProblems.includes(
+                                problem.id
+                              )
+                                ? "var(--color-primary, #7c3aed)"
+                                : "#666",
+                              fontWeight: formData.healthProblems.includes(
+                                problem.id
+                              )
+                                ? 600
+                                : 400,
+                              fontSize: 14,
+                              textAlign: "center",
+                            }}
+                          >
+                            {problem.label}
+                          </HealthProblemLabel>
+                        </HealthProblemItem>
+                      )
+                    )}
+                  </HealthProblemsContainer>
+                </FormRowFive>
+
+                <FormRowSix>
+                  {formData.familyMembers.length > 0 && (
+                    <FamilyCardContainer style={{ marginBottom: 8 }}>
+                      {formData.familyMembers.map((member, idx) => (
+                        <FamilyMemberCard key={idx} style={{}}>
+                          <Image
+                            src={ProfileIcon}
+                            height={16}
+                            width={16}
+                            alt="Profile"
+                          />
+                          <Divider>
+                            <FamilyMemberTitle>
+                              {member.fullName}
+                            </FamilyMemberTitle>
+                            <FamilyMemberRelation>
+                              {member.relation}
+                            </FamilyMemberRelation>
+                          </Divider>
+                        </FamilyMemberCard>
+                      ))}
+                    </FamilyCardContainer>
+                  )}
+                  <AddFamilyButton
+                    type="button"
+                    onClick={() => {
+                      setEditingFamilyIndex(null);
+                      setFamilyForm({
+                        fullName: "",
+                        mobileNumber: "",
+                        relation: "",
+                        gender: "",
+                        age: "",
+                        bloodGroup: "",
+                        healthProblems: [],
+                        remarks: "",
+                      });
+                      setCurrentStep(2);
+                    }}
+                  >
+                    <Image src={FamilyIcon} alt="Add" width={12} height={12} />
+                    Add Family Member
+                  </AddFamilyButton>
+                </FormRowSix>
+              </FormGroup>
+            ) : currentStep === 2 ? (
+              <>
+                <FormGroup>
+                  <FormRowOne>
+                    <Label>
+                      Full name
+                      <Input
+                        placeholder="Full Name"
+                        value={familyForm.fullName}
+                        onChange={(e) =>
+                          setFamilyForm({
+                            ...familyForm,
+                            fullName: e.target.value,
+                          })
+                        }
+                      />
+                    </Label>
+                    <Label>
+                      Enter Mobile Number
+                      <InputWithFlagWrapper>
+                        <FlagIcon>
+                          <Image
+                            src={NepalFlag}
+                            alt="Nepal Flag"
+                            width={24}
+                            height={18}
+                          />
+                        </FlagIcon>
+                        <InputWithFlag
+                          placeholder="Mobile Number"
+                          value={familyForm.mobileNumber}
+                          onChange={(e) =>
+                            setFamilyForm({
+                              ...familyForm,
+                              mobileNumber: e.target.value,
+                            })
+                          }
+                        />
+                      </InputWithFlagWrapper>
+                    </Label>
+                  </FormRowOne>
+                  <FormRowTwo>
+                    <Label>
+                      Relation
+                      <Input
+                        placeholder="Relation"
+                        value={familyForm.relation}
+                        onChange={(e) =>
+                          setFamilyForm({
+                            ...familyForm,
+                            relation: e.target.value,
+                          })
+                        }
+                      />
+                    </Label>
+                    <Label>
+                      Gender
+                      <Input
+                        placeholder="Gender"
+                        value={familyForm.gender}
+                        onChange={(e) =>
+                          setFamilyForm({
+                            ...familyForm,
+                            gender: e.target.value,
+                          })
+                        }
+                      />
+                    </Label>
+                    <Label>
+                      Age
+                      <Input
+                        placeholder="Age"
+                        value={familyForm.age}
+                        onChange={(e) =>
+                          setFamilyForm({
+                            ...familyForm,
+                            age: e.target.value,
+                          })
+                        }
+                      />
+                    </Label>
+                  </FormRowTwo>
+                  <FormRowThree>
+                    <Label>
+                      Remarks
+                      <TextArea
+                        placeholder="Remarks"
+                        rows={3}
+                        value={familyForm.remarks || ""}
+                        onChange={(e) =>
+                          setFamilyForm({
+                            ...familyForm,
+                            remarks: e.target.value,
+                          })
+                        }
+                      />
+                    </Label>
+                  </FormRowThree>
+                  <FormRowFour>
+                    <Label>BloodGroup</Label>
+                    <BloodGroupContainer>
+                      {bloodGroups.map((group) => (
+                        <BloodGroupOption
+                          key={group}
+                          selected={familyForm.bloodGroup === group}
+                          onClick={() =>
+                            setFamilyForm({
+                              ...familyForm,
+                              bloodGroup: group,
+                            })
+                          }
+                          type="button"
+                        >
+                          {group}
+                        </BloodGroupOption>
+                      ))}
+                    </BloodGroupContainer>
+                  </FormRowFour>
+                  <FormRowFive>
+                    <Label>Health Problems</Label>
+                    <HealthProblemsContainer>
+                      {healthProblemsOptions.map((problem) =>
+                        problem.id === "add" ? (
+                          <HealthProblemItem
+                            key={problem.id}
+                            onClick={handleAddHealthProblem}
+                            style={{
+                              alignItems: "center",
+                              cursor: "pointer",
+                              flex: "0 0 auto",
+                            }}
+                          >
+                            <div
+                              style={{
+                                borderRadius: "50%",
+                                background: "#fff",
+                                border: "2px solid transparent",
+                                transition: "all 0.2s",
+                              }}
+                            >
+                              <Image
+                                src={problem.img}
+                                alt="Image"
+                                width={36}
+                                height={36}
+                                style={{ display: "block" }}
+                              />
+                            </div>
+                            <HealthProblemLabel
+                              selected={false}
+                              style={{
+                                color: "#666",
+                                fontWeight: 400,
+                                fontSize: 14,
+                                textAlign: "center",
+                              }}
+                            >
+                              {problem.label}
+                            </HealthProblemLabel>
+                          </HealthProblemItem>
+                        ) : (
+                          <HealthProblemItem
+                            key={problem.id}
+                            onClick={() => {
+                              const selected =
+                                familyForm.healthProblems.includes(problem.id);
+                              setFamilyForm({
+                                ...familyForm,
+                                healthProblems: selected
+                                  ? familyForm.healthProblems.filter(
+                                      (p) => p !== problem.id
+                                    )
+                                  : [...familyForm.healthProblems, problem.id],
+                              });
+                            }}
+                          >
+                            <div
+                              style={{
+                                borderRadius: "50%",
+                                background: familyForm.healthProblems.includes(
+                                  problem.id
+                                )
+                                  ? "#F2EFF6"
+                                  : "#fff",
+                                border: familyForm.healthProblems.includes(
+                                  problem.id
+                                )
+                                  ? "2px solid var(--color-primary)"
+                                  : "2px solid transparent",
+                                transition: "all 0.2s",
+                                boxShadow: familyForm.healthProblems.includes(
+                                  problem.id
+                                )
+                                  ? "0 0 0 2px #ede9fe"
+                                  : "none",
+                              }}
+                            >
+                              <Image
+                                src={problem.img}
+                                alt="Image"
+                                width={36}
+                                height={36}
+                                style={{ display: "block" }}
+                              />
+                            </div>
+                            <HealthProblemLabel
+                              selected={familyForm.healthProblems.includes(
+                                problem.id
+                              )}
+                              style={{
+                                color: familyForm.healthProblems.includes(
+                                  problem.id
+                                )
+                                  ? "var(--color-primary, #7c3aed)"
+                                  : "#666",
+                                fontWeight: familyForm.healthProblems.includes(
+                                  problem.id
+                                )
+                                  ? 600
+                                  : 400,
+                                fontSize: 14,
+                                textAlign: "center",
+                              }}
+                            >
+                              {problem.label}
+                            </HealthProblemLabel>
+                          </HealthProblemItem>
+                        )
+                      )}
+                    </HealthProblemsContainer>
+                  </FormRowFive>
+                </FormGroup>
+              </>
+            ) : (
+              <SymptomsContainer></SymptomsContainer>
+            )}
+          </ModalBody>
+        </>
+      )}
+    </FormContainer>
+  );
+};
+
+export default AddAppointmentForm;
