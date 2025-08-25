@@ -13,7 +13,7 @@ const StyledButton = styled.button`
   width: 100%;
   max-width: 250px;
   font-size: var(--font-button-size);
-  background: var(--btn-primary-bg);;
+  background: var(--btn-primary-bg);
   color: white;
   border-radius: 16px;
   padding: 10px 16px;
@@ -23,9 +23,12 @@ const StyledButton = styled.button`
   transition: all 0.3s ease;
   outline: none;
 
+  border: 1px solid var(--color-primary);
+
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px var(--btn-hovered-primary-bg);;
+    border: 1px solid var(--color-primary);
+    background: transparent;
+    color: var(--color-primary);
   }
 
   &:focus {

@@ -55,14 +55,13 @@ const BannerContainer = styled.div`
   }
 `;
 
-
 const ContentSection = styled.div`
   flex: 1;
   z-index: 2;
   position: relative;
   display: flex;
   flex-direction: column;
-gap: 1em;
+  gap: 1em;
 
   @media (max-width: 768px) {
     width: 100%;
@@ -75,17 +74,17 @@ gap: 1em;
 `;
 
 const LimitedText = styled.div`
- font-size: var(--font-small-text-size);
+  font-size: var(--font-small-text-size);
   font-weight: var(--font-h3-weight);
-  color:var(--color-highlight);
+  color: var(--color-highlight);
 
   letter-spacing: 0.5px;
   z-index: 2;
   text-align: left;
 
   @media (min-width: 768px) {
-    font-size: var(--font-h2-size); ; /* Tablet */
-      text-align: left;
+    font-size: var(--font-h2-size); /* Tablet */
+    text-align: left;
   }
 `;
 
@@ -96,8 +95,8 @@ const MainHeadline = styled.h2`
   text-align: left;
 
   @media (min-width: 768px) {
-    font-size: var(--font-h2-size); ; /* Tablet */
-      text-align: left;
+    font-size: var(--font-h2-size); /* Tablet */
+    text-align: left;
   }
 
   @media (min-width: 1024px) {
@@ -131,23 +130,24 @@ const CTAButton = styled.button`
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
-  
+
   display: inline-block;
-  width: auto; 
+  width: auto;
   align-self: flex-start; /* prevent flex column from stretching it */
 
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(107, 70, 193, 0.3);
-  }
+  border: 1px solid var(--color-primary);
 
+  &:hover {
+    border: 1px solid var(--color-primary);
+    background: transparent;
+    color: var(--color-primary);
+  }
   @media (max-width: 768px) {
     display: inline-block;
     width: auto; /* keep it from expanding on mobile */
     max-width: none;
   }
 `;
-
 
 const ImageSection = styled.div`
   flex-shrink: 0;
@@ -289,7 +289,7 @@ export default function PromoBanner({
         </SvgWrapper>
       ))}
 
-       <ContentSection>
+      <ContentSection>
         <LimitedText>{limitedText}</LimitedText>
         <MainHeadline>{mainHeadline}</MainHeadline>
         <SubHeadline>{subHeadline}</SubHeadline>
@@ -301,8 +301,6 @@ export default function PromoBanner({
           <Image src={imageSrc} alt="Cosmetic consultation" />
         </CircularImage>
       </ImageSection>
-
-     
     </BannerContainer>
   );
 }

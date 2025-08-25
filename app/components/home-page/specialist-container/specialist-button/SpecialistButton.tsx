@@ -14,13 +14,12 @@ const ButtonContainer = styled.div`
   @media (min-width: 640px) {
     display: flex;
     flex-direction: row;
-  
-  gap: 12px;
-  width: 80%;
-  max-width: 150px; /* Optional: limits width on large screens */
-  margin: 0 auto; /* Horizontally centers */
-  margin-top: 1em;
-    
+
+    gap: 12px;
+    width: 80%;
+    max-width: 150px; /* Optional: limits width on large screens */
+    margin: 0 auto; /* Horizontally centers */
+    margin-top: 1em;
   }
 `;
 
@@ -37,11 +36,12 @@ const PrimaryButton = styled.button`
   cursor: pointer;
   transition: all 0.3s ease;
   margin-top: 0.5em;
-  
+  border: 1px solid var(--color-primary);
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px var(--nav-bg);
+    border: 1px solid var(--color-primary);
+    background: transparent;
+    color: var(--color-primary);
   }
 `;
 

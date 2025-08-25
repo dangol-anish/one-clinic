@@ -143,10 +143,12 @@ const BookButton = styled(motion.button)`
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
+  border: 1px solid var(--color-primary);
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 4px var(--btn-hovered-primary-bg);
+    color: var(--color-primary);
+    background: transparent;
+    border: 1px solid var(--color-primary);
   }
 `;
 
@@ -276,9 +278,7 @@ export default function Navbar() {
           <PhoneNumber>+977 9876543212</PhoneNumber>
         </ContactInfo>
 
-        <BookButton whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-          Book Appointment
-        </BookButton>
+        <BookButton>Book Appointment</BookButton>
       </RightSection>
     </NavContainer>
   );

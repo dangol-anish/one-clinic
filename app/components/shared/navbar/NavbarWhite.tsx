@@ -10,7 +10,7 @@ import { IoChevronDown } from "react-icons/io5";
 
 const NavContainer = styled(motion.nav)`
   display: none; /* Hide by default */
-  
+
   @media (min-width: 768px) {
     display: flex; /* Show only on medium+ screens */
     background: var(--nav-bg);
@@ -25,10 +25,9 @@ const NavContainer = styled(motion.nav)`
   }
 `;
 
-
 const Logo = styled(motion.div)`
   font-size: var(--font-h1-size);
-   font-weight: var(--font-h1-weight);
+  font-weight: var(--font-h1-weight);
   color: var(--text-primary);
 `;
 
@@ -127,7 +126,7 @@ const ContactInfo = styled(motion.div)`
 
 const CallText = styled.span`
   color: var(--text-primary);
-    font-size: var(--font-body-size);
+  font-size: var(--font-body-size);
 `;
 
 const PhoneNumber = styled.span`
@@ -140,14 +139,16 @@ const BookButton = styled(motion.button)`
   color: white;
   border-radius: 20px;
   padding: 10px 16px;
-   font-weight: var(--font-body-weight);
+  font-weight: var(--font-body-weight);
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
+  border: 1px solid var(--color-primary);
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 4px var(--btn-hovered-primary-bg);
+    color: var(--color-primary);
+    background: transparent;
+    border: 1px solid var(--color-primary);
   }
 `;
 
@@ -234,7 +235,7 @@ export default function NavbarWhite() {
         animate="visible"
         transition={{ duration: 0.6, delay: 0.2 }}
       >
-        <NavLink href="/">Home</NavLink>
+        <NavLink href="/home-page">Home</NavLink>
 
         <ServicesDropdown>
           <ServicesButton
@@ -261,9 +262,9 @@ export default function NavbarWhite() {
           )}
         </ServicesDropdown>
 
-        <NavLink href="/about">About Us</NavLink>
-        <NavLink href="/doctors">Doctors</NavLink>
-        <NavLink href="/contact">Contact Us</NavLink>
+        <NavLink href="/about-us">About Us</NavLink>
+        <NavLink href="/doctor">Doctors</NavLink>
+        <NavLink href="/contact-us">Contact Us</NavLink>
       </NavLinks>
 
       <RightSection
@@ -277,9 +278,7 @@ export default function NavbarWhite() {
           <PhoneNumber>+977 9876543212</PhoneNumber>
         </ContactInfo>
 
-        <BookButton whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-          Book Appointment
-        </BookButton>
+        <BookButton>Book Appointment</BookButton>
       </RightSection>
     </NavContainer>
   );

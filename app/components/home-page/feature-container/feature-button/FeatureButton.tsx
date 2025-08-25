@@ -17,7 +17,7 @@ const ButtonContainer = styled.div`
   margin: 0 auto; /* Horizontally centers */
 
   @media (min-width: 640px) {
-  display: flex;
+    display: flex;
     flex-direction: row;
   }
 `;
@@ -26,7 +26,7 @@ const ButtonContainer = styled.div`
 const PrimaryButton = styled.button`
   width: 100%;
   font-size: var(--font-button-size);
-  background: var( --btn-primary-bg);
+  background: var(--btn-primary-bg);
   color: white;
   border-radius: 16px;
   padding: 10px 16px;
@@ -35,10 +35,12 @@ const PrimaryButton = styled.button`
   cursor: pointer;
   transition: all 0.3s ease;
   margin-top: 0.5em;
+  border: 1px solid var(--color-primary);
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px var(--btn-hovered-primary-bg);
+    border: 1px solid var(--color-primary);
+    background: transparent;
+    color: var(--color-primary);
   }
 `;
 

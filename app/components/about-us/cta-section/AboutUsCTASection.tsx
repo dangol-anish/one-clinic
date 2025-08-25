@@ -19,7 +19,6 @@ const Wrapper = styled.div`
   }
 `;
 
-
 const CTAButton = styled.div`
   font-size: 16px;
   background: var(--primary-color);
@@ -31,10 +30,12 @@ const CTAButton = styled.div`
   cursor: pointer;
   transition: all 0.3s ease;
   text-align: center;
+  border: 1px solid var(--color-primary);
 
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(107, 70, 193, 0.3);
+    border: 1px solid var(--color-primary);
+    background: transparent;
+    color: var(--color-primary);
   }
 
   @media (max-width: 768px) {
@@ -84,7 +85,7 @@ const MainHeadline = styled.h2`
   text-align: center;
 
   @media (min-width: 768px) {
-    font-size: var(--font-h2-size); ; /* Tablet */
+    font-size: var(--font-h2-size); /* Tablet */
   }
 
   @media (min-width: 1024px) {
@@ -100,7 +101,6 @@ const PrimaryDarkSpan = styled.span`
   color: var(--text-primary) !important;
 `;
 
-
 const Description = styled.p`
   display: block;
   color: var(--text-secondary);
@@ -109,10 +109,10 @@ const Description = styled.p`
   margin: 0 auto;
   text-align: center;
   padding: 12px 0px;
-font-size: var(--font-small-text-size);
+  font-size: var(--font-small-text-size);
 
   @media (min-width: 768px) {
-   display: flex;
+    display: flex;
     font-size: var(--font-h4-size);
     max-width: 70%;
   }
@@ -120,7 +120,6 @@ font-size: var(--font-small-text-size);
   @media (min-width: 1024px) {
     font-size: var(--font-h4-size);
     max-width: 80%;
-
   }
 `;
 
@@ -193,14 +192,17 @@ const AboutUsCTASection = () => {
         <Butterfly size={23} opacity={0.4} />
       </ButterflyWrapper>
 
-        <MainHeadline>
-          <SoftPeachSpan>Achieve Healthy </SoftPeachSpan>
-          <PrimaryDarkSpan>Radiant Skin Today</PrimaryDarkSpan>
-        </MainHeadline>
+      <MainHeadline>
+        <SoftPeachSpan>Achieve Healthy </SoftPeachSpan>
+        <PrimaryDarkSpan>Radiant Skin Today</PrimaryDarkSpan>
+      </MainHeadline>
 
-        <Description>
-       Struggling with acne, persistent rashes, or visible signs of aging? Our board-certified dermatologists specialize in accurately diagnosing your skin concerns and creating customized treatment plans using the most advanced medical techniques available.
-        </Description>
+      <Description>
+        Struggling with acne, persistent rashes, or visible signs of aging? Our
+        board-certified dermatologists specialize in accurately diagnosing your
+        skin concerns and creating customized treatment plans using the most
+        advanced medical techniques available.
+      </Description>
       <CTAButton>Start Your Healing Journey</CTAButton>
       <CTAMessage>No spam. Secure booking. Cancel anytime.</CTAMessage>
     </Wrapper>

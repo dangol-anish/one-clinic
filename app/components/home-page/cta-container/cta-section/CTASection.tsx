@@ -66,9 +66,12 @@ const CTAButton = styled(motion.button)`
   transition: all 0.3s ease;
   text-align: center;
 
+  border: 1px solid var(--color-primary);
+
   &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(107, 70, 193, 0.3);
+    border: 1px solid var(--color-primary);
+    background: transparent;
+    color: var(--color-primary);
   }
 `;
 
