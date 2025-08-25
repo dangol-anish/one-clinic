@@ -71,7 +71,7 @@ const ModalContainer = styled.div`
   gap: 8px;
 
   max-width: 520px;
-  min-width: 10%;
+  min-width: 40%;
 
   min-height: 20vh;
   max-height: 100vh;
@@ -493,7 +493,7 @@ const FamilyCardContainer = styled.div`
 const CustomHealthProblemModalBody = styled.div`
   border-radius: 16px;
   min-height: 180px;
-
+  min-width: 540px;
   width: 100%; // <-- Add this line to ensure full width
   display: flex;
   flex-direction: column;

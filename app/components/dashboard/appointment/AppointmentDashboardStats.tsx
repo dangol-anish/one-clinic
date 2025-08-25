@@ -26,6 +26,7 @@ import App from "next/app";
 import Profile from "@/public/dashboard/appointment/profile/Profile.svg";
 import Doctor from "@/public/dashboard/appointment/profile/Doctor.svg";
 import { useRouter } from "next/navigation";
+import AddAppointmentSearchModal from "./AddAppointmentSearchModal";
 
 const Wrapper = styled.div`
   display: flex;
@@ -614,7 +615,7 @@ const AppointmentDashboardStats = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleOpenModal = () => {
-    router.push("/dashboard/admin/appointments/new");
+    setIsModalOpen(true); // opens the modal
   };
   const handleCloseModal = () => setIsModalOpen(false);
 
@@ -754,15 +755,38 @@ const AppointmentDashboardStats = () => {
                   Create Appointment
                 </AddPatientButton>
               </BannerColumn>
-              <AddPatientModal
-                isOpen={isModalOpen}
-                onClose={handleCloseModal}
-                onSubmit={handleSubmitPatient}
-              />
             </BannerText>
           </BannerSection>
         </LeftSection>
       </BottomRow>
+      {isModalOpen && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            backgroundColor: "rgba(0,0,0,0.5)",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            zIndex: 1000,
+          }}
+        >
+          <div
+            style={{
+              background: "white",
+              borderRadius: "12px",
+              padding: "24px",
+              minWidth: "400px",
+              maxWidth: "90%",
+            }}
+          >
+            <AddAppointmentSearchModal onClose={handleCloseModal} />
+          </div>
+        </div>
+      )}
     </Wrapper>
   );
 };

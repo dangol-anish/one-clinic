@@ -16,6 +16,7 @@ import ServiceSix from "@/public/dashboard/admin/service/ServiceSix.svg";
 
 import React, { useState } from "react";
 import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal";
+import AddAppointmentModal from "../appointment/AddAppointmentModal";
 
 const Wrapper = styled.div`
   display: flex;
@@ -478,7 +479,6 @@ const AddPatientButton = styled.div`
   font-size: 14px;
   color: var(--color-primary);
   transition: all 0.3s;
-  background: white;
 
   &:hover {
     background-color: var(--color-primary);
@@ -506,6 +506,8 @@ const PatientDashboardStats = () => {
 
   const handleOpenModal = () => setIsModalOpen(true);
   const handleCloseModal = () => setIsModalOpen(false);
+
+  const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
 
   const handleSubmitPatient = (patientData: any) => {
     console.log("New Patient Data:", patientData);
@@ -563,6 +565,13 @@ const PatientDashboardStats = () => {
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}
                 onSubmit={handleSubmitPatient}
+              />
+
+              <AddAppointmentModal
+                isOpen={isAppointmentModalOpen}
+                onClose={handleCloseModal}
+                patientId="12345" // Pass actual patientId dynamically if available
+                patientName="John Doe" // Pass actual patientName dynamically if available
               />
             </BannerText>
           </BannerSection>
