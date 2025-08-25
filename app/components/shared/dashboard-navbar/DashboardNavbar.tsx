@@ -123,7 +123,7 @@ const navItems = [
   {
     name: "Appointments",
     icon: AppointmentsIcon,
-    href: "/dashboard/appointments",
+    href: "/dashboard/admin/appointments",
   },
   { name: "Services", icon: ServicesIcon, href: "/dashboard/services" },
   { name: "POS/Bill", icon: POSIcon, href: "/dashboard/pos" },

@@ -478,6 +478,7 @@ const AddPatientButton = styled.div`
   font-size: 14px;
   color: var(--color-primary);
   transition: all 0.3s;
+  background: white;
 
   &:hover {
     background-color: var(--color-primary);
