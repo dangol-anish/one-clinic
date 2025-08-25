@@ -383,14 +383,24 @@ const BackButton = styled.button`
   font-weight: 600;
 `;
 
-const NextButton = styled.button`
-  background: var(--color-primary);
-  color: white;
-  width: 100px;
-  padding: 4px 8px;
-  border-radius: 16px;
+const NextButton = styled.button<{ variant?: "primary" | "outline" }>`
+  padding: 6px 24px;
+  border-radius: 12px;
   font-size: 14px;
-  font-weight: 600;
+  cursor: pointer;
+
+  background: ${({ variant }) =>
+    variant === "outline" ? "white" : "var(--color-primary)"};
+  color: ${({ variant }) =>
+    variant === "outline" ? "var(--color-primary)" : "white"};
+  border: 1px solid var(--color-primary);
+
+  &:hover {
+    background: ${({ variant }) =>
+      variant === "outline" ? "var(--color-primary)" : "white"};
+    color: ${({ variant }) =>
+      variant === "outline" ? "white" : "var(--color-primary)"};
+  }
 `;
 
 const AddFamilyButton = styled.button`
@@ -559,28 +569,23 @@ const ButtonGroup = styled.div`
   display: flex;
   gap: 12px;
 `;
-const ButtonOutline = styled.button`
-  color: var(--color-primary);
-  background: white;
+const Button = styled.button<{ variant?: "primary" | "outline" }>`
+  padding: 6px 24px;
+  border-radius: 12px;
+  font-size: 14px;
+  cursor: pointer;
+
+  background: ${({ variant }) =>
+    variant === "outline" ? "white" : "var(--color-primary)"};
+  color: ${({ variant }) =>
+    variant === "outline" ? "var(--color-primary)" : "white"};
   border: 1px solid var(--color-primary);
-  padding: 4px 32px;
-  border-radius: 16px;
 
   &:hover {
-    background: var(--color-primary);
-    color: white;
-  }
-`;
-const Button = styled.button`
-  color: white;
-  background: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  padding: 4px 24px;
-  border-radius: 16px;
-
-  &:hover {
-    background: white;
-    color: var(--color-primary);
+    background: ${({ variant }) =>
+      variant === "outline" ? "var(--color-primary)" : "white"};
+    color: ${({ variant }) =>
+      variant === "outline" ? "white" : "var(--color-primary)"};
   }
 `;
 
@@ -972,7 +977,9 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
               Do you want to create an appointment for this patient now?
             </ModalDescription>
             <ButtonGroup>
-              <ButtonOutline onClick={onClose}>Not Now</ButtonOutline>
+              <Button variant="outline" onClick={onClose}>
+                Not Now
+              </Button>
               <Button onClick={handleScheduleClick}>
                 Schedule Appointment
               </Button>
