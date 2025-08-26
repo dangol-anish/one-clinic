@@ -2,10 +2,12 @@ import React, { useState } from "react";
 import ProcedureForm from "./ProcedureForm";
 import LabTestForm from "./LabTestForm";
 import ProductForm from "./ProductForm";
+import PreviewModal from "./PreviewProcedureModal";
 import styled from "@emotion/styled";
 import { AiOutlineClose } from "react-icons/ai";
 import TrashIcon from "@/public/dashboard/services/modal/Trash.svg";
 import Image from "next/image";
+
 export type ModalType = "Procedure" | "LabTest" | "Product";
 
 interface DashboardModalProps {
@@ -30,7 +32,6 @@ const CloseButton = styled.button`
   position: absolute;
   top: 5px;
   right: 5px;
-
   border: none;
   border-radius: 50%;
   width: 32px;
@@ -54,11 +55,11 @@ const ModalContainer = styled.div`
     linear-gradient(245deg, #fff 0%, #fff8f1 97.81%)
   );
   border-radius: 20px;
-  padding: 1.5em 1em;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
   position: relative;
   min-height: 60vh;
 `;
+
 const ModalWrapper = styled.div`
   padding: 1em;
   border-radius: 16px;
@@ -70,15 +71,13 @@ const ModalTitle = styled.div`
   color: #000;
   background: white;
   padding: 1em;
-  /* Button */
   font-family: Urbanist;
   font-size: 16px;
   font-style: normal;
   font-weight: 600;
-  border-top-left-radius: 16px; /* Top-left corner */
-  border-top-right-radius: 16px; /* Top-right corner */
-
-  line-height: 140%; /* 22.4px */
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  line-height: 140%;
 `;
 
 const ModalTabs = styled.div`
@@ -86,7 +85,6 @@ const ModalTabs = styled.div`
   display: flex;
   gap: 8px;
   background: white;
-
   padding: 0 1em;
   padding-bottom: 1em;
 `;
@@ -97,16 +95,12 @@ const TabButton = styled.div<{ active: boolean }>`
   cursor: pointer;
   font-weight: 500;
   text-align: center;
-
   color: var(--White, #fff);
-
-  /* Caption */
   font-family: Urbanist;
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
-  line-height: 140%; /* 16.8px */
-
+  line-height: 140%;
   background: ${(props) =>
     props.active ? "var(--color-primary)" : "var(--foundation)"};
   color: ${(props) => (props.active ? "white" : "black")};
@@ -136,37 +130,25 @@ const ConfirmationBox = styled.div`
   flex-direction: column;
   align-items: center;
   gap: 0.5em;
-
   text-align: center;
-
-  button {
-  }
-
-  .cancel {
-    background: #ccc;
-    color: black;
-  }
-
-  .confirm {
-    background: #4f6cff;
-    color: white;
-  }
 `;
 
 const ConfirmationHeading = styled.div`
   font-weight: 600;
 `;
+
 const ConfirmationSubText = styled.div`
   color: var(--text-secondary);
 `;
+
 const ConfirmationButtonContainer = styled.div`
   display: flex;
   gap: 8px;
-  width: 100%; // Make container full width
+  width: 100%;
 `;
 
 const Button = styled.button<{ variant: "primary" | "outline" }>`
-  flex: 1; // This makes both buttons take equal space
+  flex: 1;
   padding: 8px 16px;
   font-size: 16px;
   font-weight: 600;
@@ -192,9 +174,12 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
   const [currentStep, setCurrentStep] = useState(0);
   const [formData, setFormData] = useState<any>({});
   const [isDirty, setIsDirty] = useState(false);
-
   const [pendingTab, setPendingTab] = useState<ModalType | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
+
+  // New state for preview modal
+  const [showPreview, setShowPreview] = useState(false);
+  const [previewData, setPreviewData] = useState<any>({});
 
   const handleTabSwitch = (newType: ModalType) => {
     if (newType === currentModal) return;
@@ -205,7 +190,6 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
       return;
     }
 
-    // Direct switch if not dirty
     setFormData({});
     setCurrentStep(0);
     setIsDirty(false);
@@ -242,7 +226,31 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
     onClose();
   };
 
-  if (!isOpen) return null;
+  // New function to handle showing preview
+  const handleShowPreview = (data: any) => {
+    setPreviewData({ ...formData, ...data });
+    setShowPreview(true);
+    // Don't close the main modal yet, we'll handle that in preview
+  };
+
+  // Handle preview modal actions
+  const handlePreviewDone = () => {
+    // Submit the data and close everything
+    onSubmit(previewData, currentModal);
+    setShowPreview(false);
+    setFormData({});
+    setCurrentStep(0);
+    setIsDirty(false);
+    onClose();
+  };
+
+  const handlePreviewEdit = () => {
+    // Close preview modal and keep the main modal open
+    setShowPreview(false);
+    // The form data is already preserved in formData state
+  };
+
+  if (!isOpen && !showPreview) return null;
 
   const renderForm = () => {
     switch (currentModal) {
@@ -253,6 +261,7 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
             currentStep={currentStep}
             onNext={handleNextStep}
             onSubmit={handleSubmit}
+            onShowPreview={handleShowPreview} // Pass the new prop
           />
         );
       case "LabTest":
@@ -279,58 +288,71 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
     LabTest: "Add New Lab Test",
     Product: "Add New Product",
   };
+
   return (
-    <Backdrop onClick={onClose}>
-      <ModalContainer onClick={(e) => e.stopPropagation()}>
-        {/* Close Button with React Icon */}
-        <CloseButton onClick={onClose}>
-          <AiOutlineClose />
-        </CloseButton>
+    <>
+      {/* Main Modal - only show when not showing preview */}
+      {isOpen && !showPreview && (
+        <Backdrop onClick={onClose}>
+          <ModalContainer onClick={(e) => e.stopPropagation()}>
+            <CloseButton onClick={onClose}>
+              <AiOutlineClose />
+            </CloseButton>
 
-        <ModalWrapper>
-          <ModalTitle>{modalHeadings[currentModal]}</ModalTitle>
+            <ModalWrapper>
+              <ModalTitle>{modalHeadings[currentModal]}</ModalTitle>
 
-          <ModalTabs>
-            {(["Procedure", "Product", "LabTest"] as ModalType[]).map(
-              (type) => (
-                <TabButton
-                  key={type}
-                  active={type === currentModal}
-                  onClick={() => handleTabSwitch(type)}
-                >
-                  {type}
-                </TabButton>
-              )
+              <ModalTabs>
+                {(["Procedure", "Product", "LabTest"] as ModalType[]).map(
+                  (type) => (
+                    <TabButton
+                      key={type}
+                      active={type === currentModal}
+                      onClick={() => handleTabSwitch(type)}
+                    >
+                      {type}
+                    </TabButton>
+                  )
+                )}
+              </ModalTabs>
+
+              <ModalBody>{renderForm()}</ModalBody>
+            </ModalWrapper>
+
+            {showConfirm && (
+              <ConfirmationModal>
+                <ConfirmationBox>
+                  <Image src={TrashIcon} height={60} width={60} alt="Trash" />
+                  <ConfirmationHeading>
+                    Are you sure you want to switch tabs?
+                  </ConfirmationHeading>
+                  <ConfirmationSubText>
+                    Unsaved service info will be lost.
+                  </ConfirmationSubText>
+                  <ConfirmationButtonContainer>
+                    <Button variant="outline" onClick={handleCancelSwitch}>
+                      Cancel
+                    </Button>
+                    <Button variant="primary" onClick={handleConfirmSwitch}>
+                      Switch
+                    </Button>
+                  </ConfirmationButtonContainer>
+                </ConfirmationBox>
+              </ConfirmationModal>
             )}
-          </ModalTabs>
+          </ModalContainer>
+        </Backdrop>
+      )}
 
-          <ModalBody>{renderForm()}</ModalBody>
-        </ModalWrapper>
-
-        {showConfirm && (
-          <ConfirmationModal>
-            <ConfirmationBox>
-              <Image src={TrashIcon} height={60} width={60} alt="Trash" />
-              <ConfirmationHeading>
-                Are you sure you want to switch tabs?
-              </ConfirmationHeading>
-              <ConfirmationSubText>
-                Unsaved service info will be lost.
-              </ConfirmationSubText>
-              <ConfirmationButtonContainer>
-                <Button variant="outline" onClick={handleCancelSwitch}>
-                  Cancel
-                </Button>
-
-                <Button variant="primary" onClick={handleConfirmSwitch}>
-                  Switch
-                </Button>
-              </ConfirmationButtonContainer>
-            </ConfirmationBox>
-          </ConfirmationModal>
-        )}
-      </ModalContainer>
-    </Backdrop>
+      {/* Preview Modal */}
+      {showPreview && (
+        <PreviewModal
+          onDone={handlePreviewDone}
+          onEdit={handlePreviewEdit}
+          formData={previewData}
+        />
+      )}
+    </>
   );
 };
 
