@@ -338,13 +338,31 @@ const ContinueButton = styled.button<ContinueButtonProps>`
   `}
 `;
 
+interface AddAppointmentSearchModalProps {
+  onClose: () => void;
+  onOpenAddPatient: () => void;
+  onOpenAddAppointment: () => void;
+}
+
 const AddAppointmentSearchModal: React.FC<AddAppointmentSearchModalProps> = ({
   onClose,
+  onOpenAddPatient,
+  onOpenAddAppointment,
 }) => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
   const [isAddAppointmentOpen, setIsAddAppointmentOpen] =
     useState<boolean>(false);
+
+  const handleContinue = (): void => {
+    if (selectedPatient) {
+      onOpenAddAppointment(); // call the parent callback
+    }
+  };
+
+  const handleAddNewPatient = (): void => {
+    onOpenAddPatient(); // call the parent callback
+  };
 
   const patients: Patient[] = [
     {
@@ -404,23 +422,12 @@ const AddAppointmentSearchModal: React.FC<AddAppointmentSearchModalProps> = ({
     setIsAddAppointmentOpen(true); // open the other modal
   };
 
-  const handleContinue = (): void => {
-    if (selectedPatient) {
-      handleOpenAddAppointment();
-    }
-  };
-
   const handleSearchInputChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ): void => {
     setSearchQuery(e.target.value);
     // Reset selected patient when search changes
     setSelectedPatient(null);
-  };
-
-  const handleAddNewPatient = (): void => {
-    // Handle add new patient logic here
-    console.log("Add new patient clicked");
   };
 
   const showNotFound =

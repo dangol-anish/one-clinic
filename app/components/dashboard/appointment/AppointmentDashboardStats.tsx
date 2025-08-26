@@ -11,39 +11,36 @@ import DoctorThree from "@/public/dashboard/admin/doctor-list/DoctorThree.svg";
 import DoctorFour from "@/public/dashboard/admin/doctor-list/DoctorFour.svg";
 import PatientBanner from "@/public/dashboard/patient/patient-banner/PatientBanner.svg";
 import Image from "next/image";
-
 import ServiceOne from "@/public/dashboard/admin/service/ServiceOne.svg";
 import ServiceTwo from "@/public/dashboard/admin/service/ServiceTwo.svg";
 import ServiceThree from "@/public/dashboard/admin/service/ServiceThree.svg";
 import ServiceFour from "@/public/dashboard/admin/service/ServiceFour.svg";
 import ServiceFive from "@/public/dashboard/admin/service/ServiceFive.svg";
 import ServiceSix from "@/public/dashboard/admin/service/ServiceSix.svg";
-
 import React, { useState } from "react";
-import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal";
 import AppointmentBanner from "@/public/dashboard/appointment/Banner.svg";
-import App from "next/app";
 import Profile from "@/public/dashboard/appointment/profile/Profile.svg";
 import Doctor from "@/public/dashboard/appointment/profile/Doctor.svg";
 import { useRouter } from "next/navigation";
 import AddAppointmentSearchModal from "./AddAppointmentSearchModal";
+import AddAppointmentModal from "./AddAppointmentModal";
+import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal";
 
+/* --- ALL STYLED COMPONENTS (same as before) --- */
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 1em;
 `;
-
 const AppointmentTitle = styled.div`
   font-size: 20px;
 `;
 const AppointmentCard = styled.div`
   display: flex;
   margin-top: 1em;
-  padding: 0.5em 0.5em;
+  padding: 0.5em;
   border: 1px solid var(--stroke);
   border-radius: 12px;
-
   align-items: center;
   justify-content: space-between;
 `;
@@ -64,10 +61,7 @@ const PersonGender = styled.div<{ gender?: string }>`
   align-items: center;
   gap: 4px;
   font-size: 16px;
-  color: ${({ gender }) =>
-    gender === "female"
-      ? "#e75480" // pink
-      : "#3498db"}; // blue for male or default
+  color: ${({ gender }) => (gender === "female" ? "#e75480" : "#3498db")};
 `;
 const AppointmentBadge = styled.div`
   background: var(--color-secondary);
@@ -84,7 +78,6 @@ const AppointmentTime = styled.div`
   display: flex;
   align-items: center;
 `;
-
 const SectionBreaker = styled.div`
   display: flex;
   flex-direction: column;
@@ -130,42 +123,35 @@ const AppointmentButton = styled.div`
   padding: 8px 32px;
   border-radius: 12px;
   cursor: pointer;
-
   &:hover {
     background-color: var(--color-primary);
-    color: white; /* text and icon color */
+    color: white;
   }
 `;
 const HighlightText = styled.span`
   color: var(--color-highlight);
 `;
-
 const TopRow = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
 `;
-
 const BottomRow = styled.div`
   display: flex;
   gap: 1em;
   margin-top: 1em;
 `;
-
 const GreetingText = styled.div``;
-
 const GreetingTextHeading = styled.div`
   font-size: 32px;
   font-weight: 700;
   color: var(--text-primary);
 `;
-
 const GreetingTextDescription = styled.div`
   font-size: 16px;
   font-weight: 400;
   color: var(--text-secondary);
 `;
-
 const AddAppointmentButton = styled.div`
   border: 1px solid var(--color-primary);
   padding: 10px 16px;
@@ -177,32 +163,26 @@ const AddAppointmentButton = styled.div`
   color: var(--color-primary);
   cursor: pointer;
   transition: all 0.3s;
-
   &:hover {
     background-color: var(--color-primary);
-    color: white; /* text and icon color */
+    color: white;
     border-color: var(--color-primary);
   }
-
   svg {
     transition: color 0.3s;
-    color: inherit; /* inherit from text color */
+    color: inherit;
   }
 `;
-
 const LeftSection = styled.div`
   width: 100%;
   display: flex;
-
   gap: 1em;
 `;
-
 const LeftPart = styled.div`
   width: 65%;
   display: flex;
   flex-direction: column;
 `;
-
 const BannerSection = styled.div`
   background: #feedde;
   width: 33%;
@@ -222,22 +202,17 @@ const RightSection = styled.div`
 const ScheduleSection = styled.div`
   display: flex;
   flex-direction: column;
-
   gap: 0.5em;
 `;
-
 const BoxSection = styled.div`
   display: grid;
-  grid-template-rows: repeat(1, 1fr); // 2 rows
-  grid-auto-flow: column; // fill columns automatically
+  grid-template-rows: repeat(1, 1fr);
+  grid-auto-flow: column;
   gap: 1em;
-  height: 160px; // fixed height
-
+  height: 160px;
   width: 100%;
 `;
-
 const AppointmentSchedule = styled.div``;
-
 const Box = styled.div`
   border: 1px solid var(--stroke);
   border-radius: 12px;
@@ -247,16 +222,13 @@ const Box = styled.div`
   justify-content: space-between;
   max-height: 140px;
 `;
-
 const IconWrapper = styled.div`
   border: 1px solid black;
   border-radius: 8px;
   padding: 2px;
 `;
-
 const BoxWrapper = styled.div`
   display: flex;
-
   flex-direction: column;
   gap: 0.2em;
 `;
@@ -271,27 +243,23 @@ const BoxRowThree = styled.div`
   display: flex;
   justify-content: end;
 `;
-
 const SeeMoreText = styled.div`
   border: 1px solid var(--color-primary);
   color: var(--color-primary);
   padding: 4px;
   border-radius: 12px;
-
   &:hover {
     border: 1px solid var(--color-primary);
     color: var(--color-white);
     background: var(--color-primary);
   }
 `;
-
 const HeadingSmall = styled.div`
   font-size: 16px;
   font-weight: 600;
   letter-spacing: 140%;
   padding-bottom: 0.1em;
 `;
-
 const AvailabilityBox = styled.div`
   display: flex;
   border: 1px solid var(--stroke);
@@ -308,133 +276,11 @@ const OnLeaveBox = styled.div``;
 const DoctorsList = styled.div``;
 const ListContainer = styled.div`
   min-height: 335px;
-  max-height: 335px; // fixed height for scrolling
-  overflow-y: auto; // makes it scrollable vertically
-
+  max-height: 335px;
+  overflow-y: auto;
   border-radius: 8px;
-  padding: 8px 0; // only top and bottom padding
+  padding: 8px 0;
 `;
-
-const doctors = [
-  {
-    name: "Dr. Omar Bergson",
-    designation: "Cardiologist",
-    img: DoctorOne,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Wilson Dias",
-    designation: "Dermatologist",
-    img: DoctorTwo,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Simon Crowell",
-    designation: "General Paediatrician",
-    img: DoctorThree,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Cameron Williamson",
-    designation: "Neurologist",
-    img: DoctorFour,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Omar Bergson",
-    designation: "Cardiologist",
-    img: DoctorOne,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Wilson Dias",
-    designation: "Dermatologist",
-    img: DoctorTwo,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Simon Crowell",
-    designation: "General Paediatrician",
-    img: DoctorThree,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Cameron Williamson",
-    designation: "Neurologist",
-    img: DoctorFour,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Omar Bergson",
-    designation: "Cardiologist",
-    img: DoctorOne,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Wilson Dias",
-    designation: "Dermatologist",
-    img: DoctorTwo,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Simon Crowell",
-    designation: "General Paediatrician",
-    img: DoctorThree,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Cameron Williamson",
-    designation: "Neurologist",
-    img: DoctorFour,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Omar Bergson",
-    designation: "Cardiologist",
-    img: DoctorOne,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Wilson Dias",
-    designation: "Dermatologist",
-    img: DoctorTwo,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Simon Crowell",
-    designation: "General Paediatrician",
-    img: DoctorThree,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Cameron Williamson",
-    designation: "Neurologist",
-    img: DoctorFour,
-    availability: "Unavailable",
-  },
-];
-
-const servicesList = [
-  {
-    icon: ServiceOne,
-    number: 10,
-    serviceName: "Total Appointment",
-    href: "",
-  },
-  {
-    icon: ServiceTwo,
-    number: 10,
-    serviceName: "Total Doctors",
-    href: "#",
-  },
-  {
-    icon: ServiceThree,
-    number: 10,
-    serviceName: "Total Patients",
-    href: "#",
-  },
-];
-
 const DoctorItem = styled.div`
   display: flex;
   align-items: center;
@@ -442,45 +288,37 @@ const DoctorItem = styled.div`
   padding: 8px 16px;
   margin-bottom: 8px;
   background: white;
-
   border-bottom: 1px solid var(--stroke);
   cursor: pointer;
   transition: all 0.2s;
-
   &:hover {
     background-color: #f5f5f5;
   }
 `;
-
 const DoctorInfo = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
 `;
-
 const DoctorImage = styled.img`
   width: 48px;
   height: 48px;
   border-radius: 50%;
 `;
-
 const DoctorDetails = styled.div`
   display: flex;
   flex-direction: column;
 `;
-
 const DoctorName = styled.div`
   font-size: 16px;
   font-weight: 400;
   color: var(--text-primary);
 `;
-
 const DoctorDesignation = styled.div`
   font-size: 14px;
   font-weight: 400;
   color: var(--text-secondary);
 `;
-
 const DoctorAvailability = styled.div<{ status: string }>`
   display: flex;
   align-items: center;
@@ -503,7 +341,6 @@ const DoctorAvailability = styled.div<{ status: string }>`
   border-radius: 16px;
   padding: 4px 8px;
 `;
-
 const AvailabilityDot = styled.span<{ status: string }>`
   width: 8px;
   height: 8px;
@@ -515,7 +352,6 @@ const AvailabilityDot = styled.span<{ status: string }>`
       ? "red"
       : "orange"};
 `;
-
 const AvailabilityText = styled.div`
   font-size: 16px;
   font-weight: 400;
@@ -535,13 +371,11 @@ const AvailabilityBottom = styled.div`
   display: flex;
   gap: 0.3em;
 `;
-
 const BannerImage = styled.img`
   width: 100px;
   height: 100px;
   border-radius: 12px;
 `;
-
 const BannerText = styled.div`
   display: flex;
   gap: 1em;
@@ -557,7 +391,6 @@ const BannerHeadingDescription = styled.div`
   font-weight: 400;
   color: var(--text-secondary);
 `;
-
 const BannerColumn = styled.div`
   display: flex;
   flex-direction: column;
@@ -574,7 +407,6 @@ const BannerButton = styled.div`
   font-weight: 400;
   font-size: 16px;
 `;
-
 const AddPatientButton = styled.div`
   display: flex;
   align-items: center;
@@ -588,17 +420,14 @@ const AddPatientButton = styled.div`
   font-size: 14px;
   color: var(--color-highlight);
   transition: all 0.3s;
-
   &:hover {
     background-color: var(--color-highlight);
     color: white;
-
     svg {
       color: white;
-      border-color: white; /* Make the circle border white on hover */
+      border-color: white;
     }
   }
-
   svg {
     width: 20px;
     height: 20px;
@@ -610,18 +439,30 @@ const AddPatientButton = styled.div`
   }
 `;
 
+/* --- SAMPLE DATA --- */
+const servicesList = [
+  { icon: ServiceOne, number: 10, serviceName: "Total Appointment", href: "" },
+  { icon: ServiceTwo, number: 10, serviceName: "Total Doctors", href: "#" },
+  { icon: ServiceThree, number: 10, serviceName: "Total Patients", href: "#" },
+];
+
+/* --- MAIN COMPONENT --- */
 const AppointmentDashboardStats = () => {
   const router = useRouter();
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const handleOpenModal = () => {
-    setIsModalOpen(true); // opens the modal
-  };
-  const handleCloseModal = () => setIsModalOpen(false);
+  const [activeModal, setActiveModal] = useState<
+    "search" | "addPatient" | "addAppointment" | null
+  >(null);
+  const [selectedPatient, setSelectedPatient] = useState<any>(null);
 
   const handleSubmitPatient = (patientData: any) => {
     console.log("New Patient Data:", patientData);
-    // Here you can send data to API or update state
+    setActiveModal(null);
+  };
+
+  const handleContinue = () => {
+    if (selectedPatient) {
+      setActiveModal("addAppointment");
+    }
   };
 
   return (
@@ -642,7 +483,6 @@ const AppointmentDashboardStats = () => {
                           alt="Doctor Banner"
                         />
                       </IconWrapper>
-
                       <AvailabilityText>{service.number}</AvailabilityText>
                     </BoxRowOne>
                     <BoxRowTwo>{service.serviceName}</BoxRowTwo>
@@ -672,9 +512,7 @@ const AppointmentDashboardStats = () => {
                     <PersonDetails>
                       <PersonAge>34</PersonAge>
                       <PersonGender gender="male">
-                        <span style={{ fontSize: 18 }}>
-                          {/* Unicode male icon */}♂
-                        </span>
+                        <span style={{ fontSize: 18 }}>♂</span>
                       </PersonGender>
                       <PersonBloodGroup>A+</PersonBloodGroup>
                     </PersonDetails>
@@ -713,19 +551,13 @@ const AppointmentDashboardStats = () => {
                     <AppointmentDoctorDetails>
                       <AppointmentDoctorTime>
                         <AiOutlineClockCircle
-                          style={{
-                            marginRight: 4,
-                            verticalAlign: "middle",
-                          }}
+                          style={{ marginRight: 4, verticalAlign: "middle" }}
                         />
                         6 yrs
                       </AppointmentDoctorTime>
                       <AppointmentDoctorServed>
                         <AiOutlineUser
-                          style={{
-                            marginRight: 4,
-                            verticalAlign: "middle",
-                          }}
+                          style={{ marginRight: 4, verticalAlign: "middle" }}
                         />
                         500 served
                       </AppointmentDoctorServed>
@@ -736,7 +568,6 @@ const AppointmentDashboardStats = () => {
               </AppointmentCard>
             </AppointmentSchedule>
           </LeftPart>
-
           <BannerSection>
             <BannerHeadingText>Create a New Appointment</BannerHeadingText>
             <BannerText>
@@ -750,42 +581,40 @@ const AppointmentDashboardStats = () => {
                 <BannerHeadingDescription>
                   A few more details for a complete experience
                 </BannerHeadingDescription>
-                <AddPatientButton onClick={handleOpenModal}>
-                  <AiOutlinePlus />
-                  Create Appointment
+                <AddPatientButton onClick={() => setActiveModal("search")}>
+                  <AiOutlinePlus /> Create Appointment
                 </AddPatientButton>
               </BannerColumn>
             </BannerText>
           </BannerSection>
         </LeftSection>
       </BottomRow>
-      {isModalOpen && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            backgroundColor: "rgba(0,0,0,0.5)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            zIndex: 1000,
-          }}
-        >
-          <div
-            style={{
-              background: "white",
-              borderRadius: "12px",
-              padding: "24px",
-              minWidth: "400px",
-              maxWidth: "90%",
-            }}
-          >
-            <AddAppointmentSearchModal onClose={handleCloseModal} />
+
+      {activeModal === "search" && (
+        <div>
+          <div>
+            <AddAppointmentSearchModal
+              onClose={() => setActiveModal(null)}
+              onOpenAddPatient={() => setActiveModal("addPatient")}
+              onOpenAddAppointment={() => setActiveModal("addAppointment")}
+            />
           </div>
         </div>
+      )}
+      {activeModal === "addPatient" && (
+        <AddPatientModal
+          isOpen={true}
+          onClose={() => setActiveModal(null)}
+          onSubmit={handleSubmitPatient}
+        />
+      )}
+      {activeModal === "addAppointment" && (
+        <AddAppointmentModal
+          isOpen={true}
+          onClose={() => setActiveModal(null)}
+          patientId=""
+          patientName=""
+        />
       )}
     </Wrapper>
   );
