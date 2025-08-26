@@ -291,7 +291,7 @@ const AppointmentList = () => {
 
   const handleRowClick = (patient: Patient) => {
     dispatch(setSelectedPatient(patient)); // store full patient
-    router.push(`/dashboard/admin/patients/details/${patient.patientId}`);
+    router.push(`/dashboard/admin/appointments/details/${patient.patientId}`);
   };
 
   const patientData: Patient[] = [
