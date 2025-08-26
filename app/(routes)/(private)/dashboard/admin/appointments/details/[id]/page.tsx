@@ -14,6 +14,7 @@ import Buttons from "@/app/components/dashboard/patient/ButtonContainer";
 import Doctor from "@/public/dashboard/appointment/profile/Doctor.svg";
 import { GiSandsOfTime } from "react-icons/gi";
 import { MdOutlinePayment } from "react-icons/md";
+import { IoIosAdd } from "react-icons/io";
 
 import TreatmentImage from "@/public/dashboard/patient/patient-details/TreatmentImg.svg";
 import { CiCalendar, CiClock1 } from "react-icons/ci";
@@ -43,8 +44,8 @@ const LeftContainer = styled.span`
     border-radius: 16px;
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    max-height: 100vh;
+    gap: 1em;
+    max-height: 93vh;
   }
 `;
 
@@ -100,6 +101,11 @@ const Filter = styled.div<FilterProps>`
 `;
 
 const BottomRow = styled.div``;
+const AddContainer = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+`;
 
 const BadgeRow = styled.div`
   display: flex;
@@ -509,12 +515,12 @@ const AppointmentStatus = styled.div`
 const AppointmentCard = styled.div`
   display: flex;
   margin-top: 1em;
-  padding: 0.5em;
-  border: 1px solid var(--stroke);
-  border-radius: 12px;
+
   align-items: center;
   justify-content: space-between;
   gap: 1em;
+  border-bottom: 1px solid var(--stroke);
+  padding-bottom: 1em;
 `;
 const ImageSection = styled.div``;
 const AppointmentDetails = styled.div`
@@ -726,6 +732,52 @@ const BookedPerson = styled.div`
   line-height: 140%; /* 19.6px */
 `;
 
+const BottomBadges = styled.div``;
+const BottomUploadContainer = styled.div`
+  display: flex;
+  padding-top: 1em;
+  gap: 0.5em;
+
+  min-height: 100px;
+  max-height: 300px;
+`;
+
+// Each upload box
+const UploadBox = styled.label`
+  border-radius: 7.796px;
+  border: 1px dashed var(--Highlight, #f59080);
+  background: #fff8f2;
+
+  color: var(--Dark-Secondary-Text, #7e7e7e);
+  text-align: center;
+
+  /* Caption */
+  font-family: Urbanist;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 140%; /* 16.8px */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 230px;
+  height: 150px;
+  cursor: pointer;
+`;
+
+const BottomTextContainer = styled.div``;
+const BottomButtonContainer = styled.div`
+  padding-top: 1em;
+`;
+const UploadLabel = styled.div`
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  justify-content: center;
+  align-items: center;
+`;
+
 interface StatusBadgeProps {
   status: string;
 }
@@ -753,7 +805,7 @@ export default function AppointmentDetailsID() {
   >([]);
 
   const [isEditing, setIsEditing] = useState(false);
-  const [activeFilter, setActiveFilter] = useState<string>("Consultations");
+  const [activeFilter, setActiveFilter] = useState<string>("Patient Report");
 
   const handleHealthProblemClick = (problemId: string) => {
     if (!isEditing) return; // Only allow clicking when editing
@@ -788,6 +840,27 @@ export default function AppointmentDetailsID() {
     { id: "skin", label: "Skin", icon: HealthThree },
     { id: "jointPain", label: "Joint Pain", icon: HealthFour },
   ];
+
+  const NotesLabel = styled.div`
+    font-weight: 600; // bold
+    padding-top: 1em;
+  `;
+
+  const NotesTextArea = styled.textarea`
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    min-height: 80px; // optional height
+    resize: vertical;
+    font-family: inherit;
+    font-size: 14px;
+
+    &:focus {
+      border-color: var(--color-primary);
+      outline: none;
+    }
+  `;
 
   const parentsList = [
     {
@@ -913,7 +986,7 @@ export default function AppointmentDetailsID() {
     },
   ];
 
-  const filters: string[] = ["Consultations", "Lab Report", "Medication"];
+  const filters: string[] = ["Patient Report", "Patient Record"];
 
   const { register, handleSubmit } = useForm<PatientFormInputs>();
 
@@ -1012,6 +1085,63 @@ export default function AppointmentDetailsID() {
             </BookedDetails>
           </PaymentDetails>
         </AppointmentCard>
+
+        <BottomRow>
+          <FiltersContainer>
+            {filters.map((filter) => (
+              <Filter
+                key={filter}
+                active={activeFilter === filter}
+                onClick={() => setActiveFilter(filter)}
+              >
+                {filter}
+              </Filter>
+            ))}
+          </FiltersContainer>
+          <BottomUploadContainer>
+            {[1, 2, 3].map((item) => (
+              <UploadBox key={item} htmlFor={`upload-${item}`}>
+                <UploadLabel style={{ display: "var(--color-highlight)" }}>
+                  <AddContainer>
+                    <IoIosAdd
+                      size={24}
+                      style={{
+                        color: "white",
+                        backgroundColor: "var(--color-highlight)",
+                        width: "25px",
+                        height: "25px",
+                        borderRadius: "50%",
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                      }}
+                    />
+                  </AddContainer>
+                  Upload File {item}
+                </UploadLabel>
+                <input
+                  id={`upload-${item}`}
+                  type="file"
+                  style={{ display: "none" }}
+                />
+              </UploadBox>
+            ))}
+          </BottomUploadContainer>
+
+          <BottomTextContainer>
+            <NotesLabel>Notes</NotesLabel>
+            <NotesTextArea placeholder="Enter your notes here..." />
+          </BottomTextContainer>
+
+          <BottomButtonContainer>
+            <Buttons
+              isEditing={isEditing}
+              onEdit={handleEditToggle}
+              onSave={handleSubmit(handleSave)}
+              onDelete={handleDelete}
+            />
+          </BottomButtonContainer>
+        </BottomRow>
       </LeftContainer>
       <RightContainer>
         <TopRow>
@@ -1148,20 +1278,6 @@ export default function AppointmentDetailsID() {
               </HealthProblemRowInner>
             </HealthProblemRow>
           </FormRowFour>
-          <FormRowFive>
-            <LabelBold>Account Pin Code</LabelBold>
-            <PinCode>
-              {Array.from({ length: 4 }).map((_, idx) => (
-                <PinInput
-                  key={idx}
-                  maxLength={1}
-                  isEditable={isEditing}
-                  readOnly={!isEditing}
-                  {...register(`pin.${idx}`)}
-                />
-              ))}
-            </PinCode>
-          </FormRowFive>
         </Form>
         <BottomRow>
           <HeadingText>Family Members</HeadingText>
