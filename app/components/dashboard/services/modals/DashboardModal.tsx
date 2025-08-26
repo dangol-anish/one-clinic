@@ -57,23 +57,27 @@ const ModalContainer = styled.div`
   padding: 1.5em 1em;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
   position: relative;
+  min-height: 60vh;
 `;
 const ModalWrapper = styled.div`
   padding: 1em;
   border-radius: 16px;
   display: flex;
   flex-direction: column;
-  gap: 1em;
 `;
 
 const ModalTitle = styled.div`
   color: #000;
-
+  background: white;
+  padding: 1em;
   /* Button */
   font-family: Urbanist;
   font-size: 16px;
   font-style: normal;
   font-weight: 600;
+  border-top-left-radius: 16px; /* Top-left corner */
+  border-top-right-radius: 16px; /* Top-right corner */
+
   line-height: 140%; /* 22.4px */
 `;
 
@@ -81,6 +85,10 @@ const ModalTabs = styled.div`
   color: white;
   display: flex;
   gap: 8px;
+  background: white;
+
+  padding: 0 1em;
+  padding-bottom: 1em;
 `;
 
 const TabButton = styled.div<{ active: boolean }>`
@@ -241,6 +249,7 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
       case "Procedure":
         return (
           <ProcedureForm
+            setCurrentStep={setCurrentStep}
             currentStep={currentStep}
             onNext={handleNextStep}
             onSubmit={handleSubmit}
