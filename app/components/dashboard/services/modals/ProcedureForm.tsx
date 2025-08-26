@@ -9,7 +9,6 @@ import ProcedureThree from "@/public/dashboard/services/form/ProcedureThree.svg"
 import ProcedureFour from "@/public/dashboard/services/form/ProcedureFour.svg";
 import ProcedureFive from "@/public/dashboard/services/form/ProcedureFive.svg";
 import Image from "next/image";
-import PreviewModal from "./PreviewProcedureModal";
 
 interface ProcedureFormProps {
   currentStep: number;

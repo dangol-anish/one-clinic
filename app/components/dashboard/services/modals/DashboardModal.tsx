@@ -7,6 +7,7 @@ import styled from "@emotion/styled";
 import { AiOutlineClose } from "react-icons/ai";
 import TrashIcon from "@/public/dashboard/services/modal/Trash.svg";
 import Image from "next/image";
+import PreviewProcedureModal from "./PreviewProcedureModal";
 
 export type ModalType = "Procedure" | "LabTest" | "Product";
 
@@ -178,7 +179,7 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
   const [showConfirm, setShowConfirm] = useState(false);
 
   // New state for preview modal
-  const [showPreview, setShowPreview] = useState(false);
+  const [showPreview, setShowPreview] = useState(true);
   const [previewData, setPreviewData] = useState<any>({});
 
   const handleTabSwitch = (newType: ModalType) => {
@@ -346,10 +347,11 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
 
       {/* Preview Modal */}
       {showPreview && (
-        <PreviewModal
+        <PreviewProcedureModal
           onDone={handlePreviewDone}
           onEdit={handlePreviewEdit}
           formData={previewData}
+          onClose={onClose}
         />
       )}
     </>
