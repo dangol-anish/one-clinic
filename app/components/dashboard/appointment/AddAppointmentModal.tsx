@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styled from "@emotion/styled";
 import { useForm } from "react-hook-form";
 import {
@@ -43,11 +43,12 @@ const ModalContainer = styled.div`
   display: flex;
   flex-direction: column;
   width: 90%;
-  max-width: 560px;
-  min-height: 40vh;
+  max-width: 580px;
+  background: red;
   background: linear-gradient(245deg, #fff 0%, #fff8f1 97.81%);
   position: relative;
   padding: 24px 20px 20px 20px;
+  min-height: 80vh;
 `;
 
 const ModalHeader = styled.div`
@@ -561,20 +562,57 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
   patientName = "",
 }) => {
   const [step, setStep] = useState(0);
-  const { register, handleSubmit, watch } = useForm<AppointmentForm>({
-    defaultValues: {
+  const { register, handleSubmit, watch, reset, setValue } =
+    useForm<AppointmentForm>({
+      defaultValues: {
+        patientName,
+        patientId,
+        date: "",
+        time: "",
+        doctor: "",
+        reason: "",
+      },
+    });
+
+  const [selectedOption, setSelectedOption] = useState("");
+  const formValues = watch();
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"service" | "doctor">("service");
+  const handleClose = () => {
+    // Reset states
+    setStep(0);
+    setSelectedCategory(null);
+    setActiveTab("service");
+    setPaymentMethod("");
+    // Also reset react-hook-form
+    reset({
       patientName,
       patientId,
       date: "",
       time: "",
       doctor: "",
       reason: "",
-    },
-  });
-  const [selectedOption, setSelectedOption] = useState("");
-  const formValues = watch();
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"service" | "doctor">("service");
+    });
+
+    onClose();
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      setStep(0);
+      setSelectedCategory(null);
+      setActiveTab("service");
+      setPaymentMethod("");
+      reset({
+        patientName,
+        patientId,
+        date: "",
+        time: "",
+        doctor: "",
+        reason: "",
+      });
+    }
+  }, [isOpen, patientId, patientName, reset]);
 
   const serviceCategories = [
     "General Consultation",
@@ -690,7 +728,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                         key={index}
                         selected={formValues.doctor === doctor.name}
                         onClick={() => {
-                          formValues.doctor = doctor.name;
+                          setValue("doctor", doctor.name);
                         }}
                       >
                         <ImageWrapper>
