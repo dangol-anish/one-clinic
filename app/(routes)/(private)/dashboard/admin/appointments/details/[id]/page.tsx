@@ -25,6 +25,7 @@ import {
   AiOutlineUser,
 } from "react-icons/ai";
 import Profile from "@/public/dashboard/appointment/profile/Profile.svg";
+import { AppointmentHistoryItem } from "@/app/components/dashboard/appointment/table/AppointmentHistoryTable";
 
 const Container = styled.span`
   @media (min-width: 768px) {
@@ -38,15 +39,25 @@ const Container = styled.span`
 
 const LeftContainer = styled.span`
   @media (min-width: 768px) {
-    width: 60%;
-    border: 1px solid var(--stroke);
-    padding: 1em;
-    border-radius: 16px;
+    width: 54%;
+
     display: flex;
     flex-direction: column;
     gap: 1em;
-    max-height: 93vh;
+    max-height: 100vh;
   }
+`;
+
+const TopPart = styled.span`
+  padding: 1em;
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+`;
+
+const BottomPart = styled.span`
+  padding: 1em;
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
 `;
 
 const RightContainer = styled.span`
@@ -76,6 +87,7 @@ const FilterRow = styled.div`
 const FiltersContainer = styled.div`
   display: flex;
   gap: 0.5em;
+  padding-top: 1em;
 `;
 
 interface FilterProps {
@@ -735,7 +747,7 @@ const BookedPerson = styled.div`
 const BottomBadges = styled.div``;
 const BottomUploadContainer = styled.div`
   display: flex;
-  padding-top: 1em;
+  padding: 1em 0;
   gap: 0.5em;
 
   min-height: 100px;
@@ -843,7 +855,6 @@ export default function AppointmentDetailsID() {
 
   const NotesLabel = styled.div`
     font-weight: 600; // bold
-    padding-top: 1em;
   `;
 
   const NotesTextArea = styled.textarea`
@@ -987,6 +998,7 @@ export default function AppointmentDetailsID() {
   ];
 
   const filters: string[] = ["Patient Report", "Patient Record"];
+  const appointment: string[] = ["Consultations", "Lab Record", "Medication"];
 
   const { register, handleSubmit } = useForm<PatientFormInputs>();
 
@@ -997,98 +1009,164 @@ export default function AppointmentDetailsID() {
   return (
     <Container>
       <LeftContainer>
-        <TopRow>
-          <HeadingText>Appointment Details</HeadingText>
-        </TopRow>
-        <FilterRow>
-          <PatientDetails>
-            <PatientCode>#A001</PatientCode>
-            <PatientStatus>New</PatientStatus>
-          </PatientDetails>
+        <TopPart>
+          <TopRow>
+            <HeadingText>Appointment Details</HeadingText>
+          </TopRow>
+          <FilterRow>
+            <PatientDetails>
+              <PatientCode>#A001</PatientCode>
+              <PatientStatus>New</PatientStatus>
+            </PatientDetails>
 
-          <AppointmentStatus>Scheduled</AppointmentStatus>
-        </FilterRow>
-        <AppointmentCard>
-          <AppointmentDetails>
-            <SectionBreaker>
-              <ImageSection>
+            <AppointmentStatus>Scheduled</AppointmentStatus>
+          </FilterRow>
+          <AppointmentCard>
+            <AppointmentDetails>
+              <SectionBreaker>
+                <ImageSection>
+                  <Image
+                    src={Profile}
+                    height={50}
+                    width={50}
+                    alt="Doctor Banner"
+                  />
+                </ImageSection>
+                <TreatmentDetails>
+                  <AppointmentName>Botox</AppointmentName>
+                  <TreatmentDuration>
+                    <GiSandsOfTime /> 4-8 Hrs
+                  </TreatmentDuration>
+                </TreatmentDetails>
+              </SectionBreaker>
+              <SecText>Scheduled on</SecText>
+
+              <AppointmentBadge>
+                <AppointmentDate>
+                  <AiOutlineCalendar
+                    style={{ marginRight: 6, verticalAlign: "middle" }}
+                  />
+                  Mon, Feb 3rd
+                </AppointmentDate>
+                <AppointmentTime>
+                  <AiOutlineClockCircle
+                    style={{ marginRight: 6, verticalAlign: "middle" }}
+                  />
+                  12:00 - 1:30pm
+                </AppointmentTime>
+              </AppointmentBadge>
+            </AppointmentDetails>
+
+            <AppointmentCardDoctor>
+              <AppointmentLeft>
                 <Image
-                  src={Profile}
-                  height={50}
-                  width={50}
+                  src={Doctor}
+                  height={60}
+                  width={60}
                   alt="Doctor Banner"
                 />
-              </ImageSection>
-              <TreatmentDetails>
-                <AppointmentName>Botox</AppointmentName>
-                <TreatmentDuration>
-                  <GiSandsOfTime /> 4-8 Hrs
-                </TreatmentDuration>
-              </TreatmentDetails>
-            </SectionBreaker>
-            <SecText>Scheduled on</SecText>
+              </AppointmentLeft>
+              <AppointmentRight>
+                <AppointmentDoctorName>
+                  Dr. Jenny Shrestha
+                </AppointmentDoctorName>
+                <AppointmentDoctorSpecialty>
+                  Specialization
+                </AppointmentDoctorSpecialty>
+                <AppointmentDoctorDetails>
+                  <AppointmentDoctorTime>
+                    <AiOutlineClockCircle
+                      style={{ marginRight: 4, verticalAlign: "middle" }}
+                    />
+                    6 yrs
+                  </AppointmentDoctorTime>
+                  <AppointmentDoctorServed>
+                    <AiOutlineUser
+                      style={{ marginRight: 4, verticalAlign: "middle" }}
+                    />
+                    500 served
+                  </AppointmentDoctorServed>
+                </AppointmentDoctorDetails>
+              </AppointmentRight>
+            </AppointmentCardDoctor>
+            <PaymentDetails>
+              <PaymentBox>
+                <PaymentIcon>
+                  <MdOutlinePayment style={{ color: "#4568D1" }} />
+                </PaymentIcon>
+                <PaymentInfo>
+                  <PaymentAmount>1500/-</PaymentAmount>
+                  <PaymentStatus>Unpaid</PaymentStatus>
+                </PaymentInfo>
+              </PaymentBox>
+              <BookedDetails>
+                Booked by
+                <BookedPerson>Neha Dhimal</BookedPerson>
+              </BookedDetails>
+            </PaymentDetails>
+          </AppointmentCard>
 
-            <AppointmentBadge>
-              <AppointmentDate>
-                <AiOutlineCalendar
-                  style={{ marginRight: 6, verticalAlign: "middle" }}
-                />
-                Mon, Feb 3rd
-              </AppointmentDate>
-              <AppointmentTime>
-                <AiOutlineClockCircle
-                  style={{ marginRight: 6, verticalAlign: "middle" }}
-                />
-                12:00 - 1:30pm
-              </AppointmentTime>
-            </AppointmentBadge>
-          </AppointmentDetails>
-
-          <AppointmentCardDoctor>
-            <AppointmentLeft>
-              <Image src={Doctor} height={60} width={60} alt="Doctor Banner" />
-            </AppointmentLeft>
-            <AppointmentRight>
-              <AppointmentDoctorName>Dr. Jenny Shrestha</AppointmentDoctorName>
-              <AppointmentDoctorSpecialty>
-                Specialization
-              </AppointmentDoctorSpecialty>
-              <AppointmentDoctorDetails>
-                <AppointmentDoctorTime>
-                  <AiOutlineClockCircle
-                    style={{ marginRight: 4, verticalAlign: "middle" }}
+          <BottomRow>
+            <FiltersContainer>
+              {filters.map((filter) => (
+                <Filter
+                  key={filter}
+                  active={activeFilter === filter}
+                  onClick={() => setActiveFilter(filter)}
+                >
+                  {filter}
+                </Filter>
+              ))}
+            </FiltersContainer>
+            <BottomUploadContainer>
+              {[1, 2, 3].map((item) => (
+                <UploadBox key={item} htmlFor={`upload-${item}`}>
+                  <UploadLabel style={{ display: "var(--color-highlight)" }}>
+                    <AddContainer>
+                      <IoIosAdd
+                        size={24}
+                        style={{
+                          color: "white",
+                          backgroundColor: "var(--color-highlight)",
+                          width: "25px",
+                          height: "25px",
+                          borderRadius: "50%",
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                        }}
+                      />
+                    </AddContainer>
+                    Upload File {item}
+                  </UploadLabel>
+                  <input
+                    id={`upload-${item}`}
+                    type="file"
+                    style={{ display: "none" }}
                   />
-                  6 yrs
-                </AppointmentDoctorTime>
-                <AppointmentDoctorServed>
-                  <AiOutlineUser
-                    style={{ marginRight: 4, verticalAlign: "middle" }}
-                  />
-                  500 served
-                </AppointmentDoctorServed>
-              </AppointmentDoctorDetails>
-            </AppointmentRight>
-          </AppointmentCardDoctor>
-          <PaymentDetails>
-            <PaymentBox>
-              <PaymentIcon>
-                <MdOutlinePayment style={{ color: "#4568D1" }} />
-              </PaymentIcon>
-              <PaymentInfo>
-                <PaymentAmount>1500/-</PaymentAmount>
-                <PaymentStatus>Unpaid</PaymentStatus>
-              </PaymentInfo>
-            </PaymentBox>
-            <BookedDetails>
-              Booked by
-              <BookedPerson>Neha Dhimal</BookedPerson>
-            </BookedDetails>
-          </PaymentDetails>
-        </AppointmentCard>
+                </UploadBox>
+              ))}
+            </BottomUploadContainer>
 
-        <BottomRow>
+            <BottomTextContainer>
+              <NotesLabel>Notes</NotesLabel>
+              <NotesTextArea placeholder="Enter your notes here..." />
+            </BottomTextContainer>
+
+            <BottomButtonContainer>
+              <Buttons
+                isEditing={isEditing}
+                onEdit={handleEditToggle}
+                onSave={handleSubmit(handleSave)}
+                onDelete={handleDelete}
+              />
+            </BottomButtonContainer>
+          </BottomRow>
+        </TopPart>
+        <BottomPart>
+          <NotesLabel>Appointment History</NotesLabel>
           <FiltersContainer>
-            {filters.map((filter) => (
+            {appointment.map((filter) => (
               <Filter
                 key={filter}
                 active={activeFilter === filter}
@@ -1098,50 +1176,9 @@ export default function AppointmentDetailsID() {
               </Filter>
             ))}
           </FiltersContainer>
-          <BottomUploadContainer>
-            {[1, 2, 3].map((item) => (
-              <UploadBox key={item} htmlFor={`upload-${item}`}>
-                <UploadLabel style={{ display: "var(--color-highlight)" }}>
-                  <AddContainer>
-                    <IoIosAdd
-                      size={24}
-                      style={{
-                        color: "white",
-                        backgroundColor: "var(--color-highlight)",
-                        width: "25px",
-                        height: "25px",
-                        borderRadius: "50%",
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                      }}
-                    />
-                  </AddContainer>
-                  Upload File {item}
-                </UploadLabel>
-                <input
-                  id={`upload-${item}`}
-                  type="file"
-                  style={{ display: "none" }}
-                />
-              </UploadBox>
-            ))}
-          </BottomUploadContainer>
 
-          <BottomTextContainer>
-            <NotesLabel>Notes</NotesLabel>
-            <NotesTextArea placeholder="Enter your notes here..." />
-          </BottomTextContainer>
-
-          <BottomButtonContainer>
-            <Buttons
-              isEditing={isEditing}
-              onEdit={handleEditToggle}
-              onSave={handleSubmit(handleSave)}
-              onDelete={handleDelete}
-            />
-          </BottomButtonContainer>
-        </BottomRow>
+          <AppointmentHistoryItem />
+        </BottomPart>
       </LeftContainer>
       <RightContainer>
         <TopRow>
