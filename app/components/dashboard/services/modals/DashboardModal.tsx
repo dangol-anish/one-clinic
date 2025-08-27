@@ -179,7 +179,7 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
   const [showConfirm, setShowConfirm] = useState(false);
 
   // New state for preview modal
-  const [showPreview, setShowPreview] = useState(true);
+  const [showPreview, setShowPreview] = useState(false);
   const [previewData, setPreviewData] = useState<any>({});
 
   const handleTabSwitch = (newType: ModalType) => {
