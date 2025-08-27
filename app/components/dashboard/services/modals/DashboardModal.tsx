@@ -276,9 +276,11 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
       case "Product":
         return (
           <ProductForm
+            setCurrentStep={setCurrentStep}
             currentStep={currentStep}
             onNext={handleNextStep}
             onSubmit={handleSubmit}
+            onShowPreview={handleShowPreview}
           />
         );
     }
