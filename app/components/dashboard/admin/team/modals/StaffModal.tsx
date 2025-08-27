@@ -7,6 +7,9 @@ import { AiOutlineClose } from "react-icons/ai";
 import AddMedicalStaffForm from "./AddMedicalStaffForm";
 import AddManagementTeamForm from "./AddManagementTeamForm";
 
+import PreviewMedicalStaff from "./PreviewMedicalStaff";
+import PreviewManagementTeam from "./PreviewManagementTeam";
+
 export type StaffModalType = "MedicalStaff" | "ManagementTeam";
 
 interface StaffModalProps {
@@ -176,16 +179,29 @@ const StaffModal: React.FC<StaffModalProps> = ({
   const [pendingTab, setPendingTab] = useState<StaffModalType | null>(null);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  // Preview modal states
+  // Medical Staff preview
   const [showMedicalStaffPreview, setShowMedicalStaffPreview] = useState(false);
   const [previewMedicalStaffData, setPreviewMedicalStaffData] = useState<any>(
     {}
   );
 
+  // Management Team preview
   const [showManagementTeamPreview, setShowManagementTeamPreview] =
     useState(false);
   const [previewManagementTeamData, setPreviewManagementTeamData] =
     useState<any>({});
+
+  // Medical Staff
+  const handleShowMedicalStaffPreview = (data: any) => {
+    setPreviewMedicalStaffData({ ...formData, ...data });
+    setShowMedicalStaffPreview(true);
+  };
+
+  // Management Team
+  const handleShowManagementTeamPreview = (data: any) => {
+    setPreviewManagementTeamData({ ...formData, ...data });
+    setShowManagementTeamPreview(true);
+  };
 
   const handleTabSwitch = (newType: StaffModalType) => {
     if (newType === currentModal) return;
@@ -232,33 +248,23 @@ const StaffModal: React.FC<StaffModalProps> = ({
     onClose();
   };
 
-  // Medical Staff Preview handlers
-  const handleShowMedicalStaffPreview = (data: any) => {
-    setPreviewMedicalStaffData({ ...formData, ...data });
-    setShowMedicalStaffPreview(true);
-  };
-
+  // Medical Staff preview actions
   const handleMedicalStaffPreviewDone = () => {
-    onSubmit(previewMedicalStaffData, currentModal);
-    setShowMedicalStaffPreview(false);
+    onSubmit(previewMedicalStaffData, currentModal); // submit data
+    setShowMedicalStaffPreview(false); // close preview
     setFormData({});
     setCurrentStep(0);
     setIsDirty(false);
-    onClose();
+    onClose(); // close main modal
   };
 
   const handleMedicalStaffPreviewEdit = () => {
-    setShowMedicalStaffPreview(false);
+    setShowMedicalStaffPreview(false); // return to main modal
   };
 
-  // Management Team Preview handlers
-  const handleShowManagementTeamPreview = (data: any) => {
-    setPreviewManagementTeamData({ ...formData, ...data });
-    setShowManagementTeamPreview(true);
-  };
-
+  // Management Team preview actions
   const handleManagementTeamPreviewDone = () => {
-    onSubmit(previewManagementTeamData, currentModal);
+    onSubmit(previewManagementTeamData, currentModal); // submit data
     setShowManagementTeamPreview(false);
     setFormData({});
     setCurrentStep(0);
@@ -355,6 +361,26 @@ const StaffModal: React.FC<StaffModalProps> = ({
             )}
           </ModalContainer>
         </Backdrop>
+      )}
+
+      {/* Medical Staff Preview Modal */}
+      {showMedicalStaffPreview && (
+        <PreviewMedicalStaff
+          formData={previewMedicalStaffData}
+          onDone={handleMedicalStaffPreviewDone}
+          onEdit={handleMedicalStaffPreviewEdit}
+          onClose={onClose} // optional
+        />
+      )}
+
+      {/* Management Team Preview Modal */}
+      {showManagementTeamPreview && (
+        <PreviewManagementTeam
+          formData={previewManagementTeamData}
+          onDone={handleManagementTeamPreviewDone}
+          onEdit={handleManagementTeamPreviewEdit}
+          onClose={onClose}
+        />
       )}
     </>
   );
