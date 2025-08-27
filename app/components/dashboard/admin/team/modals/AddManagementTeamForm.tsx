@@ -3,6 +3,8 @@ import { useForm } from "react-hook-form";
 import styled from "@emotion/styled";
 import { AiOutlineCheck, AiOutlinePlus, AiOutlineSearch } from "react-icons/ai";
 import { IoIosAdd } from "react-icons/io";
+import Image from "next/image";
+import NepalFlag from "@/public/dashboard/admin/team/Nepal.svg";
 
 interface AddManagementTeamFormProps {
   currentStep: number;
@@ -12,12 +14,7 @@ interface AddManagementTeamFormProps {
   onShowManagementTeamPreview: (data: any) => void;
 }
 
-const steps = [
-  { title: "Personal Info" },
-  { title: "Role & Responsibilities" },
-  { title: "Compensation" },
-  { title: "Access & Security" },
-];
+const steps = [{ title: "Basic Info" }, { title: "Availability" }];
 
 // Styled components (same as AddMedicalStaffForm)
 const Container = styled.div`
@@ -27,7 +24,7 @@ const Container = styled.div`
 const StepHeader = styled.div`
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   background: white;
   padding: 1em;
 `;
@@ -60,7 +57,7 @@ const StepCircle = styled.div<{ active: boolean; completed: boolean }>`
 `;
 
 const StepLine = styled.div<{ completed: boolean }>`
-  flex: 1;
+  width: 100px;
   height: 2px;
   background: ${({ completed }) =>
     completed ? "var(--color-primary)" : "#c0bfc7"};
@@ -84,6 +81,32 @@ const FormGroup = styled.div`
   flex: 1;
 `;
 
+const SearchButton = styled.button`
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 0 12px 12px 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+
+  &:hover {
+    opacity: 0.9;
+  }
+`;
+
+const SearchBarContainer = styled.div`
+  display: flex;
+  align-items: center;
+
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+
+  width: 100%;
+  max-width: 400px;
+`;
+
 const FormRow = styled.div`
   display: flex;
   flex: 1;
@@ -103,6 +126,47 @@ const Label = styled.label`
   line-height: 140%;
 `;
 
+const BadgeContainerSelect = styled.div`
+  display: flex;
+  gap: 1em;
+
+  justify-content: center;
+`;
+
+const BadgeSelect = styled.div<{ selected: boolean }>`
+  padding: 4px 12px;
+  border-radius: 12px;
+
+  border: 1px solid
+    ${(props) => (props.selected ? "var(--color-primary)" : "var(--stroke)")};
+  background-color: ${(props) =>
+    props.selected ? "var(--foundation)" : "white"};
+  color: ${(props) => (props.selected ? "var(--color-primary)" : "black")};
+  font-weight: ${(props) => (props.selected ? "600" : "400")};
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+
+  &:hover {
+    border-color: #8b5cf6;
+    background-color: #f9fafb;
+  }
+`;
+
+const PhoneInputWrapper = styled.div`
+  position: relative;
+  width: 100%;
+`;
+
+const PhoneIcon = styled.div`
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  pointer-events: none; /* So clicks go to the input */
+`;
 const FormField = styled.input`
   padding: 0.5rem;
   border: 1px solid var(--stroke);
@@ -360,6 +424,9 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
   const [newDepartment, setNewDepartment] = useState("");
   const [activeToggle, setActiveToggle] = useState(false);
   const [formData, setFormData] = useState<any>({});
+  const PhoneInput = styled(FormField)`
+    padding-left: 40px; /* Add padding so text doesn't overlap flag */
+  `;
 
   // System access permissions for management
   const [systemAccess, setSystemAccess] = useState([
@@ -375,7 +442,10 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
     "Billing & Payments",
   ]);
   const [selectedAccess, setSelectedAccess] = useState<string[]>([]);
-
+  const ages = Array.from({ length: 63 }, (_, i) => ({
+    value: (i + 18).toString(),
+    label: (i + 18).toString(),
+  }));
   const toggleAccess = (access: string) => {
     if (selectedAccess.includes(access)) {
       setSelectedAccess(selectedAccess.filter((a) => a !== access));
@@ -383,6 +453,11 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
       setSelectedAccess([...selectedAccess, access]);
     }
   };
+
+  const roles = [
+    { value: "receptionist", label: "Receptionist" },
+    { value: "accountant", label: "Accountant" },
+  ];
 
   const handleAddDepartment = () => {
     if (newDepartment && !departments.includes(newDepartment)) {
@@ -392,11 +467,35 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
     setNewDepartment("");
   };
 
+  const SearchIconWrapper = styled.div`
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    color: #7e7e7e;
+  `;
+
+  const SearchInputNew = styled.input`
+    flex: 1;
+    border: none;
+    outline: none;
+
+    font-size: 14px;
+    border-radius: 12px 0 0 12px;
+    background: transparent;
+  `;
+
   const handleSelectDepartment = (value: string) => {
     if (!selectedDepartments.includes(value)) {
       setSelectedDepartments([...selectedDepartments, value]);
     }
     setSearch("");
+  };
+  const [selectedRole, setSelectedRole] = useState<string>("");
+  const [gender, setGender] = useState<string>("");
+  const [age, setAge] = useState<string>("");
+
+  const handleRoleSelect = (role: string) => {
+    setSelectedRole(role);
   };
 
   const handleNextStep = (data: any) => {
@@ -423,6 +522,11 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
   };
 
   const isLastStep = currentStep === steps.length - 1;
+  const genders = [
+    { value: "female", label: "Female" },
+    { value: "male", label: "Male" },
+    { value: "other", label: "Other" },
+  ];
 
   return (
     <Container>
@@ -456,19 +560,77 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
                 <Label>First Name</Label>
                 <FormField
                   {...register("firstName", { required: true })}
-                  placeholder="Enter first name"
+                  placeholder="Enter full name"
                 />
               </FormGroup>
+            </FormRow>
+            <FormRow>
               <FormGroup>
-                <Label>Last Name</Label>
-                <FormField
-                  {...register("lastName", { required: true })}
-                  placeholder="Enter last name"
-                />
+                <Label>Choose</Label>
+                <BadgeContainerSelect>
+                  {roles.map((role) => (
+                    <BadgeSelect
+                      key={role.value}
+                      onClick={() => handleRoleSelect(role.value)}
+                      selected={selectedRole === role.value}
+                    >
+                      {role.label}
+                    </BadgeSelect>
+                  ))}
+                </BadgeContainerSelect>
+              </FormGroup>
+
+              <FormGroup>
+                <Label>Gender</Label>
+                <SelectField
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value)}
+                >
+                  <option value="">Select gender</option>
+                  {genders.map((gender) => (
+                    <option key={gender.value} value={gender.value}>
+                      {gender.label}
+                    </option>
+                  ))}
+                </SelectField>
+              </FormGroup>
+
+              <FormGroup>
+                <Label>Age</Label>
+                <SelectField
+                  value={age}
+                  onChange={(e) => setAge(e.target.value)}
+                >
+                  <option value="">Select age</option>
+                  {ages.map((age) => (
+                    <option key={age.value} value={age.value}>
+                      {age.label}
+                    </option>
+                  ))}
+                </SelectField>
               </FormGroup>
             </FormRow>
 
             <FormRow>
+              <FormGroup>
+                <Label>Phone</Label>
+                <PhoneInputWrapper>
+                  <PhoneIcon>
+                    <Image
+                      src={NepalFlag}
+                      alt="Nepal Flag"
+                      width={20}
+                      height={14}
+                    />
+                  </PhoneIcon>
+                  <PhoneInput
+                    type="tel"
+                    {...register("phone", { required: true })}
+                    placeholder="Enter phone number"
+                  />
+                </PhoneInputWrapper>
+              </FormGroup>
+
               <FormGroup>
                 <Label>Email</Label>
                 <FormField
@@ -477,57 +639,35 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
                   placeholder="Enter email address"
                 />
               </FormGroup>
-              <FormGroup>
-                <Label>Phone</Label>
-                <FormField
-                  type="tel"
-                  {...register("phone", { required: true })}
-                  placeholder="Enter phone number"
-                />
-              </FormGroup>
             </FormRow>
 
             <FormRow>
               <FormGroup>
-                <Label>Date of Birth</Label>
-                <FormField
-                  type="date"
-                  {...register("dateOfBirth", { required: true })}
-                />
+                <Label>Department</Label>
+                <SearchBarContainer>
+                  <SearchIconWrapper>
+                    <AiOutlineSearch size={18} />
+                  </SearchIconWrapper>
+                  <SearchInputNew
+                    placeholder="Search for anything"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                  <SearchButton
+                    type="button"
+                    onClick={() => console.log("Searching:", search)}
+                  >
+                    Search
+                  </SearchButton>
+                </SearchBarContainer>
               </FormGroup>
-              <FormGroup>
-                <Label>Gender</Label>
-                <SelectField {...register("gender", { required: true })}>
-                  <option value="">Select Gender</option>
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                  <option value="other">Other</option>
-                </SelectField>
-              </FormGroup>
-            </FormRow>
 
-            <FormGroup>
-              <Label>Address</Label>
-              <TextArea
-                {...register("address", { required: true })}
-                placeholder="Enter complete address"
-                rows={3}
-              />
-            </FormGroup>
-
-            <FormRow>
               <FormGroup>
-                <Label>LinkedIn Profile</Label>
+                <Label>Address</Label>
                 <FormField
-                  {...register("linkedinProfile")}
-                  placeholder="https://linkedin.com/in/username"
-                />
-              </FormGroup>
-              <FormGroup>
-                <Label>Nationality</Label>
-                <FormField
-                  {...register("nationality")}
-                  placeholder="Enter nationality"
+                  type="text"
+                  {...register("address", { required: true })}
+                  placeholder="Enter address"
                 />
               </FormGroup>
             </FormRow>
@@ -560,6 +700,15 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
                   style={{ display: "none" }}
                 />
               </UploadBox>
+            </FormGroup>
+
+            <FormGroup>
+              <Label>What is it for?</Label>
+              <TextArea
+                {...register("address", { required: true })}
+                placeholder="Enter here"
+                rows={3}
+              />
             </FormGroup>
           </FormContent>
         )}
@@ -678,290 +827,6 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
                 placeholder="Degree, certifications, and relevant qualifications"
                 rows={3}
               />
-            </FormGroup>
-          </FormContent>
-        )}
-
-        {currentStep === 2 && (
-          <FormContent>
-            <FormRow>
-              <FormGroup>
-                <Label>Joining Date</Label>
-                <FormField
-                  type="date"
-                  {...register("joiningDate", { required: true })}
-                />
-              </FormGroup>
-              <FormGroup>
-                <Label>Employment Type</Label>
-                <SelectField
-                  {...register("employmentType", { required: true })}
-                >
-                  <option value="">Select Type</option>
-                  <option value="fulltime">Full Time</option>
-                  <option value="parttime">Part Time</option>
-                  <option value="contract">Contract</option>
-                  <option value="consultant">Consultant</option>
-                </SelectField>
-              </FormGroup>
-            </FormRow>
-
-            <FormRow>
-              <FormGroup>
-                <Label>Basic Salary</Label>
-                <FormField
-                  type="number"
-                  {...register("basicSalary", { required: true })}
-                  placeholder="Enter basic salary"
-                />
-              </FormGroup>
-              <FormGroup>
-                <Label>Currency</Label>
-                <SelectField {...register("currency", { required: true })}>
-                  <option value="">Select Currency</option>
-                  <option value="usd">USD</option>
-                  <option value="eur">EUR</option>
-                  <option value="gbp">GBP</option>
-                  <option value="npr">NPR</option>
-                </SelectField>
-              </FormGroup>
-            </FormRow>
-
-            <FormRow>
-              <FormGroup>
-                <Label>Performance Bonus (%)</Label>
-                <FormField
-                  type="number"
-                  {...register("performanceBonus")}
-                  placeholder="Annual performance bonus percentage"
-                />
-              </FormGroup>
-              <FormGroup>
-                <Label>Stock Options</Label>
-                <FormField
-                  type="number"
-                  {...register("stockOptions")}
-                  placeholder="Number of stock options"
-                />
-              </FormGroup>
-            </FormRow>
-
-            <FormGroup>
-              <Label>Working Hours</Label>
-              <FormRow>
-                <FormGroup>
-                  <Label>Start Time</Label>
-                  <FormField
-                    type="time"
-                    {...register("startTime", { required: true })}
-                  />
-                </FormGroup>
-                <FormGroup>
-                  <Label>End Time</Label>
-                  <FormField
-                    type="time"
-                    {...register("endTime", { required: true })}
-                  />
-                </FormGroup>
-              </FormRow>
-            </FormGroup>
-
-            <FormGroup>
-              <Label>Working Days</Label>
-              <ScrollableBadgeContainer>
-                {[
-                  "Monday",
-                  "Tuesday",
-                  "Wednesday",
-                  "Thursday",
-                  "Friday",
-                  "Saturday",
-                  "Sunday",
-                ].map((day) => (
-                  <SelectableBadge
-                    key={day}
-                    selected={selectedDepartments.includes(day)}
-                    onClick={() => {
-                      if (selectedDepartments.includes(day)) {
-                        setSelectedDepartments(
-                          selectedDepartments.filter((d) => d !== day)
-                        );
-                      } else {
-                        setSelectedDepartments([...selectedDepartments, day]);
-                      }
-                    }}
-                  >
-                    {day.slice(0, 3)}
-                  </SelectableBadge>
-                ))}
-              </ScrollableBadgeContainer>
-            </FormGroup>
-
-            <FormGroup>
-              <Label>Benefits Package</Label>
-              <TextArea
-                {...register("benefits")}
-                placeholder="Health insurance, retirement plans, vacation days, etc."
-                rows={3}
-              />
-            </FormGroup>
-
-            <FormRow>
-              <FormGroup>
-                <Label>Probation Period (Months)</Label>
-                <FormField
-                  type="number"
-                  {...register("probationPeriod")}
-                  placeholder="Duration in months"
-                />
-              </FormGroup>
-              <FormGroup>
-                <Label>Notice Period (Days)</Label>
-                <FormField
-                  type="number"
-                  {...register("noticePeriod")}
-                  placeholder="Required notice period"
-                />
-              </FormGroup>
-            </FormRow>
-          </FormContent>
-        )}
-
-        {currentStep === 3 && (
-          <FormContent>
-            <FormGroup>
-              <Label>System Access Permissions</Label>
-              <ScrollableBadgeContainer>
-                {systemAccess.map((access) => (
-                  <SelectableBadge
-                    key={access}
-                    selected={selectedAccess.includes(access)}
-                    onClick={() => toggleAccess(access)}
-                  >
-                    {access}
-                  </SelectableBadge>
-                ))}
-              </ScrollableBadgeContainer>
-            </FormGroup>
-
-            <FormRow>
-              <FormGroup>
-                <Label>Username</Label>
-                <FormField
-                  {...register("username", { required: true })}
-                  placeholder="System username"
-                />
-              </FormGroup>
-              <FormGroup>
-                <Label>User Role</Label>
-                <SelectField {...register("userRole", { required: true })}>
-                  <option value="">Select Role</option>
-                  <option value="admin">Administrator</option>
-                  <option value="manager">Manager</option>
-                  <option value="supervisor">Supervisor</option>
-                  <option value="user">Standard User</option>
-                </SelectField>
-              </FormGroup>
-            </FormRow>
-
-            <FormRow>
-              <FormGroup>
-                <Label>Security Level</Label>
-                <SelectField {...register("securityLevel", { required: true })}>
-                  <option value="">Select Level</option>
-                  <option value="high">High Security</option>
-                  <option value="medium">Medium Security</option>
-                  <option value="standard">Standard Security</option>
-                </SelectField>
-              </FormGroup>
-              <FormGroup>
-                <Label>Two-Factor Authentication</Label>
-                <ToggleWrapper style={{ width: "auto", marginTop: "0.5rem" }}>
-                  <ToggleCheckbox
-                    type="checkbox"
-                    checked={activeToggle}
-                    {...register("twoFactorAuth")}
-                  />
-                  <Slider />
-                </ToggleWrapper>
-              </FormGroup>
-            </FormRow>
-
-            <FormRow>
-              <FormGroup>
-                <Label>Emergency Contact Name</Label>
-                <FormField
-                  {...register("emergencyContactName", { required: true })}
-                  placeholder="Enter emergency contact name"
-                />
-              </FormGroup>
-              <FormGroup>
-                <Label>Emergency Contact Phone</Label>
-                <FormField
-                  type="tel"
-                  {...register("emergencyContactPhone", { required: true })}
-                  placeholder="Enter emergency contact phone"
-                />
-              </FormGroup>
-            </FormRow>
-
-            <FormRow>
-              <FormGroup>
-                <Label>Relationship</Label>
-                <FormField
-                  {...register("emergencyContactRelation", { required: true })}
-                  placeholder="Relationship with emergency contact"
-                />
-              </FormGroup>
-              <FormGroup>
-                <Label>Background Check Status</Label>
-                <SelectField {...register("backgroundCheck")}>
-                  <option value="">Select Status</option>
-                  <option value="completed">Completed</option>
-                  <option value="pending">Pending</option>
-                  <option value="not-required">Not Required</option>
-                </SelectField>
-              </FormGroup>
-            </FormRow>
-
-            <FormGroup>
-              <Label>Additional Notes</Label>
-              <TextArea
-                {...register("notes")}
-                placeholder="Any additional information about the team member"
-                rows={3}
-              />
-            </FormGroup>
-
-            <FormGroup>
-              <Label>Upload Documents</Label>
-              <UploadBox htmlFor="upload-documents">
-                <UploadLabel>
-                  <AddContainer>
-                    <IoIosAdd
-                      size={24}
-                      style={{
-                        color: "white",
-                        backgroundColor: "var(--color-highlight)",
-                        width: "25px",
-                        height: "25px",
-                        borderRadius: "50%",
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                      }}
-                    />
-                  </AddContainer>
-                  Upload Documents (Resume, Contracts, etc.)
-                </UploadLabel>
-                <input
-                  id="upload-documents"
-                  type="file"
-                  multiple
-                  accept=".pdf,.doc,.docx,.jpg,.png"
-                  style={{ display: "none" }}
-                />
-              </UploadBox>
             </FormGroup>
           </FormContent>
         )}

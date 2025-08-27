@@ -1,15 +1,10 @@
+import NepalFlag from "@/public/dashboard/admin/team/Nepal.svg";
+import styled from "@emotion/styled";
+import Image from "next/image";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
-import styled from "@emotion/styled";
 import { AiOutlineCheck, AiOutlinePlus, AiOutlineSearch } from "react-icons/ai";
 import { IoIosAdd } from "react-icons/io";
-import Image from "next/image";
-import ProcedureFive from "@/public/dashboard/services/form/ProcedureFive.svg";
-import ProcedureFour from "@/public/dashboard/services/form/ProcedureFour.svg";
-import ProcedureOne from "@/public/dashboard/services/form/ProcedureOne.svg";
-import ProcedureThree from "@/public/dashboard/services/form/ProcedureThree.svg";
-import ProcedureTwo from "@/public/dashboard/services/form/ProcedureTwo.svg";
-import NepalFlag from "@/public/dashboard/admin/team/Nepal.svg";
 
 interface AddMedicalStaffFormProps {
   currentStep: number;
