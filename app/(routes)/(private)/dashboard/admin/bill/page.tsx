@@ -7,7 +7,10 @@ import BillImage from "@/public/dashboard/admin/bill/BillImage.svg";
 import RecordImage from "@/public/dashboard/admin/bill/Record.svg";
 import RecordImagePurple from "@/public/dashboard/admin/bill/RecordPurple.svg";
 import PatientImage from "@/public/dashboard/admin/bill/RecordImage.svg";
+import NoItemTable from "@/public/dashboard/admin/bill/NoItemTable.svg";
+import RemoveIcon from "@/public/dashboard/admin/bill/Remove.svg";
 import Image from "next/image";
+import { FaMoneyBillWave, FaCreditCard, FaQrcode } from "react-icons/fa";
 
 type Item = {
   id: number;
@@ -41,6 +44,9 @@ const LeftPanel = styled.div`
 
 const RightPanel = styled.div`
   width: 55%;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
 `;
 
 const Tabs = styled.div`
@@ -155,7 +161,7 @@ const AddButton = styled.button`
   border-radius: 8px;
   cursor: pointer;
   border: 1px solid var(--color-primary);
-
+  height: 43px;
   width: 80px;
 
   &:hover {
@@ -166,8 +172,7 @@ const AddButton = styled.button`
 
 const Table = styled.div`
   width: 100%;
-  border: 1px solid #eee;
-  border-radius: 8px;
+
   overflow: hidden;
   margin-bottom: 1rem;
 `;
@@ -176,9 +181,25 @@ const FormGroup = styled.div`
   margin-bottom: 1rem;
 `;
 
+const FormGroupTransaction = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 2em;
+`;
 const Row = styled.div`
   display: flex;
   gap: 1em;
+  align-items: center;
+`;
+
+const Header = styled.div`
+  color: #000;
+  text-align: center;
+  font-family: Urbanist;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 140%; /* 33.6px */
 `;
 
 const Label = styled.label`
@@ -242,31 +263,140 @@ const CancelBtn = styled.button`
 
 // --- add this styled button for actions ---
 const RemoveBtn = styled.button`
-  background: #ff4d4f;
   color: white;
   border: none;
   border-radius: 6px;
   padding: 0.3rem 0.6rem;
   font-size: 0.8rem;
   cursor: pointer;
-
-  &:hover {
-    background: #d9363e;
-  }
 `;
 
 // --- in TableRow styling, adjust grid for 5 columns ---
+const TableWrapper = styled.div`
+  width: 100%;
+  margin-bottom: 1rem;
+
+  border-radius: 8px;
+
+  display: flex;
+  flex-direction: column;
+`;
+
+const LeftContainer = styled.div`
+  width: 50%;
+`;
+const RightContainer = styled.div`
+  width: 50%;
+`;
+const FullBox = styled.div`
+  background: red;
+  display: flex;
+  gap: 1em;
+`;
+
+const TableBody = styled.div`
+  height: 300px; // fixed height for scrollable area
+  max-height: 300px;
+  overflow-y: auto; // vertical scroll
+  display: flex;
+  flex-direction: column;
+
+  /* optional: hide default scrollbar for aesthetics */
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 3px;
+  }
+`;
+
+const TableHeaderRow = styled.div`
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr; // Item, Qty, Unit Price, Amount, Action
+  background: var(--color-secondary);
+  font-weight: bold;
+  padding: 0.6rem;
+  border-bottom: 1px solid #ccc;
+`;
+
 const TableRow = styled.div`
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr 1fr; // extra column for Action
-  border-bottom: 1px solid #eee;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
   padding: 0.6rem;
-  font-size: 0.9rem;
+  border-bottom: 1px solid #eee;
+
+  height: 80px; /* fixed row height */
+  min-height: 80px;
+
+  /* center content vertically without stretching children */
+  align-items: center;
+`;
+
+const QtyControl = styled.div`
+  display: flex;
+  align-items: center; /* vertical center inside its own height */
+  gap: 0.3rem;
+  width: 60px;
+  height: auto; /* allow natural height */
+  border: 1px solid var(--stroke);
+  border-radius: 4px;
+  padding: 0.2rem; /* optional, small padding */
+`;
+
+const ImageContainerTable = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+`;
+
+const MinusButton = styled.button`
+  color: red;
+  border: none;
+  border-radius: 4px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.9;
+  }
+`;
+
+const PlusButton = styled.button`
+  color: green;
+  border: none;
+  border-radius: 4px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.9;
+  }
+`;
+
+const OutlineButton = styled.div`
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  border-radius: 8px;
+  width: 250px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 `;
 
 const TableHeader = styled(TableRow)`
-  background: #f8f8f8;
+  background: var(--color-secondary);
   font-weight: bold;
+`;
+
+const TableRowContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
 `;
 
 const CardItemName = styled.div`
@@ -371,6 +501,264 @@ const tabItems = {
   ],
 };
 
+const TransactionContainer = styled.div`
+  display: flex;
+  gap: 2rem;
+  margin-top: 1rem;
+`;
+
+const TransactionLeft = styled.div`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+`;
+
+const TransactionRight = styled.div`
+  width: 300px;
+  background: #f8f7fc;
+  padding: 1.5rem;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+`;
+
+const TransactionRow = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+`;
+
+const TransactionCol = styled.div`
+  display: flex;
+
+  flex-direction: column;
+  gap: 1rem;
+`;
+
+const TransactionLabel = styled.label`
+  min-width: 120px;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+`;
+
+const TransactionInput = styled.input`
+  flex: 1;
+  padding: 8px 10px;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  font-size: 0.9rem;
+`;
+
+const PaymentTypeContainer = styled.div`
+  display: flex;
+  gap: 0.5rem;
+  flex: 1;
+`;
+
+const PaymentButton = styled.button<{ active?: boolean }>`
+  flex: 1;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--color-primary);
+  background: ${({ active }) => (active ? "var(--foundation)" : "white")};
+  color: ${({ active }) => (active ? "var(--color-primary)" : "#666")};
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+
+  &:hover {
+    border-color: var(--color-primary);
+  }
+`;
+
+const NoteTextArea = styled.textarea`
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  resize: vertical;
+  min-height: 80px;
+`;
+
+const SummaryRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+`;
+
+const SummaryLabel = styled.span`
+  color: var(--text-primary);
+`;
+
+const SummaryValue = styled.span`
+  font-weight: 500;
+  color: var(--text-primary);
+`;
+
+// Updated VAT Row with light styling
+const VATRow = styled(SummaryRow)`
+  align-items: center;
+
+  border-radius: 8px;
+  margin: 0.5rem 0;
+`;
+
+const VATCheckbox = styled.input`
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--color-primary);
+  border-radius: 3px;
+  background: white;
+  margin-right: 0.8rem;
+  position: relative;
+  cursor: pointer;
+
+  &:checked {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+
+  &:checked::after {
+    content: "✓";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+  }
+`;
+
+const VATLabel = styled(SummaryLabel)`
+  color: var(--text-primary);
+`;
+
+const VATValue = styled(SummaryValue)`
+  color: var(--text-primary);
+`;
+
+const TotalRow = styled(SummaryRow)`
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding-top: 1rem;
+  border-top: 1px solid #e0e0e0;
+  margin-top: 1rem;
+`;
+
+// Updated Discount Row with light styling
+const DiscountRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  border-radius: 8px;
+  margin: 0.5rem 0;
+`;
+
+const DiscountLabel = styled(SummaryLabel)`
+  color: var(--text-primary);
+`;
+
+const DiscountInputWrapper = styled.div`
+  position: relative;
+  width: 50%;
+`;
+
+const DiscountInput = styled.input`
+  width: 100%;
+  padding: 0.4rem 50px 0.4rem 0.6rem; // leave space for button on right
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  text-align: right; // keep number aligned right
+  font-size: 0.85rem;
+  background: white;
+  color: var(--color-primary);
+  box-sizing: border-box;
+`;
+
+const DiscountToggleButton = styled.button`
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50px;
+  height: 100%;
+  border: none;
+  background: var(--color-primary);
+  color: white;
+  border-radius: 0 6px 6px 0;
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.8;
+  }
+`;
+
+const PercentageButton = styled.button`
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+  margin-left: 0.5rem;
+  cursor: pointer;
+  font-weight: 500;
+
+  &:hover {
+    background: #7a6fa3;
+  }
+`;
+
+const FooterButtons = styled.div`
+  display: flex;
+  justify-content: space-between; // spread buttons
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
+`;
+
+const CancelButton = styled.button`
+  flex: 1; // take full available space
+  background: white;
+
+  padding: 10px 16px;
+  border-radius: 16px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  border: 1px solid var(--color-primary);
+  &:hover {
+    background: var(--color-primary);
+    color: white;
+  }
+`;
+
+const SaveButton = styled.button`
+  flex: 1; // take full available space
+  background: var(--color-primary);
+  color: white;
+
+  border: 1px solid var(--color-primary);
+
+  border-radius: 16px;
+  cursor: pointer;
+  font-size: 0.9rem;
+
+  &:hover {
+    background: white;
+    color: var(--color-primary);
+  }
+`;
+
 const Page = () => {
   const [activeTab, setActiveTab] =
     useState<keyof typeof tabItems>("Procedure");
@@ -419,6 +807,9 @@ const Page = () => {
   const vat = subtotal * 0.13;
   const discount = watch("discount");
   const total = subtotal + vat - (discount || 0);
+  const [paymentType, setPaymentType] = useState("cash");
+  const [vatEnabled, setVatEnabled] = useState(true);
+  const [isPercentage, setIsPercentage] = useState(true);
 
   const onSubmit = (data: InvoiceForm) => {
     console.log("Invoice submitted:", { cart, ...data, total });
@@ -532,92 +923,249 @@ const Page = () => {
 
       {/* Right */}
       <RightPanel>
-        <h3>Invoice</h3>
-        <Table>
-          <TableHeader>
+        <Row>
+          <Header>Invoice</Header>
+          <SearchWrapper>
+            <SearchInputWrapper>
+              <SearchIcon />
+              <SearchInput placeholder="Search Procedure" />
+            </SearchInputWrapper>
+            <SearchButton type="button">Search</SearchButton>
+          </SearchWrapper>
+          <OutlineButton>Recent Transaction</OutlineButton>
+        </Row>
+
+        <TableWrapper>
+          <TableHeaderRow>
             <div>Item</div>
             <div>Qty</div>
             <div>Unit Price</div>
             <div>Amount</div>
             <div>Action</div>
-          </TableHeader>
-
-          {cart.map((c) => (
-            <TableRow key={c.id}>
-              <div>{c.name}</div>
-              <div>{c.qty}</div>
-              <div>{c.price}</div>
-              <div>{c.qty * c.price}</div>
-              <div>
-                <RemoveBtn
-                  type="button"
-                  onClick={() =>
-                    setCart((prev) => prev.filter((item) => item.id !== c.id))
-                  }
-                >
-                  Remove
-                </RemoveBtn>
+          </TableHeaderRow>
+          <TableBody>
+            {cart.length === 0 ? (
+              <div
+                style={{
+                  gridColumn: "1 / -1",
+                  display: "flex",
+                  justifyContent: "center",
+                  padding: "2rem 0",
+                  alignItems: "center",
+                  height: "400px",
+                }}
+              >
+                <Image
+                  src={NoItemTable}
+                  alt="No Items"
+                  width={150}
+                  height={150}
+                />
               </div>
-            </TableRow>
-          ))}
-        </Table>
+            ) : (
+              cart.map((c) => (
+                <TableRow key={c.id}>
+                  <div>{c.name}</div>
+
+                  <QtyControl>
+                    <MinusButton
+                      type="button"
+                      onClick={() =>
+                        setCart((prev) =>
+                          prev.map((item) =>
+                            item.id === c.id
+                              ? {
+                                  ...item,
+                                  qty: item.qty > 1 ? item.qty - 1 : 1,
+                                }
+                              : item
+                          )
+                        )
+                      }
+                    >
+                      -
+                    </MinusButton>
+                    <span>{c.qty}</span>
+                    <PlusButton
+                      type="button"
+                      onClick={() =>
+                        setCart((prev) =>
+                          prev.map((item) =>
+                            item.id === c.id
+                              ? { ...item, qty: item.qty + 1 }
+                              : item
+                          )
+                        )
+                      }
+                    >
+                      +
+                    </PlusButton>
+                  </QtyControl>
+
+                  <div>Rs {c.price}</div>
+                  <div>Rs {c.qty * c.price}</div>
+                  <div>
+                    <RemoveBtn
+                      type="button"
+                      onClick={() =>
+                        setCart((prev) =>
+                          prev.filter((item) => item.id !== c.id)
+                        )
+                      }
+                    >
+                      <Image
+                        src={RemoveIcon}
+                        height={24}
+                        width={24}
+                        alt="Remove"
+                      />
+                    </RemoveBtn>
+                  </div>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </TableWrapper>
 
         <form onSubmit={handleSubmit(onSubmit)}>
-          <FormGroup>
-            <Label>Received Amount</Label>
-            <Controller
-              name="receivedAmount"
-              control={control}
-              render={({ field }) => <Input type="number" {...field} />}
-            />
-          </FormGroup>
+          <TransactionContainer>
+            <TransactionLeft>
+              <TransactionRow>
+                <TransactionLabel>Received Amount :</TransactionLabel>
+                <Controller
+                  name="receivedAmount"
+                  control={control}
+                  render={({ field }) => (
+                    <TransactionInput
+                      type="number"
+                      placeholder="0"
+                      {...field}
+                    />
+                  )}
+                />
+              </TransactionRow>
 
-          <FormGroup>
-            <Label>Discount</Label>
-            <Controller
-              name="discount"
-              control={control}
-              render={({ field }) => <Input type="number" {...field} />}
-            />
-          </FormGroup>
+              <TransactionRow>
+                <TransactionLabel>Change Amount :</TransactionLabel>
+                <Controller
+                  name="receivedAmount"
+                  control={control}
+                  render={({ field }) => (
+                    <TransactionInput
+                      type="number"
+                      placeholder="0"
+                      {...field}
+                    />
+                  )}
+                />
+              </TransactionRow>
 
-          <FormGroup>
-            <Label>Payment Type</Label>
-            <Controller
-              name="paymentType"
-              control={control}
-              render={({ field }) => (
-                <Select {...field}>
-                  <option value="cash">Cash</option>
-                  <option value="card">Card</option>
-                  <option value="scan">Scan</option>
-                </Select>
-              )}
-            />
-          </FormGroup>
+              <TransactionCol>
+                <TransactionLabel>Payment Type :</TransactionLabel>
+                <PaymentTypeContainer>
+                  <PaymentButton
+                    type="button"
+                    active={paymentType === "cash"}
+                    onClick={() => setPaymentType("cash")}
+                  >
+                    <FaMoneyBillWave /> Cash
+                  </PaymentButton>
 
-          <FormGroup>
-            <Label>Note</Label>
-            <Controller
-              name="note"
-              control={control}
-              render={({ field }) => <TextArea rows={3} {...field} />}
-            />
-          </FormGroup>
+                  <PaymentButton
+                    type="button"
+                    active={paymentType === "card"}
+                    onClick={() => setPaymentType("card")}
+                  >
+                    <FaCreditCard /> Card
+                  </PaymentButton>
 
-          <SummaryBox>
-            <p>Subtotal: Rs {subtotal}</p>
-            <p>VAT (13%): Rs {vat}</p>
-            <p>Discount: Rs {discount}</p>
-            <p>
-              <b>Total: Rs {total}</b>
-            </p>
-          </SummaryBox>
+                  <PaymentButton
+                    type="button"
+                    active={paymentType === "scan"}
+                    onClick={() => setPaymentType("scan")}
+                  >
+                    <FaQrcode /> Scan
+                  </PaymentButton>
+                </PaymentTypeContainer>
+              </TransactionCol>
 
-          <Footer>
-            <CancelBtn type="button">Cancel</CancelBtn>
-            <SaveBtn type="submit">Save</SaveBtn>
-          </Footer>
+              <div>
+                <TransactionLabel
+                  style={{ marginBottom: "0.5rem", display: "block" }}
+                >
+                  Note :
+                </TransactionLabel>
+                <Controller
+                  name="note"
+                  control={control}
+                  render={({ field }) => (
+                    <NoteTextArea placeholder="Type Note..." {...field} />
+                  )}
+                />
+              </div>
+            </TransactionLeft>
+
+            <TransactionRight>
+              <SummaryRow>
+                <SummaryLabel>Sub Total:</SummaryLabel>
+                <SummaryValue>Rs.{subtotal.toLocaleString()}</SummaryValue>
+              </SummaryRow>
+
+              <VATRow>
+                <div style={{ display: "flex", alignItems: "center" }}>
+                  <VATCheckbox
+                    type="checkbox"
+                    checked={vatEnabled}
+                    onChange={(e) => setVatEnabled(e.target.checked)}
+                  />
+                  <VATLabel>VAT 13%</VATLabel>
+                </div>
+                <VATValue>
+                  {vatEnabled ? (subtotal * 0.13).toFixed(2) : "0.00"}
+                </VATValue>
+              </VATRow>
+
+              <DiscountRow>
+                <DiscountLabel>Discount</DiscountLabel>
+                <DiscountInputWrapper>
+                  <Controller
+                    name="discount"
+                    control={control}
+                    render={({ field }) => (
+                      <DiscountInput
+                        type="number"
+                        placeholder={isPercentage ? "0%" : "0.00"}
+                        {...field}
+                      />
+                    )}
+                  />
+                  <DiscountToggleButton
+                    type="button"
+                    onClick={() => setIsPercentage((prev) => !prev)}
+                  >
+                    {isPercentage ? "%" : "Rs"}
+                  </DiscountToggleButton>
+                </DiscountInputWrapper>
+              </DiscountRow>
+
+              <TotalRow>
+                <SummaryLabel>Total Amount</SummaryLabel>
+                <SummaryValue>
+                  Rs.
+                  {Math.max(
+                    0,
+                    subtotal +
+                      (vatEnabled ? subtotal * 0.13 : 0) -
+                      (discount || 0)
+                  ).toLocaleString()}
+                </SummaryValue>
+              </TotalRow>
+            </TransactionRight>
+          </TransactionContainer>
+          <FooterButtons>
+            <CancelButton type="button">Cancel</CancelButton>
+            <SaveButton type="submit">Save</SaveButton>
+          </FooterButtons>
         </form>
       </RightPanel>
     </Wrapper>
