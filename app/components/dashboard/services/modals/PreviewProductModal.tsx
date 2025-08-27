@@ -90,6 +90,17 @@ const ModalHeader = styled.div`
   line-height: 140%; /* 22.4px */
 `;
 
+const ModalHeaderLight = styled.div`
+  color: #000;
+
+  /* Button */
+  font-family: Urbanist;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 140%; /* 22.4px */
+`;
+
 const DoctorsList = styled.div`
   display: flex;
   flex-wrap: wrap;
@@ -261,6 +272,17 @@ const Label = styled.label`
 const PricingBlock = styled.label`
   display: flex;
   gap: 1em;
+  justify-content: space-between;
+`;
+
+const LeftContainer = styled.label`
+  display: flex;
+  gap: 2em;
+`;
+const RightContainer = styled.label`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
 `;
 
 const ScrollableBadgeContainer = styled.div`
@@ -324,6 +346,10 @@ const FeatureContainer = styled.label`
   color: var(--text-secondary);
 `;
 
+const FeatureContainerRow = styled.label`
+  color: var(--text-secondary);
+`;
+
 interface PreviewProductModalProps {
   onDone: () => void;
   onEdit: () => void;
@@ -338,12 +364,21 @@ const PreviewProductModal: React.FC<PreviewProductModalProps> = ({
   productData,
 }) => {
   // Replace the static data with product-related details.
-  const imageList = productData?.images || [];
-  const featureList = productData?.features || [
-    "High quality material",
-    "1-year warranty",
-    "Free delivery over Rs. 2000",
+  const imageList = [PreviewOne, PreviewTwo, PreviewThree];
+  const featureList = [
+    "Avoid alcohol for 24 hours before the procedure.",
+    "Inform the doctor about any medications or supplements you're taking",
+    "Wash your face thoroughly before the appointment.",
+    "Come without makeup if possible.",
+    "Eat a light meal before the procedure",
   ];
+  const ingredientsList = [
+    "Ingredients",
+    "Ingredients",
+    "Ingredients",
+    "Ingredients",
+  ];
+
   const [tags, setTags] = useState(
     productData?.tags || ["New", "Best Seller", "Discount"]
   );
@@ -363,9 +398,7 @@ const PreviewProductModal: React.FC<PreviewProductModalProps> = ({
           <AiOutlineClose />
         </CloseButton>
         <ModalWrapper>
-          <ModalHeader>
-            Review product details bfowpqfoinwowefore saving
-          </ModalHeader>
+          <ModalHeader>Review product details before saving</ModalHeader>
           <ModalBody>
             <ModalBlocks>
               <ModalHeader>Basic Information</ModalHeader>
@@ -390,16 +423,22 @@ const PreviewProductModal: React.FC<PreviewProductModalProps> = ({
               </RowOne>
               <RowTwo>
                 <ModalDescription>
-                  {productData?.description || "No description provided."}
+                  Lorem ipsum dolor sit amet, consectetur adipisicing elit.
+                  Repellendus illo quis tempore in repudiandae architecto hic
+                  exercitationem. Alias a odit maiores saepe itaque soluta
+                  explicabo non quod. Distinctio iure, id, omnis ut harum
+                  voluptates eligendi nostrum, consequuntur suscipit eius amet.
+                  Enim est officia distinctio tempore blanditiis aut impedit
+                  dolorum tempora.
                 </ModalDescription>
                 <ImageContainer>
-                  {imageList.map((image: string, idx: number) => (
+                  {imageList.map((image, index) => (
                     <Image
-                      key={idx}
+                      key={index}
                       src={image}
                       width={170}
                       height={100}
-                      alt={`Product ${idx + 1}`}
+                      alt={`Preview ${index + 1}`}
                     />
                   ))}
                 </ImageContainer>
@@ -407,28 +446,56 @@ const PreviewProductModal: React.FC<PreviewProductModalProps> = ({
             </ModalBlocks>
 
             <ModalBlocks>
-              <ModalHeader>Pricing & Stock</ModalHeader>
+              <ModalHeader>Pricing & Duration</ModalHeader>
               <PricingBlock>
-                <Price>
-                  <PriceAmount>Rs. {productData?.price || 0}</PriceAmount>
-                  <PriceTag>Price</PriceTag>
-                </Price>
-                <Duration>
-                  <DurationAmount>{productData?.stock || "N/A"}</DurationAmount>
-                  <DurationTag>Stock Available</DurationTag>
-                </Duration>
+                <LeftContainer>
+                  <Price>
+                    <PriceAmount>Rs. 8000</PriceAmount>
+                    <PriceTag>Price</PriceTag>
+                  </Price>
+                  <Duration>
+                    <DurationAmount>6</DurationAmount>
+                    <DurationTag>Stock Available</DurationTag>
+                  </Duration>
+                </LeftContainer>
+                <RightContainer>
+                  Prescription?
+                  <ToggleWrapper>
+                    <ToggleCheckbox type="checkbox" />
+                    <Slider />
+                  </ToggleWrapper>
+                </RightContainer>
+              </PricingBlock>
+              <PricingBlock>
+                <LeftContainer>
+                  <Price>
+                    <PriceAmount>Bottle</PriceAmount>
+                    <PriceTag>Unit Type</PriceTag>
+                  </Price>
+                  <Duration>
+                    <DurationAmount>12%</DurationAmount>
+                    <DurationTag> VAT</DurationTag>
+                  </Duration>
+                </LeftContainer>
+                <RightContainer>
+                  Prescription?
+                  <ToggleWrapper>
+                    <ToggleCheckbox type="checkbox" />
+                    <Slider />
+                  </ToggleWrapper>
+                </RightContainer>
               </PricingBlock>
               <FeatureBlock>
-                <ModalHeader>Key Features</ModalHeader>
+                <ModalHeader>What we offer</ModalHeader>
                 <FeatureContainer as="div">
                   <ul
                     style={{
                       paddingLeft: "1.2em",
                       margin: 0,
-                      listStyleType: "disc",
+                      listStyleType: "disc", // ensures bullets show
                     }}
                   >
-                    {featureList.map((feature: string, idx: number) => (
+                    {featureList.map((feature, idx) => (
                       <li
                         key={idx}
                         style={{ fontSize: "14px", marginBottom: "0.5em" }}
@@ -442,7 +509,28 @@ const PreviewProductModal: React.FC<PreviewProductModalProps> = ({
             </ModalBlocks>
 
             <ModalBlocks>
-              <ModalHeader>Tags</ModalHeader>
+              <ModalHeader>Product Description</ModalHeader>
+              <ModalHeaderLight>Key Ingredients</ModalHeaderLight>
+              <FeatureContainerRow as="div">
+                <ul
+                  style={{
+                    paddingLeft: "1.2em",
+                    margin: 0,
+                    listStyleType: "disc", // ensures bullets show
+                    display: "flex",
+                    gap: "1.5em",
+                  }}
+                >
+                  {ingredientsList.map((feature, idx) => (
+                    <li
+                      key={idx}
+                      style={{ fontSize: "14px", marginBottom: "0.5em" }}
+                    >
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </FeatureContainerRow>
               <ScrollableBadgeContainer>
                 {tags.map((tag: string) => (
                   <SelectableBadge
@@ -454,6 +542,25 @@ const PreviewProductModal: React.FC<PreviewProductModalProps> = ({
                   </SelectableBadge>
                 ))}
               </ScrollableBadgeContainer>
+
+              <FeatureContainerRow as="div">
+                <ul
+                  style={{
+                    paddingLeft: "1.2em",
+                    margin: 0,
+                    listStyleType: "disc", // ensures bullets show
+                  }}
+                >
+                  {featureList.map((feature, idx) => (
+                    <li
+                      key={idx}
+                      style={{ fontSize: "14px", marginBottom: "0.5em" }}
+                    >
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </FeatureContainerRow>
             </ModalBlocks>
           </ModalBody>
           <ModalFooter>

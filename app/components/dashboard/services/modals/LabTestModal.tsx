@@ -11,6 +11,11 @@ import ProcedureThree from "@/public/dashboard/services/form/ProcedureThree.svg"
 import ProcedureFour from "@/public/dashboard/services/form/ProcedureFour.svg";
 import ProcedureFive from "@/public/dashboard/services/form/ProcedureFive.svg";
 
+import HealthOne from "@/public/dashboard/patient/patient-details/HealthOne.svg";
+import HealthTwo from "@/public/dashboard/patient/patient-details/HealthTwo.svg";
+import HealthThree from "@/public/dashboard/patient/patient-details/HealthThree.svg";
+import HealthFour from "@/public/dashboard/patient/patient-details/HealthFour.svg";
+
 const Backdrop = styled.div`
   position: fixed;
   inset: 0;
@@ -79,6 +84,56 @@ const ModalBlocks = styled.div`
   gap: 1em;
 `;
 
+const HealthProblemRow = styled.div``;
+
+const HealthProblemTitle = styled.div`
+  display: flex;
+`;
+
+const HealthProblemRowInner = styled.div`
+  display: flex;
+  gap: 1em;
+`;
+
+const HealthIconContainer = styled.div<{
+  isSelected: boolean;
+  isEditable?: boolean;
+}>`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  cursor: ${(props) => (props.isEditable ? "pointer" : "not-allowed")};
+  padding: 8px;
+  padding-bottom: 0;
+  border-radius: 12px;
+  background: ${(props) =>
+    props.isSelected ? "var(--foundation)" : "transparent"};
+  border: ${(props) =>
+    props.isSelected
+      ? "1px solid var(--color-primary)"
+      : "1px solid transparent"};
+  transition: all 0.2s ease;
+  opacity: ${(props) => (props.isEditable ? 1 : 0.6)};
+
+  &:hover {
+    background: ${(props) =>
+      props.isEditable ? "var(--foundation)" : "transparent"};
+  }
+`;
+
+const HealthIconImage = styled.img`
+  width: 40px;
+  height: 40px;
+`;
+
+const HealthIconLabel = styled.span<{ isSelected: boolean }>`
+  font-size: 12px;
+  color: ${(props) =>
+    props.isSelected ? "var(--color-primary)" : "var(--text-secondary)"};
+  font-weight: ${(props) => (props.isSelected ? "600" : "400")};
+`;
+
 const ModalHeader = styled.div`
   color: #000;
 
@@ -88,6 +143,16 @@ const ModalHeader = styled.div`
   font-style: normal;
   font-weight: 600;
   line-height: 140%; /* 22.4px */
+`;
+
+const LeftContainer = styled.label`
+  display: flex;
+  gap: 2em;
+`;
+const RightContainer = styled.label`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
 `;
 
 const DoctorsList = styled.div`
@@ -261,6 +326,7 @@ const Label = styled.label`
 const PricingBlock = styled.label`
   display: flex;
   gap: 1em;
+  justify-content: space-between;
 `;
 
 const ScrollableBadgeContainer = styled.div`
@@ -324,6 +390,10 @@ const FeatureContainer = styled.label`
   color: var(--text-secondary);
 `;
 
+const FeatureContainerRow = styled.label`
+  color: var(--text-secondary);
+`;
+
 const LabTestModal: React.FC<LabTestModalProps> = ({
   onDone,
   onEdit,
@@ -352,6 +422,22 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
     "Safety",
     "Consent Form",
   ]);
+  const ingredientsList = [
+    "Ingredients",
+    "Ingredients",
+    "Ingredients",
+    "Ingredients",
+  ];
+
+  const [tags, setTags] = useState(["New", "Best Seller", "Discount"]);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const toggleTag = (tag: string) => {
+    setSelectedTags(
+      selectedTags.includes(tag)
+        ? selectedTags.filter((t) => t !== tag)
+        : [...selectedTags, tag]
+    );
+  };
   const [selectedGuidelines, setSelectedGuidelines] = useState<string[]>([]);
   const toggleGuideline = (guideline: string) => {
     if (selectedGuidelines.includes(guideline)) {
@@ -360,6 +446,24 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
       setSelectedGuidelines([...selectedGuidelines, guideline]);
     }
   };
+  const [selectedHealthProblems, setSelectedHealthProblems] = useState<
+    string[]
+  >([]);
+
+  const handleHealthProblemClick = (id: string) => {
+    if (selectedHealthProblems.includes(id)) {
+      setSelectedHealthProblems(selectedHealthProblems.filter((p) => p !== id));
+    } else {
+      setSelectedHealthProblems([...selectedHealthProblems, id]);
+    }
+  };
+
+  const healthProblems = [
+    { id: "fever", label: "Fever", icon: HealthOne },
+    { id: "digestion", label: "Digestion", icon: HealthTwo },
+    { id: "skin", label: "Skin", icon: HealthThree },
+    { id: "jointPain", label: "Joint Pain", icon: HealthFour },
+  ];
   return (
     <Backdrop onClick={onClose}>
       <ModalContainer onClick={(e) => e.stopPropagation()}>
@@ -368,9 +472,7 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
         </CloseButton>
 
         <ModalWrapper>
-          <ModalHeader>
-            Review serviceadbsjbfuhbsu details before saving
-          </ModalHeader>
+          <ModalHeader>Review Lab Test details before saving</ModalHeader>
           <ModalBody>
             <ModalBlocks>
               <ModalHeader>Basic Information</ModalHeader>
@@ -408,42 +510,78 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
               </RowTwo>
             </ModalBlocks>
             <ModalBlocks>
-              <ModalHeader>Available Doctors</ModalHeader>
-              <DoctorsList>
-                {availableDoctors.map((doctor, idx) => (
-                  <DoctorCard key={idx}>
-                    <Image
-                      src={doctor.img}
-                      alt={doctor.name}
-                      width={60}
-                      height={60}
-                      style={{ borderRadius: "50%" }}
-                    />
-                    <DoctorName>{doctor.name}</DoctorName>
-                  </DoctorCard>
-                ))}
-              </DoctorsList>
-              <ToggleContainer>
-                <Label>Requires pre-consultation?</Label>
-                <ToggleWrapper>
-                  <ToggleCheckbox type="checkbox" />
-                  <Slider />
-                </ToggleWrapper>
-              </ToggleContainer>{" "}
-              {/* <-- close ToggleContainer */}
-            </ModalBlocks>
+              <HealthProblemRow>
+                <Label>Suggested For</Label>
+                <HealthProblemRowInner>
+                  {healthProblems.map((problem) => (
+                    <HealthIconContainer
+                      key={problem.id}
+                      isSelected={selectedHealthProblems.includes(problem.id)}
+                      onClick={() => handleHealthProblemClick(problem.id)}
+                      isEditable={true}
+                    >
+                      <Image
+                        src={problem.icon}
+                        alt={problem.label}
+                        width={40}
+                        height={40}
+                      />
+                      <HealthIconLabel
+                        isSelected={selectedHealthProblems.includes(problem.id)}
+                      >
+                        {problem.label}
+                      </HealthIconLabel>
 
+                      <input
+                        type="checkbox"
+                        value={problem.id}
+                        checked={selectedHealthProblems.includes(problem.id)}
+                        style={{ display: "none" }}
+                      />
+                    </HealthIconContainer>
+                  ))}
+                </HealthProblemRowInner>
+              </HealthProblemRow>
+            </ModalBlocks>
             <ModalBlocks>
               <ModalHeader>Pricing & Duration</ModalHeader>
               <PricingBlock>
-                <Price>
-                  <PriceAmount>Rs. 8000 per session</PriceAmount>
-                  <PriceTag>Procedure Cost</PriceTag>
-                </Price>
-                <Duration>
-                  <DurationAmount>Minimal</DurationAmount>
-                  <DurationTag>Estimated Duration</DurationTag>
-                </Duration>
+                <LeftContainer>
+                  <Price>
+                    <PriceAmount>Rs. 8000</PriceAmount>
+                    <PriceTag>Price</PriceTag>
+                  </Price>
+                  <Duration>
+                    <DurationAmount>6</DurationAmount>
+                    <DurationTag>Stock Available</DurationTag>
+                  </Duration>
+                </LeftContainer>
+                <RightContainer>
+                  Prescription?
+                  <ToggleWrapper>
+                    <ToggleCheckbox type="checkbox" />
+                    <Slider />
+                  </ToggleWrapper>
+                </RightContainer>
+              </PricingBlock>
+              <PricingBlock>
+                <LeftContainer>
+                  <Price>
+                    <PriceAmount>Bottle</PriceAmount>
+                    <PriceTag>Unit Type</PriceTag>
+                  </Price>
+                  <Duration>
+                    <DurationAmount>12%</DurationAmount>
+                    <DurationTag> VAT</DurationTag>
+                  </Duration>
+                </LeftContainer>
+                <RightContainer>
+                  Prescription?
+                  <ToggleWrapper>
+                    <ToggleCheckbox type="checkbox" />
+                    <Slider />
+                  </ToggleWrapper>
+                </RightContainer>
               </PricingBlock>
               <FeatureBlock>
                 <ModalHeader>What we offer</ModalHeader>
@@ -519,6 +657,60 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
                   </ul>
                 </FeatureContainer>
               </FeatureBlock>
+            </ModalBlocks>
+            <ModalBlocks>
+              <ModalHeader>Product Description</ModalHeader>
+              <Label>Key Ingredients</Label>
+              <FeatureContainerRow as="div">
+                <ul
+                  style={{
+                    paddingLeft: "1.2em",
+                    margin: 0,
+                    listStyleType: "disc", // ensures bullets show
+                    display: "flex",
+                    gap: "1.5em",
+                  }}
+                >
+                  {ingredientsList.map((feature, idx) => (
+                    <li
+                      key={idx}
+                      style={{ fontSize: "14px", marginBottom: "0.5em" }}
+                    >
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </FeatureContainerRow>
+              <ScrollableBadgeContainer>
+                {tags.map((tag: string) => (
+                  <SelectableBadge
+                    key={tag}
+                    selected={selectedTags.includes(tag)}
+                    onClick={() => toggleTag(tag)}
+                  >
+                    {tag}
+                  </SelectableBadge>
+                ))}
+              </ScrollableBadgeContainer>
+
+              <FeatureContainerRow as="div">
+                <ul
+                  style={{
+                    paddingLeft: "1.2em",
+                    margin: 0,
+                    listStyleType: "disc", // ensures bullets show
+                  }}
+                >
+                  {featureList.map((feature, idx) => (
+                    <li
+                      key={idx}
+                      style={{ fontSize: "14px", marginBottom: "0.5em" }}
+                    >
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </FeatureContainerRow>
             </ModalBlocks>
           </ModalBody>
           <ModalFooter>
