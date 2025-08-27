@@ -1,0 +1,363 @@
+import TrashIcon from "@/public/dashboard/services/modal/Trash.svg";
+import styled from "@emotion/styled";
+import Image from "next/image";
+import React, { useState } from "react";
+import { AiOutlineClose } from "react-icons/ai";
+
+import AddMedicalStaffForm from "./AddMedicalStaffForm";
+import AddManagementTeamForm from "./AddManagementTeamForm";
+
+export type StaffModalType = "MedicalStaff" | "ManagementTeam";
+
+interface StaffModalProps {
+  isOpen: boolean;
+  currentModal: StaffModalType;
+  setCurrentModal: (modal: StaffModalType) => void;
+  onClose: () => void;
+  onSubmit: (data: any, type: StaffModalType) => void;
+}
+
+const Backdrop = styled.div`
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+`;
+
+const CloseButton = styled.button`
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+`;
+
+const ModalContainer = styled.div`
+  width: 600px;
+  max-width: 90%;
+  background: var(
+    --Yellow-Linear,
+    linear-gradient(245deg, #fff 0%, #fff8f1 97.81%)
+  );
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  position: relative;
+  min-height: 60vh;
+`;
+
+const ModalWrapper = styled.div`
+  padding: 1em;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+`;
+
+const ModalTitle = styled.div`
+  color: #000;
+  background: white;
+  padding: 1em;
+  font-family: Urbanist;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  line-height: 140%;
+`;
+
+const ModalTabs = styled.div`
+  color: white;
+  display: flex;
+  gap: 8px;
+  background: white;
+  padding: 0 1em;
+  padding-bottom: 1em;
+`;
+
+const TabButton = styled.div<{ active: boolean }>`
+  padding: 4px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  text-align: center;
+  color: var(--White, #fff);
+  font-family: Urbanist;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 140%;
+  background: ${(props) =>
+    props.active ? "var(--color-primary)" : "var(--foundation)"};
+  color: ${(props) => (props.active ? "white" : "black")};
+  border: ${(props) =>
+    props.active
+      ? "1px solid var(--color-primary)"
+      : "1px solid var(--color-stroke)"};
+`;
+
+const ModalBody = styled.div``;
+
+const ConfirmationModal = styled.div`
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1001;
+`;
+
+const ConfirmationBox = styled.div`
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  text-align: center;
+`;
+
+const ConfirmationHeading = styled.div`
+  font-weight: 600;
+`;
+
+const ConfirmationSubText = styled.div`
+  color: var(--text-secondary);
+`;
+
+const ConfirmationButtonContainer = styled.div`
+  display: flex;
+  gap: 8px;
+  width: 100%;
+`;
+
+const Button = styled.button<{ variant: "primary" | "outline" }>`
+  flex: 1;
+  padding: 8px 16px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  border: 1px solid var(--color-primary);
+  background-color: ${(props) =>
+    props.variant === "primary" ? "var(--color-primary)" : "white"};
+  color: ${(props) =>
+    props.variant === "primary" ? "white" : "var(--color-primary)"};
+`;
+
+const StaffModal: React.FC<StaffModalProps> = ({
+  isOpen,
+  currentModal,
+  setCurrentModal,
+  onClose,
+  onSubmit,
+}) => {
+  const [currentStep, setCurrentStep] = useState(0);
+  const [formData, setFormData] = useState<any>({});
+  const [isDirty, setIsDirty] = useState(false);
+  const [pendingTab, setPendingTab] = useState<StaffModalType | null>(null);
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  // Preview modal states
+  const [showMedicalStaffPreview, setShowMedicalStaffPreview] = useState(false);
+  const [previewMedicalStaffData, setPreviewMedicalStaffData] = useState<any>(
+    {}
+  );
+
+  const [showManagementTeamPreview, setShowManagementTeamPreview] =
+    useState(false);
+  const [previewManagementTeamData, setPreviewManagementTeamData] =
+    useState<any>({});
+
+  const handleTabSwitch = (newType: StaffModalType) => {
+    if (newType === currentModal) return;
+
+    if (isDirty) {
+      setPendingTab(newType);
+      setShowConfirm(true);
+      return;
+    }
+
+    setFormData({});
+    setCurrentStep(0);
+    setIsDirty(false);
+    setCurrentModal(newType);
+  };
+
+  const handleConfirmSwitch = () => {
+    if (pendingTab) {
+      setFormData({});
+      setCurrentStep(0);
+      setIsDirty(false);
+      setCurrentModal(pendingTab);
+      setPendingTab(null);
+      setShowConfirm(false);
+    }
+  };
+
+  const handleCancelSwitch = () => {
+    setPendingTab(null);
+    setShowConfirm(false);
+  };
+
+  const handleNextStep = (data: any) => {
+    setFormData({ ...formData, ...data });
+    setIsDirty(true);
+    setCurrentStep((prev) => prev + 1);
+  };
+
+  const handleSubmit = (data: any) => {
+    onSubmit({ ...formData, ...data }, currentModal);
+    setFormData({});
+    setCurrentStep(0);
+    setIsDirty(false);
+    onClose();
+  };
+
+  // Medical Staff Preview handlers
+  const handleShowMedicalStaffPreview = (data: any) => {
+    setPreviewMedicalStaffData({ ...formData, ...data });
+    setShowMedicalStaffPreview(true);
+  };
+
+  const handleMedicalStaffPreviewDone = () => {
+    onSubmit(previewMedicalStaffData, currentModal);
+    setShowMedicalStaffPreview(false);
+    setFormData({});
+    setCurrentStep(0);
+    setIsDirty(false);
+    onClose();
+  };
+
+  const handleMedicalStaffPreviewEdit = () => {
+    setShowMedicalStaffPreview(false);
+  };
+
+  // Management Team Preview handlers
+  const handleShowManagementTeamPreview = (data: any) => {
+    setPreviewManagementTeamData({ ...formData, ...data });
+    setShowManagementTeamPreview(true);
+  };
+
+  const handleManagementTeamPreviewDone = () => {
+    onSubmit(previewManagementTeamData, currentModal);
+    setShowManagementTeamPreview(false);
+    setFormData({});
+    setCurrentStep(0);
+    setIsDirty(false);
+    onClose();
+  };
+
+  const handleManagementTeamPreviewEdit = () => {
+    setShowManagementTeamPreview(false);
+  };
+
+  const renderForm = () => {
+    switch (currentModal) {
+      case "MedicalStaff":
+        return (
+          <AddMedicalStaffForm
+            setCurrentStep={setCurrentStep}
+            currentStep={currentStep}
+            onNext={handleNextStep}
+            onSubmit={handleSubmit}
+            onShowMedicalStaffPreview={handleShowMedicalStaffPreview}
+          />
+        );
+      case "ManagementTeam":
+        return (
+          <AddManagementTeamForm
+            setCurrentStep={setCurrentStep}
+            currentStep={currentStep}
+            onNext={handleNextStep}
+            onSubmit={handleSubmit}
+            onShowManagementTeamPreview={handleShowManagementTeamPreview}
+          />
+        );
+    }
+  };
+
+  const modalHeadings: Record<StaffModalType, string> = {
+    MedicalStaff: "Add Medical Staff",
+    ManagementTeam: "Add Management Team",
+  };
+
+  return (
+    <>
+      {/* Main Modal */}
+      {isOpen && !showMedicalStaffPreview && !showManagementTeamPreview && (
+        <Backdrop onClick={onClose}>
+          <ModalContainer onClick={(e) => e.stopPropagation()}>
+            <CloseButton onClick={onClose}>
+              <AiOutlineClose />
+            </CloseButton>
+
+            <ModalWrapper>
+              <ModalTitle>{modalHeadings[currentModal]}</ModalTitle>
+
+              <ModalTabs>
+                {(["MedicalStaff", "ManagementTeam"] as StaffModalType[]).map(
+                  (type) => (
+                    <TabButton
+                      key={type}
+                      active={type === currentModal}
+                      onClick={() => handleTabSwitch(type)}
+                    >
+                      {type === "MedicalStaff"
+                        ? "Medical Staff"
+                        : "Management Team"}
+                    </TabButton>
+                  )
+                )}
+              </ModalTabs>
+
+              <ModalBody>{renderForm()}</ModalBody>
+            </ModalWrapper>
+
+            {showConfirm && (
+              <ConfirmationModal>
+                <ConfirmationBox>
+                  <Image src={TrashIcon} height={60} width={60} alt="Trash" />
+                  <ConfirmationHeading>
+                    Are you sure you want to switch tabs?
+                  </ConfirmationHeading>
+                  <ConfirmationSubText>
+                    Unsaved staff info will be lost.
+                  </ConfirmationSubText>
+                  <ConfirmationButtonContainer>
+                    <Button variant="outline" onClick={handleCancelSwitch}>
+                      Cancel
+                    </Button>
+                    <Button variant="primary" onClick={handleConfirmSwitch}>
+                      Switch
+                    </Button>
+                  </ConfirmationButtonContainer>
+                </ConfirmationBox>
+              </ConfirmationModal>
+            )}
+          </ModalContainer>
+        </Backdrop>
+      )}
+    </>
+  );
+};
+
+export default StaffModal;

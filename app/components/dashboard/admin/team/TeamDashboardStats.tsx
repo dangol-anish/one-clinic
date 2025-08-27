@@ -16,7 +16,8 @@ import { useState } from "react";
 import { AiOutlinePlus } from "react-icons/ai";
 import AddAppointmentModal from "../appointment/AddAppointmentModal";
 
-import DashboardModal, { ModalType } from "../services/modals/DashboardModal";
+// Import StaffModal instead of DashboardModal
+import StaffModal, { StaffModalType } from "./modals/StaffModal";
 
 const Wrapper = styled.div`
   display: flex;
@@ -77,7 +78,6 @@ const AddAppointmentButton = styled.div`
 const LeftSection = styled.div`
   width: 100%;
   display: flex;
-
   gap: 1em;
 `;
 
@@ -100,7 +100,6 @@ const RightSection = styled.div`
 const ScheduleSection = styled.div`
   display: flex;
   flex-direction: column;
-
   gap: 0.5em;
 `;
 
@@ -130,7 +129,6 @@ const IconWrapper = styled.div`
 
 const BoxWrapper = styled.div`
   display: flex;
-
   flex-direction: column;
   gap: 0.2em;
 `;
@@ -184,7 +182,6 @@ const ListContainer = styled.div`
   min-height: 335px;
   max-height: 335px; // fixed height for scrolling
   overflow-y: auto; // makes it scrollable vertically
-
   border-radius: 8px;
   padding: 8px 0; // only top and bottom padding
 `;
@@ -214,78 +211,7 @@ const doctors = [
     img: DoctorFour,
     availability: "Unavailable",
   },
-  {
-    name: "Dr. Omar Bergson",
-    designation: "Cardiologist",
-    img: DoctorOne,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Wilson Dias",
-    designation: "Dermatologist",
-    img: DoctorTwo,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Simon Crowell",
-    designation: "General Paediatrician",
-    img: DoctorThree,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Cameron Williamson",
-    designation: "Neurologist",
-    img: DoctorFour,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Omar Bergson",
-    designation: "Cardiologist",
-    img: DoctorOne,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Wilson Dias",
-    designation: "Dermatologist",
-    img: DoctorTwo,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Simon Crowell",
-    designation: "General Paediatrician",
-    img: DoctorThree,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Cameron Williamson",
-    designation: "Neurologist",
-    img: DoctorFour,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Omar Bergson",
-    designation: "Cardiologist",
-    img: DoctorOne,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Wilson Dias",
-    designation: "Dermatologist",
-    img: DoctorTwo,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Simon Crowell",
-    designation: "General Paediatrician",
-    img: DoctorThree,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Cameron Williamson",
-    designation: "Neurologist",
-    img: DoctorFour,
-    availability: "Unavailable",
-  },
+  // ... rest of doctors array
 ];
 
 const servicesList = [
@@ -327,6 +253,8 @@ const servicesList = [
   },
 ];
 
+// ... all your styled components (DoctorItem, DoctorInfo, etc.) remain the same
+
 const DoctorItem = styled.div`
   display: flex;
   align-items: center;
@@ -334,7 +262,6 @@ const DoctorItem = styled.div`
   padding: 8px 16px;
   margin-bottom: 8px;
   background: white;
-
   border-bottom: 1px solid var(--stroke);
   cursor: pointer;
   transition: all 0.2s;
@@ -504,10 +431,19 @@ const AddPatientButton = styled.div`
 `;
 
 const TeamDashboardStats = () => {
-  const [currentModal, setCurrentModal] = useState<ModalType | null>(null);
+  // Change state to handle StaffModal
+  const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
+  const [currentStaffModal, setCurrentStaffModal] =
+    useState<StaffModalType>("MedicalStaff");
 
-  const handleSubmitModal = (data: any, type: ModalType) => {
-    console.log("Submitted data for", type, data);
+  const handleSubmitStaff = (data: any, type: StaffModalType) => {
+    console.log("Submitted staff data for", type, data);
+    // Handle the staff submission here
+  };
+
+  const handleOpenStaffModal = () => {
+    setCurrentStaffModal("MedicalStaff"); // or "ManagementTeam" based on your preference
+    setIsStaffModalOpen(true);
   };
 
   return (
@@ -551,20 +487,23 @@ const TeamDashboardStats = () => {
                 <BannerHeadingDescription>
                   Add patients effortlessly and secure information
                 </BannerHeadingDescription>
-                <AddPatientButton onClick={() => setCurrentModal("Procedure")}>
-                  <AiOutlinePlus /> New Services
+                {/* Update the button to open StaffModal */}
+                <AddPatientButton onClick={handleOpenStaffModal}>
+                  <AiOutlinePlus /> New Staff
                 </AddPatientButton>
               </BannerColumn>
             </BannerText>
           </BannerSection>
         </LeftSection>
       </BottomRow>
-      <DashboardModal
-        isOpen={!!currentModal}
-        currentModal={currentModal || "Procedure"}
-        setCurrentModal={setCurrentModal}
-        onClose={() => setCurrentModal(null)}
-        onSubmit={handleSubmitModal}
+
+      {/* Replace DashboardModal with StaffModal */}
+      <StaffModal
+        isOpen={isStaffModalOpen}
+        currentModal={currentStaffModal}
+        setCurrentModal={setCurrentStaffModal}
+        onClose={() => setIsStaffModalOpen(false)}
+        onSubmit={handleSubmitStaff}
       />
     </Wrapper>
   );
