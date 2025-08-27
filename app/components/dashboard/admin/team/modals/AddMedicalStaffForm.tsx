@@ -19,6 +19,20 @@ interface AddMedicalStaffFormProps {
   onShowMedicalStaffPreview: (data: any) => void;
 }
 
+type Period = "morning" | "afternoon" | "evening";
+
+interface Slot {
+  label: string; // e.g., "06:00–06:30"
+  selected: boolean;
+}
+
+interface DayAvailability {
+  day: string; // "Sunday"...
+  enabled: boolean; // toggle ON/OFF
+  expanded: boolean; // card open/closed
+  slots: Record<Period, Slot[]>;
+}
+
 const steps = [
   { title: "Basic Info" },
   { title: "Qualifications and Documents" },
@@ -90,11 +104,26 @@ const FormGroup = styled.div`
   flex: 1;
 `;
 
+const FormGroupInner = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+`;
+
 const FormRow = styled.div`
   display: flex;
-  flex: 1;
-  gap: 1em;
+  justify-content: space-between; /* pushes children to edges */
   align-items: center;
+  width: 100%;
+  gap: 1em;
+`;
+
+const FormRowInner = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 1em;
 `;
 
 const TopRow = styled.div`
@@ -456,6 +485,60 @@ const SearchIconWrapper = styled.div`
   color: #7e7e7e;
 `;
 
+const DayCard = styled.div`
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+  background: #fff;
+  padding: 12px;
+`;
+
+const DayHeader = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: default;
+`;
+
+const DayName = styled.span<{ $enabled: boolean }>`
+  font-weight: 600;
+  color: ${({ $enabled }) => ($enabled ? "#2F2F2F" : "#9CA3AF")};
+`;
+
+const SlotsWrap = styled.div`
+  margin-top: 10px;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 8px 4px 4px;
+`;
+
+const PeriodLabel = styled.div`
+  font-size: 12px;
+  font-weight: 600;
+  color: #f59080; /* matches the orange label */
+  margin: 8px 8px 6px;
+`;
+
+const ChipRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 8px 8px 8px;
+`;
+
+const SlotChip = styled.button<{ $selected: boolean }>`
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  border: 1.5px solid
+    ${({ $selected }) => ($selected ? "var(--color-primary)" : "#E5E7EB")};
+  background: ${({ $selected }) =>
+    $selected ? "var(--foundation, #F5F3FF)" : "#F5F5F5"};
+  color: ${({ $selected }) => ($selected ? "var(--color-primary)" : "#6B7280")};
+  user-select: none;
+`;
+
 const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
   currentStep,
   onNext,
@@ -476,6 +559,80 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
   const [newDepartment, setNewDepartment] = useState("");
   const [activeToggle, setActiveToggle] = useState(false);
   const [formData, setFormData] = useState<any>({});
+  const initialSlots = {
+    morning: [
+      { label: "06:00–06:30", selected: false },
+      { label: "06:30–07:30", selected: false },
+      { label: "08:30–09:00", selected: false },
+      { label: "09:00–09:30", selected: false },
+      { label: "09:30–10:00", selected: false },
+      { label: "10:00–11:30", selected: true },
+      { label: "11:30–12:00", selected: true },
+    ],
+    afternoon: [
+      { label: "06:00–06:30", selected: false },
+      { label: "06:30–07:30", selected: false },
+      { label: "08:30–09:00", selected: false },
+      { label: "09:00–09:30", selected: false },
+      { label: "09:30–10:00", selected: false },
+      { label: "10:00–11:30", selected: false },
+      { label: "11:30–12:00", selected: true },
+    ],
+    evening: [
+      { label: "06:00–06:30", selected: false },
+      { label: "06:30–07:30", selected: false },
+      { label: "08:30–09:00", selected: false },
+      { label: "09:00–09:30", selected: false },
+      { label: "09:30–10:00", selected: false },
+      { label: "10:00–11:30", selected: true },
+      { label: "11:30–12:00", selected: true },
+    ],
+  } as const;
+
+  const [availability, setAvailability] = useState<DayAvailability[]>([
+    {
+      day: "Sunday",
+      enabled: true,
+      expanded: true,
+      slots: JSON.parse(JSON.stringify(initialSlots)),
+    },
+    {
+      day: "Monday",
+      enabled: false,
+      expanded: false,
+      slots: JSON.parse(JSON.stringify(initialSlots)),
+    },
+    {
+      day: "Tuesday",
+      enabled: true,
+      expanded: false,
+      slots: JSON.parse(JSON.stringify(initialSlots)),
+    },
+    {
+      day: "Wednesday",
+      enabled: false,
+      expanded: false,
+      slots: JSON.parse(JSON.stringify(initialSlots)),
+    },
+    {
+      day: "Thursday",
+      enabled: false,
+      expanded: false,
+      slots: JSON.parse(JSON.stringify(initialSlots)),
+    },
+    {
+      day: "Friday",
+      enabled: true,
+      expanded: false,
+      slots: JSON.parse(JSON.stringify(initialSlots)),
+    },
+    {
+      day: "Saturday",
+      enabled: true,
+      expanded: false,
+      slots: JSON.parse(JSON.stringify(initialSlots)),
+    },
+  ]);
 
   // Permissions/specializations
   const [permissions, setPermissions] = useState([
@@ -520,6 +677,7 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
       ...data,
       departments: selectedDepartments,
       active: activeToggle,
+      availability, // <- include full day/slot state
     };
     setFormData((prev: any) => ({ ...prev, ...stepData }));
     onNext(stepData);
@@ -532,8 +690,8 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
       departments: selectedDepartments,
       active: activeToggle,
       permissions: selectedPermissions,
+      availability,
     };
-
     setFormData(finalData);
     onShowMedicalStaffPreview(finalData);
   };
@@ -562,6 +720,48 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
 
   const handleRoleSelect = (role: string) => {
     setSelectedRole(role);
+  };
+
+  const toggleDayEnabled = (idx: number): void => {
+    setAvailability((prev) =>
+      prev.map((d, i) =>
+        i === idx
+          ? {
+              ...d,
+              enabled: !d.enabled,
+              expanded: i === idx && !d.enabled ? true : d.expanded,
+            }
+          : d
+      )
+    );
+  };
+
+  const toggleExpand = (idx: number): void => {
+    setAvailability((prev) =>
+      prev.map((d, i) => (i === idx ? { ...d, expanded: !d.expanded } : d))
+    );
+  };
+
+  const toggleSlot = (
+    dayIndex: number,
+    period: Period,
+    slotIndex: number
+  ): void => {
+    setAvailability((prev) =>
+      prev.map((d, i) =>
+        i !== dayIndex
+          ? d
+          : {
+              ...d,
+              slots: {
+                ...d.slots,
+                [period]: d.slots[period].map((s, si) =>
+                  si === slotIndex ? { ...s, selected: !s.selected } : s
+                ),
+              },
+            }
+      )
+    );
   };
 
   return (
@@ -912,205 +1112,116 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
 
         {currentStep === 2 && (
           <FormContent>
-            <FormRow>
-              <FormGroup>
-                <Label>Joining Date</Label>
-                <FormField
-                  type="date"
-                  {...register("joiningDate", { required: true })}
-                />
-              </FormGroup>
-              <FormGroup>
-                <Label>Employment Type</Label>
-                <SelectField
-                  {...register("employmentType", { required: true })}
-                >
-                  <option value="">Select Type</option>
-                  <option value="fulltime">Full Time</option>
-                  <option value="parttime">Part Time</option>
-                  <option value="contract">Contract</option>
-                  <option value="consultant">Consultant</option>
-                </SelectField>
-              </FormGroup>
-            </FormRow>
+            <FormRowInner>
+              <FormGroupInner>
+                <Label>Doctor Status</Label>
+                <ToggleWrapper>
+                  <ToggleCheckbox type="checkbox" />
+                  <Slider />
+                </ToggleWrapper>
+              </FormGroupInner>
 
+              <FormGroupInner>
+                <Label>Choose</Label>
+                <BadgeContainerSelect>
+                  {roles.map((role) => (
+                    <BadgeSelect
+                      key={role.value}
+                      onClick={() => handleRoleSelect(role.value)}
+                      selected={selectedRole === role.value}
+                    >
+                      {role.label}
+                    </BadgeSelect>
+                  ))}
+                </BadgeContainerSelect>
+              </FormGroupInner>
+            </FormRowInner>
+            {availability.map((day, idx) => (
+              <DayCard key={day.day}>
+                <DayHeader>
+                  <ToggleWrapper>
+                    <ToggleCheckbox
+                      type="checkbox"
+                      checked={day.enabled}
+                      onChange={() => toggleDayEnabled(idx)}
+                    />
+                    <Slider />
+                  </ToggleWrapper>
+
+                  <DayName
+                    $enabled={day.enabled}
+                    onClick={() => day.enabled && toggleExpand(idx)}
+                    style={{ flex: 1 }}
+                  >
+                    {day.day}
+                  </DayName>
+                </DayHeader>
+
+                {day.enabled && day.expanded && (
+                  <SlotsWrap>
+                    <PeriodLabel>Morning Slot</PeriodLabel>
+                    <ChipRow>
+                      {day.slots.morning.map((s, si) => (
+                        <SlotChip
+                          key={si}
+                          type="button"
+                          $selected={s.selected}
+                          onClick={() => toggleSlot(idx, "morning", si)}
+                        >
+                          {s.label}
+                        </SlotChip>
+                      ))}
+                    </ChipRow>
+
+                    <PeriodLabel>Afternoon Slot</PeriodLabel>
+                    <ChipRow>
+                      {day.slots.afternoon.map((s, si) => (
+                        <SlotChip
+                          key={si}
+                          type="button"
+                          $selected={s.selected}
+                          onClick={() => toggleSlot(idx, "afternoon", si)}
+                        >
+                          {s.label}
+                        </SlotChip>
+                      ))}
+                    </ChipRow>
+
+                    <PeriodLabel>Evening Slot</PeriodLabel>
+                    <ChipRow>
+                      {day.slots.evening.map((s, si) => (
+                        <SlotChip
+                          key={si}
+                          type="button"
+                          $selected={s.selected}
+                          onClick={() => toggleSlot(idx, "evening", si)}
+                        >
+                          {s.label}
+                        </SlotChip>
+                      ))}
+                    </ChipRow>
+                  </SlotsWrap>
+                )}
+              </DayCard>
+            ))}
             <FormRow>
-              <FormGroup>
-                <Label>Basic Salary</Label>
-                <FormField
-                  type="number"
-                  {...register("basicSalary", { required: true })}
-                  placeholder="Enter basic salary"
-                />
-              </FormGroup>
               <FormGroup>
                 <Label>Consultation Fee</Label>
                 <FormField
-                  type="number"
-                  {...register("consultationFee")}
-                  placeholder="Per consultation fee"
-                />
-              </FormGroup>
-            </FormRow>
-
-            <FormGroup>
-              <Label>Working Hours</Label>
-              <FormRow>
-                <FormGroup>
-                  <Label>Start Time</Label>
-                  <FormField
-                    type="time"
-                    {...register("startTime", { required: true })}
-                  />
-                </FormGroup>
-                <FormGroup>
-                  <Label>End Time</Label>
-                  <FormField
-                    type="time"
-                    {...register("endTime", { required: true })}
-                  />
-                </FormGroup>
-              </FormRow>
-            </FormGroup>
-
-            <FormGroup>
-              <Label>Working Days</Label>
-              <ScrollableBadgeContainer>
-                {[
-                  "Monday",
-                  "Tuesday",
-                  "Wednesday",
-                  "Thursday",
-                  "Friday",
-                  "Saturday",
-                  "Sunday",
-                ].map((day) => (
-                  <SelectableBadge
-                    key={day}
-                    selected={selectedDepartments.includes(day)}
-                    onClick={() => {
-                      if (selectedDepartments.includes(day)) {
-                        setSelectedDepartments(
-                          selectedDepartments.filter((d) => d !== day)
-                        );
-                      } else {
-                        setSelectedDepartments([...selectedDepartments, day]);
-                      }
-                    }}
-                  >
-                    {day.slice(0, 3)}
-                  </SelectableBadge>
-                ))}
-              </ScrollableBadgeContainer>
-            </FormGroup>
-
-            <FormGroup>
-              <Label>Additional Benefits</Label>
-              <TextArea
-                {...register("benefits")}
-                placeholder="Health insurance, bonuses, etc."
-                rows={3}
-              />
-            </FormGroup>
-          </FormContent>
-        )}
-
-        {currentStep === 3 && (
-          <FormContent>
-            <FormGroup>
-              <Label>System Permissions</Label>
-              <ScrollableBadgeContainer>
-                {permissions.map((permission) => (
-                  <SelectableBadge
-                    key={permission}
-                    selected={selectedPermissions.includes(permission)}
-                    onClick={() => togglePermission(permission)}
-                  >
-                    {permission}
-                  </SelectableBadge>
-                ))}
-              </ScrollableBadgeContainer>
-            </FormGroup>
-
-            <FormGroup>
-              <Label>Reporting Manager</Label>
-              <SelectField {...register("reportingManager")}>
-                <option value="">Select Manager</option>
-                <option value="dr-smith">Dr. Smith - Head of Cardiology</option>
-                <option value="dr-johnson">
-                  Dr. Johnson - Chief Medical Officer
-                </option>
-                <option value="dr-williams">
-                  Dr. Williams - Department Head
-                </option>
-              </SelectField>
-            </FormGroup>
-
-            <FormRow>
-              <FormGroup>
-                <Label>Emergency Contact Name</Label>
-                <FormField
-                  {...register("emergencyContactName", { required: true })}
-                  placeholder="Enter emergency contact name"
+                  type="email"
+                  {...register("email", { required: true })}
+                  placeholder="Rs. 500"
                 />
               </FormGroup>
               <FormGroup>
-                <Label>Emergency Contact Phone</Label>
+                <Label>Follow up Fee</Label>
                 <FormField
-                  type="tel"
-                  {...register("emergencyContactPhone", { required: true })}
-                  placeholder="Enter emergency contact phone"
+                  type="email"
+                  {...register("email", { required: true })}
+                  placeholder="Rs.500"
                 />
               </FormGroup>
             </FormRow>
-
-            <FormGroup>
-              <Label>Relationship</Label>
-              <FormField
-                {...register("emergencyContactRelation", { required: true })}
-                placeholder="Relationship with emergency contact"
-              />
-            </FormGroup>
-
-            <FormGroup>
-              <Label>Additional Notes</Label>
-              <TextArea
-                {...register("notes")}
-                placeholder="Any additional information about the staff member"
-                rows={3}
-              />
-            </FormGroup>
-
-            <FormGroup>
-              <Label>Upload Documents</Label>
-              <UploadBox htmlFor="upload-documents">
-                <UploadLabel>
-                  <AddContainer>
-                    <IoIosAdd
-                      size={24}
-                      style={{
-                        color: "white",
-                        backgroundColor: "var(--color-highlight)",
-                        width: "25px",
-                        height: "25px",
-                        borderRadius: "50%",
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                      }}
-                    />
-                  </AddContainer>
-                  Upload Documents (CV, Certificates, etc.)
-                </UploadLabel>
-                <input
-                  id="upload-documents"
-                  type="file"
-                  multiple
-                  accept=".pdf,.doc,.docx,.jpg,.png"
-                  style={{ display: "none" }}
-                />
-              </UploadBox>
-            </FormGroup>
           </FormContent>
         )}
       </Form>
