@@ -11,6 +11,7 @@ import NoItemTable from "@/public/dashboard/admin/bill/NoItemTable.svg";
 import RemoveIcon from "@/public/dashboard/admin/bill/Remove.svg";
 import Image from "next/image";
 import { FaMoneyBillWave, FaCreditCard, FaQrcode } from "react-icons/fa";
+import AddAppointmentSearchModal from "@/app/components/dashboard/admin/appointment/AddAppointmentSearchModal";
 
 type Item = {
   id: number;
@@ -810,6 +811,8 @@ const Page = () => {
   const [paymentType, setPaymentType] = useState("cash");
   const [vatEnabled, setVatEnabled] = useState(true);
   const [isPercentage, setIsPercentage] = useState(true);
+  const [isAddAppointmentModalOpen, setIsAddAppointmentModalOpen] =
+    useState(false);
 
   const onSubmit = (data: InvoiceForm) => {
     console.log("Invoice submitted:", { cart, ...data, total });
@@ -834,9 +837,18 @@ const Page = () => {
         <SearchWrapper>
           <SearchInputWrapper>
             <SearchIcon />
-            <SearchInput placeholder="Search Procedure" />
+            <SearchInput
+              placeholder="Search Procedure"
+              onClick={() => setIsAddAppointmentModalOpen(true)}
+              readOnly
+            />
           </SearchInputWrapper>
-          <SearchButton type="button">Search</SearchButton>
+          <SearchButton
+            type="button"
+            onClick={() => setIsAddAppointmentModalOpen(true)}
+          >
+            Search
+          </SearchButton>
         </SearchWrapper>
 
         <FormGroup>
@@ -928,9 +940,18 @@ const Page = () => {
           <SearchWrapper>
             <SearchInputWrapper>
               <SearchIcon />
-              <SearchInput placeholder="Search Procedure" />
+              <SearchInput
+                placeholder="Search Procedure"
+                onClick={() => setIsAddAppointmentModalOpen(true)}
+                readOnly
+              />
             </SearchInputWrapper>
-            <SearchButton type="button">Search</SearchButton>
+            <SearchButton
+              type="button"
+              onClick={() => setIsAddAppointmentModalOpen(true)}
+            >
+              Search
+            </SearchButton>
           </SearchWrapper>
           <OutlineButton>Recent Transaction</OutlineButton>
         </Row>
@@ -1168,6 +1189,13 @@ const Page = () => {
           </FooterButtons>
         </form>
       </RightPanel>
+      {isAddAppointmentModalOpen && (
+        <AddAppointmentSearchModal
+          onClose={() => setIsAddAppointmentModalOpen(false)}
+          onOpenAddPatient={() => console.log("Open Add Patient Modal")}
+          onOpenAddAppointment={() => console.log("Open Add Appointment Modal")}
+        />
+      )}
     </Wrapper>
   );
 };
