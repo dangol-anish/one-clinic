@@ -24,6 +24,7 @@ import Wallet from "@/public/dashboard/admin/account-settings/Wallet.svg";
 import Settings from "@/public/dashboard/admin/account-settings/Settings.svg";
 import AboutUs from "@/public/dashboard/admin/account-settings/AboutClinic.svg";
 import LogoutIcon from "@/public/dashboard/admin/account-settings/Logout.svg";
+import { useRouter } from "next/navigation";
 
 const Container = styled.div`
   max-width: 380px;
@@ -195,6 +196,7 @@ const Logout = styled.div`
 `;
 
 const AccountSettings: React.FC = () => {
+  const router = useRouter();
   return (
     <Container>
       {/* Profile */}
@@ -231,7 +233,7 @@ const AccountSettings: React.FC = () => {
           <Image src={Dashboard} height={20} width={20} alt="Clinic" />
           &nbsp; Dashboard
         </Card>
-        <Card>
+        <Card onClick={() => router.push("/dashboard/admin/team-management")}>
           <Image src={Patients} height={20} width={20} alt="Clinic" />
           &nbsp; Manage Medical Staff
         </Card>

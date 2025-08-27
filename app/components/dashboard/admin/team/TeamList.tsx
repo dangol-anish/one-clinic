@@ -7,6 +7,8 @@ import { setSelectedPatient } from "@/app/store/slices/patientSlice";
 import { useDispatch } from "react-redux";
 import { AiOutlineEdit, AiOutlineDelete } from "react-icons/ai";
 import { BiShow } from "react-icons/bi";
+import Image from "next/image";
+import TableImage from "@/public/dashboard/admin/team/TableImage.svg";
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -150,7 +152,7 @@ const TableHeader = styled.th`
   font-weight: 500;
   color: #7e7e7e;
   padding: 12px 0;
-  background-color: #f8fbff;
+  background-color: var(--color-secondary);
   border-bottom: 1px solid #f0f0f0;
   padding-left: 1em;
 `;
@@ -288,185 +290,111 @@ const StatusBadge = styled.span<StatusBadgeProps>`
 interface Patient {
   patientId: string;
   patientFullName: string;
-  patientPhoneNumber: string;
-  patientAge: number;
-  patientGender: string;
-  patientDOB: string;
+  patientImage: string;
+  patientCategory: string;
+  patientDepartment: string;
   patientStatus: string;
-  patientNextAppointmentDate: string;
-  patientDoctorName: string;
-  patientDoctorDesignation: string;
 }
 
-const ServiceList = () => {
+const TeamList = () => {
   const filters: string[] = ["All", "Active", "Inactive", "Recovered"];
   const [activeFilter, setActiveFilter] = useState<string>("All");
   const router = useRouter();
 
   const dispatch = useDispatch();
 
-  const handleRowClick = (patient: Patient) => {
-    dispatch(setSelectedPatient(patient)); // store full patient
-    router.push(`/dashboard/admin/patients/details/${patient.patientId}`);
-  };
+  const handleRowClick = (patient: Patient) => {};
 
   const patientData: Patient[] = [
     {
-      patientId: "P001",
-      patientFullName: "Nikita Shrestha",
-      patientPhoneNumber: "9812345678",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
+      patientId: "p001",
+      patientFullName: "Cameron Williamson",
+      patientImage: "test",
+      patientCategory: "Doctor",
+      patientDepartment: "Dermatology",
+      patientStatus: "Active",
+    },
+    {
+      patientId: "p001",
+      patientFullName: "Cameron Williamson",
+      patientImage: "test",
+      patientCategory: "Doctor",
+      patientDepartment: "Dermatology",
+      patientStatus: "Active",
+    },
+    {
+      patientId: "p001",
+      patientFullName: "Cameron Williamson",
+      patientImage: "test",
+      patientCategory: "Doctor",
+      patientDepartment: "Dermatology",
+      patientStatus: "Active",
+    },
+    {
+      patientId: "p001",
+      patientFullName: "Cameron Williamson",
+      patientImage: "test",
+      patientCategory: "Doctor",
+      patientDepartment: "Dermatology",
+      patientStatus: "Active",
+    },
+    {
+      patientId: "p001",
+      patientFullName: "Cameron Williamson",
+      patientImage: "test",
+      patientCategory: "Doctor",
+      patientDepartment: "Dermatology",
       patientStatus: "Active",
     },
 
     {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
+      patientId: "p001",
+      patientFullName: "Cameron Williamson",
+      patientImage: "test",
+      patientCategory: "Doctor",
+      patientDepartment: "Dermatology",
+      patientStatus: "Active",
     },
     {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
+      patientId: "p001",
+      patientFullName: "Cameron Williamson",
+      patientImage: "test",
+      patientCategory: "Doctor",
+      patientDepartment: "Dermatology",
+      patientStatus: "Active",
     },
     {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
+      patientId: "p001",
+      patientFullName: "Cameron Williamson",
+      patientImage: "test",
+      patientCategory: "Doctor",
+      patientDepartment: "Dermatology",
+      patientStatus: "Active",
     },
     {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
+      patientId: "p001",
+      patientFullName: "Cameron Williamson",
+      patientImage: "test",
+      patientCategory: "Doctor",
+      patientDepartment: "Dermatology",
+      patientStatus: "Active",
     },
     {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
+      patientId: "p001",
+      patientFullName: "Cameron Williamson",
+      patientImage: "test",
+      patientCategory: "Doctor",
+      patientDepartment: "Dermatology",
+      patientStatus: "Active",
     },
+
     {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
+      patientId: "p001",
+      patientFullName: "Cameron Williamson",
+      patientImage: "test",
+      patientCategory: "Doctor",
+      patientDepartment: "Dermatology",
+      patientStatus: "Active",
     },
   ];
 
@@ -493,7 +421,7 @@ const ServiceList = () => {
   return (
     <Wrapper>
       <TopRow>
-        <HeadingText>Patient List</HeadingText>
+        <HeadingText>Team List</HeadingText>
         <LinkButton>View All</LinkButton>
       </TopRow>
 
@@ -523,10 +451,10 @@ const ServiceList = () => {
           <thead>
             <tr>
               <TableHeader>Patient ID/MRN</TableHeader>
-              <TableHeader>Full name</TableHeader>
-              <TableHeader>Age/DOB</TableHeader>
-              <TableHeader>Next Appointment</TableHeader>
-              <TableHeader>Doctor Assigned</TableHeader>
+              <TableHeader>Team name</TableHeader>
+              <TableHeader>Image</TableHeader>
+              <TableHeader>Category</TableHeader>
+              <TableHeader>Department</TableHeader>
               <TableHeader>Status</TableHeader>
               <TableHeader>Actions</TableHeader>
             </tr>
@@ -552,56 +480,24 @@ const ServiceList = () => {
 
                 <TableData>
                   <PatientInfo>
-                    <Avatar bgColor={getAvatarColor(index)}>
-                      {getInitials(patient.patientFullName)}
-                    </Avatar>
                     <PatientDetails>
                       <PatientName>{patient.patientFullName}</PatientName>
-                      <PatientPhone>{patient.patientPhoneNumber}</PatientPhone>
                     </PatientDetails>
                   </PatientInfo>
                 </TableData>
 
                 <TableData>
-                  <AgeContainer>
-                    <Age>{patient.patientAge}</Age>
-                    <GenderIcon
-                      style={{
-                        color:
-                          patient.patientGender === "Male"
-                            ? "#3b82f6"
-                            : "#ec4899",
-                      }}
-                    >
-                      {patient.patientGender === "Male" ? "♂" : "♀"}
-                    </GenderIcon>
-                  </AgeContainer>
-                  <DOB>{patient.patientDOB}</DOB>
+                  <Image
+                    src={TableImage}
+                    height={50}
+                    width={100}
+                    alt="Table Image"
+                  />
                 </TableData>
 
-                <TableData>
-                  {patient.patientNextAppointmentDate && (
-                    <span style={{ fontSize: "14px", color: "#333" }}>
-                      {patient.patientNextAppointmentDate}
-                    </span>
-                  )}
-                </TableData>
+                <TableData>{patient.patientCategory}</TableData>
 
-                <TableData>
-                  {patient.patientDoctorName && (
-                    <PatientInfo>
-                      <DoctorAvatar bgColor={getAvatarColor(index + 1)}>
-                        {getInitials(patient.patientDoctorName)}
-                      </DoctorAvatar>
-                      <PatientDetails>
-                        <DoctorName>{patient.patientDoctorName}</DoctorName>
-                        <DoctorDesignation>
-                          {patient.patientDoctorDesignation}
-                        </DoctorDesignation>
-                      </PatientDetails>
-                    </PatientInfo>
-                  )}
-                </TableData>
+                <TableData>{patient.patientDepartment}</TableData>
 
                 <TableData>
                   <StatusBadge status={patient.patientStatus}>
@@ -609,7 +505,13 @@ const ServiceList = () => {
                   </StatusBadge>
                 </TableData>
                 <TableData
-                  style={{ display: "flex", justifyContent: "center" }}
+                  style={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center", // add this for vertical centering
+                    // optional: spacing between buttons
+                    height: "75px",
+                  }}
                 >
                   <ActionButton
                     color="var(--color-highlight)" // green for view
@@ -650,4 +552,4 @@ const ServiceList = () => {
   );
 };
 
-export default ServiceList;
+export default TeamList;

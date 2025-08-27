@@ -25,7 +25,7 @@ import {
   AiOutlineUser,
 } from "react-icons/ai";
 import Profile from "@/public/dashboard/appointment/profile/Profile.svg";
-import { AppointmentHistoryItem } from "@/app/components/dashboard/appointment/table/AppointmentHistoryTable";
+import { AppointmentHistoryItem } from "@/app/components/dashboard/admin/appointment/table/AppointmentHistoryTable";
 
 const Container = styled.span`
   @media (min-width: 768px) {

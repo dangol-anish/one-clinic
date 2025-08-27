@@ -8,8 +8,8 @@ import AppointmentsAndOrders from "@/app/components/dashboard/admin/Appointments
 import PatientNavbar from "@/app/components/dashboard/patient/PatientNavbar";
 import PatientDashboardStats from "@/app/components/dashboard/patient/PatientDashboardStats";
 import PatientList from "@/app/components/dashboard/patient/PatientList";
-import AppointmentDashboardStats from "@/app/components/dashboard/appointment/AppointmentDashboardStats";
-import AppointmentList from "@/app/components/dashboard/appointment/AppointmentList";
+import AppointmentDashboardStats from "@/app/components/dashboard/admin/appointment/AppointmentDashboardStats";
+import AppointmentList from "@/app/components/dashboard/admin/appointment/AppointmentList";
 
 const Wrapper = styled.span`
   @media (min-width: 768px) {

@@ -184,7 +184,7 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
   const [showPreview, setShowPreview] = useState(false);
   const [previewData, setPreviewData] = useState<any>({});
 
-  const [showLabTestPreview, setLabTestShowPreview] = useState(true);
+  const [showLabTestPreview, setLabTestShowPreview] = useState(false);
   const [previewLabTestData, setPreviewLabTestData] = useState<any>({});
 
   // DashboardModal.tsx

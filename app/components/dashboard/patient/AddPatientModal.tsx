@@ -18,7 +18,7 @@ import ProfileIcon from "@/public/dashboard/patient/patient-form/Profile.svg";
 import Separator from "../../home-page/testimonial-container/separator/Separator";
 import NotFound from "@/public/dashboard/admin/search/NotFound.svg";
 import Success from "@/public/dashboard/patient/success/FormSuccess.svg";
-import AddAppointmentModal from "../appointment/AddAppointmentModal";
+import AddAppointmentModal from "../admin/appointment/AddAppointmentModal";
 
 interface AddPatientModalProps {
   isOpen: boolean;

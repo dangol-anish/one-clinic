@@ -1,6 +1,6 @@
 "use client";
-import ServiceDashboardStats from "@/app/components/dashboard/services/ServiceDashboardStats";
-import ServiceList from "@/app/components/dashboard/services/ServiceList";
+import ServiceDashboardStats from "@/app/components/dashboard/admin/services/ServiceDashboardStats";
+import ServiceList from "@/app/components/dashboard/admin/services/ServiceList";
 import styled from "@emotion/styled";
 
 const Wrapper = styled.span`

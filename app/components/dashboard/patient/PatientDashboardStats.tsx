@@ -16,7 +16,7 @@ import ServiceSix from "@/public/dashboard/admin/service/ServiceSix.svg";
 
 import React, { useState } from "react";
 import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal";
-import AddAppointmentModal from "../appointment/AddAppointmentModal";
+import AddAppointmentModal from "../admin/appointment/AddAppointmentModal";
 
 const Wrapper = styled.div`
   display: flex;

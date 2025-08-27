@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal";
 import styled from "@emotion/styled";
-import AddAppointmentForm from "@/app/components/dashboard/appointment/AddAppointmentForm";
+import AddAppointmentForm from "@/app/components/dashboard/admin/appointment/AddAppointmentForm";
 
 const Wrapper = styled.div`
   background: red;
