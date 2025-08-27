@@ -9,6 +9,11 @@ import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { AiOutlineCheck, AiOutlinePlus, AiOutlineSearch } from "react-icons/ai";
 import { IoIosAdd } from "react-icons/io";
+import HealthOne from "@/public/dashboard/patient/patient-details/HealthOne.svg";
+import HealthTwo from "@/public/dashboard/patient/patient-details/HealthTwo.svg";
+import HealthThree from "@/public/dashboard/patient/patient-details/HealthThree.svg";
+import HealthFour from "@/public/dashboard/patient/patient-details/HealthFour.svg";
+import ProfileIcon from "@/public/dashboard/patient/patient-details/ProfileIcon.svg";
 
 interface LabTestFormProps {
   currentStep: number;
@@ -20,9 +25,8 @@ interface LabTestFormProps {
 
 const steps = [
   { title: "Basic Info" },
-  { title: "Available Doctors" },
-  { title: "Pricing & Duration" },
-  { title: "Preparation Info" },
+  { title: "Pricing" },
+  { title: "Parameters" },
 ];
 
 const availableDoctors = [
@@ -157,20 +161,47 @@ const FormField = styled.input`
   border: 1px solid var(--stroke);
   border-radius: 12px;
   font-size: 14px;
+  width: 100%;
 `;
 
 const SearchRow = styled.div`
   display: flex;
   align-items: center;
+  gap: 1em;
+
+  justify-content: center;
+  height: 40px;
+`;
+
+const SearchRowNew = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 1em;
+
   justify-content: space-between;
-  gap: 1rem;
+  height: 40px;
 `;
 
 const SearchInputWrapper = styled.div`
   position: relative;
   display: flex;
   align-items: center;
-  width: 70%;
+  min-width: 200px;
+`;
+
+const MiddleWrapper = styled.label``;
+const ToggleSpaceWrapper = styled.label`
+  width: 25%;
+
+  display: flex;
+  justify-content: flex-end;
+`;
+
+const SearchInputWrapperFull = styled.div`
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
 `;
 
 const SearchIcon = styled(AiOutlineSearch)`
@@ -261,20 +292,29 @@ const BadgeContainer = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  bak
 `;
 
 const ScrollableBadgeContainer = styled.div`
   display: flex;
   gap: 8px;
   overflow-x: auto;
+  overflow-y: hidden; /* Prevent vertical scroll */
+  width: 520px; /* or set a fixed width like 300px */
+  max-width: 100%; /* ensures it doesn’t exceed parent width */
+  padding-bottom: 4px; /* optional: space for scrollbar */
+  white-space: nowrap; /* prevents wrapping */
 
-  scrollbar-width: thin;
+  /* Optional: hide default scrollbar for a cleaner look */
   &::-webkit-scrollbar {
     height: 6px;
   }
   &::-webkit-scrollbar-thumb {
-    background: #c0bfc7;
+    background: rgba(0, 0, 0, 0.2);
     border-radius: 3px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
   }
 `;
 
@@ -292,10 +332,15 @@ const SelectableBadge = styled(Badge)<{ selected: boolean }>`
   color: ${({ selected }) => (selected ? "var(--color-primary)" : "#8B8B8B")};
   border: ${({ selected }) =>
     selected ? "1px solid var(--color-primary)" : "1px solid #8B8B8B"};
+  background: ${({ selected }) =>
+    selected ? "var(--foundation)" : "1px solid #8B8B8B"};
   transition: 0.2s;
   user-select: none;
   min-width: 120px;
   text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;
 
 const ModalOverlay = styled.div`
@@ -392,6 +437,69 @@ const FormContent = styled.div`
   gap: 1em;
 `;
 
+const HealthProblemRow = styled.div``;
+
+const HealthProblemTitle = styled.div`
+  display: flex;
+`;
+
+const HealthProblemRowInner = styled.div`
+  display: flex;
+  gap: 1em;
+`;
+
+const HealthIconContainer = styled.div<{
+  isSelected: boolean;
+  isEditable?: boolean;
+}>`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  cursor: ${(props) => (props.isEditable ? "pointer" : "not-allowed")};
+  padding: 8px;
+  padding-bottom: 0;
+  border-radius: 12px;
+  background: ${(props) =>
+    props.isSelected ? "var(--foundation)" : "transparent"};
+  border: ${(props) =>
+    props.isSelected
+      ? "1px solid var(--color-primary)"
+      : "1px solid transparent"};
+  transition: all 0.2s ease;
+  opacity: ${(props) => (props.isEditable ? 1 : 0.6)};
+
+  &:hover {
+    background: ${(props) =>
+      props.isEditable ? "var(--foundation)" : "transparent"};
+  }
+`;
+
+const HealthIconImage = styled.img`
+  width: 40px;
+  height: 40px;
+`;
+
+const HealthIconLabel = styled.span<{ isSelected: boolean }>`
+  font-size: 12px;
+  color: ${(props) =>
+    props.isSelected ? "var(--color-primary)" : "var(--text-secondary)"};
+  font-weight: ${(props) => (props.isSelected ? "600" : "400")};
+`;
+
+const SelectableBadgesContainer = styled.div`
+  display: flex;
+  gap: 8px;
+
+  height: 40px;
+`;
+
+const SelectableBadgeOption = styled(SelectableBadge)<{ selected: boolean }>`
+  min-width: 105px;
+  padding: 6px 12px;
+  text-align: center;
+`;
+
 const LabTestForm: React.FC<LabTestFormProps> = ({
   currentStep,
   onNext,
@@ -410,6 +518,13 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
   const [newCategory, setNewCategory] = useState("");
   const [serviceToggle, setServiceToggle] = useState(false);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [selectedHealthProblems, setSelectedHealthProblems] = useState<
+    string[]
+  >([]);
+  const [activeToggle, setActiveToggle] = useState(false);
+  const [selectedLocation, setSelectedLocation] = useState<"Home" | "Clinic">(
+    "Home"
+  );
 
   // State to store all form data
   const [formData, setFormData] = useState<any>({});
@@ -429,6 +544,13 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
     setSearch("");
   };
 
+  const healthProblems = [
+    { id: "fever", label: "Fever", icon: HealthOne },
+    { id: "digestion", label: "Digestion", icon: HealthTwo },
+    { id: "skin", label: "Skin", icon: HealthThree },
+    { id: "jointPain", label: "Joint Pain", icon: HealthFour },
+  ];
+
   const [guidelines, setGuidelines] = useState([
     "Sterilization",
     "Patient Prep",
@@ -447,6 +569,8 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
     c.toLowerCase().includes(search.toLowerCase())
   );
 
+  const locationOptions: ("Home" | "Clinic")[] = ["Home", "Clinic"];
+
   const toggleGuideline = (guideline: string) => {
     if (selectedGuidelines.includes(guideline)) {
       setSelectedGuidelines(selectedGuidelines.filter((g) => g !== guideline));
@@ -462,6 +586,13 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
       serviceToggle,
       guidelines: selectedGuidelines,
     };
+
+    const healthProblems = [
+      { id: "fever", label: "Fever", icon: HealthOne },
+      { id: "digestion", label: "Digestion", icon: HealthTwo },
+      { id: "skin", label: "Skin", icon: HealthThree },
+      { id: "jointPain", label: "Joint Pain", icon: HealthFour },
+    ];
 
     // Store the current step data
     setFormData((prev: any) => ({ ...prev, ...stepData }));
@@ -491,6 +622,18 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
 
   const isLastStep = currentStep === steps.length - 1;
 
+  const handleHealthProblemClick = (problemId: string) => {
+    // Only allow clicking when editing
+
+    setSelectedHealthProblems((prev) => {
+      if (prev.includes(problemId)) {
+        return prev.filter((id) => id !== problemId);
+      } else {
+        return [...prev, problemId];
+      }
+    });
+  };
+
   return (
     <Container>
       <StepHeader>
@@ -519,7 +662,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
         {currentStep === 0 && (
           <FormContent>
             <FormGroup>
-              <Label htmlFor={`step${currentStep}`}>Procedure Name</Label>
+              <Label htmlFor={`step${currentStep}`}>Test Name</Label>
               <FormField
                 id={`step${currentStep}`}
                 {...register(`step${currentStep}`, { required: true })}
@@ -530,10 +673,10 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
             <FormGroup>
               <TopRow>
                 <Label>Department/Category</Label>
-                <Label>Service Status</Label>
+                <Label>Test Status</Label>
               </TopRow>
 
-              <SearchRow>
+              <SearchRowNew>
                 <SearchInputWrapper>
                   <SearchIcon size={16} />
                   <SearchInput
@@ -549,16 +692,91 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                     ))}
                   </datalist>
                 </SearchInputWrapper>
+                <ToggleSpaceWrapper>
+                  <ToggleWrapper>
+                    <ToggleCheckbox
+                      type="checkbox"
+                      checked={serviceToggle}
+                      onChange={() => setServiceToggle(!serviceToggle)}
+                    />
+                    <Slider />
+                  </ToggleWrapper>
+                </ToggleSpaceWrapper>
+              </SearchRowNew>
 
-                <ToggleWrapper>
-                  <ToggleCheckbox
-                    type="checkbox"
-                    checked={serviceToggle}
-                    onChange={() => setServiceToggle(!serviceToggle)}
+              {search && filteredCategories.includes(search) && (
+                <Button
+                  variant="outline"
+                  type="button"
+                  onClick={() => handleSelectCategory(search)}
+                >
+                  Add
+                </Button>
+              )}
+
+              <BadgeContainer>
+                {selectedCategories.map((cat) => (
+                  <Badge key={cat}>{cat}</Badge>
+                ))}
+              </BadgeContainer>
+            </FormGroup>
+
+            <FormGroup>
+              <TopRow>
+                <Label>Sample Type</Label>
+              </TopRow>
+
+              <SearchRow>
+                <SearchInputWrapperFull>
+                  <SearchIcon size={16} />
+                  <SearchInput
+                    placeholder="Search or select category"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    list="categories"
                   />
-                  <Slider />
-                </ToggleWrapper>
+                  <PlusIcon size={18} onClick={() => setShowModal(true)} />
+                  <datalist id="categories">
+                    {filteredCategories.map((cat) => (
+                      <option key={cat} value={cat} />
+                    ))}
+                  </datalist>
+                </SearchInputWrapperFull>
               </SearchRow>
+
+              <HealthProblemRow>
+                <Label>Health Problems</Label>
+                <HealthProblemRowInner>
+                  {healthProblems.map((problem) => (
+                    <HealthIconContainer
+                      key={problem.id}
+                      isSelected={selectedHealthProblems.includes(problem.id)}
+                      onClick={() => handleHealthProblemClick(problem.id)}
+                      isEditable={true}
+                    >
+                      <Image
+                        src={problem.icon}
+                        alt={problem.label}
+                        width={40}
+                        height={40}
+                      />
+                      <HealthIconLabel
+                        isSelected={selectedHealthProblems.includes(problem.id)}
+                      >
+                        {problem.label}
+                      </HealthIconLabel>
+
+                      <input
+                        type="checkbox"
+                        value={problem.id}
+                        checked={selectedHealthProblems.includes(problem.id)}
+                        {...register("healthProblems")}
+                        style={{ display: "none" }}
+                      />
+                    </HealthIconContainer>
+                  ))}
+                </HealthProblemRowInner>
+              </HealthProblemRow>
 
               {search && filteredCategories.includes(search) && (
                 <Button
@@ -618,32 +836,96 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
         {currentStep === 1 && (
           <FormContent>
             <FormGroup>
-              <Label>Available Doctors</Label>
-              <DoctorsList>
-                {availableDoctors.map((doctor, idx) => (
-                  <DoctorCard key={idx}>
-                    <Image
-                      src={doctor.img}
-                      alt={doctor.name}
-                      width={60}
-                      height={60}
-                      style={{ borderRadius: "50%" }}
-                    />
-                    <DoctorName>{doctor.name}</DoctorName>
-                  </DoctorCard>
-                ))}
-              </DoctorsList>
-              <ToggleContainer>
-                <Label>Requires pre-consultation?</Label>
-                <ToggleWrapper>
-                  <ToggleCheckbox
-                    type="checkbox"
-                    checked={serviceToggle}
-                    onChange={() => setServiceToggle(!serviceToggle)}
+              <TopRow>
+                <Label>Test Cost</Label>
+                <Label>Result Estimate</Label>
+                <Label>Prescription?</Label>
+              </TopRow>
+
+              <SearchRow>
+                <SearchInputWrapper>
+                  <FormField
+                    id={`step${currentStep}`}
+                    {...register(`supplies`, { required: true })}
+                    placeholder={`Enter info for supplies`}
                   />
-                  <Slider />
-                </ToggleWrapper>
-              </ToggleContainer>
+                </SearchInputWrapper>
+                <MiddleWrapper>
+                  <FormField
+                    type="number"
+                    placeholder="4 Hr"
+                    {...register("stock", { required: true })}
+                  />
+                </MiddleWrapper>
+                <ToggleSpaceWrapper>
+                  <ToggleWrapper>
+                    <ToggleCheckbox
+                      type="checkbox"
+                      checked={activeToggle}
+                      onChange={() => setActiveToggle(!activeToggle)}
+                    />
+                    <Slider />
+                  </ToggleWrapper>
+                </ToggleSpaceWrapper>
+              </SearchRow>
+              <BadgeContainer>
+                {selectedCategories.map((cat) => (
+                  <Badge key={cat}>{cat}</Badge>
+                ))}
+              </BadgeContainer>
+            </FormGroup>
+            <FormGroup>
+              <TopRow>
+                <Label>Availability</Label>
+                <Label>VAT </Label>
+                <Label>VAT Included?</Label>
+              </TopRow>
+
+              <SearchRow>
+                <SelectableBadgesContainer>
+                  {locationOptions.map((option) => (
+                    <SelectableBadgeOption
+                      key={option}
+                      selected={selectedLocation === option}
+                      onClick={() => setSelectedLocation(option)}
+                    >
+                      {option}
+                    </SelectableBadgeOption>
+                  ))}
+                </SelectableBadgesContainer>
+
+                <MiddleWrapper>
+                  <FormField
+                    type="number"
+                    placeholder="12%"
+                    {...register("stock", { required: true })}
+                  />
+                </MiddleWrapper>
+                <ToggleSpaceWrapper>
+                  <ToggleWrapper>
+                    <ToggleCheckbox
+                      type="checkbox"
+                      checked={activeToggle}
+                      onChange={() => setActiveToggle(!activeToggle)}
+                    />
+                    <Slider />
+                  </ToggleWrapper>
+                </ToggleSpaceWrapper>
+              </SearchRow>
+              <BadgeContainer>
+                {selectedCategories.map((cat) => (
+                  <Badge key={cat}>{cat}</Badge>
+                ))}
+              </BadgeContainer>
+            </FormGroup>
+
+            <FormGroup>
+              <Label htmlFor="afterCare">What we offer?</Label>
+              <TextArea
+                id="afterCare"
+                {...register("afterCare", { required: true })}
+                placeholder="Describe post-procedure care instructions"
+              />
             </FormGroup>
           </FormContent>
         )}
@@ -652,105 +934,47 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
           <FormContent>
             <FormRow>
               <FormGroup>
-                <Label htmlFor={`step${currentStep}`}>Procedure Cost</Label>
+                <Label htmlFor={`step${currentStep}`}>
+                  Parameters Measured
+                </Label>
                 <FormField
                   id={`step${currentStep}`}
                   {...register(`step${currentStep}`, { required: true })}
                   placeholder={`Enter info for ${steps[currentStep].title}`}
                 />
               </FormGroup>
+            </FormRow>
+
+            <FormRow>
               <FormGroup>
-                <Label htmlFor={`step${currentStep}`}>Procedure Duration</Label>
-                <FormField
-                  as="select"
-                  {...register(`duration`, { required: true })}
-                >
-                  <option value="">Select duration</option>
-                  <option value="15">15 minutes</option>
-                  <option value="30">30 minutes</option>
-                  <option value="45">45 minutes</option>
-                  <option value="60">1 hour</option>
-                  <option value="90">1 hour 30 mins</option>
-                </FormField>
+                <Label>Guidelines</Label>
+                <ScrollableBadgeContainer>
+                  {guidelines.map((guideline) => (
+                    <SelectableBadge
+                      key={guideline}
+                      selected={selectedGuidelines.includes(guideline)}
+                      onClick={() => toggleGuideline(guideline)}
+                    >
+                      {guideline}
+                    </SelectableBadge>
+                  ))}
+                </ScrollableBadgeContainer>
               </FormGroup>
             </FormRow>
             <FormGroup>
-              <Label htmlFor="description">What we offer?</Label>
+              <Label htmlFor="description">Pre Procedure</Label>
               <TextArea
                 id="description"
                 {...register("description", { required: true })}
                 placeholder="Describe the purpose of the procedure"
               />
             </FormGroup>
-          </FormContent>
-        )}
-
-        {currentStep === 3 && (
-          <FormContent>
-            <FormRow>
-              <FormGroup>
-                <Label htmlFor={`step${currentStep}`}>Downtime</Label>
-                <FormField
-                  as="select"
-                  {...register(`duration`, { required: true })}
-                >
-                  <option value="">Select duration</option>
-                  <option value="15">15 minutes</option>
-                  <option value="30">30 minutes</option>
-                  <option value="45">45 minutes</option>
-                  <option value="60">1 hour</option>
-                  <option value="90">1 hour 30 mins</option>
-                </FormField>
-              </FormGroup>
-              <FormGroup>
-                <Label htmlFor={`step${currentStep}`}>Pain Level</Label>
-                <FormField
-                  as="select"
-                  {...register(`painLevel`, { required: true })}
-                >
-                  <option value="">Select pain level</option>
-                  <option value="minimal">Minimal</option>
-                  <option value="severe">Severe</option>
-                  <option value="extreme">Extreme</option>
-                </FormField>
-              </FormGroup>
-            </FormRow>
             <FormGroup>
-              <Label htmlFor={`step${currentStep}`}>Supplies Used</Label>
-              <FormField
-                id={`step${currentStep}`}
-                {...register(`supplies`, { required: true })}
-                placeholder={`Enter info for supplies`}
-              />
-            </FormGroup>
-            <FormGroup>
-              <Label>Guidelines</Label>
-              <ScrollableBadgeContainer>
-                {guidelines.map((guideline) => (
-                  <SelectableBadge
-                    key={guideline}
-                    selected={selectedGuidelines.includes(guideline)}
-                    onClick={() => toggleGuideline(guideline)}
-                  >
-                    {guideline}
-                  </SelectableBadge>
-                ))}
-              </ScrollableBadgeContainer>
-            </FormGroup>
-            <FormGroup>
-              <Label htmlFor="beforeCare">Before Care Instructions</Label>
+              <Label htmlFor="description">Post Procedure</Label>
               <TextArea
-                id="beforeCare"
-                {...register("beforeCare", { required: true })}
-                placeholder="Describe pre-procedure care instructions"
-              />
-            </FormGroup>
-            <FormGroup>
-              <Label htmlFor="afterCare">After Care Instructions</Label>
-              <TextArea
-                id="afterCare"
-                {...register("afterCare", { required: true })}
-                placeholder="Describe post-procedure care instructions"
+                id="description"
+                {...register("description", { required: true })}
+                placeholder="Describe the purpose of the procedure"
               />
             </FormGroup>
           </FormContent>
