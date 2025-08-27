@@ -397,7 +397,7 @@ interface ProductFormProps {
   onNext: (data: any) => void;
   onSubmit: (data: any) => void;
   setCurrentStep: (step: number) => void;
-  onShowPreview: (data: any) => void;
+  onShowProductPreview: (data: any) => void; // New prop to handle showing preview
 }
 
 const steps = [
@@ -418,7 +418,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
   onNext,
   onSubmit,
   setCurrentStep,
-  onShowPreview,
+  onShowProductPreview,
 }) => {
   const { register, handleSubmit } = useForm();
   const [categories, setCategories] = useState<string[]>([
@@ -475,7 +475,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
       active: activeToggle,
     };
     setFormData((prev: any) => ({ ...prev, ...stepData }));
-    onNext(stepData);
+    onNext(stepData); // just go to next step
   };
 
   const handleFinalSubmit = (data: any) => {
@@ -486,10 +486,23 @@ const ProductForm: React.FC<ProductFormProps> = ({
       active: activeToggle,
     };
     setFormData(finalData);
-    onShowPreview(finalData);
+    // <-- this is correct
   };
 
   const isLastStep = currentStep === steps.length - 1;
+
+  const handleFinalSubmitAndPreview = (data: any) => {
+    const finalData = {
+      ...formData,
+      ...data,
+      categories: selectedCategories,
+      active: activeToggle,
+      features: selectedGuidelines, // same as lab test features
+    };
+
+    setFormData(finalData);
+    onShowProductPreview(finalData); // trigger DashboardModal preview
+  };
 
   return (
     <Container>
@@ -741,7 +754,9 @@ const ProductForm: React.FC<ProductFormProps> = ({
           type="button"
           variant="primary"
           onClick={() =>
-            handleSubmit(isLastStep ? handleFinalSubmit : handleNextStep)()
+            handleSubmit(
+              isLastStep ? handleFinalSubmitAndPreview : handleNextStep
+            )()
           }
         >
           {isLastStep ? "Submit" : "Next"}

@@ -1,13 +1,15 @@
-import React, { useState } from "react";
-import ProcedureForm from "./ProcedureForm";
-import LabTestForm from "./LabTestForm";
-import ProductForm from "./ProductForm";
-import PreviewModal from "./PreviewProcedureModal";
-import styled from "@emotion/styled";
-import { AiOutlineClose } from "react-icons/ai";
 import TrashIcon from "@/public/dashboard/services/modal/Trash.svg";
+import styled from "@emotion/styled";
 import Image from "next/image";
+import React, { useState } from "react";
+import { AiOutlineClose } from "react-icons/ai";
+
 import PreviewProcedureModal from "./PreviewProcedureModal";
+import ProcedureForm from "./ProcedureForm";
+import ProductForm from "./ProductForm";
+import LabTestForm from "./LabTestForm";
+import LabTestModal from "./LabTestModal";
+import PreviewProductModal from "./PreviewProductModal";
 
 export type ModalType = "Procedure" | "LabTest" | "Product";
 
@@ -182,6 +184,13 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
   const [showPreview, setShowPreview] = useState(false);
   const [previewData, setPreviewData] = useState<any>({});
 
+  const [showLabTestPreview, setLabTestShowPreview] = useState(false);
+  const [previewLabTestData, setPreviewLabTestData] = useState<any>({});
+
+  // DashboardModal.tsx
+  const [showProductPreview, setProductShowPreview] = useState(false);
+  const [previewProductData, setPreviewProductData] = useState<any>({});
+
   const handleTabSwitch = (newType: ModalType) => {
     if (newType === currentModal) return;
 
@@ -234,6 +243,18 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
     // Don't close the main modal yet, we'll handle that in preview
   };
 
+  const handleShowLabTestPreview = (data: any) => {
+    setPreviewLabTestData({ ...formData, ...data });
+    setLabTestShowPreview(true);
+    // Don't close the main modal yet, we'll handle that in preview
+  };
+
+  // When ProductForm triggers preview
+  const handleShowProductPreview = (data: any) => {
+    setPreviewProductData({ ...formData, ...data });
+    setProductShowPreview(true);
+  };
+
   // Handle preview modal actions
   const handlePreviewDone = () => {
     // Submit the data and close everything
@@ -251,7 +272,42 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
     // The form data is already preserved in formData state
   };
 
-  if (!isOpen && !showPreview) return null;
+  const handleLabTestDone = () => {
+    // Submit the data and close everything
+    onSubmit(previewLabTestData, currentModal);
+    setLabTestShowPreview(false);
+    setFormData({});
+    setCurrentStep(0);
+    setIsDirty(false);
+    onClose();
+  };
+
+  const handleProductDone = () => {
+    // Submit product data
+    onSubmit(previewProductData, "Product");
+
+    // Close Product Preview modal
+    setProductShowPreview(false);
+
+    // Reset main form
+    setFormData({});
+    setCurrentStep(0);
+    setIsDirty(false);
+
+    // Close the main modal if needed
+    onClose();
+  };
+
+  const handleProductEdit = () => {
+    // Close preview modal but keep main form open
+    setProductShowPreview(false);
+  };
+
+  const handleLabTestEdit = () => {
+    // Close preview modal and keep the main modal open
+    setLabTestShowPreview(false);
+    // The form data is already preserved in formData state
+  };
 
   const renderForm = () => {
     switch (currentModal) {
@@ -267,11 +323,15 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
         );
       case "LabTest":
         return (
-          <LabTestForm
-            currentStep={currentStep}
-            onNext={handleNextStep}
-            onSubmit={handleSubmit}
-          />
+          <>
+            <LabTestForm
+              setCurrentStep={setCurrentStep}
+              currentStep={currentStep}
+              onNext={handleNextStep}
+              onSubmit={handleSubmit}
+              onShowLabTestPreview={handleShowLabTestPreview} // Pass the new prop
+            />
+          </>
         );
       case "Product":
         return (
@@ -280,7 +340,7 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
             currentStep={currentStep}
             onNext={handleNextStep}
             onSubmit={handleSubmit}
-            onShowPreview={handleShowPreview}
+            onShowProductPreview={handleShowProductPreview}
           />
         );
     }
@@ -295,7 +355,7 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
   return (
     <>
       {/* Main Modal - only show when not showing preview */}
-      {isOpen && !showPreview && (
+      {isOpen && !showPreview && !showLabTestPreview && !showProductPreview && (
         <Backdrop onClick={onClose}>
           <ModalContainer onClick={(e) => e.stopPropagation()}>
             <CloseButton onClick={onClose}>
@@ -353,6 +413,24 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
           onDone={handlePreviewDone}
           onEdit={handlePreviewEdit}
           formData={previewData}
+          onClose={onClose}
+        />
+      )}
+
+      {showLabTestPreview && (
+        <LabTestModal
+          onDone={handleLabTestDone}
+          onEdit={handleLabTestEdit}
+          formData={previewLabTestData}
+          onClose={onClose}
+        />
+      )}
+
+      {showProductPreview && (
+        <PreviewProductModal
+          onDone={handleProductDone}
+          onEdit={handleProductEdit}
+          productData={previewProductData}
           onClose={onClose}
         />
       )}
