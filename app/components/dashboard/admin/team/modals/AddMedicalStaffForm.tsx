@@ -1130,7 +1130,8 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
                   ))}
                 </BadgeContainerSelect>
               </FormGroupInner>
-            </FormRowInner>
+            </FormRowInner>{" "}
+            <Label>Working Days </Label>
             {availability.map((day, idx) => (
               <DayCard key={day.day}>
                 <DayHeader>

@@ -21,6 +21,20 @@ const Container = styled.div`
   width: 100%;
 `;
 
+type Period = "morning" | "afternoon" | "evening";
+
+interface Slot {
+  label: string; // e.g., "06:00–06:30"
+  selected: boolean;
+}
+
+interface DayAvailability {
+  day: string; // "Sunday"...
+  enabled: boolean; // toggle ON/OFF
+  expanded: boolean; // card open/closed
+  slots: Record<Period, Slot[]>;
+}
+
 const StepHeader = styled.div`
   display: flex;
   align-items: center;
@@ -401,6 +415,67 @@ const ModalContent = styled.div`
   gap: 0.5rem;
   width: 300px;
 `;
+const FormRowInner = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 1em;
+`;
+
+const DayCard = styled.div`
+  border: 1px solid var(--stroke);
+  border-radius: 16px;
+  background: #fff;
+  padding: 12px;
+`;
+
+const DayHeader = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: default;
+`;
+
+const DayName = styled.span<{ $enabled: boolean }>`
+  font-weight: 600;
+  color: ${({ $enabled }) => ($enabled ? "#2F2F2F" : "#9CA3AF")};
+`;
+
+const SlotsWrap = styled.div`
+  margin-top: 10px;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 8px 4px 4px;
+`;
+
+const PeriodLabel = styled.div`
+  font-size: 12px;
+  font-weight: 600;
+  color: #f59080; /* matches the orange label */
+  margin: 8px 8px 6px;
+`;
+
+const ChipRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 8px 8px 8px;
+`;
+
+const SlotChip = styled.button<{ $selected: boolean }>`
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  border: 1.5px solid
+    ${({ $selected }) => ($selected ? "var(--color-primary)" : "#E5E7EB")};
+  background: ${({ $selected }) =>
+    $selected ? "var(--foundation, #F5F3FF)" : "#F5F5F5"};
+  color: ${({ $selected }) => ($selected ? "var(--color-primary)" : "#6B7280")};
+  user-select: none;
+`;
 
 const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
   currentStep,
@@ -483,6 +558,11 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
     border-radius: 12px 0 0 12px;
     background: transparent;
   `;
+  const FormGroupInner = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  `;
 
   const handleSelectDepartment = (value: string) => {
     if (!selectedDepartments.includes(value)) {
@@ -527,6 +607,123 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
     { value: "male", label: "Male" },
     { value: "other", label: "Other" },
   ];
+
+  const initialSlots = {
+    morning: [
+      { label: "06:00–06:30", selected: false },
+      { label: "06:30–07:30", selected: false },
+      { label: "08:30–09:00", selected: false },
+      { label: "09:00–09:30", selected: false },
+      { label: "09:30–10:00", selected: false },
+      { label: "10:00–11:30", selected: true },
+      { label: "11:30–12:00", selected: true },
+    ],
+    afternoon: [
+      { label: "06:00–06:30", selected: false },
+      { label: "06:30–07:30", selected: false },
+      { label: "08:30–09:00", selected: false },
+      { label: "09:00–09:30", selected: false },
+      { label: "09:30–10:00", selected: false },
+      { label: "10:00–11:30", selected: false },
+      { label: "11:30–12:00", selected: true },
+    ],
+    evening: [
+      { label: "06:00–06:30", selected: false },
+      { label: "06:30–07:30", selected: false },
+      { label: "08:30–09:00", selected: false },
+      { label: "09:00–09:30", selected: false },
+      { label: "09:30–10:00", selected: false },
+      { label: "10:00–11:30", selected: true },
+      { label: "11:30–12:00", selected: true },
+    ],
+  } as const;
+
+  const [availability, setAvailability] = useState<DayAvailability[]>([
+    {
+      day: "Sunday",
+      enabled: true,
+      expanded: true,
+      slots: JSON.parse(JSON.stringify(initialSlots)),
+    },
+    {
+      day: "Monday",
+      enabled: false,
+      expanded: false,
+      slots: JSON.parse(JSON.stringify(initialSlots)),
+    },
+    {
+      day: "Tuesday",
+      enabled: true,
+      expanded: false,
+      slots: JSON.parse(JSON.stringify(initialSlots)),
+    },
+    {
+      day: "Wednesday",
+      enabled: false,
+      expanded: false,
+      slots: JSON.parse(JSON.stringify(initialSlots)),
+    },
+    {
+      day: "Thursday",
+      enabled: false,
+      expanded: false,
+      slots: JSON.parse(JSON.stringify(initialSlots)),
+    },
+    {
+      day: "Friday",
+      enabled: true,
+      expanded: false,
+      slots: JSON.parse(JSON.stringify(initialSlots)),
+    },
+    {
+      day: "Saturday",
+      enabled: true,
+      expanded: false,
+      slots: JSON.parse(JSON.stringify(initialSlots)),
+    },
+  ]);
+
+  const toggleDayEnabled = (idx: number): void => {
+    setAvailability((prev) =>
+      prev.map((d, i) =>
+        i === idx
+          ? {
+              ...d,
+              enabled: !d.enabled,
+              expanded: i === idx && !d.enabled ? true : d.expanded,
+            }
+          : d
+      )
+    );
+  };
+
+  const toggleExpand = (idx: number): void => {
+    setAvailability((prev) =>
+      prev.map((d, i) => (i === idx ? { ...d, expanded: !d.expanded } : d))
+    );
+  };
+
+  const toggleSlot = (
+    dayIndex: number,
+    period: Period,
+    slotIndex: number
+  ): void => {
+    setAvailability((prev) =>
+      prev.map((d, i) =>
+        i !== dayIndex
+          ? d
+          : {
+              ...d,
+              slots: {
+                ...d.slots,
+                [period]: d.slots[period].map((s, si) =>
+                  si === slotIndex ? { ...s, selected: !s.selected } : s
+                ),
+              },
+            }
+      )
+    );
+  };
 
   return (
     <Container>
@@ -715,119 +912,102 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
 
         {currentStep === 1 && (
           <FormContent>
-            <FormRow>
-              <FormGroup>
-                <Label>Employee ID</Label>
-                <FormField
-                  {...register("employeeId", { required: true })}
-                  placeholder="Enter employee ID"
-                />
-              </FormGroup>
-              <FormGroup>
-                <Label>Position/Title</Label>
-                <SelectField {...register("position", { required: true })}>
-                  <option value="">Select Position</option>
-                  <option value="ceo">Chief Executive Officer</option>
-                  <option value="coo">Chief Operating Officer</option>
-                  <option value="cfo">Chief Financial Officer</option>
-                  <option value="hr-manager">HR Manager</option>
-                  <option value="admin-manager">Admin Manager</option>
-                  <option value="it-manager">IT Manager</option>
-                  <option value="marketing-manager">Marketing Manager</option>
-                  <option value="operations-manager">Operations Manager</option>
-                  <option value="assistant-manager">Assistant Manager</option>
-                  <option value="coordinator">Coordinator</option>
-                </SelectField>
-              </FormGroup>
-            </FormRow>
-
-            <FormGroup>
-              <TopRow>
-                <Label>Department</Label>
-                <Label>Status</Label>
-              </TopRow>
-              <SearchRow>
-                <SearchInputWrapper>
-                  <SearchIcon size={16} />
-                  <SearchInput
-                    placeholder="Search or select department"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    list="departments"
-                  />
-                  <PlusIcon size={18} onClick={() => setShowModal(true)} />
-                  <datalist id="departments">
-                    {departments
-                      .filter((d) =>
-                        d.toLowerCase().includes(search.toLowerCase())
-                      )
-                      .map((dept) => (
-                        <option key={dept} value={dept} />
-                      ))}
-                  </datalist>
-                </SearchInputWrapper>
+            <FormRowInner>
+              <FormGroupInner>
+                <Label>Team Member Status </Label>
                 <ToggleWrapper>
-                  <ToggleCheckbox
-                    type="checkbox"
-                    checked={activeToggle}
-                    onChange={() => setActiveToggle(!activeToggle)}
-                  />
+                  <ToggleCheckbox type="checkbox" />
                   <Slider />
                 </ToggleWrapper>
-              </SearchRow>
-              {search && departments.includes(search) && (
-                <Button
-                  variant="outline"
-                  type="button"
-                  onClick={() => handleSelectDepartment(search)}
-                >
-                  Add
-                </Button>
-              )}
-              <BadgeContainer>
-                {selectedDepartments.map((dept) => (
-                  <Badge key={dept}>{dept}</Badge>
-                ))}
-              </BadgeContainer>
-            </FormGroup>
+              </FormGroupInner>
+            </FormRowInner>
+            <Label>Working Days </Label>
+            {availability.map((day, idx) => (
+              <DayCard key={day.day}>
+                <DayHeader>
+                  <ToggleWrapper>
+                    <ToggleCheckbox
+                      type="checkbox"
+                      checked={day.enabled}
+                      onChange={() => toggleDayEnabled(idx)}
+                    />
+                    <Slider />
+                  </ToggleWrapper>
 
+                  <DayName
+                    $enabled={day.enabled}
+                    onClick={() => day.enabled && toggleExpand(idx)}
+                    style={{ flex: 1 }}
+                  >
+                    {day.day}
+                  </DayName>
+                </DayHeader>
+
+                {day.enabled && day.expanded && (
+                  <SlotsWrap>
+                    <PeriodLabel>Morning Slot</PeriodLabel>
+                    <ChipRow>
+                      {day.slots.morning.map((s, si) => (
+                        <SlotChip
+                          key={si}
+                          type="button"
+                          $selected={s.selected}
+                          onClick={() => toggleSlot(idx, "morning", si)}
+                        >
+                          {s.label}
+                        </SlotChip>
+                      ))}
+                    </ChipRow>
+
+                    <PeriodLabel>Afternoon Slot</PeriodLabel>
+                    <ChipRow>
+                      {day.slots.afternoon.map((s, si) => (
+                        <SlotChip
+                          key={si}
+                          type="button"
+                          $selected={s.selected}
+                          onClick={() => toggleSlot(idx, "afternoon", si)}
+                        >
+                          {s.label}
+                        </SlotChip>
+                      ))}
+                    </ChipRow>
+
+                    <PeriodLabel>Evening Slot</PeriodLabel>
+                    <ChipRow>
+                      {day.slots.evening.map((s, si) => (
+                        <SlotChip
+                          key={si}
+                          type="button"
+                          $selected={s.selected}
+                          onClick={() => toggleSlot(idx, "evening", si)}
+                        >
+                          {s.label}
+                        </SlotChip>
+                      ))}
+                    </ChipRow>
+                  </SlotsWrap>
+                )}
+              </DayCard>
+            ))}
             <FormRow>
               <FormGroup>
-                <Label>Reporting Manager</Label>
-                <SelectField {...register("reportingManager")}>
-                  <option value="">Select Manager</option>
-                  <option value="ceo">CEO</option>
-                  <option value="coo">COO</option>
-                  <option value="department-head">Department Head</option>
-                </SelectField>
+                <Label>Consultation Fee</Label>
+                <FormField
+                  type="email"
+                  {...register("email", { required: true })}
+                  placeholder="Rs. 500"
+                />
               </FormGroup>
               <FormGroup>
-                <Label>Team Size</Label>
+                <Label>Follow up Fee</Label>
                 <FormField
-                  type="number"
-                  {...register("teamSize")}
-                  placeholder="Number of direct reports"
+                  type="email"
+                  {...register("email", { required: true })}
+                  placeholder="Rs.500"
                 />
               </FormGroup>
             </FormRow>
-
-            <FormGroup>
-              <Label>Job Responsibilities</Label>
-              <TextArea
-                {...register("responsibilities", { required: true })}
-                placeholder="Describe key responsibilities and duties"
-                rows={4}
-              />
-            </FormGroup>
-
-            <FormGroup>
-              <Label>Educational Background</Label>
-              <TextArea
-                {...register("education")}
-                placeholder="Degree, certifications, and relevant qualifications"
-                rows={3}
-              />
-            </FormGroup>
           </FormContent>
         )}
       </Form>
