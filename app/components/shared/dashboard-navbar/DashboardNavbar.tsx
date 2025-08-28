@@ -112,7 +112,7 @@ const DropdownWrapper = styled.div`
 `;
 
 const menuItems = [
-  { name: "Calendar", icon: CalendarIcon, href: "/dashboard/calendar" },
+  { name: "Calendar", icon: CalendarIcon, href: "/dashboard/admin/calendar" },
   { name: "Bell", icon: BellIcon, href: "/dashboard/bell" },
   { name: "Hospital", icon: HospitalIcon, href: "/dashboard/hospital" },
 ];
