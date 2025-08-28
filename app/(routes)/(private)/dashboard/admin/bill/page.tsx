@@ -842,8 +842,6 @@ const Page = () => {
     collectionCharge: number;
     items: TransactionItem[];
   }
-
-  const [isRecentModalOpen, setIsRecentModalOpen] = useState(false);
   const recentTransactions: Transaction[] = [
     {
       id: 1,
@@ -993,6 +991,8 @@ const Page = () => {
       ],
     },
   ];
+
+  const [isRecentModalOpen, setIsRecentModalOpen] = useState(false);
 
   const router = useRouter();
 
