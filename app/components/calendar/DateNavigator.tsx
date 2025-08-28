@@ -22,9 +22,10 @@ const COLORS = {
 
 const NavWrapper = styled.div`
   background: ${COLORS.white};
-  border: 1px solid ${COLORS.border};
+
   border-radius: 12px;
-  padding: 12px;
+  padding-top: 12px;
+  width: 100%;
 `;
 
 const MonthRow = styled.div`
@@ -36,7 +37,7 @@ const MonthRow = styled.div`
 const MonthItem = styled.div<{ active?: boolean }>`
   font-size: 13px;
   font-weight: ${(p) => (p.active ? "700" : "500")};
-  color: ${(p) => (p.active ? COLORS.purple : COLORS.subtext)};
+  color: ${(p) => (p.active ? "var(--color-highlight)" : COLORS.subtext)};
   cursor: pointer;
 `;
 
@@ -47,16 +48,16 @@ const DayRow = styled.div`
 `;
 
 const DayItem = styled.div<{ active?: boolean }>`
-  font-size: 12px;
-  width: 26px;
+  flex: 1; // each day takes equal space
+  min-width: 26px; // optional: ensure they don’t shrink too small
   height: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 6px;
   cursor: pointer;
-  background: ${(p) => (p.active ? COLORS.purple : "transparent")};
-  color: ${(p) => (p.active ? "#fff" : COLORS.text)};
+
+  color: ${(p) => (p.active ? "var(--color-highlight)" : COLORS.text)};
 `;
 
 type Props = {

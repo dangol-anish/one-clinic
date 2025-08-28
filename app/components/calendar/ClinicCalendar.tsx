@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import styled from "@emotion/styled";
 import {
   addDays,
@@ -20,6 +20,8 @@ import {
   startOfWeek,
 } from "date-fns";
 import DateNavigator from "./DateNavigator";
+import { AiOutlineSearch } from "react-icons/ai";
+import { GoPlusCircle } from "react-icons/go";
 
 /* ----------------------------- Types & Mock ----------------------------- */
 
@@ -104,11 +106,66 @@ const COLORS = {
 };
 
 const Wrapper = styled.div`
-  width: 100%;
-  background: ${COLORS.bg};
-  border: 1px solid ${COLORS.border};
-  border-radius: 16px;
+  width: 80%;
+
   padding: 16px;
+`;
+
+const Row = styled.div`
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1em;
+`;
+
+const Headline = styled.div`
+  color: var(--Primary-Text, #342945);
+  font-family: Urbanist;
+  font-size: 32px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+`;
+
+const SearchBarContainer = styled.div`
+  display: flex;
+  align-items: center;
+
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+
+  width: 300px;
+`;
+
+const SearchInput = styled.input`
+  flex: 1;
+  border: none;
+  outline: none;
+
+  font-size: 14px;
+  border-radius: 12px 0 0 12px;
+  background: transparent;
+`;
+
+const SearchButton = styled.button`
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 0 12px 12px 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  height: 45px
+  &:hover {
+    opacity: 0.9;
+  }
+`;
+
+const SearchIconWrapper = styled.div`
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  color: #7e7e7e;
 `;
 
 const TopBar = styled.div`
@@ -118,6 +175,10 @@ const TopBar = styled.div`
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
+  border: 1px solid var(--stroke);
+  padding: 1em;
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
 `;
 
 const LeftCluster = styled.div`
@@ -130,6 +191,8 @@ const TopCluster = styled.div`
   display: flex;
   align-items: center;
   gap: 10px;
+
+  width: 100%;
 `;
 
 const Title = styled.h2`
@@ -152,14 +215,17 @@ const Controls = styled.div`
   display: flex;
   align-items: center;
   gap: 8px;
+
+  width: 100%;
+  justify-content: space-between;
 `;
 
 const Btn = styled.button<{ variant?: "primary" | "ghost" }>`
   appearance: none;
   border: 1px solid
-    ${(p) => (p.variant === "primary" ? COLORS.purple : COLORS.border)};
+    ${(p) => (p.variant === "primary" ? "var(--color-primary)" : COLORS.border)};
   background: ${(p) =>
-    p.variant === "primary" ? COLORS.purple : COLORS.white};
+    p.variant === "primary" ? "var(--color-primary)" : COLORS.white};
   color: ${(p) => (p.variant === "primary" ? "#fff" : COLORS.text)};
   border-radius: 10px;
   padding: 8px 12px;
@@ -169,26 +235,42 @@ const Btn = styled.button<{ variant?: "primary" | "ghost" }>`
   &:hover {
     filter: brightness(0.98);
   }
+
+  color: var(--White, #fff);
+  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 16px;
+
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
 `;
 
 const Segmented = styled.div`
-  display: inline-flex;
-  background: ${COLORS.white};
-  border: 1px solid ${COLORS.border};
-  border-radius: 10px;
-  overflow: hidden;
+  display: flex;
+  gap: 0.5em;
+`;
+
+const RightContainer = styled.div`
+  display: flex;
+  gap: 1em;
+`;
+
+const DateContainer = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
 `;
 
 const SegBtn = styled.button<{ active?: boolean }>`
-  border: none;
-  background: ${(p) => (p.active ? COLORS.purple : "transparent")};
-  color: ${(p) => (p.active ? "#fff" : COLORS.text)};
-  padding: 8px 12px;
-  font-size: 12px;
-  cursor: pointer;
-  &:not(:last-of-type) {
-    border-right: 1px solid ${COLORS.border};
-  }
+  background: ${(p) => (p.active ? "var(--foundation)" : "white")};
+  color: ${(p) => (p.active ? "var(--text-primary)" : "var(--text-secondary)")};
+  border: ${(p) =>
+    p.active ? "1px solid var(--text-primary)" : "1px solid var(--stroke)"};
+  padding: 4px 8px;
+  border-radius: 12px;
 `;
 
 const Divider = styled.hr`
@@ -346,6 +428,59 @@ const CellDate = styled.div`
   text-align: right;
 `;
 
+const CurrentDayContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+`;
+const CurrentMonth = styled.div`
+  border-radius: 8px 8px 0 0;
+  background: #f6f6f6;
+
+  color: var(--Sec-text, #8b8b8b);
+  text-align: center;
+  padding: 8px;
+  /* Button */
+  font-family: Urbanist;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 140%; /* 22.4px */
+`;
+const CurrentDate = styled.div`
+  color: #000;
+  text-align: center;
+  font-family: Urbanist;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+`;
+const MonthRight = styled.div``;
+const MonthContainer = styled.div`
+  color: #000;
+
+  /* H3 */
+  font-family: Urbanist;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 140%; /* 28px */
+`;
+const MonthRangeContainer = styled.div`
+  color: var(--Sec-text, #8b8b8b);
+  text-align: center;
+
+  /* Button */
+  font-family: Urbanist;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 140%; /* 22.4px */
+`;
+
 /* ------------------------------- Helpers -------------------------------- */
 
 function toISO(d: Date) {
@@ -397,47 +532,108 @@ export default function ClinicCalendar({
   const goToday = () => setAnchor(startOfDay(new Date()));
   const [date, setDate] = useState(new Date());
 
+  const [currentData, setCurrentData] = useState({
+    currentMonth: "",
+    currentDate: "",
+    monthYear: "",
+    monthRange: "",
+  });
+
+  useEffect(() => {
+    const today = new Date();
+    const months = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
+    ];
+
+    const currentMonth = months[today.getMonth()];
+    const currentDate = today.getDate();
+    const monthYear = `${currentMonth} ${today.getFullYear()}`;
+
+    const startOfMonth = 1;
+    const endOfMonth = new Date(
+      today.getFullYear(),
+      today.getMonth() + 1,
+      0
+    ).getDate();
+    const monthRange = `${currentMonth} ${startOfMonth} to ${currentMonth} ${endOfMonth}`;
+
+    setCurrentData({
+      currentMonth,
+      currentDate: currentDate.toString(), // convert number to string
+      monthYear,
+      monthRange: monthRange.toString(), // optional, but safe
+    });
+  }, []);
+
   return (
     <Wrapper>
+      <Row>
+        <Headline>Calendar</Headline>
+        <SearchBarContainer>
+          <SearchIconWrapper>
+            <AiOutlineSearch size={18} />
+          </SearchIconWrapper>
+          <SearchInput placeholder="Search for anything" />
+          <SearchButton>Search</SearchButton>
+        </SearchBarContainer>
+      </Row>
       <TopBar>
         <TopCluster>
-          <LeftCluster>
-            <CalendarPill>{title}</CalendarPill>
-          </LeftCluster>
-
           <Controls>
-            <Btn onClick={goPrev}>◀</Btn>
-            <Btn onClick={goToday}>Today</Btn>
-            <Btn onClick={goNext}>▶</Btn>
-
-            <Segmented>
-              <SegBtn
-                active={view === "daily"}
-                onClick={() => setView("daily")}
-              >
-                Daily
-              </SegBtn>
-              <SegBtn
-                active={view === "weekly"}
-                onClick={() => setView("weekly")}
-              >
-                Weekly
-              </SegBtn>
-              <SegBtn
-                active={view === "monthly"}
-                onClick={() => setView("monthly")}
-              >
-                Monthly
-              </SegBtn>
-            </Segmented>
-
-            <Btn variant="primary">New Appointment</Btn>
+            <DateContainer>
+              <CurrentDayContainer>
+                <CurrentMonth>{currentData.currentMonth}</CurrentMonth>
+                <CurrentDate>{currentData.currentDate}</CurrentDate>
+              </CurrentDayContainer>
+              <MonthRight>
+                <MonthContainer>{currentData.monthYear}</MonthContainer>
+                <MonthRangeContainer>
+                  {currentData.monthRange}
+                </MonthRangeContainer>
+              </MonthRight>
+            </DateContainer>
+            <RightContainer>
+              <Segmented>
+                <SegBtn
+                  active={view === "daily"}
+                  onClick={() => setView("daily")}
+                >
+                  Daily
+                </SegBtn>
+                <SegBtn
+                  active={view === "weekly"}
+                  onClick={() => setView("weekly")}
+                >
+                  Weekly
+                </SegBtn>
+                <SegBtn
+                  active={view === "monthly"}
+                  onClick={() => setView("monthly")}
+                >
+                  Monthly
+                </SegBtn>
+              </Segmented>
+              <Btn variant="primary">
+                {" "}
+                <GoPlusCircle />
+                New Appointment
+              </Btn>
+            </RightContainer>
           </Controls>
         </TopCluster>
         <DateNavigator anchor={date} onChange={setDate} />
       </TopBar>
-
-      <Divider />
 
       {view === "daily" && (
         <Daily anchor={anchor} appointments={appointments} />
