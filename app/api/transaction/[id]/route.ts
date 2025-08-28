@@ -156,11 +156,11 @@ const mockTransactions = [
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: { id: string } }
 ) {
-  const id = parseInt(params.id);
+  const id = parseInt(context.params.id, 10); // Convert string to number
 
-  // Find transaction by ID
+  // Find transaction by numeric ID
   const transaction = mockTransactions.find((t) => t.id === id);
 
   if (!transaction) {
