@@ -154,11 +154,10 @@ const mockTransactions = [
   },
 ];
 
-export async function GET(
-  request: NextRequest,
-  context: { params: { id: string } }
-) {
-  const id = parseInt(context.params.id, 10); // Convert string to number
+export async function GET(request: NextRequest) {
+  const { searchParams } = new URL(request.url);
+  const idParam = searchParams.get("id") || ""; // fallback if missing
+  const id = parseInt(idParam, 10);
 
   // Find transaction by numeric ID
   const transaction = mockTransactions.find((t) => t.id === id);

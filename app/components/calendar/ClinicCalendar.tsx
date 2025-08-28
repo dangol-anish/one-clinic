@@ -402,7 +402,6 @@ export default function ClinicCalendar({
       <TopBar>
         <TopCluster>
           <LeftCluster>
-            <Title>Calendar</Title>
             <CalendarPill>{title}</CalendarPill>
           </LeftCluster>
 
