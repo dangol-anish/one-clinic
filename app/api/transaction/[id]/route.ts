@@ -154,12 +154,19 @@ const mockTransactions = [
   },
 ];
 
-export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const idParam = searchParams.get("id") || ""; // fallback if missing
-  const id = parseInt(idParam, 10);
+export async function GET(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const id = parseInt(params.id, 10);
 
-  // Find transaction by numeric ID
+  if (isNaN(id)) {
+    return NextResponse.json(
+      { error: "Invalid transaction ID" },
+      { status: 400 }
+    );
+  }
+
   const transaction = mockTransactions.find((t) => t.id === id);
 
   if (!transaction) {
