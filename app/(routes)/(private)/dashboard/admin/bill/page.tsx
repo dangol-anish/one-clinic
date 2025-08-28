@@ -9,12 +9,13 @@ import RecordImagePurple from "@/public/dashboard/admin/bill/RecordPurple.svg";
 import PatientImage from "@/public/dashboard/admin/bill/RecordImage.svg";
 import NoItemTable from "@/public/dashboard/admin/bill/NoItemTable.svg";
 import RemoveIcon from "@/public/dashboard/admin/bill/Remove.svg";
-import Image from "next/image";
+import Image, { StaticImageData } from "next/image";
 import { FaMoneyBillWave, FaCreditCard, FaQrcode } from "react-icons/fa";
 import AddAppointmentSearchModal from "@/app/components/dashboard/admin/appointment/AddAppointmentSearchModal";
 import QRModal from "@/app/components/dashboard/admin/bill/QRModal";
 import RecentTransactionModal from "@/app/components/dashboard/admin/bill/RecentTransactionModal";
 import { useRouter } from "next/navigation";
+import CustomerPhoto from "@/public/dashboard/admin/bill/CustomerPhoto.svg";
 
 type Item = {
   id: number;
@@ -822,11 +823,175 @@ const Page = () => {
     console.log("Invoice submitted:", { cart, ...data, total });
   };
 
+  interface TransactionItem {
+    name: string;
+    qty: number;
+    price: number;
+    tag: "Product" | "Procedure" | "LabTest";
+  }
+
+  interface Transaction {
+    id: number;
+    transactionId: string;
+    customerPhoto: string | StaticImageData;
+    customer: string;
+    date: string;
+    time: string;
+    totalCharge: number;
+    discountAmount: number;
+    collectionCharge: number;
+    items: TransactionItem[];
+  }
+
   const [isRecentModalOpen, setIsRecentModalOpen] = useState(false);
-  const recentTransactions = [
-    { id: 1, date: "2025-08-28", customer: "John Doe", total: 5000 },
-    { id: 2, date: "2025-08-27", customer: "Jane Doe", total: 3200 },
-    { id: 3, date: "2025-08-26", customer: "Alice", total: 4500 },
+  const recentTransactions: Transaction[] = [
+    {
+      id: 1,
+      transactionId: "#123456",
+      customerPhoto: CustomerPhoto,
+      customer: "John Doe",
+      date: "Mon 3rd Feb 2025",
+      time: "12:45 pm",
+      totalCharge: 5000,
+      discountAmount: 50,
+      collectionCharge: 100,
+      items: [
+        { name: "Botox", qty: 1, price: 3000, tag: "Procedure" },
+        { name: "Consultation", qty: 1, price: 2000, tag: "Product" },
+      ],
+    },
+    {
+      id: 2,
+      transactionId: "#123457",
+      customerPhoto: CustomerPhoto,
+      customer: "Jane Smith",
+      date: "Tue 4th Feb 2025",
+      time: "10:30 am",
+      totalCharge: 7000,
+      discountAmount: 100,
+      collectionCharge: 150,
+      items: [{ name: "Blood Test", qty: 1, price: 3000, tag: "LabTest" }],
+    },
+    {
+      id: 3,
+      transactionId: "#123458",
+      customerPhoto: CustomerPhoto,
+      customer: "Michael Johnson",
+      date: "Wed 5th Feb 2025",
+      time: "2:15 pm",
+      totalCharge: 4500,
+      discountAmount: 0,
+      collectionCharge: 50,
+      items: [
+        { name: "Vitamin Supplements", qty: 2, price: 2000, tag: "Product" },
+        { name: "Consultation", qty: 1, price: 2500, tag: "Procedure" },
+      ],
+    },
+    {
+      id: 4,
+      transactionId: "#123459",
+      customerPhoto: CustomerPhoto,
+      customer: "Emily Davis",
+      date: "Thu 6th Feb 2025",
+      time: "11:00 am",
+      totalCharge: 6000,
+      discountAmount: 200,
+      collectionCharge: 100,
+      items: [
+        { name: "X-Ray", qty: 1, price: 3000, tag: "LabTest" },
+        { name: "Facial Treatment", qty: 1, price: 3000, tag: "Procedure" },
+      ],
+    },
+    {
+      id: 5,
+      transactionId: "#123460",
+      customerPhoto: CustomerPhoto,
+      customer: "David Wilson",
+      date: "Fri 7th Feb 2025",
+      time: "1:45 pm",
+      totalCharge: 3500,
+      discountAmount: 0,
+      collectionCharge: 50,
+      items: [
+        { name: "Pain Relief Cream", qty: 1, price: 1500, tag: "Product" },
+        { name: "Physiotherapy", qty: 1, price: 2000, tag: "Procedure" },
+      ],
+    },
+    {
+      id: 6,
+      transactionId: "#123461",
+      customerPhoto: CustomerPhoto,
+      customer: "Sophia Martinez",
+      date: "Sat 8th Feb 2025",
+      time: "9:30 am",
+      totalCharge: 8000,
+      discountAmount: 150,
+      collectionCharge: 200,
+      items: [
+        { name: "MRI Scan", qty: 1, price: 5000, tag: "LabTest" },
+        { name: "Laser Treatment", qty: 1, price: 3000, tag: "Procedure" },
+      ],
+    },
+    {
+      id: 7,
+      transactionId: "#123462",
+      customerPhoto: CustomerPhoto,
+      customer: "James Brown",
+      date: "Sun 9th Feb 2025",
+      time: "3:00 pm",
+      totalCharge: 4000,
+      discountAmount: 50,
+      collectionCharge: 100,
+      items: [
+        { name: "Face Cream", qty: 2, price: 2000, tag: "Product" },
+        { name: "Consultation", qty: 1, price: 2000, tag: "Procedure" },
+      ],
+    },
+    {
+      id: 8,
+      transactionId: "#123463",
+      customerPhoto: CustomerPhoto,
+      customer: "Olivia Lee",
+      date: "Mon 10th Feb 2025",
+      time: "12:00 pm",
+      totalCharge: 5500,
+      discountAmount: 0,
+      collectionCharge: 100,
+      items: [
+        { name: "Blood Test", qty: 1, price: 2500, tag: "LabTest" },
+        { name: "Vitamin Supplements", qty: 1, price: 3000, tag: "Product" },
+      ],
+    },
+    {
+      id: 9,
+      transactionId: "#123464",
+      customerPhoto: CustomerPhoto,
+      customer: "William Taylor",
+      date: "Tue 11th Feb 2025",
+      time: "4:30 pm",
+      totalCharge: 3000,
+      discountAmount: 0,
+      collectionCharge: 50,
+      items: [
+        { name: "Consultation", qty: 1, price: 2000, tag: "Procedure" },
+        { name: "Pain Relief Pills", qty: 2, price: 1000, tag: "Product" },
+      ],
+    },
+    {
+      id: 10,
+      transactionId: "#123465",
+      customerPhoto: CustomerPhoto,
+      customer: "Emma White",
+      date: "Wed 12th Feb 2025",
+      time: "11:15 am",
+      totalCharge: 7500,
+      discountAmount: 200,
+      collectionCharge: 150,
+      items: [
+        { name: "CT Scan", qty: 1, price: 5000, tag: "LabTest" },
+        { name: "Skin Therapy", qty: 1, price: 2500, tag: "Procedure" },
+      ],
+    },
   ];
 
   const router = useRouter();
