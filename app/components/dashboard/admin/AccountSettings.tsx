@@ -114,8 +114,8 @@ const Card = styled.div`
   border: 1px solid var(--stroke);
 
   &:hover {
-    background: #eef0f4;
-    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.12);
+    border: 1px solid var(--color-primary);
+    background: var(--foundation);
   }
 `;
 
@@ -229,7 +229,7 @@ const AccountSettings: React.FC = () => {
 
       {/* Cards */}
       <CardGrid>
-        <Card>
+        <Card onClick={() => router.push("/dashboard/admin/home")}>
           <Image src={Dashboard} height={20} width={20} alt="Clinic" />
           &nbsp; Dashboard
         </Card>
@@ -237,13 +237,13 @@ const AccountSettings: React.FC = () => {
           <Image src={Patients} height={20} width={20} alt="Clinic" />
           &nbsp; Manage Medical Staff
         </Card>
-        <Card>
+        <Card onClick={() => router.push("/dashboard/admin/transaction")}>
           <Image src={Calendar} height={20} width={20} alt="Clinic" />
-          &nbsp; Analytics
+          &nbsp; Transaction
         </Card>
-        <Card>
+        <Card onClick={() => router.push("/dashboard/admin/analytics")}>
           <Image src={Services} height={20} width={20} alt="Clinic" /> &nbsp;
-          Transactions
+          Analytics
         </Card>
       </CardGrid>
 
