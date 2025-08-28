@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styled from "@emotion/styled";
 import { useForm, Controller } from "react-hook-form";
 import { FiSearch } from "react-icons/fi";
@@ -12,6 +12,7 @@ import RemoveIcon from "@/public/dashboard/admin/bill/Remove.svg";
 import Image from "next/image";
 import { FaMoneyBillWave, FaCreditCard, FaQrcode } from "react-icons/fa";
 import AddAppointmentSearchModal from "@/app/components/dashboard/admin/appointment/AddAppointmentSearchModal";
+import QRModal from "@/app/components/dashboard/admin/bill/QRModal";
 
 type Item = {
   id: number;
@@ -813,10 +814,19 @@ const Page = () => {
   const [isPercentage, setIsPercentage] = useState(true);
   const [isAddAppointmentModalOpen, setIsAddAppointmentModalOpen] =
     useState(false);
+  const [isQRModalOpen, setIsQRModalOpen] = useState(false);
 
   const onSubmit = (data: InvoiceForm) => {
     console.log("Invoice submitted:", { cart, ...data, total });
   };
+
+  useEffect(() => {
+    if (paymentType === "scan") {
+      setIsQRModalOpen(true);
+    } else {
+      setIsQRModalOpen(false);
+    }
+  }, [paymentType]);
 
   return (
     <Wrapper>
@@ -1194,6 +1204,12 @@ const Page = () => {
           onClose={() => setIsAddAppointmentModalOpen(false)}
           onOpenAddPatient={() => console.log("Open Add Patient Modal")}
           onOpenAddAppointment={() => console.log("Open Add Appointment Modal")}
+        />
+      )}
+      {isQRModalOpen && (
+        <QRModal
+          qrSrc="/path-to-your-qr-code.png"
+          onClose={() => setPaymentType("cash")} // reset tab
         />
       )}
     </Wrapper>
