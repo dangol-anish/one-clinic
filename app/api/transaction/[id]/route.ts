@@ -154,11 +154,9 @@ const mockTransactions = [
   },
 ];
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: { id: string } }
-) {
-  const id = parseInt(params.id, 10);
+export async function GET(req: NextRequest, context: any) {
+  // In Next.js 15, dynamic route params are in context.params
+  const id = parseInt(context.params.id, 10);
 
   if (isNaN(id)) {
     return NextResponse.json(
