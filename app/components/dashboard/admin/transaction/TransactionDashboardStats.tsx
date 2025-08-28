@@ -9,7 +9,7 @@ import ServiceOne from "@/public/dashboard/admin/service/ServiceOne.svg";
 import ServiceSix from "@/public/dashboard/admin/service/ServiceSix.svg";
 import ServiceThree from "@/public/dashboard/admin/service/ServiceThree.svg";
 import ServiceTwo from "@/public/dashboard/admin/service/ServiceTwo.svg";
-import TeamBanner from "@/public/dashboard/admin/team/BannerImage.svg";
+import TransactionBanner from "@/public/dashboard/admin//transaction/Banner.svg";
 import styled from "@emotion/styled";
 import Image from "next/image";
 import { useState } from "react";
@@ -19,6 +19,7 @@ import PigIcon from "@/public/dashboard/admin/transaction/Pig.svg";
 import MoneyIcon from "@/public/dashboard/admin/transaction/MoneyIcon.svg";
 import HospitalIcon from "@/public/dashboard/admin/transaction/Hospital.svg";
 import BankIcon from "@/public/dashboard/admin/transaction/Bank.svg";
+import TransactionIcon from "@/public/dashboard/admin/transaction/TransactionIcon.svg";
 
 // Import StaffModal instead of DashboardModal
 import StaffModal, { StaffModalType } from "../team/modals/StaffModal";
@@ -86,7 +87,8 @@ const LeftSection = styled.div`
 `;
 
 const BannerSection = styled.div`
-  background: #ffe5f6;
+  border-radius: 18px;
+  background: #edffe2;
   width: 30%;
   border-radius: 24px;
   padding: 16px 24px;
@@ -441,7 +443,7 @@ const BannerText = styled.div`
 const BannerHeadingText = styled.div`
   font-size: 20px;
   font-weight: 600;
-  color: #b81798;
+  color: #69b117;
   text-align: center;
 `;
 const BannerHeadingDescription = styled.div`
@@ -473,17 +475,17 @@ const AddPatientButton = styled.div`
   justify-content: center;
   gap: 0.5em;
   padding: 8px 16px;
-  border: 1px solid #b81798;
+  border: 1px solid #69b117;
   border-radius: 16px;
   cursor: pointer;
   font-weight: 500;
   font-size: 14px;
-  color: #b81798;
+  color: #69b117;
   transition: all 0.3s;
   background: white;
 
   &:hover {
-    background-color: #b81798;
+    background-color: #69b117;
     color: white;
 
     svg {
@@ -495,11 +497,11 @@ const AddPatientButton = styled.div`
   svg {
     width: 20px;
     height: 20px;
-    border: 1px solid #b81798;
+    border: 1px solid #69b117;
     border-radius: 50%;
     padding: 2px;
     transition: all 0.3s;
-    color: #b81798;
+    color: #69b117;
   }
 `;
 
@@ -564,21 +566,28 @@ const TransactionDashboardStats = () => {
           </BoxSection>
 
           <BannerSection>
-            <BannerHeadingText>Create Staff Profiles</BannerHeadingText>
+            <BannerHeadingText>Withdraw Your Funds</BannerHeadingText>
             <BannerText>
               <Image
-                src={TeamBanner}
+                src={TransactionBanner}
                 height={150}
                 width={150}
                 alt="Service Banner"
               />
               <BannerColumn>
                 <BannerHeadingDescription>
-                  Add patients effortlessly and secure information
+                  Easily initiate a secure transfer of your available balance
+                  with just a few clicks.
                 </BannerHeadingDescription>
                 {/* Update the button to open StaffModal */}
                 <AddPatientButton onClick={handleOpenStaffModal}>
-                  <AiOutlinePlus /> New Staff
+                  <Image
+                    src={TransactionIcon}
+                    height={20}
+                    width={20}
+                    alt="Service Banner"
+                  />{" "}
+                  Withdraw Now
                 </AddPatientButton>
               </BannerColumn>
             </BannerText>
