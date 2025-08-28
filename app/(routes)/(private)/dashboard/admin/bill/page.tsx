@@ -13,6 +13,8 @@ import Image from "next/image";
 import { FaMoneyBillWave, FaCreditCard, FaQrcode } from "react-icons/fa";
 import AddAppointmentSearchModal from "@/app/components/dashboard/admin/appointment/AddAppointmentSearchModal";
 import QRModal from "@/app/components/dashboard/admin/bill/QRModal";
+import RecentTransactionModal from "@/app/components/dashboard/admin/bill/RecentTransactionModal";
+import { useRouter } from "next/navigation";
 
 type Item = {
   id: number;
@@ -820,6 +822,44 @@ const Page = () => {
     console.log("Invoice submitted:", { cart, ...data, total });
   };
 
+  const [isRecentModalOpen, setIsRecentModalOpen] = useState(false);
+  const recentTransactions = [
+    { id: 1, date: "2025-08-28", customer: "John Doe", total: 5000 },
+    { id: 2, date: "2025-08-27", customer: "Jane Doe", total: 3200 },
+    { id: 3, date: "2025-08-26", customer: "Alice", total: 4500 },
+  ];
+
+  const router = useRouter();
+
+  const [transaction, setTransaction] = useState<any | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchTransaction = async (id: number) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/transaction/${id}`); // relative URL
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`Fetch failed: ${res.status} ${text}`);
+      }
+      const data = await res.json();
+      setTransaction(data);
+      setCart(data.items || []); // prefill cart
+    } catch (err: any) {
+      console.error(err);
+      setError(err.message || "Failed to fetch transaction");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSelectTransaction = (id: number) => {
+    setIsRecentModalOpen(false);
+    router.push(`bill/transaction/${id}`); // Next.js navigation
+  };
+
   useEffect(() => {
     if (paymentType === "scan") {
       setIsQRModalOpen(true);
@@ -963,7 +1003,9 @@ const Page = () => {
               Search
             </SearchButton>
           </SearchWrapper>
-          <OutlineButton>Recent Transaction</OutlineButton>
+          <OutlineButton onClick={() => setIsRecentModalOpen(true)}>
+            Recent Transaction
+          </OutlineButton>
         </Row>
 
         <TableWrapper>
@@ -1210,6 +1252,13 @@ const Page = () => {
         <QRModal
           qrSrc="/path-to-your-qr-code.png"
           onClose={() => setPaymentType("cash")} // reset tab
+        />
+      )}
+      {isRecentModalOpen && (
+        <RecentTransactionModal
+          transactions={recentTransactions}
+          onClose={() => setIsRecentModalOpen(false)}
+          onSelectTransaction={handleSelectTransaction}
         />
       )}
     </Wrapper>
