@@ -11,6 +11,10 @@ import { CiCalendar } from "react-icons/ci";
 import { CiClock1 } from "react-icons/ci";
 import Signature from "@/public/dashboard/admin/bill/Signature.svg";
 import { AiOutlineExclamationCircle } from "react-icons/ai";
+import { MdOutlineEmail } from "react-icons/md";
+import { FaRegFilePdf } from "react-icons/fa";
+import { TiPrinter } from "react-icons/ti";
+import { useRouter } from "next/navigation";
 
 interface Item {
   name: string;
@@ -79,7 +83,7 @@ const NoteContainer = styled.div`
   background: #f6f6f6;
   gap: 0.5em;
   display: flex;
-  align-items: center;
+  height: 70px;
 `;
 const NoteInnerContainer = styled.div``;
 
@@ -113,6 +117,10 @@ const SignatureContainer = styled.div`
 
 const SignatureWrapper = styled.div`
   margin-top: 1em;
+  height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 `;
 
 const RowContainer = styled.div`
@@ -255,11 +263,65 @@ const RightContainer = styled.div`
   border: 1px solid var(--stroke);
   padding: 8px;
   border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
 `;
 const TransactionId = styled.div``;
-const TransactionStatus = styled.div``;
-const TransactionPaymentStatus = styled.div``;
-const TreatmentMode = styled.div``;
+const TransactionStatus = styled.div`
+  color: #22c55e;
+
+  /* Caption */
+  font-family: Urbanist;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 140%; /* 16.8px */
+
+  border-radius: 12px;
+  background: #e9fff1;
+  display: flex;
+  padding: 4px 8px;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+`;
+const TransactionPaymentStatus = styled.div`
+  color: var(--primary-004-aad, #004aad);
+
+  /* Caption */
+  font-family: Urbanist;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 140%; /* 16.8px */
+
+  display: flex;
+  padding: 4px 8px;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  border-radius: 12px;
+  background: var(--primary-light-e-6-edf-7, #e6edf7);
+`;
+const TreatmentMode = styled.div`
+  color: var(--text-414146, #414146);
+  text-align: center;
+
+  font-size: 13.5px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+
+  display: flex;
+  width: 61.875px;
+  padding: 5.622px 3.748px;
+  justify-content: center;
+  align-items: center;
+  gap: 1.874px;
+  border-radius: 3.748px;
+  border: 1.125px solid #e9e9e9;
+`;
 const Date = styled.div`
   display: flex;
   align-items: center;
@@ -281,12 +343,88 @@ const DateCalendarContainer = styled.div`
   padding: 4px;
 `;
 
+const ButtonContainer = styled.div`
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1em;
+`;
+const ButtonLeft = styled.div`
+  display: flex;
+  gap: 1em;
+`;
+const ButtonRight = styled.div``;
+
+const ButtonReturn = styled.div`
+  background: var(--color-primary);
+  border-radius: 12px;
+  color: white;
+  padding: 4px 32px;
+`;
+
+interface ButtonProps {
+  variant?: "primary" | "secondary" | "outline";
+}
+
+const Button = styled.button<ButtonProps>`
+  padding: 4px 12px;
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+  color: #fff;
+  text-align: center;
+  gap: 0.5em;
+
+  /* 14 semi medium */
+  font-family: Urbanist;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 140%; /* 19.6px */
+
+  ${({ variant }) => {
+    switch (variant) {
+      case "primary":
+        return `
+          background: #8DDCE9;;
+          color: white;
+          border: none;
+       
+        `;
+      case "secondary":
+        return `
+          background: var(--color-highlight);
+          color: white;
+          border: none;
+       
+        `;
+      case "outline":
+        return `
+            background: var(--color-primary);
+          color: white;
+          border: none;
+        `;
+      default:
+        return `
+          background: #f8f9fa;
+          color: #212529;
+          border: 1px solid #ced4da;
+        `;
+    }
+  }}
+`;
+
 // Client Component
 export default function TransactionPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const router = useRouter();
+  const handleReturn = () => router.back();
   const { id } = React.use(params);
   const [transaction, setTransaction] = useState<Transaction | null>(null);
   const [loading, setLoading] = useState(true);
@@ -365,7 +503,7 @@ export default function TransactionPage({
                 <TransactionId>ID: #{transaction.id}</TransactionId>
                 <TransactionStatus>Completed</TransactionStatus>
                 <TransactionPaymentStatus>Paid</TransactionPaymentStatus>
-                <TreatmentMode>AtClinic</TreatmentMode>
+                <TreatmentMode>At Clinic</TreatmentMode>
               </Row>
               <Row>
                 <DateCalendarContainer>
@@ -437,6 +575,25 @@ export default function TransactionPage({
             </SignatureWrapper>
           </Row>
         </PrintWrapper>
+        <ButtonContainer>
+          <ButtonLeft>
+            <Button variant="primary">
+              <MdOutlineEmail />
+              Email
+            </Button>
+            <Button variant="secondary">
+              <FaRegFilePdf />
+              PDF
+            </Button>
+            <Button variant="outline">
+              <TiPrinter />
+              Print
+            </Button>
+          </ButtonLeft>
+          <ButtonRight>
+            <ButtonReturn onClick={handleReturn}>Return</ButtonReturn>
+          </ButtonRight>
+        </ButtonContainer>
       </Container>
     </Wrapper>
   );
