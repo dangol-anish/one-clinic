@@ -178,6 +178,7 @@ const LeftSection = styled.div`
   display: flex;
   gap: 1em;
 `;
+
 const LeftPart = styled.div`
   width: 65%;
   display: flex;
@@ -185,7 +186,7 @@ const LeftPart = styled.div`
 `;
 const BannerSection = styled.div`
   background: #feedde;
-  width: 33%;
+  width: 35%;
   border-radius: 24px;
   padding: 16px 24px;
   display: flex;
@@ -408,6 +409,7 @@ const BannerButton = styled.div`
   font-size: 16px;
 `;
 const AddPatientButton = styled.div`
+  background: white;
   display: flex;
   align-items: center;
   justify-content: center;

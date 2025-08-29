@@ -468,6 +468,7 @@ const BannerButton = styled.div`
 `;
 
 const AddPatientButton = styled.div`
+  background: white;
   display: flex;
   align-items: center;
   gap: 0.5em;
