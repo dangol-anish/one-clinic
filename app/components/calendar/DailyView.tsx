@@ -186,7 +186,9 @@ const AppointmentCard = styled.div`
   box-shadow: 0 0 10px var(--stroke);
   padding: 12px;
   margin: 0 1em;
-
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
   &:hover {
     background: var(--stroke);
   }
