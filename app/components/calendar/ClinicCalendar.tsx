@@ -25,6 +25,7 @@ import { GoPlusCircle } from "react-icons/go";
 import DailyCalendar from "./DailyView";
 import MonthlyCalendar from "./MonthlyView";
 import { WeeklyView } from "./WeeklyView";
+import DailyView from "./DailyView";
 
 /* ----------------------------- Types & Mock ----------------------------- */
 
@@ -437,6 +438,7 @@ const CurrentDayContainer = styled.div`
   flex-direction: column;
   align-items: center;
   border: 1px solid var(--stroke);
+  border-radius: 8px;
 `;
 const CurrentMonth = styled.div`
   background: #f6f6f6;
@@ -637,7 +639,7 @@ export default function ClinicCalendar({
         {view === "daily" && <DateNavigator anchor={date} onChange={setDate} />}
       </TopBar>
 
-      {view === "daily" && <DailyCalendar />}
+      {view === "daily" && <DailyView />}
       {view === "weekly" && <WeeklyView />}
       {view === "monthly" && <MonthlyCalendar />}
     </Wrapper>

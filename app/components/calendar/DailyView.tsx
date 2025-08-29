@@ -1,391 +1,485 @@
-"use client";
-
-import React from "react";
 import styled from "@emotion/styled";
+import { useMemo } from "react";
+import Mock from "@/public/calendar/CalendarMock.svg";
 import Image from "next/image";
+import { GiSandsOfTime } from "react-icons/gi";
 
-// Appointment type
-interface Appointment {
-  id: number;
+type Appointment = {
+  id: string;
+  service: string;
+  start: string;
+  status: "Upcoming" | "Completed" | "Canceled";
   patientName: string;
-  treatment: string;
-  duration: string;
-  doctor: string;
-  time: string; // HH:mm
-  status: "Upcoming" | "Completed" | "Cancelled";
-  price: string;
-  paid: boolean;
-  avatar: string;
-}
+  treatmentName: string;
+  image: string;
+  duration: string; // e.g. "30 min"
+  doctorName: string;
+  price: number;
+  paymentStatus: "Paid" | "Pending" | "Unpaid";
+  isUpcomingLabel?: boolean;
+};
 
-// Mock data: 10 appointments for Aug 29
-const mockAppointments: Appointment[] = [
+// Mock data
+export const MOCK_DAILY_APPOINTMENTS: Appointment[] = [
   {
-    id: 1,
-    patientName: "Patient Name",
-    treatment: "Botox",
-    duration: "4 - 8 Hrs",
-    doctor: "Dr. Cameron Williamson",
-    time: "09:23",
+    id: "m1",
+    service: "Botox",
+    start: new Date().setHours(9, 0, 0, 0).toString(),
     status: "Upcoming",
-    price: "Rs.500",
-    paid: true,
-    avatar: "/dashboard/admin/doctor-list/DoctorOne.svg",
+    patientName: "Alice Johnson",
+    treatmentName: "Facial Botox",
+    image: "https://via.placeholder.com/40",
+    duration: "30 min",
+    doctorName: "Dr. Smith",
+    price: 250,
+    paymentStatus: "Paid",
+    isUpcomingLabel: true,
   },
   {
-    id: 2,
-    patientName: "Patient Name",
-    treatment: "Botox",
-    duration: "2 - 4 Hrs",
-    doctor: "Dr. Cameron Williamson",
-    time: "09:23",
-    status: "Upcoming",
-    price: "Rs.500",
-    paid: true,
-    avatar: "/dashboard/admin/doctor-list/DoctorTwo.svg",
+    id: "m2",
+    service: "Consult",
+    start: new Date().setHours(9, 30, 0, 0).toString(),
+    status: "Completed",
+    patientName: "Bob Lee",
+    treatmentName: "Skin Consultation",
+    image: "https://via.placeholder.com/40",
+    duration: "20 min",
+    doctorName: "Dr. Green",
+    price: 100,
+    paymentStatus: "Paid",
   },
-  {
-    id: 3,
-    patientName: "Patient Name",
-    treatment: "Botox",
-    duration: "1 Hr",
-    doctor: "Dr. Cameron Williamson",
-    time: "10:00",
-    status: "Upcoming",
-    price: "Rs.500",
-    paid: true,
-    avatar: "/dashboard/admin/doctor-list/DoctorThree.svg",
-  },
-  {
-    id: 4,
-    patientName: "Patient Name",
-    treatment: "Botox",
-    duration: "3 Hrs",
-    doctor: "Dr. Cameron Williamson",
-    time: "11:30",
-    status: "Upcoming",
-    price: "Rs.500",
-    paid: true,
-    avatar: "/dashboard/admin/doctor-list/DoctorFour.svg",
-  },
-  {
-    id: 5,
-    patientName: "Patient Name",
-    treatment: "Botox",
-    duration: "2 Hrs",
-    doctor: "Dr. Cameron Williamson",
-    time: "12:15",
-    status: "Upcoming",
-    price: "Rs.500",
-    paid: true,
-    avatar: "/dashboard/admin/doctor-list/DoctorOne.svg",
-  },
-  {
-    id: 6,
-    patientName: "Patient Name",
-    treatment: "Botox",
-    duration: "5 Hrs",
-    doctor: "Dr. Cameron Williamson",
-    time: "13:45",
-    status: "Upcoming",
-    price: "Rs.500",
-    paid: true,
-    avatar: "/dashboard/admin/doctor-list/DoctorTwo.svg",
-  },
-  {
-    id: 7,
-    patientName: "Patient Name",
-    treatment: "Botox",
-    duration: "2 Hrs",
-    doctor: "Dr. Cameron Williamson",
-    time: "14:00",
-    status: "Upcoming",
-    price: "Rs.500",
-    paid: true,
-    avatar: "/dashboard/admin/doctor-list/DoctorThree.svg",
-  },
-  {
-    id: 8,
-    patientName: "Patient Name",
-    treatment: "Botox",
-    duration: "1 Hr",
-    doctor: "Dr. Cameron Williamson",
-    time: "15:20",
-    status: "Upcoming",
-    price: "Rs.500",
-    paid: true,
-    avatar: "/dashboard/admin/doctor-list/DoctorFour.svg",
-  },
-  {
-    id: 9,
-    patientName: "Patient Name",
-    treatment: "Botox",
-    duration: "1 Hr",
-    doctor: "Dr. Cameron Williamson",
-    time: "16:40",
-    status: "Upcoming",
-    price: "Rs.500",
-    paid: true,
-    avatar: "/dashboard/admin/doctor-list/DoctorOne.svg",
-  },
-  {
-    id: 10,
-    patientName: "Patient Name",
-    treatment: "Botox",
-    duration: "2 Hrs",
-    doctor: "Dr. Cameron Williamson",
-    time: "18:00",
-    status: "Upcoming",
-    price: "Rs.500",
-    paid: true,
-    avatar: "/dashboard/admin/doctor-list/DoctorTwo.svg",
-  },
+  // Hour 1 → 5 appointments
+  ...Array.from({ length: 5 }).map(
+    (_, i): Appointment => ({
+      id: `h1-${i}`,
+      service: `Hour 1 Appt ${i + 1}`,
+      start: new Date().setHours(1, 10 * i, 0, 0).toString(),
+      status: i % 2 === 0 ? "Upcoming" : "Completed",
+      patientName: `Patient H1-${i + 1}`,
+      treatmentName: "Dental Cleaning",
+      image: "https://via.placeholder.com/40",
+      duration: `${20 + i * 5} min`,
+      doctorName: "Dr. Adams",
+      price: 150 + i * 20,
+      paymentStatus: i % 2 === 0 ? "Paid" : "Pending",
+      isUpcomingLabel: i === 0,
+    })
+  ),
+  // Hour 2 → 10 appointments
+  ...Array.from({ length: 10 }).map(
+    (_, i): Appointment => ({
+      id: `h2-${i}`,
+      service: `Hour 2 Appt ${i + 1}`,
+      start: new Date().setHours(2, 5 * i, 0, 0).toString(),
+      status: i % 3 === 0 ? "Canceled" : "Upcoming",
+      patientName: `Patient H2-${i + 1}`,
+      treatmentName: "Teeth Whitening",
+      image: "https://via.placeholder.com/40",
+      duration: `${30 + i * 2} min`,
+      doctorName: "Dr. Lee",
+      price: 200 + i * 15,
+      paymentStatus: i % 3 === 0 ? "Unpaid" : "Paid",
+      isUpcomingLabel: i === 0,
+    })
+  ),
 ];
 
-// Helper function to convert time to minutes for positioning
-const timeToMinutes = (time: string): number => {
-  const [hours, minutes] = time.split(":").map(Number);
-  return hours * 60 + minutes;
-};
+// ---------------- Styled ----------------
 
-// Helper function to calculate position based on time
-const getTimePosition = (time: string): number => {
-  const minutes = timeToMinutes(time);
-  const startOfDay = 0; // 00:00
-  const pixelsPerMinute = 3; // Adjust this to control spacing
-  return (minutes - startOfDay) * pixelsPerMinute;
-};
-
-const DailyCalendar: React.FC = () => {
-  // Sort appointments by time
-  const sortedAppointments = [...mockAppointments].sort(
-    (a, b) => timeToMinutes(a.time) - timeToMinutes(b.time)
-  );
-
-  return (
-    <Wrapper>
-      <DayHeader>Friday, Aug 29</DayHeader>
-      <TimelineContainer>
-        <VerticalLine />
-
-        {/* Render time markers and appointments */}
-        {sortedAppointments.map((appt, index) => (
-          <TimelineItem key={appt.id} top={getTimePosition(appt.time)}>
-            <TimeMarker>
-              <TimeLabel>{appt.time}</TimeLabel>
-              <TimePeriod>Am</TimePeriod>
-              <Dot />
-            </TimeMarker>
-
-            <AppointmentCard>
-              <TopRow>
-                <span>{appt.patientName}</span>
-                <Actions>
-                  <ActionLink>Reschedule</ActionLink>
-                  <ActionLink>Cancel</ActionLink>
-                  <ActionLink>Mark Complete</ActionLink>
-                </Actions>
-              </TopRow>
-              <MiddleRow>
-                <Avatar>
-                  <Image
-                    src={appt.avatar}
-                    alt="avatar"
-                    width={40}
-                    height={40}
-                  />
-                </Avatar>
-                <Details>
-                  <Treatment>
-                    {appt.treatment} <Duration>⏳ {appt.duration}</Duration>
-                  </Treatment>
-                  <Doctor>{appt.doctor}</Doctor>
-                </Details>
-              </MiddleRow>
-              <BottomRow>
-                <Status upcoming={appt.status === "Upcoming"}>
-                  {appt.status}
-                </Status>
-                <Price>
-                  {appt.price} {appt.paid && <PaidTag>Paid</PaidTag>}
-                </Price>
-              </BottomRow>
-            </AppointmentCard>
-          </TimelineItem>
-        ))}
-      </TimelineContainer>
-    </Wrapper>
-  );
-};
-
-export default DailyCalendar;
-
-// =================== styled =====================
-
-const Wrapper = styled.div`
-  padding: 1rem 2rem;
-  font-family: "Inter", sans-serif;
-`;
-
-const DayHeader = styled.h2`
-  font-size: 20px;
-  font-weight: 600;
-  margin-bottom: 1rem;
-`;
-
-const TimelineContainer = styled.div`
+const MainContainer = styled.div`
   position: relative;
-  min-height: 800px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 `;
 
-const VerticalLine = styled.div`
-  position: absolute;
+const Header = styled.div`
+  position: sticky; /* stays at top when scrolling */
   top: 0;
-  bottom: 0;
-  left: 60px;
-  width: 2px;
-  background: #e5e5e5;
-  z-index: 0;
+  z-index: 10;
+  background: #ffffff;
+  padding-top: 0.5em;
+  font-weight: bold;
+  font-size: 16px;
+  color: #000;
+
+  /* H2 */
+  font-family: Urbanist;
+  font-size: 28px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 140%; /* 39.2px */
 `;
 
-const TimelineItem = styled.div<{ top: number }>`
-  position: absolute;
-  top: ${({ top }) => top}px;
-  left: 0;
-  right: 0;
+const Container = styled.div`
+  flex: 1;
+  overflow-y: auto;
+  padding: 1em 0;
+  position: relative;
+  margin-top: 0;
+`;
+
+const HourRow = styled.div<{ dynamicHeight: number }>`
   display: flex;
   align-items: flex-start;
+  position: relative;
+  min-height: ${({ dynamicHeight }) => dynamicHeight}px;
+  padding-left: 120px;
+`;
+
+const TimeLabel = styled.span`
+  position: absolute;
+  left: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+  top: 8px;
+  width: 60px;
+  text-align: right;
+
+  color: #000;
+  text-align: center;
+
+  /* Button */
+  font-family: Urbanist;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 140%; /* 22.4px */
+  padding-top: 0.2em;
+`;
+
+const Dot = styled.span`
+  position: absolute;
+  left: 80px;
+  top: 12px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--stroke, #9e9e9e);
+  transform: translateX(-50%);
+  z-index: 2;
+`;
+
+const LineSegment = styled.div`
+  position: absolute;
+  left: 80px;
+  top: 28px;
+  bottom: -6px;
+  width: 2px;
+  background: var(--stroke, #e0e0e0);
   z-index: 1;
 `;
 
-const TimeMarker = styled.div`
+const AppointmentsWrapper = styled.div`
   display: flex;
   flex-direction: column;
-  align-items: center;
-  width: 70px;
-  position: relative;
-`;
+  gap: 0.5em;
+  margin-top: 4px;
 
-const TimeLabel = styled.div`
-  font-size: 14px;
-  font-weight: 500;
-  color: #333;
-  margin-bottom: 2px;
-`;
-
-const TimePeriod = styled.div`
-  font-size: 10px;
-  color: #999;
-  margin-bottom: 8px;
-`;
-
-const Dot = styled.div`
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #a78bfa;
-  position: relative;
-  z-index: 2;
-  margin-left: 15px; /* Offset to align with vertical line */
+  width: 100%;
 `;
 
 const AppointmentCard = styled.div`
-  background: #f6f3ff;
-  border-radius: 12px;
-  border: 1px solid #eee;
-  padding: 16px;
-  margin-left: 20px;
-  flex: 1;
-  max-width: 400px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-`;
-
-const TopRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 14px;
-  font-weight: 500;
-  margin-bottom: 12px;
-`;
-
-const Actions = styled.div`
-  display: flex;
-  gap: 12px;
-`;
-
-const ActionLink = styled.a`
-  font-size: 12px;
-  color: #6366f1;
-  cursor: pointer;
-  text-decoration: none;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 0 10px var(--stroke);
+  padding: 12px;
+  margin: 0 1em;
 
   &:hover {
-    text-decoration: underline;
+    background: var(--stroke);
   }
 `;
 
-const MiddleRow = styled.div`
-  display: flex;
-  align-items: center;
-  margin-bottom: 12px;
+const StatusDot = styled.span<{
+  status: "Upcoming" | "Completed" | "Canceled";
+}>`
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+  margin-right: 8px;
+  flex-shrink: 0;
+  background: ${({ status }) =>
+    status === "Upcoming"
+      ? "#4caf50"
+      : status === "Completed"
+      ? "#2196f3"
+      : "#f44336"};
 `;
 
-const Avatar = styled.div`
-  margin-right: 12px;
-
-  img {
-    border-radius: 50%;
-  }
-`;
-
-const Details = styled.div`
+// Container for the content inside each card
+export const CardContent = styled.div`
   display: flex;
   flex-direction: column;
+  flex: 1;
 `;
 
-const Treatment = styled.div`
-  font-weight: 600;
-  font-size: 14px;
-  margin-bottom: 4px;
-`;
-
-const Duration = styled.span`
-  color: #f87171;
-  font-size: 12px;
-  font-weight: 400;
-  margin-left: 6px;
-`;
-
-const Doctor = styled.div`
-  font-size: 12px;
-  color: #666;
-`;
-
-const BottomRow = styled.div`
+// Header of the card: patient name + payment status
+export const CardHeader = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
 `;
 
-const Status = styled.div<{ upcoming?: boolean }>`
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 500;
-  border: 1px solid ${({ upcoming }) => (upcoming ? "#f87171" : "#22c55e")};
-  color: ${({ upcoming }) => (upcoming ? "#f87171" : "#22c55e")};
-  background: ${({ upcoming }) => (upcoming ? "#fef2f2" : "#f0fdf4")};
-`;
-
-const Price = styled.div`
-  font-size: 12px;
-  font-weight: 500;
+// Patient Name
+export const PatientName = styled.span`
+  font-weight: 600;
+  font-size: 14px;
   color: #333;
+  font-family: "Urbanist", sans-serif;
 `;
 
-const PaidTag = styled.span`
-  margin-left: 6px;
-  color: #22c55e;
-  font-weight: 500;
+// Payment Status Badge
+export const PaymentStatus = styled.span<{
+  status: "Paid" | "Pending" | "Unpaid";
+}>`
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 6px;
+  color: ${({ status }) =>
+    status === "Paid"
+      ? "#4caf50"
+      : status === "Pending"
+      ? "#ff9800"
+      : "#f44336"};
+  background-color: ${({ status }) =>
+    status === "Paid"
+      ? "rgba(76, 175, 80, 0.1)"
+      : status === "Pending"
+      ? "rgba(255, 152, 0, 0.1)"
+      : "rgba(244, 67, 54, 0.1)"};
 `;
+
+// Treatment / Service Name
+export const Treatment = styled.span`
+  font-size: 13px;
+  color: #666;
+  margin-top: 2px;
+  font-family: "Urbanist", sans-serif;
+`;
+
+// Meta Info: duration, doctor, price
+export const Meta = styled.span`
+  font-size: 12px;
+  color: #999;
+  margin-top: 2px;
+  font-family: "Urbanist", sans-serif;
+`;
+
+// Patient Image
+export const PatientImage = styled.img`
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 10px;
+  flex-shrink: 0;
+`;
+
+// Optional Upcoming Tag / Ribbon
+export const UpcomingTag = styled.span`
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: #4caf50;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 6px;
+`;
+
+const TopRow = styled.div``;
+const Details = styled.div``;
+const Row = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1em;
+`;
+const LinksContainer = styled.div`
+  display: flex;
+  justify-content: right;
+`;
+const Link = styled.div``;
+
+const LinkButton = styled.button`
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+
+  color: var(--color-primary);
+
+  /* Caption */
+  font-family: Urbanist;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 140%; /* 16.8px */
+`;
+
+const AppointmentTitle = styled.div`
+  color: #000;
+  text-align: center;
+
+  /* H4 */
+  font-family: Urbanist;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 140%; /* 28px */
+  padding-left: 2em;
+`;
+const AppointmentButton = styled.div`
+  border-radius: 8px;
+  border: 1px solid var(--Highlight, #f59080);
+  display: flex;
+  height: 35px;
+  padding: 10px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-highlight);
+`;
+const LeftContainer = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 1em;
+`;
+const ImageContainer = styled.div`
+  padding-left: 2em;
+`;
+const TreatmentDetails = styled.div``;
+const TreatmentName = styled.div`
+  color: var(--Primary-Text, #342945);
+
+  /* H3 */
+  font-family: Urbanist;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 140%; /* 28px */
+`;
+const TreatmentDuration = styled.div`
+  color: var(--Highlight, #f59080);
+  font-family: Urbanist;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 140%; /* 16.8px */
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+`;
+const TreatmentDoctor = styled.div``;
+const RightContainer = styled.div`
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+`;
+const PaymentAmount = styled.div``;
+const PaymentDetails = styled.div`
+  border-radius: 8px;
+  background: #e9fff1;
+  padding: 0.2em 1em;
+  color: #22c55e;
+`;
+
+const links = ["Reschedule", "Cancel", "Mark Complete"];
+
+// ---------------- Utils ----------------
+function formatHour(hour: number) {
+  const ampm = hour >= 12 ? "PM" : "AM";
+  const hr = hour % 12 === 0 ? 12 : hour % 12;
+  return `${hr}:00 ${ampm}`;
+}
+
+// ---------------- Component ----------------
+export default function DailyCalendar() {
+  const appointmentsByHour = useMemo(() => {
+    const map: Record<number, Appointment[]> = {};
+    MOCK_DAILY_APPOINTMENTS.forEach((appt) => {
+      const date = new Date(Number(appt.start));
+      const hour = date.getHours();
+      if (!map[hour]) map[hour] = [];
+      map[hour].push(appt);
+    });
+    return map;
+  }, []);
+
+  return (
+    <MainContainer>
+      <Header>Sunday</Header>
+      <Container>
+        {Array.from({ length: 24 }).map((_, hour) => {
+          const appts = appointmentsByHour[hour] || [];
+          const dynamicHeight = Math.max(80, appts.length * 40);
+
+          return (
+            <HourRow key={hour} dynamicHeight={dynamicHeight}>
+              <TimeLabel>{formatHour(hour)}</TimeLabel>
+              <Dot />
+              {hour < 23 && <LineSegment />}
+              <AppointmentsWrapper>
+                {appts.map((appt) => (
+                  <AppointmentCard key={appt.id}>
+                    <TopRow>
+                      <LinksContainer>
+                        {links.map((link) => (
+                          <LinkButton key={link}>{link}</LinkButton>
+                        ))}
+                      </LinksContainer>
+                    </TopRow>
+                    <Details>
+                      <Row>
+                        <AppointmentTitle>Patient Name</AppointmentTitle>
+                        <AppointmentButton>{appt.status}</AppointmentButton>
+                      </Row>
+                      <Row>
+                        <LeftContainer>
+                          <ImageContainer>
+                            <Image
+                              src={Mock}
+                              height={40}
+                              width={40}
+                              alt="Mock"
+                            />
+                          </ImageContainer>
+                          <TreatmentDetails>
+                            <Row>
+                              {" "}
+                              <TreatmentName>
+                                {appt.treatmentName}
+                              </TreatmentName>
+                              <TreatmentDuration>
+                                <GiSandsOfTime />
+                                {appt.duration}
+                              </TreatmentDuration>
+                            </Row>
+
+                            <TreatmentDoctor>
+                              {" "}
+                              {appt.doctorName}
+                            </TreatmentDoctor>
+                          </TreatmentDetails>
+                        </LeftContainer>
+                        <RightContainer>
+                          <PaymentAmount>Rs. {appt.price}</PaymentAmount>
+                          <PaymentDetails>{appt.paymentStatus}</PaymentDetails>
+                        </RightContainer>
+                      </Row>
+                    </Details>
+                  </AppointmentCard>
+                ))}
+              </AppointmentsWrapper>
+            </HourRow>
+          );
+        })}
+      </Container>
+    </MainContainer>
+  );
+}

@@ -187,7 +187,7 @@ const MonthCell = styled.div<{ muted?: boolean; today?: boolean }>`
   padding: 8px;
   position: relative;
   color: ${(p) => (p.muted ? COLORS.subtext : COLORS.text)};
-  outline: ${(p) => (p.today ? `2px solid var(--color-primary)` : "none")};
+  outline: ${(p) => (p.today ? `2px solid var(--stroke)` : "none")};
   outline-offset: -2px;
 `;
 
