@@ -204,11 +204,14 @@ const Small = styled.div`
   border: 1px solid var(--color-primary);
   padding: 2px 4px;
   border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 `;
 const More = styled.div`
   font-size: 11px;
   margin-top: 2px;
-  color: ${COLORS.subtext};
+  color: var(--text-secondary);
   font-style: italic;
   text-align: right;
 `;

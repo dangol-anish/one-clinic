@@ -14,27 +14,33 @@ export type Appointment = {
 };
 
 /* ------------------------------- Styles -------------------------------- */
-const WeekGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 10px;
-`;
-
-const DayCol = styled.div`
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  min-height: 180px;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-`;
 
 const ColHeader = styled.div<{ today?: boolean }>`
   font-weight: 700;
   font-size: 12px;
   margin-bottom: 8px;
-  color: ${(p) => (p.today ? "#7C3AED" : "#0F172A")};
+
+  /* 14 semi medium */
+  font-family: Urbanist;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 140%; /* 19.6px */
+  color: ${(p) => (p.today ? "var(--color-highlight)" : "#d0cccc")};
+  padding: 0 1em;
+`;
+
+const ColHeaderDay = styled.div<{ today?: boolean }>`
+  font-weight: 400;
+  font-size: 14px;
+  margin-bottom: 8px;
+  color: ${(p) => (p.today ? "var(--color-highlight)" : "#0F172A")};
+  text-align: center;
+  border-bottom: 1px solid var(--stroke);
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 `;
 
 const Chip = styled.div`
@@ -46,17 +52,66 @@ const Chip = styled.div`
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  margin: 0 1em;
 `;
 
 const Small = styled.div`
-  font-size: 12px;
-  color: #64748b;
-`;
+  font-size: 11px;
+  margin-top: 4px;
+  color: var(--color-primary);
+  background: var(--foundation);
+  border: 1px solid var(--color-primary);
+  padding: 2px 4px;
+  border-radius: 8px;
+  margin: 0 1em;
 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+`;
+const More = styled.div`
+  font-size: 11px;
+  margin-top: 2px;
+  color: black;
+  font-style: italic;
+  text-align: right;
+`;
 const MoreIndicator = styled.div`
   font-size: 11px;
   color: #64748b;
-  margin-top: 4px;
+  margin-top: auto; /* <-- push to bottom */
+  padding: 0 1em;
+  display: flex;
+  justify-content: right;
+
+  color: var(--text-secondary);
+  font-style: italic;
+  text-align: right;
+`;
+
+const AppointmentsContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  gap: 3em;
+  padding-top: 1em;
+`;
+
+const WeekGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-left: 1px solid #e5e7eb;
+  border-top: 1px solid #e5e7eb;
+`;
+
+const DayCol = styled.div`
+  background: #fff;
+  border-right: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+
+  min-height: 500px;
+  display: flex;
+  flex-direction: column;
 `;
 
 /* ------------------------------- Component ---------------------------- */
@@ -86,19 +141,19 @@ export default function Weekly({
 
         return (
           <DayCol key={d.toISOString()}>
-            <ColHeader today={isToday(d)}>{format(d, "EEE dd")}</ColHeader>
-            {visible.length > 0 ? (
-              visible.map((a) => (
-                <Chip key={a.id}>
-                  <b>{a.service}</b> • {format(parseISO(a.start), "hh:mm a")}
-                </Chip>
-              ))
-            ) : (
-              <Small>—</Small>
-            )}
-            {hiddenCount > 0 && (
-              <MoreIndicator>+{hiddenCount} more</MoreIndicator>
-            )}
+            <ColHeaderDay today={isToday(d)}>{format(d, "EEE")}</ColHeaderDay>
+            <ColHeader today={isToday(d)}>{format(d, "dd")}</ColHeader>
+
+            <AppointmentsContainer>
+              {visible.map((a) => (
+                <Small key={a.id}>
+                  {a.service} - {format(parseISO(a.start), "HH:mm")} AM
+                </Small>
+              ))}
+              {hiddenCount > 0 && (
+                <MoreIndicator>+{hiddenCount} more</MoreIndicator>
+              )}
+            </AppointmentsContainer>
           </DayCol>
         );
       })}
