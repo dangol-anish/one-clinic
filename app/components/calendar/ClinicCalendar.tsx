@@ -22,6 +22,9 @@ import {
 import DateNavigator from "./DateNavigator";
 import { AiOutlineSearch } from "react-icons/ai";
 import { GoPlusCircle } from "react-icons/go";
+import DailyCalendar from "./DailyView";
+import MonthlyCalendar from "./MonthlyView";
+import { WeeklyView } from "./WeeklyView";
 
 /* ----------------------------- Types & Mock ----------------------------- */
 
@@ -174,7 +177,7 @@ const TopBar = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+
   border: 1px solid var(--stroke);
   padding: 1em;
   border-top-left-radius: 24px;
@@ -266,9 +269,10 @@ const DateContainer = styled.div`
 
 const SegBtn = styled.button<{ active?: boolean }>`
   background: ${(p) => (p.active ? "var(--foundation)" : "white")};
-  color: ${(p) => (p.active ? "var(--text-primary)" : "var(--text-secondary)")};
+  color: ${(p) =>
+    p.active ? "var(--color-primary)" : "var(--text-secondary)"};
   border: ${(p) =>
-    p.active ? "1px solid var(--text-primary)" : "1px solid var(--stroke)"};
+    p.active ? "1px solid var(--color-primary)" : "1px solid var(--stroke)"};
   padding: 4px 8px;
   border-radius: 12px;
 `;
@@ -433,10 +437,8 @@ const CurrentDayContainer = styled.div`
   flex-direction: column;
   align-items: center;
   border: 1px solid var(--stroke);
-  border-radius: 12px;
 `;
 const CurrentMonth = styled.div`
-  border-radius: 8px 8px 0 0;
   background: #f6f6f6;
 
   color: var(--Sec-text, #8b8b8b);
@@ -632,18 +634,12 @@ export default function ClinicCalendar({
             </RightContainer>
           </Controls>
         </TopCluster>
-        <DateNavigator anchor={date} onChange={setDate} />
+        {view === "daily" && <DateNavigator anchor={date} onChange={setDate} />}
       </TopBar>
 
-      {view === "daily" && (
-        <Daily anchor={anchor} appointments={appointments} />
-      )}
-      {view === "weekly" && (
-        <Weekly anchor={anchor} appointments={appointments} />
-      )}
-      {view === "monthly" && (
-        <Monthly anchor={anchor} appointments={appointments} />
-      )}
+      {view === "daily" && <DailyCalendar />}
+      {view === "weekly" && <WeeklyView />}
+      {view === "monthly" && <MonthlyCalendar />}
     </Wrapper>
   );
 }
@@ -657,39 +653,57 @@ function Daily({
   anchor: Date;
   appointments: Appointment[];
 }) {
-  const hours = Array.from({ length: 10 }).map((_, i) =>
-    set(anchor, { hours: 9 + i, minutes: 0, seconds: 0, milliseconds: 0 })
-  );
   const todays = byDay(anchor, appointments);
-  const [date, setDate] = useState(new Date());
 
   return (
-    <DayContainer>
-      <DayTimeline>
-        {hours.map((h) => (
-          <TimeTick key={h.toISOString()}>
-            <TimeLabel>{format(h, "hh a")}</TimeLabel>
-          </TimeTick>
-        ))}
-      </DayTimeline>
+    <div>
+      <DailyHeader>{format(anchor, "EEEE")}</DailyHeader>
 
-      <DayList>
-        {todays.length === 0 && <Small>No appointments today</Small>}
-        {todays.map((a) => (
-          <Card key={a.id}>
-            <Avatar />
-            <CardMain>
-              <Strong>{a.patient}</Strong>
-              <Small>
-                <b>{a.service}</b> • {formatRange(a)}
-              </Small>
-              <Small>{a.doctor}</Small>
-            </CardMain>
-            <Badge status={a.status}>{a.status}</Badge>
-          </Card>
-        ))}
-      </DayList>
-    </DayContainer>
+      <TimelineWrapper>
+        {todays.map((a, idx) => {
+          const startTime = format(parseISO(a.start), "hh:mm");
+          const startMeridian = format(parseISO(a.start), "a");
+
+          return (
+            <TimelineRow key={a.id}>
+              {/* Left time column */}
+              <TimeColumn>
+                <TimeValue>{startTime}</TimeValue>
+                <TimeMeridian>{startMeridian}</TimeMeridian>
+                <Dot />
+                {idx !== todays.length - 1 && <Line />}
+              </TimeColumn>
+
+              {/* Right card */}
+              <CardWrapper highlighted={idx === 0}>
+                <CardHeader>
+                  <PatientName>{a.patient}</PatientName>
+                  <Actions>
+                    <ActionLink>Reschedule</ActionLink>
+                    <ActionLink>Cancel</ActionLink>
+                    <ActionLink>Mark Complete</ActionLink>
+                  </Actions>
+                </CardHeader>
+
+                <CardBody>
+                  <AvatarImg />
+                  <CardDetails>
+                    <ServiceLine>
+                      {a.service} <Duration>⏰ 4–8 Hrs</Duration>
+                    </ServiceLine>
+                    <Doctor>{a.doctor}</Doctor>
+                  </CardDetails>
+                  <RightInfo>
+                    <StatusPill status={a.status}>{a.status}</StatusPill>
+                    <Fee>Rs.500</Fee>
+                  </RightInfo>
+                </CardBody>
+              </CardWrapper>
+            </TimelineRow>
+          );
+        })}
+      </TimelineWrapper>
+    </div>
   );
 }
 
@@ -725,45 +739,6 @@ function Weekly({
   );
 }
 
-function Monthly({
-  anchor,
-  appointments,
-}: {
-  anchor: Date;
-  appointments: Appointment[];
-}) {
-  // Build a 6-row month grid (Sun–Sat). Start from the grid's first Sunday.
-  const monthStart = startOfMonth(anchor);
-  const monthEnd = endOfMonth(anchor);
-  const gridStart = startOfWeek(monthStart);
-  const gridEnd = endOfWeek(monthEnd);
-  const days = eachDayOfInterval({ start: gridStart, end: gridEnd });
-
-  return (
-    <>
-      <WeekdayHeader />
-      <MonthGrid>
-        {days.map((d) => {
-          const muted = !isSameMonth(d, anchor);
-          return (
-            <MonthCell key={d.toISOString()} muted={muted} today={isToday(d)}>
-              <CellDate>{format(d, "d")}</CellDate>
-              {/* show up to 2 tiny chips */}
-              {byDay(d, appointments)
-                .slice(0, 2)
-                .map((a) => (
-                  <Small key={a.id} style={{ marginTop: 6 }}>
-                    • {a.service} {format(parseISO(a.start), "HH:mm")}
-                  </Small>
-                ))}
-            </MonthCell>
-          );
-        })}
-      </MonthGrid>
-    </>
-  );
-}
-
 /* Weekday labels for month view */
 const WeekHeader = styled.div`
   display: grid;
@@ -786,3 +761,160 @@ function WeekdayHeader() {
     </WeekHeader>
   );
 }
+
+const TimelineWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+`;
+
+const DailyHeader = styled.div`
+  color: #000;
+
+  /* H2 */
+  font-family: Urbanist;
+  font-size: 28px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 140%; /* 39.2px */
+`;
+
+const TimelineRow = styled.div`
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 16px;
+`;
+
+const TimeColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+`;
+
+const TimeValue = styled.div`
+  font-size: 12px;
+  font-weight: 500;
+  color: #000;
+`;
+
+const TimeMeridian = styled.div`
+  font-size: 10px;
+  color: #888;
+`;
+
+const Dot = styled.div`
+  width: 10px;
+  height: 10px;
+  background: #7c3aed;
+  border-radius: 50%;
+  margin: 6px 0;
+`;
+
+const Line = styled.div`
+  flex: 1;
+  width: 2px;
+  background: #e5e7eb;
+`;
+
+const CardWrapper = styled.div<{ highlighted?: boolean }>`
+  background: ${(p) => (p.highlighted ? "#F8F6FC" : "#fff")};
+  border: 1px solid #eee;
+
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+`;
+
+const CardHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+`;
+
+const PatientName = styled.div`
+  font-size: 16px;
+  font-weight: 600;
+`;
+
+const Actions = styled.div`
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: #7c3aed;
+  cursor: pointer;
+`;
+
+const ActionLink = styled.span`
+  &:hover {
+    text-decoration: underline;
+  }
+`;
+
+const CardBody = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+`;
+
+const AvatarImg = styled.div`
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ddd;
+`;
+
+const CardDetails = styled.div`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+`;
+
+const ServiceLine = styled.div`
+  font-size: 14px;
+  font-weight: 500;
+`;
+
+const Duration = styled.span`
+  font-size: 12px;
+  color: red;
+  margin-left: 6px;
+`;
+
+const Doctor = styled.div`
+  font-size: 12px;
+  color: #555;
+`;
+
+const RightInfo = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+`;
+
+const StatusPill = styled.div<{ status: Status }>`
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: ${(p) =>
+    p.status === "Upcoming"
+      ? "#FEE2E2"
+      : p.status === "Completed"
+      ? "#DCFCE7"
+      : "#F3F4F6"};
+  color: ${(p) =>
+    p.status === "Upcoming"
+      ? "#B91C1C"
+      : p.status === "Completed"
+      ? "#166534"
+      : "#6B7280"};
+`;
+
+const Fee = styled.div`
+  font-size: 14px;
+  font-weight: 500;
+  color: #000;
+`;

@@ -1,15 +1,21 @@
 "use client";
-import styled from "@emotion/styled";
-import { useForm } from "react-hook-form";
-import React from "react";
-import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaTimesCircle, FaFacebook, FaInstagram, FaWhatsapp, FaSort, FaChevronDown, FaClock } from "react-icons/fa";
-import Link from "next/link";
 import Facebook from "@/public/contact-us/facebook.svg";
+import NepalFlag from "@/public/contact-us/nepal.svg";
+import Whatsapp from "@/public/contact-us/whatsapp.svg";
 import X from "@/public/contact-us/x.svg";
 import Youtube from "@/public/contact-us/youtube.svg";
-import Whatsapp from "@/public/contact-us/whatsapp.svg";
+import styled from "@emotion/styled";
 import Image from "next/image";
-import NepalFlag from "@/public/contact-us/nepal.svg";
+import React from "react";
+import { useForm } from "react-hook-form";
+import {
+  FaChevronDown,
+  FaClock,
+  FaEnvelope,
+  FaMapMarkerAlt,
+  FaPhone,
+  FaSort,
+} from "react-icons/fa";
 
 type FormValues = {
   fullName: string;
@@ -25,11 +31,9 @@ const Container = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  
-
 
   background: white;
-padding-bottom: 1em;;
+  padding-bottom: 1em;
 `;
 
 const FormWrapper = styled.div`
@@ -40,13 +44,10 @@ const FormWrapper = styled.div`
 
   overflow: hidden;
 
-
-  
-    border-radius: 12px;
+  border-radius: 12px;
   @media (max-width: 768px) {
     flex-direction: column;
     max-width: 400px;
-    
   }
 `;
 
@@ -62,17 +63,17 @@ const LeftPanel = styled.div`
   display: none;
 
   @media (min-width: 768px) {
-  display: flex;
-  background: var(--color-primary);
-  max-width: 30vw;
+    display: flex;
+    background: var(--color-primary);
+    max-width: 30vw;
   }
 `;
 
 const LeftContent = styled.div`
   display: flex;
   flex-direction: column;
-    justify-content: space-between;
-    height: 100%;
+  justify-content: space-between;
+  height: 100%;
 `;
 
 const WelcomeSection = styled.div`
@@ -103,7 +104,6 @@ const ContactInfo = styled.div`
   display: flex;
   flex-direction: column;
   gap: 20px;
-
 `;
 
 const ContactItem = styled.div`
@@ -111,18 +111,16 @@ const ContactItem = styled.div`
   align-items: center;
   gap: 12px;
   font-size: 14px;
-  
+
   svg {
     font-size: 16px;
-
   }
 `;
 
 const SocialSection = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 `;
 
 const SocialIcons = styled.div`
@@ -133,7 +131,7 @@ const SocialIcons = styled.div`
 const SocialIcon = styled.div`
   width: 36px;
   height: 36px;
-  background:  white;
+  background: white;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -170,7 +168,6 @@ const RightPanel = styled.form`
   }
 `;
 
-
 const FormGrid = styled.div`
   display: grid;
   grid-template-columns: 1fr;
@@ -205,7 +202,6 @@ const InfoTextBold = styled.span`
   font-weight: 600;
 `;
 
-
 const Label = styled.label`
   font-size: 16px;
   font-weight: 500;
@@ -234,7 +230,7 @@ const Input = styled.input`
 `;
 
 const Select = styled.select`
-  width: 100%;            /* take full width of wrapper */
+  width: 100%; /* take full width of wrapper */
   padding: 10px 36px 10px 10px; /* right padding to fit icon */
   border: 1px solid #e1e1e1;
   border-radius: 16px;
@@ -253,26 +249,21 @@ const Select = styled.select`
   }
 `;
 
-
 const SelectWrapper = styled.div`
   position: relative;
   width: 100%;
   display: inline-block;
-  
 
   svg {
     position: absolute;
-    right: 12px;           /* distance from right border */
-    top: 50%;              /* vertically center */
+    right: 12px; /* distance from right border */
+    top: 50%; /* vertically center */
     transform: translateY(-50%);
-    pointer-events: none;  /* click passes through to select */
+    pointer-events: none; /* click passes through to select */
     color: ;
     font-size: 16px;
   }
 `;
-
-
-
 
 const TextArea = styled.textarea`
   padding: 14px 16px;
@@ -304,15 +295,16 @@ const CategoryButtons = styled.div`
 
 const CategoryButton = styled.button<{ isSelected: boolean }>`
   padding: 8px 16px;
-  border: 1px solid ${props => props.isSelected ? 'var(--primary-color)' : '#e1e1e1'};
+  border: 1px solid
+    ${(props) => (props.isSelected ? "var(--primary-color)" : "#e1e1e1")};
   border-radius: 12px;
-  background: ${props => props.isSelected ? 'F2EFF6' : 'white'};
-  color: ${props => props.isSelected ? 'var(--primary-color)' : 'var(--text-secondary)'};
+  background: ${(props) => (props.isSelected ? "F2EFF6" : "white")};
+  color: ${(props) =>
+    props.isSelected ? "var(--primary-color)" : "var(--text-secondary)"};
   font-size: 14px;
   cursor: pointer;
   transition: all 0.3s ease;
- font-weight: ${props => props.isSelected ? '600' : '200'};
-
+  font-weight: ${(props) => (props.isSelected ? "600" : "200")};
 `;
 
 const SubmitButton = styled.button`
@@ -329,23 +321,18 @@ const SubmitButton = styled.button`
 
   &:hover {
     transform: translateY(-2px);
-
   }
 
   @media (max-width: 768px) {
-    
-
   }
 `;
 
 const TextBottom = styled.button`
-    font-size: 20px;
-    font-weight: 600;
-    text-align: start;
+  font-size: 20px;
+  font-weight: 600;
+  text-align: start;
 
   @media (min-width: 768px) {
-    
-
   }
 `;
 
@@ -376,7 +363,8 @@ const InputWithIconWrapper = styled.div`
   position: relative;
   width: 100%;
 
-  svg, img {
+  svg,
+  img {
     position: absolute;
     left: 10px;
     top: 50%;
@@ -390,25 +378,21 @@ const PhoneInput = styled(Input)`
   padding-left: 40px; /* leave space for the icon */
 `;
 
-
-
-
-
 const ContactForm: React.FC = () => {
   const { register, handleSubmit, watch, setValue } = useForm<FormValues>({
     defaultValues: {
-      category: 'Procedure'
-    }
+      category: "Procedure",
+    },
   });
-  
-  const selectedCategory = watch('category');
+
+  const selectedCategory = watch("category");
 
   const onSubmit = (data: FormValues) => {
     console.log(data);
   };
 
   const handleCategorySelect = (category: string) => {
-    setValue('category', category);
+    setValue("category", category);
   };
 
   return (
@@ -419,30 +403,38 @@ const ContactForm: React.FC = () => {
             <WelcomeSection>
               <h2>One Clinic. Endless Care.</h2>
               <p>
-              We bring together expert doctors, advanced facilities, and compassionate service under one roof. From routine check-ups to specialized treatments, your health is our priority.
+                We bring together expert doctors, advanced facilities, and
+                compassionate service under one roof. From routine check-ups to
+                specialized treatments, your health is our priority.
               </p>
             </WelcomeSection>
 
             <ContactInfo>
               <ContactItem>
                 <FaEnvelope />
-                <InfoText><InfoTextBold>Mail us</InfoTextBold> clue@gmail.com</InfoText>
+                <InfoText>
+                  <InfoTextBold>Mail us</InfoTextBold> clue@gmail.com
+                </InfoText>
               </ContactItem>
               <ContactItem>
                 <FaPhone />
-                <InfoText><InfoTextBold>Call on:</InfoTextBold> 01-5910034</InfoText>
+                <InfoText>
+                  <InfoTextBold>Call on:</InfoTextBold> 01-5910034
+                </InfoText>
               </ContactItem>
               <ContactItem>
                 <FaMapMarkerAlt />
                 <InfoText>
-                    <InfoTextBold>Reach Us:</InfoTextBold>
-                   Ghattekulo, Anamnagar, Nepal</InfoText>
+                  <InfoTextBold>Reach Us:</InfoTextBold>
+                  Ghattekulo, Anamnagar, Nepal
+                </InfoText>
               </ContactItem>
-                  <ContactItem>
+              <ContactItem>
                 <FaClock />
                 <InfoText>
-                    <InfoTextBold> Mon - Fri:</InfoTextBold>
-                    8:00am - 7:00pm</InfoText>
+                  <InfoTextBold> Mon - Fri:</InfoTextBold>
+                  8:00am - 7:00pm
+                </InfoText>
               </ContactItem>
             </ContactInfo>
 
@@ -450,32 +442,16 @@ const ContactForm: React.FC = () => {
               <TextBottom>Connect with Us</TextBottom>
               <SocialIcons>
                 <SocialIcon>
-                  <Image
-                  src={Facebook}
-                  height={24}
-                  width={24}
-                  alt="Facebook"/>
+                  <Image src={Facebook} height={24} width={24} alt="Facebook" />
                 </SocialIcon>
                 <SocialIcon>
-                     <Image
-                  src={X}
-                  height={24}
-                  width={24}
-                  alt="X"/>
+                  <Image src={X} height={24} width={24} alt="X" />
                 </SocialIcon>
                 <SocialIcon>
-                   <Image
-                  src={Youtube}
-                  height={24}
-                  width={24}
-                  alt="Youtube"/>
+                  <Image src={Youtube} height={24} width={24} alt="Youtube" />
                 </SocialIcon>
-                 <SocialIcon>
-                   <Image
-                  src={Whatsapp}
-                  height={24}
-                  width={24}
-                  alt="Whatsapp"/>
+                <SocialIcon>
+                  <Image src={Whatsapp} height={24} width={24} alt="Whatsapp" />
                 </SocialIcon>
               </SocialIcons>
             </SocialSection>
@@ -483,76 +459,75 @@ const ContactForm: React.FC = () => {
         </LeftPanel>
 
         <RightPanel onSubmit={handleSubmit(onSubmit)}>
-            <FormGrid className="two-column">
-          <FormGroup>
-            <Label htmlFor="fullName">Full name</Label>
-            <Input
-              id="fullName"
-              placeholder="Laxila Maharjan"
-              {...register("fullName")}
-            />
-          </FormGroup>
+          <FormGrid className="two-column">
+            <FormGroup>
+              <Label htmlFor="fullName">Full name</Label>
+              <Input
+                id="fullName"
+                placeholder="Laxila Maharjan"
+                {...register("fullName")}
+              />
+            </FormGroup>
 
-          <FormGroup>
-  <Label htmlFor="mobileNumber">Enter Mobile Number</Label>
-  <InputWithIconWrapper>
-    <Image src={NepalFlag} alt="Nepal" width={20} height={20} />
-    <PhoneInput
-      id="mobileNumber"
-      placeholder="9876543210"
-      {...register("mobileNumber")}
-    />
-  </InputWithIconWrapper>
-</FormGroup>
-
+            <FormGroup>
+              <Label htmlFor="mobileNumber">Enter Mobile Number</Label>
+              <InputWithIconWrapper>
+                <Image src={NepalFlag} alt="Nepal" width={20} height={20} />
+                <PhoneInput
+                  id="mobileNumber"
+                  placeholder="9876543210"
+                  {...register("mobileNumber")}
+                />
+              </InputWithIconWrapper>
+            </FormGroup>
           </FormGrid>
 
-<ThreeStack>
-          <FormGroup>
-            <Label htmlFor="email">Email</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="test@gmail.com"
-              {...register("email")}
-            />
-          </FormGroup>
+          <ThreeStack>
+            <FormGroup>
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="test@gmail.com"
+                {...register("email")}
+              />
+            </FormGroup>
 
-<GenderAgeRow>
-  <FormGroup>
-    <Label htmlFor="gender">Gender</Label>
-    <SelectWrapper>
-      <Select id="gender" {...register("gender")}>
-        <option value="">Female</option>
-        <option value="male">Male</option>
-        <option value="female">Female</option>
-        <option value="other">Other</option>
-      </Select>
-      <FaChevronDown size={12} /> {/* downward arrow for gender */}
-    </SelectWrapper>
-  </FormGroup>
+            <GenderAgeRow>
+              <FormGroup>
+                <Label htmlFor="gender">Gender</Label>
+                <SelectWrapper>
+                  <Select id="gender" {...register("gender")}>
+                    <option value="">Female</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                  </Select>
+                  <FaChevronDown size={12} /> {/* downward arrow for gender */}
+                </SelectWrapper>
+              </FormGroup>
 
-  <FormGroup>
-    <Label htmlFor="age">Age</Label>
-    <SelectWrapper>
-      <Select id="age" {...register("age")}>
-        <option value="">32</option>
-        <option value="18-25">18-25</option>
-        <option value="26-35">26-35</option>
-        <option value="36-45">36-45</option>
-        <option value="46-55">46-55</option>
-        <option value="56+">56+</option>
-      </Select>
-      <FaSort size={12} /> {/* up/down icon for age */}
-    </SelectWrapper>
-  </FormGroup>
-</GenderAgeRow>
-</ThreeStack>
+              <FormGroup>
+                <Label htmlFor="age">Age</Label>
+                <SelectWrapper>
+                  <Select id="age" {...register("age")}>
+                    <option value="">32</option>
+                    <option value="18-25">18-25</option>
+                    <option value="26-35">26-35</option>
+                    <option value="36-45">36-45</option>
+                    <option value="46-55">46-55</option>
+                    <option value="56+">56+</option>
+                  </Select>
+                  <FaSort size={12} /> {/* up/down icon for age */}
+                </SelectWrapper>
+              </FormGroup>
+            </GenderAgeRow>
+          </ThreeStack>
 
           <FormGroup>
             <Label>Category</Label>
             <CategoryButtons>
-              {['Procedure', 'Product', 'Lab Test'].map((category) => (
+              {["Procedure", "Product", "Lab Test"].map((category) => (
                 <CategoryButton
                   key={category}
                   type="button"
@@ -574,9 +549,7 @@ const ContactForm: React.FC = () => {
             />
           </FormGroup>
 
-          <SubmitButton type="submit">
-            Send Message
-          </SubmitButton>
+          <SubmitButton type="submit">Send Message</SubmitButton>
         </RightPanel>
       </FormWrapper>
     </Container>
