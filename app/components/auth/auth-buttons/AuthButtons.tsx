@@ -43,6 +43,7 @@ interface AuthButtonsProps {
   text: string;
   type?: "button" | "submit" | "reset";
   onClick?: React.MouseEventHandler<HTMLButtonElement>; // Added onClick prop
+  disabled?: boolean;
 }
 
 const AuthButtons: React.FC<AuthButtonsProps> = ({

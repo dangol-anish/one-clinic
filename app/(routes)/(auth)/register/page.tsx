@@ -11,14 +11,17 @@ import AuthCarousel from "@/app/components/auth/auth-carousel/AuthCarousel";
 import Image from "next/image";
 import BlurredColorBlobs from "@/app/components/auth/blurred-color-blobs";
 import OtpInput from "@/app/components/auth/auth-otp-input";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   setBasicInfo,
   setPassword,
+  submitRegistration,
 } from "../../../store/slices/registrationSlice";
+import { RootState } from "../../../store/store";
+import axios from "axios";
 import { useRouter } from "next/navigation";
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
-
+import type { AppDispatch } from "@/app/store/store";
 // === Styled Components ===
 
 const MainWrapper = styled.div`
@@ -252,19 +255,23 @@ interface PasswordFormValues {
   confirmPassword: string;
 }
 
+interface AuthButtonProps {
+  text: string;
+  type?: "button" | "submit" | "reset";
+  onClick?: () => void;
+  disabled?: boolean;
+}
+
 // === Component ===
 
 const MultiStepRegisterPage: React.FC = () => {
-  const dispatch = useDispatch();
   const router = useRouter();
+  const registration = useSelector((state: RootState) => state.registration);
   const [currentStep, setCurrentStep] = useState(1);
-  const [basicInfo, setBasicInfoState] = useState<BasicInfoFormValues>({
-    phone: "",
-    email: "",
-    clinicName: "",
-  });
   const [otp, setOtp] = useState("");
   const [, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const dispatch = useDispatch<AppDispatch>();
 
   // Step 1 form
   const basicInfoForm = useForm<BasicInfoFormValues>({
@@ -284,7 +291,7 @@ const MultiStepRegisterPage: React.FC = () => {
   });
 
   const onBasicInfoSubmit = (data: BasicInfoFormValues) => {
-    setBasicInfoState(data);
+    dispatch(setBasicInfo(data));
     setCurrentStep(2);
   };
 
@@ -297,26 +304,24 @@ const MultiStepRegisterPage: React.FC = () => {
     }
   };
 
-  const onPasswordSubmit = (data: PasswordFormValues) => {
+  const onPasswordSubmit = async (data: PasswordFormValues) => {
     if (data.password !== data.confirmPassword) {
       alert("Passwords do not match!");
       return;
     }
 
-    // Dispatch all data to Redux
-    dispatch(setBasicInfo(basicInfo));
     dispatch(setPassword(data.password));
 
-    const fullData = {
-      ...basicInfo,
+    const registrationData = {
+      ...registration,
       password: data.password,
     };
 
-    console.log("Full registration data:", fullData);
-
-    router.push("/dashboard");
+    dispatch(submitRegistration(registrationData))
+      .unwrap()
+      .then(() => router.push("/dashboard"))
+      .catch((err: string) => alert(err));
   };
-
   const renderStep = () => {
     switch (currentStep) {
       case 1:
@@ -387,7 +392,9 @@ const MultiStepRegisterPage: React.FC = () => {
               <VerifyAuthInputText>
                 Enter 6 digits code that we&apos;ve sent to your Email
               </VerifyAuthInputText>
-              <AuthInputTextHighlight>{basicInfo.email}</AuthInputTextHighlight>
+              <AuthInputTextHighlight>
+                {registration.email || "your-email@example.com"}
+              </AuthInputTextHighlight>
 
               <OtpInput length={6} onChangeOtp={setOtp} />
 
@@ -468,7 +475,11 @@ const MultiStepRegisterPage: React.FC = () => {
                 )}
               </AuthBody>
 
-              <AuthButtons text="Continue" type="submit" />
+              <AuthButtons
+                text={isSubmitting ? "Creating Account..." : "Continue"}
+                type="submit"
+                disabled={isSubmitting}
+              />
             </form>
 
             <AuthRedirection

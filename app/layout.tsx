@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Urbanist } from "next/font/google";
 import { Provider } from "react-redux";
 import { store } from "./store/store";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 const geistSans = Geist({

@@ -1,11 +1,15 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+// registrationSlice.ts
+import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import { registerUser } from "@/app/services/authService";
 
-interface RegistrationState {
+export interface RegistrationState {
   phone: string;
   email: string;
   clinicName: string;
   otpVerified: boolean;
   password?: string;
+  status?: "idle" | "loading" | "succeeded" | "failed";
+  error?: string;
 }
 
 const initialState: RegistrationState = {
@@ -14,7 +18,22 @@ const initialState: RegistrationState = {
   clinicName: "",
   otpVerified: false,
   password: undefined,
+  status: "idle",
+  error: undefined,
 };
+
+// Async thunk for submitting registration
+export const submitRegistration = createAsyncThunk(
+  "registration/submit",
+  async (registrationData: RegistrationState, { rejectWithValue }) => {
+    try {
+      const response = await registerUser(registrationData);
+      return response;
+    } catch (err: any) {
+      return rejectWithValue(err.message);
+    }
+  }
+);
 
 const registrationSlice = createSlice({
   name: "registration",
@@ -41,6 +60,20 @@ const registrationSlice = createSlice({
     resetRegistration(state) {
       Object.assign(state, initialState);
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(submitRegistration.pending, (state) => {
+        state.status = "loading";
+        state.error = undefined;
+      })
+      .addCase(submitRegistration.fulfilled, (state) => {
+        state.status = "succeeded";
+      })
+      .addCase(submitRegistration.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload as string;
+      });
   },
 });
 
