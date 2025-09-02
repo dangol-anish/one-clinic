@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import styled from "@emotion/styled";
 import { useForm, Controller } from "react-hook-form";
 import AuthInput from "@/app/components/auth/auth-inputs";
@@ -10,9 +10,14 @@ import AuthNavbar from "@/app/components/auth/auth-nav";
 import AuthCarousel from "@/app/components/auth/auth-carousel/AuthCarousel";
 import Image from "next/image";
 import BlurredColorBlobs from "@/app/components/auth/blurred-color-blobs";
+import OtpInput from "@/app/components/auth/auth-otp-input";
 import { useDispatch } from "react-redux";
-import { setBasicInfo } from "../../../store/slices/registrationSlice";
+import {
+  setBasicInfo,
+  setPassword,
+} from "../../../store/slices/registrationSlice";
 import { useRouter } from "next/navigation";
+import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 
 // === Styled Components ===
 
@@ -65,7 +70,6 @@ const StyledImage = styled(Image)`
 
 const InputWrapper = styled.div`
   min-height: 90vh;
-
   display: flex;
   justify-content: center;
   align-items: center;
@@ -77,6 +81,7 @@ const InputWrapper = styled.div`
   }
 `;
 
+// Step 1 & 3 Container
 const Container = styled.div`
   box-shadow: 0 0 10px 0 #8e54e92e;
   width: 70%;
@@ -93,10 +98,33 @@ const Container = styled.div`
   }
 `;
 
+// Step 2 Container (Verify OTP)
+const VerifyContainer = styled.div`
+  box-shadow: 0 0 10px 0 #8e54e92e;
+  width: 70%;
+  max-height: 70vh;
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-direction: column;
+
+  @media (max-width: 768px) {
+    width: 90%;
+  }
+`;
+
 const AuthHeader = styled.div`
   font-size: 24px;
   color: var(--text);
   font-weight: 500;
+`;
+
+const VerifyAuthHeader = styled.div`
+  font-size: 24px;
+  color: var(--text);
+  font-weight: 600;
 `;
 
 const AuthHeaderHighlight = styled.div`
@@ -113,6 +141,17 @@ const AuthBody = styled.div`
   padding-bottom: 36px;
 `;
 
+const VerifyAuthBody = styled.div`
+  width: 100%;
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 24px;
+`;
+
 const NepalFlag = styled.span`
   font-size: 20px;
   user-select: none;
@@ -123,19 +162,112 @@ const AuthInputText = styled.div`
   color: var(--text);
 `;
 
+const VerifyAuthInputText = styled.div`
+  font-size: 18px;
+  color: var(--text);
+  letter-spacing: 1px;
+`;
+
+const AuthInputTextHighlight = styled.div`
+  color: var(--primary-color);
+  font-size: 18px;
+`;
+
+const AuthInputTextSmall = styled.div`
+  color: black;
+  font-size: 16px;
+  letter-spacing: 0.5px;
+`;
+
+const AuthInputHighlightTextSmall = styled.div`
+  display: inline;
+  color: var(--primary-color);
+  font-size: 16px;
+  letter-spacing: 0.5px;
+`;
+
+// Verify page specific blobs (inline component)
+const BackgroundContainer = styled.div`
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+`;
+
+const ColorLayer = styled.div`
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  filter: blur(100px);
+  opacity: 0.5;
+  border-radius: 50%;
+`;
+
+const YellowBlob = styled(ColorLayer)`
+  top: 20%;
+  left: 40%;
+  background: radial-gradient(circle, yellow 30%, transparent 80%);
+`;
+
+const CyanBlob = styled(ColorLayer)`
+  top: 10%;
+  right: 35%;
+  background: radial-gradient(circle, cyan 40%, transparent 85%);
+`;
+
+const OrangeBlob = styled(ColorLayer)`
+  bottom: 15%;
+  left: 35%;
+  background: radial-gradient(circle, orange 40%, transparent 85%);
+`;
+
+const PurpleBlob = styled(ColorLayer)`
+  bottom: 10%;
+  right: 40%;
+  background: radial-gradient(circle, purple 40%, transparent 85%);
+`;
+
+const VerifyBlurredColorBlobs: React.FC = () => (
+  <BackgroundContainer>
+    <YellowBlob />
+    <CyanBlob />
+    <OrangeBlob />
+    <PurpleBlob />
+  </BackgroundContainer>
+);
+
 // === Types ===
-interface RegisterFormValues {
+interface BasicInfoFormValues {
   phone: string;
   email: string;
   clinicName: string;
 }
 
+interface PasswordFormValues {
+  password: string;
+  confirmPassword: string;
+}
+
 // === Component ===
 
-const RegisterPage: React.FC = () => {
+const MultiStepRegisterPage: React.FC = () => {
   const dispatch = useDispatch();
   const router = useRouter();
-  const { control, handleSubmit } = useForm<RegisterFormValues>({
+  const [currentStep, setCurrentStep] = useState(1);
+  const [basicInfo, setBasicInfoState] = useState<BasicInfoFormValues>({
+    phone: "",
+    email: "",
+    clinicName: "",
+  });
+  const [otp, setOtp] = useState("");
+  const [, setError] = useState("");
+
+  // Step 1 form
+  const basicInfoForm = useForm<BasicInfoFormValues>({
     defaultValues: {
       phone: "",
       email: "",
@@ -143,9 +275,245 @@ const RegisterPage: React.FC = () => {
     },
   });
 
-  const onSubmit = (data: RegisterFormValues) => {
-    dispatch(setBasicInfo(data));
-    router.push("/verify"); // move user to next step
+  // Step 3 form
+  const passwordForm = useForm<PasswordFormValues>({
+    defaultValues: {
+      password: "",
+      confirmPassword: "",
+    },
+  });
+
+  const onBasicInfoSubmit = (data: BasicInfoFormValues) => {
+    setBasicInfoState(data);
+    setCurrentStep(2);
+  };
+
+  const handleVerify = () => {
+    if (otp === "123456") {
+      setError("");
+      setCurrentStep(3);
+    } else {
+      setError("Invalid OTP. Please enter 123456 to continue.");
+    }
+  };
+
+  const onPasswordSubmit = (data: PasswordFormValues) => {
+    if (data.password !== data.confirmPassword) {
+      alert("Passwords do not match!");
+      return;
+    }
+
+    // Dispatch all data to Redux
+    dispatch(setBasicInfo(basicInfo));
+    dispatch(setPassword(data.password));
+
+    const fullData = {
+      ...basicInfo,
+      password: data.password,
+    };
+
+    console.log("Full registration data:", fullData);
+
+    router.push("/dashboard");
+  };
+
+  const renderStep = () => {
+    switch (currentStep) {
+      case 1:
+        return (
+          <Container>
+            <AuthHeader>
+              Create an account to{" "}
+              <AuthHeaderHighlight>Continue</AuthHeaderHighlight>
+            </AuthHeader>
+
+            <form
+              onSubmit={basicInfoForm.handleSubmit(onBasicInfoSubmit)}
+              style={{ width: "100%" }}
+            >
+              <AuthBody>
+                <AuthInputText>Mobile Number</AuthInputText>
+                <Controller
+                  control={basicInfoForm.control}
+                  name="phone"
+                  rules={{ required: "Phone is required" }}
+                  render={({ field }) => (
+                    <AuthInput
+                      {...field}
+                      leftIcon={<NepalFlag>🇳🇵</NepalFlag>}
+                      placeholder="Enter phone number"
+                    />
+                  )}
+                />
+
+                <AuthInputText>Email Address</AuthInputText>
+                <Controller
+                  control={basicInfoForm.control}
+                  name="email"
+                  rules={{ required: "Email is required" }}
+                  render={({ field }) => (
+                    <AuthInput {...field} placeholder="Enter Email Address" />
+                  )}
+                />
+
+                <AuthInputText>Your Clinic Name</AuthInputText>
+                <Controller
+                  control={basicInfoForm.control}
+                  name="clinicName"
+                  rules={{ required: "Clinic name is required" }}
+                  render={({ field }) => (
+                    <AuthInput {...field} placeholder="Enter business name" />
+                  )}
+                />
+              </AuthBody>
+
+              <AuthButtons text="Register" type="submit" />
+            </form>
+
+            <AuthRedirection
+              text="Already have an account?"
+              linkText="Login Now"
+              linkHref="/login"
+            />
+          </Container>
+        );
+
+      case 2:
+        return (
+          <VerifyContainer>
+            <VerifyAuthHeader>Verify your OTP</VerifyAuthHeader>
+
+            <VerifyAuthBody>
+              <VerifyAuthInputText>
+                Enter 6 digits code that we&apos;ve sent to your Email
+              </VerifyAuthInputText>
+              <AuthInputTextHighlight>{basicInfo.email}</AuthInputTextHighlight>
+
+              <OtpInput length={6} onChangeOtp={setOtp} />
+
+              <AuthInputTextSmall>
+                Didn&apos;t receive OTP?{" "}
+                <AuthInputHighlightTextSmall>
+                  Resend it
+                </AuthInputHighlightTextSmall>{" "}
+                in 01:59
+              </AuthInputTextSmall>
+            </VerifyAuthBody>
+
+            <AuthButtons text={"Verify"} onClick={handleVerify} />
+            <AuthRedirection
+              text="Already have an account?"
+              linkText="Login Now"
+              linkHref="/login"
+            />
+          </VerifyContainer>
+        );
+
+      case 3:
+        return (
+          <Container>
+            <AuthHeader>
+              Set your <AuthHeaderHighlight>Password</AuthHeaderHighlight>
+            </AuthHeader>
+
+            <form
+              onSubmit={passwordForm.handleSubmit(onPasswordSubmit)}
+              style={{ width: "100%" }}
+            >
+              <AuthBody>
+                <AuthInputText>Password</AuthInputText>
+                <Controller
+                  control={passwordForm.control}
+                  name="password"
+                  rules={{ required: "Password is required" }}
+                  render={({ field }) => (
+                    <AuthInput
+                      {...field}
+                      isPassword
+                      placeholder="Enter password"
+                      passwordIcon={{
+                        show: <AiOutlineEye size={20} />,
+                        hide: <AiOutlineEyeInvisible size={20} />,
+                      }}
+                    />
+                  )}
+                />
+                {passwordForm.formState.errors.password && (
+                  <div style={{ color: "red", fontSize: "12px" }}>
+                    {passwordForm.formState.errors.password.message}
+                  </div>
+                )}
+
+                <AuthInputText>Confirm Password</AuthInputText>
+                <Controller
+                  control={passwordForm.control}
+                  name="confirmPassword"
+                  rules={{ required: "Confirm your password" }}
+                  render={({ field }) => (
+                    <AuthInput
+                      {...field}
+                      isPassword
+                      placeholder="Confirm password"
+                      passwordIcon={{
+                        show: <AiOutlineEye size={20} />,
+                        hide: <AiOutlineEyeInvisible size={20} />,
+                      }}
+                    />
+                  )}
+                />
+                {passwordForm.formState.errors.confirmPassword && (
+                  <div style={{ color: "red", fontSize: "12px" }}>
+                    {passwordForm.formState.errors.confirmPassword.message}
+                  </div>
+                )}
+              </AuthBody>
+
+              <AuthButtons text="Continue" type="submit" />
+            </form>
+
+            <AuthRedirection
+              text="Already have an account?"
+              linkText="Login Now"
+              linkHref="/login"
+            />
+          </Container>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  const renderCarouselImage = () => {
+    if (currentStep === 2) {
+      return (
+        <ImageContainer>
+          <VerifyBlurredColorBlobs />
+          <Image
+            src="/auth/laptop.svg"
+            alt="Static Image Above Carousel"
+            width={650}
+            height={200}
+            style={{
+              position: "relative",
+              zIndex: 2,
+            }}
+          />
+        </ImageContainer>
+      );
+    }
+
+    return (
+      <ImageContainer>
+        <BlurredColorBlobs />
+        <StyledImage
+          src="/auth/laptop.svg"
+          alt="Static Image Above Carousel"
+          width={650}
+          height={200}
+        />
+      </ImageContainer>
+    );
   };
 
   return (
@@ -154,77 +522,15 @@ const RegisterPage: React.FC = () => {
       <ContentWrapper>
         <FlexWrapper>
           <CarouselWrapper>
-            <ImageContainer>
-              <BlurredColorBlobs />
-              <StyledImage
-                src="/auth/laptop.svg"
-                alt="Static Image Above Carousel"
-                width={650}
-                height={200}
-              />
-            </ImageContainer>
-
+            {renderCarouselImage()}
             <AuthCarousel />
           </CarouselWrapper>
 
-          <InputWrapper>
-            <Container>
-              <AuthHeader>
-                Create an account to{" "}
-                <AuthHeaderHighlight>Continue</AuthHeaderHighlight>
-              </AuthHeader>
-
-              <form onSubmit={handleSubmit(onSubmit)} style={{ width: "100%" }}>
-                <AuthBody>
-                  <AuthInputText>Mobile Number</AuthInputText>
-                  <Controller
-                    control={control}
-                    name="phone"
-                    rules={{ required: "Phone is required" }}
-                    render={({ field }) => (
-                      <AuthInput
-                        {...field}
-                        leftIcon={<NepalFlag>🇳🇵</NepalFlag>}
-                        placeholder="Enter phone number"
-                      />
-                    )}
-                  />
-
-                  <AuthInputText>Email Address</AuthInputText>
-                  <Controller
-                    control={control}
-                    name="email"
-                    rules={{ required: "Email is required" }}
-                    render={({ field }) => (
-                      <AuthInput {...field} placeholder="Enter Email Address" />
-                    )}
-                  />
-
-                  <AuthInputText>Your Clinic Name</AuthInputText>
-                  <Controller
-                    control={control}
-                    name="clinicName"
-                    rules={{ required: "Clinic name is required" }}
-                    render={({ field }) => (
-                      <AuthInput {...field} placeholder="Enter business name" />
-                    )}
-                  />
-                </AuthBody>
-
-                <AuthButtons text="Register" type="submit" />
-              </form>
-
-              <AuthRedirection
-                text="Already have an account?"
-                linkText="Login Now"
-                linkHref="/login"
-              />
-            </Container>
-          </InputWrapper>
+          <InputWrapper>{renderStep()}</InputWrapper>
         </FlexWrapper>
       </ContentWrapper>
     </MainWrapper>
   );
 };
 
-export default RegisterPage;
+export default MultiStepRegisterPage;
