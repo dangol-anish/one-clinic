@@ -25,6 +25,8 @@ import type { AppDispatch } from "@/app/store/store";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { sendOTP, verifyOTP } from "@/app/store/slices/otpSlice";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { basicInfoSchema, passwordSchema } from "@/app/form/authValidators";
 // === Styled Components ===
 
 const MainWrapper = styled.div`
@@ -278,6 +280,7 @@ const MultiStepRegisterPage: React.FC = () => {
   const otpState = useSelector((state: RootState) => state.otp);
   // Step 1 form
   const basicInfoForm = useForm<BasicInfoFormValues>({
+    resolver: zodResolver(basicInfoSchema),
     defaultValues: {
       phoneNumber: "",
       email: "",
@@ -287,6 +290,7 @@ const MultiStepRegisterPage: React.FC = () => {
 
   // Step 3 form
   const passwordForm = useForm<PasswordFormValues>({
+    resolver: zodResolver(passwordSchema),
     defaultValues: {
       password: "",
       confirmPassword: "",
@@ -294,6 +298,15 @@ const MultiStepRegisterPage: React.FC = () => {
   });
 
   const onBasicInfoSubmit = async (data: BasicInfoFormValues) => {
+    // Check for Zod validation errors first
+    const errors = basicInfoForm.formState.errors;
+    if (Object.keys(errors).length > 0) {
+      Object.values(errors).forEach((err) => {
+        toast.error(err?.message || "Invalid input");
+      });
+      return; // stop submission if errors
+    }
+
     dispatch(setBasicInfo(data));
 
     try {
@@ -301,7 +314,6 @@ const MultiStepRegisterPage: React.FC = () => {
         sendOTP({ identity: data.email, purpose: "Register" })
       ).unwrap();
 
-      // Store identity and token for OTP verification
       if (response.data.token) {
         localStorage.setItem("otp_identity", data.email);
         localStorage.setItem("otp_token", response.data.token);
@@ -312,6 +324,12 @@ const MultiStepRegisterPage: React.FC = () => {
     } catch (err: any) {
       toast.error(err || "Failed to send OTP");
     }
+  };
+
+  const onPasswordError = (errors: any) => {
+    Object.values(errors).forEach((err: any) => {
+      toast.error(err.message);
+    });
   };
 
   const handleVerify = async () => {
@@ -348,17 +366,17 @@ const MultiStepRegisterPage: React.FC = () => {
   };
 
   const onPasswordSubmit = async (data: PasswordFormValues) => {
-    if (data.password !== data.confirmPassword) {
-      toast.error("Passwords do not match!");
+    const errors = passwordForm.formState.errors;
+    if (Object.keys(errors).length > 0) {
+      Object.values(errors).forEach((err) => {
+        toast.error(err?.message || "Invalid input");
+      });
       return;
     }
 
     dispatch(setPassword(data.password));
 
-    const registrationData = {
-      ...registration,
-      passwordHash: data.password,
-    };
+    const registrationData = { ...registration, passwordHash: data.password };
 
     setIsSubmitting(true);
 
@@ -372,6 +390,13 @@ const MultiStepRegisterPage: React.FC = () => {
       setIsSubmitting(false);
     }
   };
+
+  const onBasicInfoError = (errors: any) => {
+    Object.values(errors).forEach((err: any) => {
+      toast.error(err.message);
+    });
+  };
+
   const renderStep = () => {
     switch (currentStep) {
       case 1:
@@ -383,7 +408,10 @@ const MultiStepRegisterPage: React.FC = () => {
             </AuthHeader>
 
             <form
-              onSubmit={basicInfoForm.handleSubmit(onBasicInfoSubmit)}
+              onSubmit={basicInfoForm.handleSubmit(
+                onBasicInfoSubmit,
+                onBasicInfoError
+              )}
               style={{ width: "100%" }}
             >
               <AuthBody>
@@ -391,7 +419,6 @@ const MultiStepRegisterPage: React.FC = () => {
                 <Controller
                   control={basicInfoForm.control}
                   name="phoneNumber"
-                  rules={{ required: "Phone is required" }}
                   render={({ field }) => (
                     <AuthInput
                       {...field}
@@ -400,12 +427,10 @@ const MultiStepRegisterPage: React.FC = () => {
                     />
                   )}
                 />
-
-                <AuthInputText>Email Address</AuthInputText>
+                <AuthInputText>Email</AuthInputText>
                 <Controller
                   control={basicInfoForm.control}
                   name="email"
-                  rules={{ required: "Email is required" }}
                   render={({ field }) => (
                     <AuthInput {...field} placeholder="Enter Email Address" />
                   )}
@@ -415,7 +440,6 @@ const MultiStepRegisterPage: React.FC = () => {
                 <Controller
                   control={basicInfoForm.control}
                   name="clinicName"
-                  rules={{ required: "Clinic name is required" }}
                   render={({ field }) => (
                     <AuthInput {...field} placeholder="Enter business name" />
                   )}
@@ -474,7 +498,10 @@ const MultiStepRegisterPage: React.FC = () => {
             </AuthHeader>
 
             <form
-              onSubmit={passwordForm.handleSubmit(onPasswordSubmit)}
+              onSubmit={passwordForm.handleSubmit(
+                onPasswordSubmit,
+                onPasswordError
+              )}
               style={{ width: "100%" }}
             >
               <AuthBody>
@@ -482,7 +509,6 @@ const MultiStepRegisterPage: React.FC = () => {
                 <Controller
                   control={passwordForm.control}
                   name="password"
-                  rules={{ required: "Password is required" }}
                   render={({ field }) => (
                     <AuthInput
                       {...field}
@@ -495,17 +521,11 @@ const MultiStepRegisterPage: React.FC = () => {
                     />
                   )}
                 />
-                {passwordForm.formState.errors.password && (
-                  <div style={{ color: "red", fontSize: "12px" }}>
-                    {passwordForm.formState.errors.password.message}
-                  </div>
-                )}
 
                 <AuthInputText>Confirm Password</AuthInputText>
                 <Controller
                   control={passwordForm.control}
                   name="confirmPassword"
-                  rules={{ required: "Confirm your password" }}
                   render={({ field }) => (
                     <AuthInput
                       {...field}
@@ -518,11 +538,6 @@ const MultiStepRegisterPage: React.FC = () => {
                     />
                   )}
                 />
-                {passwordForm.formState.errors.confirmPassword && (
-                  <div style={{ color: "red", fontSize: "12px" }}>
-                    {passwordForm.formState.errors.confirmPassword.message}
-                  </div>
-                )}
               </AuthBody>
 
               <AuthButtons
