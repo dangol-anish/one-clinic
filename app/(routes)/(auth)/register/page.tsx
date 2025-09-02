@@ -383,7 +383,7 @@ const MultiStepRegisterPage: React.FC = () => {
     try {
       await dispatch(submitRegistration(registrationData)).unwrap();
       toast.success("Registration successful! 🎉");
-      router.push("/dashboard");
+      router.push("/login");
     } catch (err: any) {
       toast.error(err || "Registration failed. Please try again.");
     } finally {
