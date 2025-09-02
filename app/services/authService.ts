@@ -5,7 +5,18 @@ import { RegistrationState } from "../store/slices/registrationSlice";
 export const registerUser = async (registrationData: RegistrationState) => {
   console.log("Registration data:", registrationData); // log data being sent
   try {
-    const response = await axios.post("/api/admin", registrationData);
+    const response = await axios.post(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/api/admins`,
+      registrationData,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          // comment api key
+          "Api-Key": process.env.NEXT_PUBLIC_API_KEY, // <-- Add your actual API key
+        },
+      }
+    );
+
     console.log("Registration success response:", response.data); // log success response
     return response.data;
   } catch (error) {

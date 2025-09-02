@@ -6,8 +6,8 @@ export interface RegistrationState {
   phoneNumber: string;
   email: string;
   clinicName: string;
-  otpVerified: boolean;
-  password?: string;
+
+  passwordHash?: string;
   status?: "idle" | "loading" | "succeeded" | "failed";
   error?: string;
   phoneCode: string;
@@ -17,10 +17,7 @@ const initialState: RegistrationState = {
   phoneNumber: "",
   email: "",
   clinicName: "",
-  otpVerified: false,
-  password: undefined,
-  status: "idle",
-  error: undefined,
+  passwordHash: undefined,
   phoneCode: "+977",
 };
 
@@ -44,20 +41,18 @@ const registrationSlice = createSlice({
     setBasicInfo(
       state,
       action: PayloadAction<{
-        phone: string;
+        phoneNumber: string;
         email: string;
         clinicName: string;
       }>
     ) {
-      state.phoneNumber = action.payload.phone;
+      state.phoneNumber = action.payload.phoneNumber;
       state.email = action.payload.email;
       state.clinicName = action.payload.clinicName;
     },
-    setOtpVerified(state, action: PayloadAction<boolean>) {
-      state.otpVerified = action.payload;
-    },
+
     setPassword(state, action: PayloadAction<string>) {
-      state.password = action.payload;
+      state.passwordHash = action.payload;
     },
     resetRegistration(state) {
       Object.assign(state, initialState);
@@ -79,6 +74,6 @@ const registrationSlice = createSlice({
   },
 });
 
-export const { setBasicInfo, setOtpVerified, setPassword, resetRegistration } =
+export const { setBasicInfo, setPassword, resetRegistration } =
   registrationSlice.actions;
 export default registrationSlice.reducer;

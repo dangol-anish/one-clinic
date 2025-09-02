@@ -316,7 +316,7 @@ const MultiStepRegisterPage: React.FC = () => {
 
     const registrationData = {
       ...registration,
-      password: data.password,
+      passwordHash: data.password,
     };
 
     setIsSubmitting(true);
