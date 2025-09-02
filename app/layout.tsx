@@ -4,7 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Urbanist } from "next/font/google";
 import { Provider } from "react-redux";
 import { store } from "./store/store";
-import { Toaster } from "@/components/ui/sonner";
+import { ToastContainer, toast } from "react-toastify";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -33,6 +33,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${urbanist.variable} antialiased`}
       >
         <Provider store={store}>{children}</Provider>
+        <ToastContainer />
       </body>
     </html>
   );

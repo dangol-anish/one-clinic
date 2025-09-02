@@ -1,3 +1,4 @@
+// registerUser.ts
 import axios from "axios";
 import { RegistrationState } from "../store/slices/registrationSlice";
 
@@ -8,7 +9,8 @@ export const registerUser = async (registrationData: RegistrationState) => {
   } catch (error) {
     if (axios.isAxiosError(error)) {
       throw new Error(
-        error.response?.data?.message || "Registration failed. Please try again."
+        error.response?.data?.message ||
+          "Registration failed. Please try again."
       );
     }
     throw new Error("An unexpected error occurred. Please try again.");

@@ -22,6 +22,8 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import type { AppDispatch } from "@/app/store/store";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 // === Styled Components ===
 
 const MainWrapper = styled.div`
@@ -306,7 +308,7 @@ const MultiStepRegisterPage: React.FC = () => {
 
   const onPasswordSubmit = async (data: PasswordFormValues) => {
     if (data.password !== data.confirmPassword) {
-      alert("Passwords do not match!");
+      toast.error("Passwords do not match!");
       return;
     }
 
@@ -317,10 +319,17 @@ const MultiStepRegisterPage: React.FC = () => {
       password: data.password,
     };
 
-    dispatch(submitRegistration(registrationData))
-      .unwrap()
-      .then(() => router.push("/dashboard"))
-      .catch((err: string) => alert(err));
+    setIsSubmitting(true);
+
+    try {
+      await dispatch(submitRegistration(registrationData)).unwrap();
+      toast.success("Registration successful! 🎉");
+      router.push("/dashboard");
+    } catch (err: any) {
+      toast.error(err || "Registration failed. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
   const renderStep = () => {
     switch (currentStep) {
