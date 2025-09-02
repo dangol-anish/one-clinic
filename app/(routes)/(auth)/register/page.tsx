@@ -247,7 +247,7 @@ const VerifyBlurredColorBlobs: React.FC = () => (
 
 // === Types ===
 interface BasicInfoFormValues {
-  phone: string;
+  phoneNumber: string;
   email: string;
   clinicName: string;
 }
@@ -278,7 +278,7 @@ const MultiStepRegisterPage: React.FC = () => {
   // Step 1 form
   const basicInfoForm = useForm<BasicInfoFormValues>({
     defaultValues: {
-      phone: "",
+      phoneNumber: "",
       email: "",
       clinicName: "",
     },
@@ -349,7 +349,7 @@ const MultiStepRegisterPage: React.FC = () => {
                 <AuthInputText>Mobile Number</AuthInputText>
                 <Controller
                   control={basicInfoForm.control}
-                  name="phone"
+                  name="phoneNumber"
                   rules={{ required: "Phone is required" }}
                   render={({ field }) => (
                     <AuthInput

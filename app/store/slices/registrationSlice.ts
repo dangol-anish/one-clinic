@@ -3,23 +3,25 @@ import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
 import { registerUser } from "@/app/services/authService";
 
 export interface RegistrationState {
-  phone: string;
+  phoneNumber: string;
   email: string;
   clinicName: string;
   otpVerified: boolean;
   password?: string;
   status?: "idle" | "loading" | "succeeded" | "failed";
   error?: string;
+  phoneCode: string;
 }
 
 const initialState: RegistrationState = {
-  phone: "",
+  phoneNumber: "",
   email: "",
   clinicName: "",
   otpVerified: false,
   password: undefined,
   status: "idle",
   error: undefined,
+  phoneCode: "+977",
 };
 
 // Async thunk for submitting registration
@@ -47,7 +49,7 @@ const registrationSlice = createSlice({
         clinicName: string;
       }>
     ) {
-      state.phone = action.payload.phone;
+      state.phoneNumber = action.payload.phone;
       state.email = action.payload.email;
       state.clinicName = action.payload.clinicName;
     },
