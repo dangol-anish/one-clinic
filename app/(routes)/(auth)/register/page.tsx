@@ -24,6 +24,7 @@ import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import type { AppDispatch } from "@/app/store/store";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { sendOTP, verifyOTP } from "@/app/store/slices/otpSlice";
 // === Styled Components ===
 
 const MainWrapper = styled.div`
@@ -274,7 +275,7 @@ const MultiStepRegisterPage: React.FC = () => {
   const [, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
-
+  const otpState = useSelector((state: RootState) => state.otp);
   // Step 1 form
   const basicInfoForm = useForm<BasicInfoFormValues>({
     defaultValues: {
@@ -292,17 +293,57 @@ const MultiStepRegisterPage: React.FC = () => {
     },
   });
 
-  const onBasicInfoSubmit = (data: BasicInfoFormValues) => {
+  const onBasicInfoSubmit = async (data: BasicInfoFormValues) => {
     dispatch(setBasicInfo(data));
-    setCurrentStep(2);
+
+    try {
+      const response = await dispatch(
+        sendOTP({ identity: data.email, purpose: "Register" })
+      ).unwrap();
+
+      // Store identity and token for OTP verification
+      if (response.data.token) {
+        localStorage.setItem("otp_identity", data.email);
+        localStorage.setItem("otp_token", response.data.token);
+      }
+
+      toast.success("OTP sent successfully!");
+      setCurrentStep(2);
+    } catch (err: any) {
+      toast.error(err || "Failed to send OTP");
+    }
   };
 
-  const handleVerify = () => {
-    if (otp === "123456") {
-      setError("");
-      setCurrentStep(3);
-    } else {
-      setError("Invalid OTP. Please enter 123456 to continue.");
+  const handleVerify = async () => {
+    const identity = localStorage.getItem("otp_identity");
+    const token = localStorage.getItem("otp_token");
+
+    if (!identity || !token) {
+      toast.error(
+        "Could not find necessary information. Please try registering again."
+      );
+      setCurrentStep(1);
+      return;
+    }
+
+    try {
+      await dispatch(
+        verifyOTP({
+          identity: identity,
+          otp: otp,
+          token: token,
+          purpose: "Register",
+        })
+      ).unwrap();
+
+      toast.success("OTP verified successfully!");
+      setCurrentStep(3); // move to password step
+
+      // Clean up local storage
+      localStorage.removeItem("otp_identity");
+      localStorage.removeItem("otp_token");
+    } catch (err: any) {
+      toast.error(err || "Invalid OTP. Please try again.");
     }
   };
 

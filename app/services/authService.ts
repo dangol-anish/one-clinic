@@ -6,7 +6,7 @@ export const registerUser = async (registrationData: RegistrationState) => {
   console.log("Registration data:", registrationData); // log data being sent
   try {
     const response = await axios.post(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/api/admins`,
+      `${process.env.NEXT_PUBLIC_BASE_URL}/admins`,
       registrationData,
       {
         headers: {
@@ -17,11 +17,9 @@ export const registerUser = async (registrationData: RegistrationState) => {
       }
     );
 
-    console.log("Registration success response:", response.data); // log success response
     return response.data;
   } catch (error) {
     if (axios.isAxiosError(error)) {
-      console.error("Full Axios error response:", error.response); // log full response
       throw new Error(
         error.response?.data?.message ||
           JSON.stringify(error.response?.data) ||
@@ -29,7 +27,6 @@ export const registerUser = async (registrationData: RegistrationState) => {
           "Registration failed. Please try again."
       );
     }
-    console.error("Unexpected error:", error);
     throw new Error("An unexpected error occurred. Please try again.");
   }
 };
