@@ -25,6 +25,10 @@ import Settings from "@/public/dashboard/admin/account-settings/Settings.svg";
 import AboutUs from "@/public/dashboard/admin/account-settings/AboutClinic.svg";
 import LogoutIcon from "@/public/dashboard/admin/account-settings/Logout.svg";
 import { useRouter } from "next/navigation";
+import { useDispatch } from "react-redux";
+import { AppDispatch } from "@/app/store/store";
+import { submitLogout } from "@/app/store/slices/logoutSlice";
+import { toast } from "react-toastify";
 
 const Container = styled.div`
   max-width: 380px;
@@ -197,6 +201,25 @@ const Logout = styled.div`
 
 const AccountSettings: React.FC = () => {
   const router = useRouter();
+  const dispatch = useDispatch<AppDispatch>();
+
+  const handleLogout = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      router.push("/login");
+      return;
+    }
+
+    try {
+      await dispatch(submitLogout(token)).unwrap();
+      localStorage.removeItem("token");
+      sessionStorage.removeItem("token");
+      toast.success("Logged out successfully");
+      router.push("/login");
+    } catch (err: any) {
+      toast.error(err || "Logout failed");
+    }
+  };
   return (
     <Container>
       {/* Profile */}
@@ -306,7 +329,7 @@ const AccountSettings: React.FC = () => {
       </List>
 
       {/* Logout */}
-      <Logout>
+      <Logout onClick={handleLogout}>
         {" "}
         <Image src={LogoutIcon} height={20} width={20} alt="Clinic" /> Logout
       </Logout>
