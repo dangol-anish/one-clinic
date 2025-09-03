@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import styled from "@emotion/styled";
 import AuthInput from "@/app/components/auth/auth-inputs";
 import AuthButtons from "@/app/components/auth/auth-buttons/AuthButtons";
@@ -10,6 +10,15 @@ import Image from "next/image";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import RememberMe from "@/app/components/auth/auth-remember-me";
 import BlurredColorBlobs from "@/app/components/auth/blurred-color-blobs";
+
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema } from "@/app/form/authValidators"; // create this
+import { useDispatch, useSelector } from "react-redux";
+import { RootState, AppDispatch } from "@/app/store/store";
+import { submitLogin } from "@/app/store/slices/loginSlice"; // create this
+import { toast } from "react-toastify";
+import { useRouter } from "next/navigation";
 
 // Main wrappers
 const MainWrapper = styled.div`
@@ -119,9 +128,59 @@ const AuthInputText = styled.div`
   color: var(--text);
 `;
 
+const StyledForm = styled.form`
+  width: 100%;
+`;
+
 // ============ Main Component ==============
 
 const LoginPage: React.FC = () => {
+  const router = useRouter();
+  const dispatch = useDispatch<AppDispatch>();
+  const loginState = useSelector((state: RootState) => state.login);
+  const [rememberMe, setRememberMe] = useState(false);
+
+  const { handleSubmit, control, setValue } = useForm({
+    resolver: zodResolver(loginSchema),
+    defaultValues: { phoneNumber: "", passwordHash: "" },
+  });
+
+  const onSubmit = async (data: {
+    phoneNumber: string;
+    passwordHash: string;
+  }) => {
+    try {
+      await dispatch(
+        submitLogin({
+          ...data,
+          host: window.location.hostname,
+          userAgent: navigator.userAgent,
+          deviceToken: undefined,
+        })
+      ).unwrap();
+
+      // ✅ REMEMBER ME LOGIC
+      if (rememberMe) {
+        localStorage.setItem("rememberedPhone", data.phoneNumber);
+      } else {
+        localStorage.removeItem("rememberedPhone");
+      }
+
+      toast.success("Login successful!");
+      router.push("/dashboard"); // or your protected page
+    } catch (err: any) {
+      toast.error(err || "Login failed");
+    }
+  };
+
+  useEffect(() => {
+    const rememberedPhone = localStorage.getItem("rememberedPhone");
+    if (rememberedPhone) {
+      setRememberMe(true); // checkbox should be checked
+      setValue("phoneNumber", rememberedPhone); // pre-fill the input
+    }
+  }, [setValue]);
+
   return (
     <MainWrapper>
       <AuthNavbar />
@@ -148,28 +207,52 @@ const LoginPage: React.FC = () => {
                 Login to your{" "}
                 <AuthHeaderHighlight>One Clinic</AuthHeaderHighlight> Account
               </AuthHeader>
+              <StyledForm onSubmit={handleSubmit(onSubmit)}>
+                <AuthBody>
+                  <AuthInputText>Mobile Number</AuthInputText>
+                  <Controller
+                    control={control}
+                    name="phoneNumber"
+                    render={({ field }) => (
+                      <AuthInput
+                        {...field}
+                        leftIcon={<NepalFlag>🇳🇵</NepalFlag>}
+                        placeholder="Enter phone number"
+                      />
+                    )}
+                  />
 
-              <AuthBody>
-                <AuthInputText>Mobile Number</AuthInputText>
-                <AuthInput
-                  leftIcon={<NepalFlag>🇳🇵</NepalFlag>}
-                  placeholder="Enter phone number"
-                />
-                <AuthInputText>Password</AuthInputText>
-                <AuthInput
-                  isPassword={true}
-                  passwordIcon={{ show: <FaEye />, hide: <FaEyeSlash /> }}
-                  placeholder="Enter your password"
-                />
-                <RememberMe />
-              </AuthBody>
+                  <AuthInputText>Password</AuthInputText>
+                  <Controller
+                    control={control}
+                    name="passwordHash"
+                    render={({ field }) => (
+                      <AuthInput
+                        {...field}
+                        isPassword
+                        passwordIcon={{ show: <FaEye />, hide: <FaEyeSlash /> }}
+                        placeholder="Enter your password"
+                      />
+                    )}
+                  />
+                  <RememberMe
+                    checked={rememberMe}
+                    onChange={() => setRememberMe(!rememberMe)}
+                  />
+                </AuthBody>
 
-              <AuthButtons text={"Login"} />
-              <AuthRedirection
-                text="Dont have an account?"
-                linkText="Register Now"
-                linkHref="/register"
-              />
+                <AuthButtons
+                  text={
+                    loginState.status === "loading" ? "Logging in..." : "Login"
+                  }
+                  type="submit"
+                />
+                <AuthRedirection
+                  text="Don't have an account?"
+                  linkText="Register Now"
+                  linkHref="/register"
+                />
+              </StyledForm>
             </Container>
           </InputWrapper>
         </FlexWrapper>

@@ -27,6 +27,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { sendOTP, verifyOTP } from "@/app/store/slices/otpSlice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { basicInfoSchema, passwordSchema } from "@/app/form/authValidators";
+import z from "zod";
 // === Styled Components ===
 
 const MainWrapper = styled.div`
@@ -278,6 +279,9 @@ const MultiStepRegisterPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
   const otpState = useSelector((state: RootState) => state.otp);
+
+  type BasicInfoSchemaType = z.infer<typeof basicInfoSchema>;
+  type PasswordSchemaType = z.infer<typeof passwordSchema>;
   // Step 1 form
   const basicInfoForm = useForm<BasicInfoFormValues>({
     resolver: zodResolver(basicInfoSchema),

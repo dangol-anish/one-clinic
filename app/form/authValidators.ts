@@ -35,3 +35,15 @@ export const passwordSchema = z
     path: ["confirmPassword"],
     message: "Passwords do not match",
   });
+
+export const loginSchema = z.object({
+  phoneNumber: z
+    .string()
+    .min(10, "Phone number must be at least 10 digits")
+    .max(15, "Phone number must be at most 15 digits")
+    .regex(/^\d+$/, "Phone number must contain only numbers"),
+  passwordHash: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(128, "Password must be at most 128 characters"),
+});

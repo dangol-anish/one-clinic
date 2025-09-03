@@ -34,12 +34,17 @@ const ForgotPassword = styled.a`
   }
 `;
 
-const RememberMe = () => {
+interface RememberMeProps {
+  checked: boolean;
+  onChange: () => void;
+}
+
+const RememberMe: React.FC<RememberMeProps> = ({ checked, onChange }) => {
   return (
     <MainWrapper>
       <Row>
         <CheckboxLabel>
-          <input type="checkbox" />
+          <input type="checkbox" checked={checked} onChange={onChange} />
           Remember Me
         </CheckboxLabel>
         <ForgotPassword href="#">Forgot Password?</ForgotPassword>
