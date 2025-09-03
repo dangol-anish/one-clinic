@@ -1,8 +1,9 @@
+// components/auth/PrivateRoute.tsx
 "use client";
-
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Loader from "../loader/Loader";
+import { useAuthToken } from "@/app/hooks/useAuthToken";
 
 interface PrivateRouteProps {
   children: React.ReactNode;
@@ -10,21 +11,18 @@ interface PrivateRouteProps {
 
 const PrivateRoute: React.FC<PrivateRouteProps> = ({ children }) => {
   const router = useRouter();
-  const [checkingToken, setCheckingToken] = useState(true);
+  const token = useAuthToken();
+  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    const token =
-      localStorage.getItem("token") || sessionStorage.getItem("token");
-
-    if (!token) {
+    if (token === null) {
       router.replace("/login");
-    } else {
-      // Simulate async check if needed
-      setCheckingToken(false);
+    } else if (token) {
+      setChecking(false);
     }
-  }, [router]);
+  }, [token, router]);
 
-  if (checkingToken) return <Loader />;
+  if (checking) return <Loader />;
 
   return <>{children}</>;
 };

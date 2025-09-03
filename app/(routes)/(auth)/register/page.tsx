@@ -28,7 +28,7 @@ import { sendOTP, verifyOTP } from "@/app/store/slices/otpSlice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { basicInfoSchema, passwordSchema } from "@/app/form/authValidators";
 import z from "zod";
-import PublicRoute from "@/app/components/public-route/PublicRoute";
+import PublicRoute from "@/app/components/shared/public-route/PublicRoute";
 // === Styled Components ===
 
 const MainWrapper = styled.div`

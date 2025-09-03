@@ -19,7 +19,7 @@ import { RootState, AppDispatch } from "@/app/store/store";
 import { submitLogin } from "@/app/store/slices/loginSlice"; // create this
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
-import PublicRoute from "@/app/components/public-route/PublicRoute";
+import PublicRoute from "@/app/components/shared/public-route/PublicRoute";
 
 // Main wrappers
 const MainWrapper = styled.div`
@@ -168,7 +168,7 @@ const LoginPage: React.FC = () => {
       }
 
       toast.success("Login successful!");
-      router.push("/dashboard"); // or your protected page
+      router.push("/dashboard/admin/home"); // or your protected page
     } catch (err: any) {
       toast.error(err || "Login failed");
     }
