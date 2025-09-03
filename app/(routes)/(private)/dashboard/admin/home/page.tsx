@@ -6,6 +6,7 @@ import DashboardStats from "@/app/components/dashboard/admin/DashboardStats";
 import AppointmentsAndOrders from "@/app/components/dashboard/admin/AppointmentsAndOrders";
 import PatientList from "@/app/components/dashboard/admin/AdminPatientList";
 import AdminPatientList from "@/app/components/dashboard/admin/AdminPatientList";
+import PrivateRoute from "@/app/components/shared/private-route/PrivateRoute";
 
 const Wrapper = styled.span`
   @media (min-width: 768px) {
@@ -39,13 +40,15 @@ const DashboardContent = styled.span`
 const page = () => {
   return (
     <>
-      <Container>
-        <DashboardContent>
-          <DashboardStats />
-          <AppointmentsAndOrders />
-          <AdminPatientList />
-        </DashboardContent>
-      </Container>
+      <PrivateRoute>
+        <Container>
+          <DashboardContent>
+            <DashboardStats />
+            <AppointmentsAndOrders />
+            <AdminPatientList />
+          </DashboardContent>
+        </Container>
+      </PrivateRoute>
     </>
   );
 };

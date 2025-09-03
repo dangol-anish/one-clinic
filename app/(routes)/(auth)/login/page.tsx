@@ -19,6 +19,7 @@ import { RootState, AppDispatch } from "@/app/store/store";
 import { submitLogin } from "@/app/store/slices/loginSlice"; // create this
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
+import PublicRoute from "@/app/components/public-route/PublicRoute";
 
 // Main wrappers
 const MainWrapper = styled.div`
@@ -182,82 +183,89 @@ const LoginPage: React.FC = () => {
   }, [setValue]);
 
   return (
-    <MainWrapper>
-      <AuthNavbar />
-      <ContentWrapper>
-        <FlexWrapper>
-          <CarouselWrapper>
-            <ImageBackgroundWrapper>
-              <BlurredColorBlobs />
-              <Image
-                src="/auth/laptop.svg"
-                alt="Static Image Above Carousel"
-                width={650}
-                height={200}
-                style={{ position: "relative", zIndex: 1 }}
-              />
-            </ImageBackgroundWrapper>
-
-            <AuthCarousel />
-          </CarouselWrapper>
-
-          <InputWrapper>
-            <Container>
-              <AuthHeader>
-                Login to your{" "}
-                <AuthHeaderHighlight>One Clinic</AuthHeaderHighlight> Account
-              </AuthHeader>
-              <StyledForm onSubmit={handleSubmit(onSubmit)}>
-                <AuthBody>
-                  <AuthInputText>Mobile Number</AuthInputText>
-                  <Controller
-                    control={control}
-                    name="phoneNumber"
-                    render={({ field }) => (
-                      <AuthInput
-                        {...field}
-                        leftIcon={<NepalFlag>🇳🇵</NepalFlag>}
-                        placeholder="Enter phone number"
-                      />
-                    )}
-                  />
-
-                  <AuthInputText>Password</AuthInputText>
-                  <Controller
-                    control={control}
-                    name="passwordHash"
-                    render={({ field }) => (
-                      <AuthInput
-                        {...field}
-                        isPassword
-                        passwordIcon={{ show: <FaEye />, hide: <FaEyeSlash /> }}
-                        placeholder="Enter your password"
-                      />
-                    )}
-                  />
-                  <RememberMe
-                    checked={rememberMe}
-                    onChange={() => setRememberMe(!rememberMe)}
-                  />
-                </AuthBody>
-
-                <AuthButtons
-                  text={
-                    loginState.status === "loading" ? "Logging in..." : "Login"
-                  }
-                  type="submit"
+    <PublicRoute>
+      <MainWrapper>
+        <AuthNavbar />
+        <ContentWrapper>
+          <FlexWrapper>
+            <CarouselWrapper>
+              <ImageBackgroundWrapper>
+                <BlurredColorBlobs />
+                <Image
+                  src="/auth/laptop.svg"
+                  alt="Static Image Above Carousel"
+                  width={650}
+                  height={200}
+                  style={{ position: "relative", zIndex: 1 }}
                 />
-                <AuthRedirection
-                  text="Don't have an account?"
-                  linkText="Register Now"
-                  linkHref="/register"
-                />
-              </StyledForm>
-            </Container>
-          </InputWrapper>
-        </FlexWrapper>
-      </ContentWrapper>
-    </MainWrapper>
+              </ImageBackgroundWrapper>
+
+              <AuthCarousel />
+            </CarouselWrapper>
+
+            <InputWrapper>
+              <Container>
+                <AuthHeader>
+                  Login to your{" "}
+                  <AuthHeaderHighlight>One Clinic</AuthHeaderHighlight> Account
+                </AuthHeader>
+                <StyledForm onSubmit={handleSubmit(onSubmit)}>
+                  <AuthBody>
+                    <AuthInputText>Mobile Number</AuthInputText>
+                    <Controller
+                      control={control}
+                      name="phoneNumber"
+                      render={({ field }) => (
+                        <AuthInput
+                          {...field}
+                          leftIcon={<NepalFlag>🇳🇵</NepalFlag>}
+                          placeholder="Enter phone number"
+                        />
+                      )}
+                    />
+
+                    <AuthInputText>Password</AuthInputText>
+                    <Controller
+                      control={control}
+                      name="passwordHash"
+                      render={({ field }) => (
+                        <AuthInput
+                          {...field}
+                          isPassword
+                          passwordIcon={{
+                            show: <FaEye />,
+                            hide: <FaEyeSlash />,
+                          }}
+                          placeholder="Enter your password"
+                        />
+                      )}
+                    />
+                    <RememberMe
+                      checked={rememberMe}
+                      onChange={() => setRememberMe(!rememberMe)}
+                    />
+                  </AuthBody>
+
+                  <AuthButtons
+                    text={
+                      loginState.status === "loading"
+                        ? "Logging in..."
+                        : "Login"
+                    }
+                    type="submit"
+                  />
+                  <AuthRedirection
+                    text="Don't have an account?"
+                    linkText="Register Now"
+                    linkHref="/register"
+                  />
+                </StyledForm>
+              </Container>
+            </InputWrapper>
+          </FlexWrapper>
+        </ContentWrapper>
+      </MainWrapper>
+    </PublicRoute>
   );
 };
 

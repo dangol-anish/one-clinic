@@ -2,6 +2,7 @@
 import React from "react";
 import styled from "@emotion/styled";
 import MultiStepForm from "@/app/components/dashboard/dashboard-onboard/multi-step-form";
+import PrivateRoute from "@/app/components/shared/private-route/PrivateRoute";
 
 const MainWrapper = styled.div`
   background: #000;
@@ -14,9 +15,11 @@ const MainWrapper = styled.div`
 
 const index = () => {
   return (
-    <MainWrapper>
-      <MultiStepForm />
-    </MainWrapper>
+    <PrivateRoute>
+      <MainWrapper>
+        <MultiStepForm />
+      </MainWrapper>
+    </PrivateRoute>
   );
 };
 

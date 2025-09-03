@@ -28,6 +28,7 @@ import { sendOTP, verifyOTP } from "@/app/store/slices/otpSlice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { basicInfoSchema, passwordSchema } from "@/app/form/authValidators";
 import z from "zod";
+import PublicRoute from "@/app/components/public-route/PublicRoute";
 // === Styled Components ===
 
 const MainWrapper = styled.div`
@@ -597,19 +598,21 @@ const MultiStepRegisterPage: React.FC = () => {
   };
 
   return (
-    <MainWrapper>
-      <AuthNavbar />
-      <ContentWrapper>
-        <FlexWrapper>
-          <CarouselWrapper>
-            {renderCarouselImage()}
-            <AuthCarousel />
-          </CarouselWrapper>
+    <PublicRoute>
+      <MainWrapper>
+        <AuthNavbar />
+        <ContentWrapper>
+          <FlexWrapper>
+            <CarouselWrapper>
+              {renderCarouselImage()}
+              <AuthCarousel />
+            </CarouselWrapper>
 
-          <InputWrapper>{renderStep()}</InputWrapper>
-        </FlexWrapper>
-      </ContentWrapper>
-    </MainWrapper>
+            <InputWrapper>{renderStep()}</InputWrapper>
+          </FlexWrapper>
+        </ContentWrapper>
+      </MainWrapper>
+    </PublicRoute>
   );
 };
 
