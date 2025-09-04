@@ -83,18 +83,34 @@ export const mapFormDataToAPIPayload = async (
     }
   }
 
-  return {
+  const planType = planTypeMapping[formData.plan];
+
+  const basePayload = {
     clinicAdminType: roleMapping[formData.role],
-    clinicLogo: base64Photo, // Base64 string
-    clinicAddress: formData.address,
+    clinicLogo: base64Photo ?? undefined,
+    clinicAddress: formData.address ?? undefined,
     clinicType: mappedClinicType,
-    domainOption: domainOptionMapping[formData.domainOption],
-    domainName: formData.preferredDomain,
-    preferredDomainName: formData.preferredDomain,
-    subdomainName: formData.preferredDomain,
-    expectedAppointments: formData.appointmentExpectation,
-    themePrimaryColor: formData.primaryColor,
-    themeSecondaryColor: formData.secondaryColor,
-    planType: planTypeMapping[formData.plan],
+    domainOption: domainOptionMapping[formData.domainOption] ?? undefined,
+    domainName: formData.preferredDomain ?? undefined,
+    preferredDomainName: formData.preferredDomain ?? undefined,
+    subdomainName: formData.preferredDomain ?? undefined,
+    expectedAppointments: formData.appointmentExpectation ?? undefined,
+    themePrimaryColor: formData.primaryColor ?? undefined,
+    themeSecondaryColor: formData.secondaryColor ?? undefined,
+    planType: planType,
   };
+
+  // Only add custom plan fields if plan type is custom
+  if (planType === "custom") {
+    return {
+      ...basePayload,
+      customPlanDoctors: formData.customPlanDoctors ?? 100,
+      customPlanStaff: formData.customPlanStaff ?? 100,
+      customPlanStorage: formData.customPlanStorage ?? 100,
+      customPlanPrice: formData.customPlanPrice ?? 100,
+    };
+  }
+
+  // For non-custom plans, don't include custom fields at all
+  return basePayload;
 };

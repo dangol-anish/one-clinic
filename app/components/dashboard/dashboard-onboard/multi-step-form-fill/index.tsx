@@ -1,8 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useCallback, useMemo } from "react";
 import styled from "@emotion/styled";
-import { useForm, Controller, SubmitHandler } from "react-hook-form";
+import {
+  useForm,
+  Controller,
+  SubmitHandler,
+  FieldErrors,
+} from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
 import { setField } from "@/app/store/slices/clinicOnboardSlice";
@@ -10,7 +15,9 @@ import AuthInput from "@/app/components/auth/auth-inputs";
 import AuthButtons from "../../../auth/auth-buttons/AuthButtons";
 import Image from "next/image";
 import DashboardButtons from "../../dashboard-button";
-
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { stepSchemas } from "@/app/form/onboardValidators";
 import {
   submitClinicOnboarding,
   resetClinic,
@@ -18,8 +25,6 @@ import {
 import { mapFormDataToAPIPayload } from "@/app/services/mapFormDataToAPIPayload";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
-
-// import { FaCamera } from "react-icons/fa";
 import { IoInformationCircleOutline } from "react-icons/io5";
 import HomeButtons from "../../../home/home-button";
 
@@ -69,24 +74,9 @@ const FormWrapper = styled.div`
   position: relative;
 `;
 
-// const Section = styled.div`
-//   display: flex;
-//   flex-direction: column;
-//   gap: 12px;
-//   width: 100%;
-//   max-width: 500px;
-//   margin: 0 auto;
-//   padding: 0 16px;
-// `;
-
-// const StepTitle = styled.div`
-//   font-size: 24px;
-//   font-weight: 600;
-// `;
-
 const ProgressBarWrapper = styled.div`
   width: 100%;
-  max-width: 600px; /* fixed max width so it doesn’t change per step */
+  max-width: 600px; /* fixed max width so it doesn't change per step */
   height: 8px;
   background: #e0e0e0;
   border-radius: 4px;
@@ -217,7 +207,7 @@ const OptionBox = styled.div<{ selected: boolean }>`
 `;
 
 const OptionBoxText = styled.div<{ selected: boolean }>`
-  font-size: clamp(10px, 1.5vw, 10px);
+  font-size: clamp(10px, 1.5vw, 14px);
   font-weight: 400;
   display: inline-block;
   ${({ selected }) =>
@@ -612,23 +602,6 @@ const InformationBoxDescription = styled.div`
   }
 `;
 
-// const FormContent = styled.div`
-//   background: beige;
-//   height: 100%;
-//   width: 100%;
-// `;
-
-// const OptionBoxResponsive = styled(OptionBox)`
-//   width: 100%; /* ignore clamp for this section */
-//   height: 80px;
-// `;
-
-// const FinalStep = styled(OptionBox)`
-//   width: %; /* ignore clamp for this section */
-//   height: 100%;
-//   background: black;
-// `;
-
 const HeadingText = styled.div`
   display: flex;
   flex-direction: column;
@@ -718,17 +691,62 @@ interface MultiStepFormStepsProps {
   onComplete: () => void;
 }
 
+const TOTAL_STEPS = 7;
+const FINAL_STEP = 7;
+
+// Constants for file validation
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ACCEPTED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+];
+
+// Validation helpers
+const validateImageFile = (file: File): string | null => {
+  if (file.size > MAX_FILE_SIZE) {
+    return "File size must be less than 5MB";
+  }
+  if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+    return "Only JPEG, PNG, and WebP images are allowed";
+  }
+  return null;
+};
+
+interface SubmissionError extends Error {
+  code?: string;
+  details?: string;
+}
+
 const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
   closeModal,
   onComplete,
 }) => {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [step, setStep] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const reduxData = useSelector((state: RootState) => state.clinicOnboarding);
-  const [step, setStep] = useState(1);
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const clinicState = useSelector((state: RootState) => state.clinic);
+
+  const goBack = useCallback(() => {
+    if (step > 1) {
+      setStep((prev) => prev - 1);
+    }
+  }, [step]);
+
+  const currentSchema = useMemo(() => {
+    if (step < 7) {
+      return stepSchemas[step as keyof typeof stepSchemas];
+    }
+    // Provide proper validation for final step
+    return z.object({
+      plan: z.string().min(1, "Please select a plan"),
+    });
+  }, [step]);
 
   const {
     control,
@@ -736,10 +754,14 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
     watch,
     setValue,
     formState: { errors },
-  } = useForm<FormValues>({
+    trigger,
+  } = useForm<Partial<FormValues>>({
+    resolver: zodResolver(currentSchema) as any, // temporary type cast
+    criteriaMode: "all",
+    mode: "onChange",
     defaultValues: {
       role: reduxData.role || "",
-      photo: undefined, // ADD THIS LINE
+      photo: undefined,
       clinicName: reduxData.clinicName || "",
       clinicContact: reduxData.clinicContact || "",
       address: reduxData.address || "",
@@ -756,164 +778,220 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
     },
   });
 
-  React.useEffect(() => {
-    const subscription = watch((value) => {
-      Object.entries(value).forEach(([key, val]) => {
-        dispatch(setField({ field: key as keyof FormValues, value: val }));
-      });
-    });
-    return () => subscription.unsubscribe();
-  }, [watch, dispatch]);
+  const onInvalid = useCallback((errors: FieldErrors<FormValues>) => {
+    const errorMessages = new Set<string>();
 
-  const onSubmit: SubmitHandler<FormValues> = async (data) => {
-    if (step < 6) {
-      setStep((prev) => prev + 1);
-    } else {
-      // Final step submission
+    const extractMessages = (errs: FieldErrors<any>) => {
+      for (const key in errs) {
+        const error = errs[key];
+        if (error) {
+          if (typeof error.message === "string") {
+            errorMessages.add(error.message);
+          } else if (typeof error === "object" && !Array.isArray(error)) {
+            extractMessages(error as FieldErrors<any>);
+          }
+        }
+      }
+    };
+
+    extractMessages(errors);
+    errorMessages.forEach((message) => toast.error(message));
+  }, []);
+
+  const handleFileUpload = useCallback(
+    (file: File, onChange: (files: FileList) => void) => {
+      const validationError = validateImageFile(file);
+      if (validationError) {
+        toast.error(validationError);
+        return;
+      }
+
+      // Create a proper FileList-like object
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      onChange(dt.files);
+
+      // Update preview
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPhotoPreview(reader.result as string);
+      };
+      reader.onerror = () => {
+        toast.error("Failed to read image file");
+      };
+      reader.readAsDataURL(file);
+    },
+    []
+  );
+
+  const handlePlanSelection = useCallback(
+    async (selectedPlan: string) => {
+      if (isSubmitting) return;
+
       try {
-        // Convert form data and photo to Base64
-        const apiPayload = await mapFormDataToAPIPayload(data);
+        setIsSubmitting(true);
+        setValue("plan", selectedPlan);
+
+        // Trigger validation for the plan field
+        const isValid = await trigger("plan");
+        if (!isValid) {
+          return;
+        }
+
+        // Get current form data
+        const formData = watch();
+        const finalData = { ...formData, plan: selectedPlan };
+
+        // Convert form data and submit
+        const apiPayload = await mapFormDataToAPIPayload(finalData);
 
         console.log("Submitting payload:", apiPayload);
 
         await dispatch(submitClinicOnboarding(apiPayload)).unwrap();
 
         toast.success("Clinic setup completed successfully!");
-        setStep((prev) => prev + 1);
-
+        setStep(FINAL_STEP);
         onComplete();
-      } catch (err: any) {
-        toast.error(err?.message || "Setup failed. Please try again.");
+      } catch (error) {
+        console.error("Submission error:", error);
+        const submissionError = error as SubmissionError;
+        const errorMessage =
+          submissionError?.details ||
+          submissionError?.message ||
+          "Setup failed. Please try again.";
+        toast.error(errorMessage);
+      } finally {
+        setIsSubmitting(false);
       }
-    }
-  };
+    },
+    [isSubmitting, setValue, trigger, watch, dispatch, onComplete]
+  );
 
-  // const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-  //   const file = event.target.files?.[0];
-  //   if (file) {
-  //     const reader = new FileReader();
-  //     reader.onloadend = () => {
-  //       setPhotoPreview(reader.result as string); // store image URL in state
-  //     };
-  //     reader.readAsDataURL(file); // converts file to URL
-  //   }
-  // };
+  const onSubmit: SubmitHandler<Partial<FormValues>> = useCallback(
+    async (data) => {
+      if (step < 6) {
+        // Persist current step data to Redux
+        Object.entries(data).forEach(([key, val]) => {
+          dispatch(setField({ field: key as keyof FormValues, value: val }));
+        });
+        setStep((prev) => prev + 1);
+      }
+      // Step 6 is handled separately
+    },
+    [step, dispatch]
+  );
 
-  const totalSteps = 5;
-  const getProgress = (currentStep: number) => {
+  const getProgress = useCallback((currentStep: number) => {
     if (currentStep < 2) return 0;
-    return ((currentStep - 2) / (totalSteps - 1)) * 100;
-  };
+    const progressSteps = 5; // Steps 2-6 show progress
+    return ((currentStep - 2) / (progressSteps - 1)) * 100;
+  }, []);
+
+  const domainOptions = useMemo(
+    () => [
+      "I have my own domain",
+      "I want to register domain",
+      "I want to use sub-domain",
+    ],
+    []
+  );
+
+  const planOptions = useMemo(
+    () => [
+      {
+        name: "Basic Plan",
+        description: "Perfect for small clinics with essential features.",
+      },
+      {
+        name: "Standard Plan",
+        description: "Great for growing practices with advanced tools.",
+      },
+      {
+        name: "Premium Plan",
+        description: "Complete solution for large clinics and hospitals.",
+      },
+    ],
+    []
+  );
 
   return (
     <FormWrapper>
-      {/* Back button shows from step 2 onward */}
-      {/* {step > 1 ||
-        (step < 7 && (
-          <button
-            type="button"
-            onClick={goBack}
-            style={{
-              position: "absolute",
-              top: -10,
-              left: -10,
-              cursor: "pointer",
-              zIndex: 999,
-            }}
-          >
-            <Image
-              src="/auth/onboard/back-button.svg"
-              alt="Back"
-              width={32}
-              height={32}
-              priority
-            />
-          </button>
-        ))} */}
-
-      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate>
         {step === 1 && (
-          <>
-            {/* <TitleText>
-              <TitleTextHighlight>One</TitleTextHighlight> Clinic.
-            </TitleText> */}
-            <MSFOne>
-              <Controller
-                name="role"
-                control={control}
-                rules={{ required: "Please select a role" }}
-                render={({ field }) => (
-                  <OptionsGrid>
-                    {roles.map(({ label, image }) => (
-                      <OptionBox
-                        key={label}
-                        selected={field.value === label}
-                        onClick={() => field.onChange(label)}
-                      >
-                        <Image
-                          src={image}
-                          alt={label}
-                          width={32}
-                          height={32}
-                          style={{ marginRight: 8 }}
-                        />
-                        <OptionBoxText selected={field.value === label}>
-                          {label}
-                        </OptionBoxText>
-                      </OptionBox>
-                    ))}
-                  </OptionsGrid>
-                )}
+          <MSFOne>
+            <Controller
+              name="role"
+              control={control}
+              render={({ field }) => (
+                <OptionsGrid>
+                  {roles.map(({ label, image }) => (
+                    <OptionBox
+                      key={label}
+                      selected={field.value === label}
+                      onClick={() => field.onChange(label)}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={field.value === label}
+                      aria-label={`Select role: ${label}`}
+                    >
+                      <Image
+                        src={image}
+                        alt=""
+                        width={32}
+                        height={32}
+                        style={{ marginRight: 8 }}
+                      />
+                      <OptionBoxText selected={field.value === label}>
+                        {label}
+                      </OptionBoxText>
+                    </OptionBox>
+                  ))}
+                </OptionsGrid>
+              )}
+            />
+            <ImageContainer>
+              <Image
+                src="/auth/onboard/hospital-fill.svg"
+                alt="Hospital Icon"
+                width={40}
+                height={40}
               />
-              <ImageContainer>
-                <Image
-                  src="/auth/onboard/hospital-fill.svg"
-                  alt="Hospital Fill Icon"
-                  width={40}
-                  height={40}
-                />
-              </ImageContainer>
-              <InformationText>
-                <TitleTextCenter>
-                  Hey Inflancer, Let’s make your clinic digital!
-                </TitleTextCenter>
-                <InformationDescriptionText>
-                  From{" "}
-                  <InformationHighlightText>
-                    appointments
-                  </InformationHighlightText>{" "}
-                  to{" "}
-                  <InformationHighlightText>lab tests</InformationHighlightText>
-                  , manage doctors, streamline services, and coordinate your
-                  team—
-                  <InformationHighlightText>
-                    all in one smart platform.
-                  </InformationHighlightText>
-                </InformationDescriptionText>
-              </InformationText>
-              <DashboardButtons text="Next" type="submit" />
-            </MSFOne>
-          </>
+            </ImageContainer>
+            <InformationText>
+              <TitleTextCenter>
+                Hey Inflancer, Let's make your clinic digital!
+              </TitleTextCenter>
+              <InformationDescriptionText>
+                From{" "}
+                <InformationHighlightText>
+                  appointments
+                </InformationHighlightText>{" "}
+                to{" "}
+                <InformationHighlightText>lab tests</InformationHighlightText>,
+                manage doctors, streamline services, and coordinate your team—
+                <InformationHighlightText>
+                  all in one smart platform.
+                </InformationHighlightText>
+              </InformationDescriptionText>
+            </InformationText>
+            <DashboardButtons text="Next" type="submit" />
+          </MSFOne>
         )}
 
         {step === 2 && (
           <FormWrapperInner>
             <TitleTextCenter>Complete your profile setup</TitleTextCenter>
-            {step >= 2 && (
-              <ProgressBarWrapper>
-                <ProgressBarFill width={getProgress(step)} />
-              </ProgressBarWrapper>
-            )}
+            <ProgressBarWrapper>
+              <ProgressBarFill width={getProgress(step)} />
+            </ProgressBarWrapper>
 
-            {/* Photo upload container */}
             <div
               style={{
                 position: "relative",
-                width: "clamp(100px, 20vw, 150px)", // scales with viewport
+                width: "clamp(100px, 20vw, 150px)",
                 height: "clamp(100px, 20vw, 150px)",
               }}
             >
-              {/* Photo upload container - FIXED VERSION */}
               <Controller
                 name="photo"
                 control={control}
@@ -925,7 +1003,6 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
                       height: "clamp(100px, 20vw, 150px)",
                     }}
                   >
-                    {/* Circle with uploaded photo */}
                     <div
                       style={{
                         width: "100%",
@@ -945,11 +1022,14 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
                       onClick={() =>
                         document.getElementById("photoUploadInput")?.click()
                       }
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Upload profile photo"
                     >
                       {photoPreview ? (
                         <Image
                           src={photoPreview}
-                          alt="Uploaded"
+                          alt="Profile preview"
                           fill
                           style={{ objectFit: "cover" }}
                         />
@@ -960,32 +1040,22 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
                       <input
                         type="file"
                         id="photoUploadInput"
-                        accept="image/*"
+                        accept="image/jpeg,image/jpg,image/png,image/webp"
                         style={{ display: "none" }}
                         onChange={(event) => {
                           const file = event.target.files?.[0];
                           if (file) {
-                            // Update form field
-                            const fileList = event.target.files;
-                            field.onChange(fileList);
-
-                            // Update preview
-                            const reader = new FileReader();
-                            reader.onloadend = () => {
-                              setPhotoPreview(reader.result as string);
-                            };
-                            reader.readAsDataURL(file);
+                            handleFileUpload(file, field.onChange);
                           }
                         }}
                       />
                     </div>
 
-                    {/* Camera icon on top */}
                     <Image
                       src="/auth/onboard/camera.svg"
                       width={30}
                       height={30}
-                      alt="Camera"
+                      alt="Camera icon"
                       style={{
                         position: "absolute",
                         bottom: "5%",
@@ -1004,10 +1074,8 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
                   </div>
                 )}
               />
-              {/* Camera icon on top */}
             </div>
 
-            {/* Form fields */}
             <InputWrapper>
               <InformationDescriptionTextLeft>
                 Clinic Name
@@ -1015,12 +1083,12 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
               <Controller
                 name="clinicName"
                 control={control}
-                rules={{ required: "Clinic name is required" }}
                 render={({ field }) => (
                   <AuthInput
                     placeholder="Clinic Name"
                     value={field.value}
                     onChange={field.onChange}
+                    aria-label="Clinic name"
                   />
                 )}
               />
@@ -1033,12 +1101,12 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
               <Controller
                 name="clinicContact"
                 control={control}
-                rules={{ required: "Contact number is required" }}
                 render={({ field }) => (
                   <AuthInput
                     placeholder="Clinic Contact Number"
                     value={field.value}
                     onChange={field.onChange}
+                    aria-label="Clinic contact number"
                   />
                 )}
               />
@@ -1051,12 +1119,12 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
               <Controller
                 name="address"
                 control={control}
-                rules={{ required: "Address is required" }}
                 render={({ field }) => (
                   <AuthInput
                     placeholder="Address"
                     value={field.value}
                     onChange={field.onChange}
+                    aria-label="Clinic address"
                   />
                 )}
               />
@@ -1066,186 +1134,175 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
         )}
 
         {step === 3 && (
-          <>
-            <FormWrapperInnerBig>
-              <TitleTextCenter>What clinic do you run?</TitleTextCenter>
-              {step >= 2 && (
-                <ProgressBarWrapper>
-                  <ProgressBarFill width={getProgress(step)} />
-                </ProgressBarWrapper>
-              )}
-              <Controller
-                name="clinicType"
-                control={control}
-                rules={{ required: "Please select at least one clinic type" }}
-                render={({ field }) => {
-                  const selectedTypes = field.value || []; // array
-                  const toggleType = (type: string) => {
-                    if (selectedTypes.includes(type)) {
-                      field.onChange(selectedTypes.filter((t) => t !== type));
-                    } else {
-                      field.onChange([...selectedTypes, type]);
-                    }
-                  };
+          <FormWrapperInnerBig>
+            <TitleTextCenter>What clinic do you run?</TitleTextCenter>
+            <ProgressBarWrapper>
+              <ProgressBarFill width={getProgress(step)} />
+            </ProgressBarWrapper>
+            <Controller
+              name="clinicType"
+              control={control}
+              render={({ field }) => {
+                const selectedTypes = field.value || [];
+                const toggleType = (type: string) => {
+                  if (selectedTypes.includes(type)) {
+                    field.onChange(selectedTypes.filter((t) => t !== type));
+                  } else {
+                    field.onChange([...selectedTypes, type]);
+                  }
+                };
 
-                  return (
-                    <div
-                      style={{
-                        width: "100%",
-                        display: "flex",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <OptionsGrid>
-                        {clinicTypes.map((type) => (
-                          <OptionBox
-                            key={type}
-                            selected={selectedTypes.includes(type)}
-                            onClick={() => toggleType(type)}
+                return (
+                  <div
+                    style={{
+                      width: "100%",
+                      display: "flex",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <OptionsGrid role="group" aria-label="Select clinic types">
+                      {clinicTypes.map((type) => (
+                        <OptionBox
+                          key={type}
+                          selected={selectedTypes.includes(type)}
+                          onClick={() => toggleType(type)}
+                          role="checkbox"
+                          tabIndex={0}
+                          aria-checked={selectedTypes.includes(type)}
+                          aria-label={`${type} clinic`}
+                        >
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "8px",
+                            }}
                           >
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: "8px",
-                              }}
+                            <Image
+                              src={clinicIcons[clinicTypeToIconKey[type]]}
+                              alt=""
+                              width={18}
+                              height={18}
+                            />
+                            <OptionBoxText
+                              selected={selectedTypes.includes(type)}
                             >
-                              <Image
-                                src={clinicIcons[clinicTypeToIconKey[type]]}
-                                alt={`${type} icon`}
-                                width={18}
-                                height={18}
-                              />
-                              <OptionBoxText
-                                selected={selectedTypes.includes(type)}
-                              >
-                                {type}
-                              </OptionBoxText>
-                            </div>
-                          </OptionBox>
-                        ))}
-                      </OptionsGrid>
-                    </div>
-                  );
-                }}
-              />
-
-              <AuthButtons text="Next" type="submit" />
-            </FormWrapperInnerBig>
-          </>
+                              {type}
+                            </OptionBoxText>
+                          </div>
+                        </OptionBox>
+                      ))}
+                    </OptionsGrid>
+                  </div>
+                );
+              }}
+            />
+            <AuthButtons text="Next" type="submit" />
+          </FormWrapperInnerBig>
         )}
 
         {step === 4 && (
-          <>
-            <FormWrapperInner>
-              <TitleTextCenter>Setup Domain</TitleTextCenter>
-              {step >= 2 && (
-                <ProgressBarWrapper>
-                  <ProgressBarFill width={getProgress(step)} />
-                </ProgressBarWrapper>
+          <FormWrapperInner>
+            <TitleTextCenter>Setup Domain</TitleTextCenter>
+            <ProgressBarWrapper>
+              <ProgressBarFill width={getProgress(step)} />
+            </ProgressBarWrapper>
+            <Controller
+              name="domainOption"
+              control={control}
+              render={({ field }) => (
+                <OptionsGrid
+                  role="radiogroup"
+                  aria-label="Select domain option"
+                >
+                  {domainOptions.map((option) => (
+                    <OptionBox
+                      key={option}
+                      selected={field.value === option}
+                      onClick={() => field.onChange(option)}
+                      role="radio"
+                      tabIndex={0}
+                      aria-checked={field.value === option}
+                      aria-label={option}
+                    >
+                      <Image
+                        src="/auth/onboard/domain.svg"
+                        alt=""
+                        width={32}
+                        height={32}
+                      />
+                      <OptionBoxText selected={field.value === option}>
+                        {option}
+                      </OptionBoxText>
+                    </OptionBox>
+                  ))}
+                </OptionsGrid>
               )}
+            />
+
+            <InputWrapper>
+              <InformationDescriptionTextLeft>
+                Your Preferred Domain
+              </InformationDescriptionTextLeft>
               <Controller
-                name="domainOption"
+                name="preferredDomain"
                 control={control}
-                rules={{ required: "Please select a domain option" }}
                 render={({ field }) => (
-                  <OptionsGrid>
-                    {[
-                      "I have my own domain",
-                      "I want to register domain",
-                      "I want to use sub-domain",
-                    ].map((option) => (
-                      <OptionBox
-                        key={option}
-                        selected={field.value === option}
-                        onClick={() => field.onChange(option)}
-                      >
-                        <Image
-                          src="/auth/onboard/domain.svg"
-                          alt="Back"
-                          width={32}
-                          height={32}
-                          priority
-                        />
-                        <OptionBoxText selected={field.value === option}>
-                          {option}
-                        </OptionBoxText>
-                      </OptionBox>
-                    ))}
-                  </OptionsGrid>
+                  <AuthInput
+                    placeholder="Preferred Domain"
+                    value={field.value}
+                    onChange={field.onChange}
+                    aria-label="Preferred domain"
+                  />
                 )}
               />
-              {errors.domainOption && (
-                <p style={{ color: "red" }}>{errors.domainOption.message}</p>
-              )}
+            </InputWrapper>
 
-              <InputWrapper>
-                <InformationDescriptionTextLeft>
-                  Your Preferred Domain
-                </InformationDescriptionTextLeft>
+            <InformationBox>
+              <InformationBoxTitle>
+                <IoInformationCircleOutline />
+                Add a record with IP
+                <InformationBoxTitleHighlight>
+                  192.168.1.1
+                </InformationBoxTitleHighlight>
+                in your domain
+              </InformationBoxTitle>
+              <InformationBoxDescription>
+                It will take around some time for IP Propagation
+              </InformationBoxDescription>
+            </InformationBox>
 
-                <Controller
-                  name="preferredDomain"
-                  control={control}
-                  rules={{
-                    required:
-                      watch("domainOption") === "Enter my own domain"
-                        ? "Please enter your preferred domain"
-                        : false,
-                  }}
-                  render={({ field }) => (
-                    <AuthInput
-                      placeholder="Preferred Domain"
-                      value={field.value}
-                      onChange={field.onChange}
-                    />
-                  )}
-                />
-              </InputWrapper>
-
-              <InformationBox>
-                <InformationBoxTitle>
-                  <IoInformationCircleOutline />
-                  Add a record with IP
-                  <InformationBoxTitleHighlight>
-                    192.168.1.1
-                  </InformationBoxTitleHighlight>
-                  in your domain
-                </InformationBoxTitle>
-                <InformationBoxDescription>
-                  It will take around some time for IP Propagation
-                </InformationBoxDescription>
-              </InformationBox>
-
-              <AuthButtons text="Next" type="submit" />
-            </FormWrapperInner>
-          </>
+            <AuthButtons text="Next" type="submit" />
+          </FormWrapperInner>
         )}
 
         {step === 5 && (
           <FormWrapperInner>
             <TitleTextCenter>Personalize your clinic</TitleTextCenter>
-            {step >= 2 && (
-              <ProgressBarWrapper>
-                <ProgressBarFill width={getProgress(step)} />
-              </ProgressBarWrapper>
-            )}
+            <ProgressBarWrapper>
+              <ProgressBarFill width={getProgress(step)} />
+            </ProgressBarWrapper>
 
-            {/* Appointment Expectation */}
             <InformationDescriptionTextLeft>
               Expectation of appointment per month
             </InformationDescriptionTextLeft>
             <Controller
               name="appointmentExpectation"
               control={control}
-              rules={{ required: "Please select an option" }}
               render={({ field }) => (
-                <AppointmentOptionsGrid>
+                <AppointmentOptionsGrid
+                  role="radiogroup"
+                  aria-label="Select appointment expectation"
+                >
                   {appointmentOptions.map((opt) => (
                     <OptionBox
                       key={opt}
                       selected={field.value === opt}
                       onClick={() => field.onChange(opt)}
+                      role="radio"
+                      tabIndex={0}
+                      aria-checked={field.value === opt}
+                      aria-label={`${opt} appointments per month`}
                     >
                       {opt}
                     </OptionBox>
@@ -1253,13 +1310,7 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
                 </AppointmentOptionsGrid>
               )}
             />
-            {errors.appointmentExpectation && (
-              <p style={{ color: "red" }}>
-                {errors.appointmentExpectation.message}
-              </p>
-            )}
 
-            {/* Primary Color */}
             <CenteredInputWrapper>
               <InformationDescriptionTextLeft>
                 Choose your primary color
@@ -1267,18 +1318,19 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
               <Controller
                 name="primaryColor"
                 control={control}
-                rules={{ required: "Primary color is required" }}
                 render={({ field }) => (
                   <div style={{ position: "relative", width: "100%" }}>
                     <AuthInput
                       placeholder="Primary Color"
                       value={field.value}
                       onChange={field.onChange}
+                      aria-label="Primary color hex code"
                     />
                     <input
                       type="color"
                       value={field.value || "#000000"}
                       onChange={(e) => field.onChange(e.target.value)}
+                      aria-label="Primary color picker"
                       style={{
                         position: "absolute",
                         right: 8,
@@ -1294,12 +1346,8 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
                   </div>
                 )}
               />
-              {errors.primaryColor && (
-                <p style={{ color: "red" }}>{errors.primaryColor.message}</p>
-              )}
             </CenteredInputWrapper>
 
-            {/* Secondary Color */}
             <CenteredInputWrapper>
               <InformationDescriptionTextLeft>
                 Choose your secondary color
@@ -1307,18 +1355,19 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
               <Controller
                 name="secondaryColor"
                 control={control}
-                rules={{ required: "Secondary color is required" }}
                 render={({ field }) => (
                   <div style={{ position: "relative", width: "100%" }}>
                     <AuthInput
                       placeholder="Secondary Color"
                       value={field.value}
                       onChange={field.onChange}
+                      aria-label="Secondary color hex code"
                     />
                     <input
                       type="color"
                       value={field.value || "#000000"}
                       onChange={(e) => field.onChange(e.target.value)}
+                      aria-label="Secondary color picker"
                       style={{
                         position: "absolute",
                         right: 8,
@@ -1334,30 +1383,35 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
                   </div>
                 )}
               />
-              {errors.secondaryColor && (
-                <p style={{ color: "red" }}>{errors.secondaryColor.message}</p>
-              )}
             </CenteredInputWrapper>
 
-            {/* Next Button */}
             <AuthButtons text="Next" type="submit" />
           </FormWrapperInner>
         )}
+
         {step === 6 && (
           <FormWrapperInner>
             <TitleTextCenter>Choose your plan</TitleTextCenter>
-            {step >= 2 && (
-              <ProgressBarWrapper>
-                <ProgressBarFill width={getProgress(step)} />
-              </ProgressBarWrapper>
-            )}
+            <ProgressBarWrapper>
+              <ProgressBarFill width={getProgress(step)} />
+            </ProgressBarWrapper>
 
-            <PlansGrid>
-              {["Basic Plan", "Standard Plan", "Premium Plan"].map((plan) => (
+            <PlansGrid role="radiogroup" aria-label="Select subscription plan">
+              {planOptions.map((planOption) => (
                 <PlanBox
-                  key={plan}
-                  selected={watch("plan") === plan}
-                  onClick={() => setValue("plan", plan)} // select plan on box click
+                  key={planOption.name}
+                  selected={watch("plan") === planOption.name}
+                  onClick={() =>
+                    !isSubmitting && handlePlanSelection(planOption.name)
+                  }
+                  role="radio"
+                  tabIndex={0}
+                  aria-checked={watch("plan") === planOption.name}
+                  aria-label={`${planOption.name}: ${planOption.description}`}
+                  style={{
+                    opacity: isSubmitting ? 0.7 : 1,
+                    pointerEvents: isSubmitting ? "none" : "auto",
+                  }}
                 >
                   <div style={{ flexGrow: 1 }}>
                     <h3
@@ -1367,42 +1421,29 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
                         marginBottom: "8px",
                       }}
                     >
-                      {plan}
+                      {planOption.name}
                     </h3>
                     <p style={{ fontSize: "14px", color: "#555" }}>
-                      This is some basic plan content. You can change this
-                      later.
+                      {planOption.description}
                     </p>
                   </div>
 
-                  {/* Submit button */}
                   <AuthButtons
                     text={
-                      clinicState.status === "loading"
+                      isSubmitting && watch("plan") === planOption.name
                         ? "Setting up..."
                         : "Select & Continue"
                     }
                     type="button"
-                    onClick={handleSubmit(async (data) => {
-                      // Ensure the selected plan is in the form values
-                      setValue("plan", plan);
-
-                      // Call your original onSubmit function
-                      await onSubmit(data);
-                    })}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      if (!isSubmitting) {
+                        handlePlanSelection(planOption.name);
+                      }
+                    }}
+                    disabled={isSubmitting}
                   />
-
-                  {clinicState.error && (
-                    <div
-                      style={{
-                        color: "red",
-                        textAlign: "center",
-                        marginTop: "10px",
-                      }}
-                    >
-                      {clinicState.error}
-                    </div>
-                  )}
                 </PlanBox>
               ))}
             </PlansGrid>
@@ -1410,49 +1451,47 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
         )}
 
         {step === 7 && (
-          <>
-            <FormWrapperInnerFinal>
-              <HeadingText>
-                <TitleText>
-                  <TitleTextHighlight>One</TitleTextHighlight> Clinic!
-                </TitleText>
-                <WelcomeText>Welcome Inflancer!</WelcomeText>
-              </HeadingText>
-              <CongratulatoryMessage>
-                <CongratulatoryMessageInnerContainer>
-                  <CongratulatoryMessageTextContainer>
-                    <Image
-                      src="/auth/onboard/congratulations.svg"
-                      alt="Congratulations"
-                      width={100}
-                      height={100}
-                    />
-                    <CongratulatoryHeadingText>
-                      All Set Up
-                    </CongratulatoryHeadingText>
-                    <CongratulatoryHeadingMessage>
-                      Your profile is successfully set up — start managing your
-                      clinic with ease and confidence.
-                    </CongratulatoryHeadingMessage>
-                  </CongratulatoryMessageTextContainer>
+          <FormWrapperInnerFinal>
+            <HeadingText>
+              <TitleText>
+                <TitleTextHighlight>One</TitleTextHighlight> Clinic!
+              </TitleText>
+              <WelcomeText>Welcome Inflancer!</WelcomeText>
+            </HeadingText>
+            <CongratulatoryMessage>
+              <CongratulatoryMessageInnerContainer>
+                <CongratulatoryMessageTextContainer>
+                  <Image
+                    src="/auth/onboard/congratulations.svg"
+                    alt="Congratulations illustration"
+                    width={100}
+                    height={100}
+                  />
+                  <CongratulatoryHeadingText>
+                    All Set Up
+                  </CongratulatoryHeadingText>
+                  <CongratulatoryHeadingMessage>
+                    Your profile is successfully set up — start managing your
+                    clinic with ease and confidence.
+                  </CongratulatoryHeadingMessage>
+                </CongratulatoryMessageTextContainer>
 
-                  <ButtonRow>
-                    <HomeButtons text={"Visit Website"} />
-                    <HomeButtons
-                      variant="outline"
-                      text="Go to Dashboard"
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault(); // stop form submission
-                        e.stopPropagation(); // stop bubbling
-                        closeModal();
-                      }}
-                    />
-                  </ButtonRow>
-                </CongratulatoryMessageInnerContainer>
-              </CongratulatoryMessage>
-            </FormWrapperInnerFinal>
-          </>
+                <ButtonRow>
+                  <HomeButtons text={"Visit Website"} />
+                  <HomeButtons
+                    variant="outline"
+                    text="Go to Dashboard"
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      closeModal();
+                    }}
+                  />
+                </ButtonRow>
+              </CongratulatoryMessageInnerContainer>
+            </CongratulatoryMessage>
+          </FormWrapperInnerFinal>
         )}
       </form>
     </FormWrapper>
