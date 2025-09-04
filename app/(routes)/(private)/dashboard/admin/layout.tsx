@@ -36,8 +36,10 @@ const LoadingWrapper = styled.div`
 
 const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
   const dispatch = useDispatch<AppDispatch>();
-  const { status } = useSelector((state: RootState) => state.clinic);
+  const { status, clinic } = useSelector((state: RootState) => state.clinic);
   const [showOnboardingModal, setShowOnboardingModal] = useState(false);
+
+  console.log("Layout - clinic data:", clinic);
 
   useEffect(() => {
     const fetchClinicStatus = async () => {
@@ -45,13 +47,16 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
         const resultAction = await dispatch(fetchMyClinic());
         // @ts-ignore
         if (fetchMyClinic.fulfilled.match(resultAction)) {
-          const clinicExists =
-            resultAction.payload && resultAction.payload.data;
-          setShowOnboardingModal(!clinicExists);
+          // Check if the data field exists and is not null
+          const clinicData = resultAction.payload?.data;
+          const isOnboarded = clinicData !== null && clinicData !== undefined;
+          setShowOnboardingModal(!isOnboarded);
         } else {
+          // If the request failed, show onboarding modal
           setShowOnboardingModal(true);
         }
       } catch {
+        // If there's an error, show onboarding modal
         setShowOnboardingModal(true);
       }
     };

@@ -7,10 +7,11 @@ import {
   ClinicOnboardingPayload,
   ClinicUpdatePayload,
   ClinicData,
+  ApiResponse,
 } from "@/app/services/clinicService";
 
 interface ClinicState {
-  clinic?: ClinicData;
+  clinic?: ApiResponse<ClinicData>;
   clinics?: ClinicData[];
   status: "idle" | "loading" | "succeeded" | "failed";
   error?: string;
@@ -41,6 +42,7 @@ export const fetchMyClinic = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const clinicData = await getMyClinic();
+
       return clinicData;
     } catch (err: any) {
       return rejectWithValue(err.message);
@@ -92,7 +94,8 @@ const clinicSlice = createSlice({
         submitClinicOnboarding.fulfilled,
         (state, action: PayloadAction<ClinicData>) => {
           state.status = "succeeded";
-          state.clinic = action.payload;
+          // @ts-ignore
+          state.clinic = { success: true, data: action.payload };
         }
       )
       .addCase(
@@ -109,7 +112,7 @@ const clinicSlice = createSlice({
       })
       .addCase(
         fetchMyClinic.fulfilled,
-        (state, action: PayloadAction<ClinicData>) => {
+        (state, action: PayloadAction<ApiResponse<ClinicData>>) => {
           state.status = "succeeded";
           state.clinic = action.payload;
         }
@@ -127,7 +130,8 @@ const clinicSlice = createSlice({
         updateMyClinic.fulfilled,
         (state, action: PayloadAction<ClinicData>) => {
           state.status = "succeeded";
-          state.clinic = action.payload;
+          // @ts-ignore
+          state.clinic = { success: true, data: action.payload };
         }
       )
       .addCase(updateMyClinic.rejected, (state, action: PayloadAction<any>) => {

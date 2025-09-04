@@ -5,6 +5,10 @@ import styled from "@emotion/styled";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/app/store/store";
+import { fetchMyClinic } from "@/app/store/slices/clinicSlice";
+
 // navlinks icons
 import DashboardIcon from "@/public/dashboard/admin/Dashboard.svg";
 import PatientsIcon from "@/public/dashboard/admin/Patients.svg";
@@ -15,8 +19,11 @@ import POSIcon from "@/public/dashboard/admin/POS.svg";
 import CalendarIcon from "@/public/dashboard/admin/Calendar.svg";
 import BellIcon from "@/public/dashboard/admin/Bell.svg";
 import HospitalIcon from "@/public/dashboard/admin/Hospital.svg";
-import AccountSettings from "../../dashboard/admin/AccountSettings";
 
+import AccountSettings from "../../dashboard/admin/AccountSettings";
+import { truncateText } from "@/app/utils/truncateText";
+
+// ---------------- Styled Components ----------------
 const Wrapper = styled.nav`
   display: flex;
   align-items: center;
@@ -81,7 +88,9 @@ const NavLink = styled.div<{ active?: boolean }>`
     ${({ active }) =>
       active &&
       `
-      filter: brightness(0) saturate(100%) invert(42%) sepia(21%) saturate(1226%) hue-rotate(226deg) brightness(96%) contrast(91%);
+      filter: brightness(0) saturate(100%) invert(42%) sepia(21%) 
+              saturate(1226%) hue-rotate(226deg) brightness(96%) 
+              contrast(91%);
     `}
     transition: filter 0.2s ease;
   }
@@ -111,6 +120,7 @@ const DropdownWrapper = styled.div`
   z-index: 1000;
 `;
 
+// ---------------- Data Arrays ----------------
 const menuItems = [
   { name: "Calendar", icon: CalendarIcon, href: "/dashboard/admin/calendar" },
   { name: "Bell", icon: BellIcon, href: "/dashboard/bell" },
@@ -129,12 +139,16 @@ const navItems = [
   { name: "POS/Bill", icon: POSIcon, href: "/dashboard/admin/bill" },
 ];
 
+// ---------------- Component ----------------
 const DashboardNavbar = () => {
   const pathname = usePathname();
   const [showSettings, setShowSettings] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Determine the single active link (longest matching prefix)
+  const { clinic } = useSelector((state: RootState) => state.clinic);
+  console.log("Clinic data from Redux state:", clinic);
+
+  // Determine active nav
   const activeHref = navItems
     .map((i) => i.href)
     .filter((h) => pathname === h || pathname.startsWith(`${h}/`))
@@ -188,9 +202,11 @@ const DashboardNavbar = () => {
         </LinkContainer>
 
         <div ref={dropdownRef}>
+          {/* Show clinic admin name/email from Redux */}
           <NameText onClick={() => setShowSettings((prev) => !prev)}>
-            One Clinic Admin
+            {truncateText(clinic?.data?.clinicName || "Account", 15)}
           </NameText>
+
           {showSettings && (
             <DropdownWrapper>
               <AccountSettings />

@@ -84,6 +84,17 @@ export interface ClinicData {
   customPlanPrice?: number;
   createdAt: string;
   updatedAt: string;
+  // Add the missing fields
+  clinicName?: string;
+  email?: string;
+  phoneCode?: string;
+  phoneNumber?: string;
+  deviceTokens?: string[];
+}
+
+export interface ApiResponse<T> {
+  success: boolean;
+  data: T;
 }
 
 // Helper function to get auth headers
@@ -115,13 +126,14 @@ export const createOrUpdateClinic = async (
   }
 };
 
-export const getMyClinic = async () => {
+export const getMyClinic = async (): Promise<ApiResponse<ClinicData>> => {
   try {
     const response = await axios.get(
       `${process.env.NEXT_PUBLIC_BASE_URL}/clinics/my-clinic`,
       { headers: getAuthHeaders() }
     );
-    return response.data.data;
+    console.log("API Response in getMyClinic:", response.data);
+    return response.data;
   } catch (err: any) {
     throw new Error(
       err.response?.data?.message || err.message || "Failed to fetch clinic"
