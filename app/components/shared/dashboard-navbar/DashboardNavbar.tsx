@@ -60,6 +60,8 @@ const NavLinks = styled.div`
 const LinkContainer = styled.div`
   display: flex;
   gap: 1em;
+
+  align-items: center;
 `;
 
 const NameText = styled.div`
@@ -197,6 +199,14 @@ const DashboardNavbar = () => {
               </NavLink>
             </Link>
           ))}
+
+          <img
+            src={clinic?.data.clinicLogo}
+            alt="Clinic Logo"
+            width={24}
+            height={24}
+            style={{ borderRadius: "50%", objectFit: "contain" }}
+          />
         </LinkContainer>
 
         <div ref={dropdownRef}>
