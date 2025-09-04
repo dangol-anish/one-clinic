@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import styled from "@emotion/styled";
-import MultiStepForm from "@/app/components/dashboard/dashboard-onboard/multi-step-form";
+import MultiStepForm from "@/app/components/dashboard/dashboard-onboard/multi-step-form/MultiStepForm";
 
 const MainWrapper = styled.div`
   background: #000;

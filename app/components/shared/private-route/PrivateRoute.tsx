@@ -22,8 +22,6 @@ const PrivateRoute: React.FC<PrivateRouteProps> = ({ children }) => {
     }
   }, [token, router]);
 
-  if (checking) return <Loader />;
-
   return <>{children}</>;
 };
 

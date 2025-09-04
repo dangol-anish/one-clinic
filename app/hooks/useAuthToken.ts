@@ -1,13 +1,14 @@
-// hooks/useAuthToken.ts
 "use client";
 import { useState, useEffect } from "react";
 
 export const useAuthToken = () => {
-  const [token, setToken] = useState<string | null>(
-    localStorage.getItem("token") || sessionStorage.getItem("token")
-  );
+  const [token, setToken] = useState<string | null | undefined>(undefined); // undefined = not yet loaded
 
   useEffect(() => {
+    const savedToken =
+      localStorage.getItem("token") || sessionStorage.getItem("token");
+    setToken(savedToken);
+
     const handleStorageChange = () => {
       const updatedToken =
         localStorage.getItem("token") || sessionStorage.getItem("token");
@@ -16,14 +17,10 @@ export const useAuthToken = () => {
 
     window.addEventListener("storage", handleStorageChange);
 
-    // Optional: poll every second in case storage event doesn’t fire in same tab
-    const interval = setInterval(handleStorageChange, 1000);
-
     return () => {
       window.removeEventListener("storage", handleStorageChange);
-      clearInterval(interval);
     };
   }, []);
 
-  return token;
+  return token; // undefined = loading, null = no token, string = token present
 };

@@ -22,8 +22,6 @@ const PublicRoute: React.FC<PublicRouteProps> = ({ children }) => {
     }
   }, [token, router]);
 
-  if (checking) return <Loader />;
-
   return <>{children}</>;
 };
 

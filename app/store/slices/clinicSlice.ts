@@ -1,0 +1,160 @@
+import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
+import {
+  createOrUpdateClinic,
+  getMyClinic,
+  updateClinic,
+  getAllClinics,
+  ClinicOnboardingPayload,
+  ClinicUpdatePayload,
+  ClinicData,
+} from "@/app/services/clinicService";
+
+interface ClinicState {
+  clinic?: ClinicData;
+  clinics?: ClinicData[];
+  status: "idle" | "loading" | "succeeded" | "failed";
+  error?: string;
+}
+
+const initialState: ClinicState = {
+  clinic: undefined,
+  clinics: undefined,
+  status: "idle",
+  error: undefined,
+};
+
+// Async thunks
+export const submitClinicOnboarding = createAsyncThunk(
+  "clinic/onboard",
+  async (payload: ClinicOnboardingPayload, { rejectWithValue }) => {
+    try {
+      const clinicData = await createOrUpdateClinic(payload);
+      return clinicData;
+    } catch (err: any) {
+      return rejectWithValue(err.message);
+    }
+  }
+);
+
+export const fetchMyClinic = createAsyncThunk(
+  "clinic/fetchMy",
+  async (_, { rejectWithValue }) => {
+    try {
+      const clinicData = await getMyClinic();
+      return clinicData;
+    } catch (err: any) {
+      return rejectWithValue(err.message);
+    }
+  }
+);
+
+export const updateMyClinic = createAsyncThunk(
+  "clinic/update",
+  async (payload: ClinicUpdatePayload, { rejectWithValue }) => {
+    try {
+      const clinicData = await updateClinic(payload);
+      return clinicData;
+    } catch (err: any) {
+      return rejectWithValue(err.message);
+    }
+  }
+);
+
+export const fetchAllClinics = createAsyncThunk(
+  "clinic/fetchAll",
+  async (_, { rejectWithValue }) => {
+    try {
+      const clinicsData = await getAllClinics();
+      return clinicsData;
+    } catch (err: any) {
+      return rejectWithValue(err.message);
+    }
+  }
+);
+
+const clinicSlice = createSlice({
+  name: "clinic",
+  initialState,
+  reducers: {
+    resetClinic: (state) => Object.assign(state, initialState),
+    clearError: (state) => {
+      state.error = undefined;
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      // Clinic Onboarding
+      .addCase(submitClinicOnboarding.pending, (state) => {
+        state.status = "loading";
+        state.error = undefined;
+      })
+      .addCase(
+        submitClinicOnboarding.fulfilled,
+        (state, action: PayloadAction<ClinicData>) => {
+          state.status = "succeeded";
+          state.clinic = action.payload;
+        }
+      )
+      .addCase(
+        submitClinicOnboarding.rejected,
+        (state, action: PayloadAction<any>) => {
+          state.status = "failed";
+          state.error = action.payload;
+        }
+      )
+      // Fetch My Clinic
+      .addCase(fetchMyClinic.pending, (state) => {
+        state.status = "loading";
+        state.error = undefined;
+      })
+      .addCase(
+        fetchMyClinic.fulfilled,
+        (state, action: PayloadAction<ClinicData>) => {
+          state.status = "succeeded";
+          state.clinic = action.payload;
+        }
+      )
+      .addCase(fetchMyClinic.rejected, (state, action: PayloadAction<any>) => {
+        state.status = "failed";
+        state.error = action.payload;
+      })
+      // Update Clinic
+      .addCase(updateMyClinic.pending, (state) => {
+        state.status = "loading";
+        state.error = undefined;
+      })
+      .addCase(
+        updateMyClinic.fulfilled,
+        (state, action: PayloadAction<ClinicData>) => {
+          state.status = "succeeded";
+          state.clinic = action.payload;
+        }
+      )
+      .addCase(updateMyClinic.rejected, (state, action: PayloadAction<any>) => {
+        state.status = "failed";
+        state.error = action.payload;
+      })
+      // Fetch All Clinics
+      .addCase(fetchAllClinics.pending, (state) => {
+        state.status = "loading";
+        state.error = undefined;
+      })
+      .addCase(
+        fetchAllClinics.fulfilled,
+        (state, action: PayloadAction<ClinicData[]>) => {
+          state.status = "succeeded";
+          state.clinics = action.payload;
+        }
+      )
+      .addCase(
+        fetchAllClinics.rejected,
+        (state, action: PayloadAction<any>) => {
+          state.status = "failed";
+          state.error = action.payload;
+        }
+      );
+  },
+});
+
+export const { resetClinic, clearError } = clinicSlice.actions;
+export default clinicSlice.reducer;

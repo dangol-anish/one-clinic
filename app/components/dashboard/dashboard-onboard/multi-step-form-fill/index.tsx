@@ -4,12 +4,20 @@ import React, { useState } from "react";
 import styled from "@emotion/styled";
 import { useForm, Controller, SubmitHandler } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "@/app/store/store";
+import { AppDispatch, RootState } from "@/app/store/store";
 import { setField } from "@/app/store/slices/clinicOnboardSlice";
 import AuthInput from "@/app/components/auth/auth-inputs";
 import AuthButtons from "../../../auth/auth-buttons/AuthButtons";
 import Image from "next/image";
 import DashboardButtons from "../../dashboard-button";
+
+import {
+  submitClinicOnboarding,
+  resetClinic,
+} from "@/app/store/slices/clinicSlice";
+import { mapFormDataToAPIPayload } from "@/app/services/mapFormDataToAPIPayload";
+import { toast } from "react-toastify";
+import { useRouter } from "next/navigation";
 
 // import { FaCamera } from "react-icons/fa";
 import { IoInformationCircleOutline } from "react-icons/io5";
@@ -705,12 +713,22 @@ const CenteredInputWrapper = styled(InputWrapper)`
 
 const WelcomeText = styled.div``;
 
-const MultiStepFormSteps: React.FC = () => {
+interface MultiStepFormStepsProps {
+  closeModal: () => void;
+  onComplete: () => void;
+}
+
+const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
+  closeModal,
+  onComplete,
+}) => {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
-  const dispatch = useDispatch();
   const reduxData = useSelector((state: RootState) => state.clinicOnboarding);
   const [step, setStep] = useState(1);
+  const dispatch = useDispatch<AppDispatch>();
+  const router = useRouter();
+  const clinicState = useSelector((state: RootState) => state.clinic);
 
   const {
     control,
@@ -721,10 +739,10 @@ const MultiStepFormSteps: React.FC = () => {
   } = useForm<FormValues>({
     defaultValues: {
       role: reduxData.role || "",
+      photo: undefined, // ADD THIS LINE
       clinicName: reduxData.clinicName || "",
       clinicContact: reduxData.clinicContact || "",
       address: reduxData.address || "",
-      // Ensure this is always an array of strings
       clinicType: Array.isArray(reduxData.clinicType)
         ? reduxData.clinicType
         : [],
@@ -734,6 +752,7 @@ const MultiStepFormSteps: React.FC = () => {
       primaryColor: reduxData.primaryColor || "",
       secondaryColor: reduxData.secondaryColor || "",
       plan: reduxData.plan || "",
+      appointmentExpectation: reduxData.appointmentExpectation || "",
     },
   });
 
@@ -746,24 +765,39 @@ const MultiStepFormSteps: React.FC = () => {
     return () => subscription.unsubscribe();
   }, [watch, dispatch]);
 
-  const onSubmit: SubmitHandler<FormValues> = (data) => {
+  const onSubmit: SubmitHandler<FormValues> = async (data) => {
     if (step < 6) {
       setStep((prev) => prev + 1);
     } else {
-      alert(JSON.stringify(data, null, 2));
+      // Final step submission
+      try {
+        // Convert form data and photo to Base64
+        const apiPayload = await mapFormDataToAPIPayload(data);
+
+        console.log("Submitting payload:", apiPayload);
+
+        await dispatch(submitClinicOnboarding(apiPayload)).unwrap();
+
+        toast.success("Clinic setup completed successfully!");
+        setStep((prev) => prev + 1);
+
+        onComplete();
+      } catch (err: any) {
+        toast.error(err?.message || "Setup failed. Please try again.");
+      }
     }
   };
 
-  const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPhotoPreview(reader.result as string); // store image URL in state
-      };
-      reader.readAsDataURL(file); // converts file to URL
-    }
-  };
+  // const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  //   const file = event.target.files?.[0];
+  //   if (file) {
+  //     const reader = new FileReader();
+  //     reader.onloadend = () => {
+  //       setPhotoPreview(reader.result as string); // store image URL in state
+  //     };
+  //     reader.readAsDataURL(file); // converts file to URL
+  //   }
+  // };
 
   const totalSteps = 5;
   const getProgress = (currentStep: number) => {
@@ -879,71 +913,98 @@ const MultiStepFormSteps: React.FC = () => {
                 height: "clamp(100px, 20vw, 150px)",
               }}
             >
-              {/* Circle with uploaded photo */}
-              <div
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  borderRadius: "50%",
-                  backgroundColor: "var(--foundation)",
-                  color: "var(--light-purple)",
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  fontWeight: "600",
-                  fontSize: "clamp(16px, 1.5vw, 24px)", // scales font too
-                  cursor: "pointer",
-                  userSelect: "none",
-                  overflow: "hidden", // clips the photo
-                }}
-                onClick={() =>
-                  document.getElementById("photoUploadInput")?.click()
-                }
-              >
-                {photoPreview ? (
-                  <Image
-                    src={photoPreview}
-                    alt="Uploaded"
+              {/* Photo upload container - FIXED VERSION */}
+              <Controller
+                name="photo"
+                control={control}
+                render={({ field }) => (
+                  <div
                     style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
+                      position: "relative",
+                      width: "clamp(100px, 20vw, 150px)",
+                      height: "clamp(100px, 20vw, 150px)",
                     }}
-                  />
-                ) : (
-                  "Upload photo"
+                  >
+                    {/* Circle with uploaded photo */}
+                    <div
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        borderRadius: "50%",
+                        backgroundColor: "var(--foundation)",
+                        color: "var(--light-purple)",
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        fontWeight: "600",
+                        fontSize: "clamp(16px, 1.5vw, 24px)",
+                        cursor: "pointer",
+                        userSelect: "none",
+                        overflow: "hidden",
+                      }}
+                      onClick={() =>
+                        document.getElementById("photoUploadInput")?.click()
+                      }
+                    >
+                      {photoPreview ? (
+                        <Image
+                          src={photoPreview}
+                          alt="Uploaded"
+                          fill
+                          style={{ objectFit: "cover" }}
+                        />
+                      ) : (
+                        "Upload photo"
+                      )}
+
+                      <input
+                        type="file"
+                        id="photoUploadInput"
+                        accept="image/*"
+                        style={{ display: "none" }}
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          if (file) {
+                            // Update form field
+                            const fileList = event.target.files;
+                            field.onChange(fileList);
+
+                            // Update preview
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                              setPhotoPreview(reader.result as string);
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                      />
+                    </div>
+
+                    {/* Camera icon on top */}
+                    <Image
+                      src="/auth/onboard/camera.svg"
+                      width={30}
+                      height={30}
+                      alt="Camera"
+                      style={{
+                        position: "absolute",
+                        bottom: "5%",
+                        right: "10%",
+                        zIndex: 10,
+                        backgroundColor: "var(--foundation)",
+                        borderRadius: "50%",
+                        padding: "clamp(4px, 1vw, 8px)",
+                        boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
+                        cursor: "pointer",
+                      }}
+                      onClick={() =>
+                        document.getElementById("photoUploadInput")?.click()
+                      }
+                    />
+                  </div>
                 )}
-
-                <input
-                  type="file"
-                  id="photoUploadInput"
-                  accept="image/*"
-                  style={{ display: "none" }}
-                  onChange={onPhotoChange}
-                />
-              </div>
-
-              {/* Camera icon on top */}
-              <Image
-                src="/auth/onboard/camera.svg"
-                width={30}
-                height={30}
-                alt="Camera"
-                style={{
-                  position: "absolute",
-                  bottom: "-5%", // small percentage offset for responsiveness
-                  right: "-5%",
-                  zIndex: 10,
-                  backgroundColor: "var(--foundation)",
-                  borderRadius: "50%",
-                  padding: "clamp(4px, 1vw, 8px)", // scales padding
-                  boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
-                  cursor: "pointer",
-                }}
-                onClick={() =>
-                  document.getElementById("photoUploadInput")?.click()
-                }
               />
+              {/* Camera icon on top */}
             </div>
 
             {/* Form fields */}
@@ -1283,7 +1344,7 @@ const MultiStepFormSteps: React.FC = () => {
           </FormWrapperInner>
         )}
         {step === 6 && (
-          <FormWrapperInner style={{ flexGrow: 1 }}>
+          <FormWrapperInner>
             <TitleTextCenter>Choose your plan</TitleTextCenter>
             {step >= 2 && (
               <ProgressBarWrapper>
@@ -1296,7 +1357,7 @@ const MultiStepFormSteps: React.FC = () => {
                 <PlanBox
                   key={plan}
                   selected={watch("plan") === plan}
-                  onClick={() => setValue("plan", plan)} // just select on box click, no step change
+                  onClick={() => setValue("plan", plan)} // select plan on box click
                 >
                   <div style={{ flexGrow: 1 }}>
                     <h3
@@ -1314,16 +1375,34 @@ const MultiStepFormSteps: React.FC = () => {
                     </p>
                   </div>
 
-                  {/* Your existing styled button */}
+                  {/* Submit button */}
                   <AuthButtons
-                    text="Select & Continue"
-                    type="button" // prevent form submit
-                    onClick={(e) => {
-                      e.stopPropagation(); // prevent PlanBox onClick from firing
-                      setValue("plan", plan); // select plan
-                      setStep(step + 1); // go to next step
-                    }}
+                    text={
+                      clinicState.status === "loading"
+                        ? "Setting up..."
+                        : "Select & Continue"
+                    }
+                    type="button"
+                    onClick={handleSubmit(async (data) => {
+                      // Ensure the selected plan is in the form values
+                      setValue("plan", plan);
+
+                      // Call your original onSubmit function
+                      await onSubmit(data);
+                    })}
                   />
+
+                  {clinicState.error && (
+                    <div
+                      style={{
+                        color: "red",
+                        textAlign: "center",
+                        marginTop: "10px",
+                      }}
+                    >
+                      {clinicState.error}
+                    </div>
+                  )}
                 </PlanBox>
               ))}
             </PlansGrid>
@@ -1359,7 +1438,16 @@ const MultiStepFormSteps: React.FC = () => {
 
                   <ButtonRow>
                     <HomeButtons text={"Visit Website"} />
-                    <HomeButtons variant="outline" text="Go to Dashboard" />
+                    <HomeButtons
+                      variant="outline"
+                      text="Go to Dashboard"
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault(); // stop form submission
+                        e.stopPropagation(); // stop bubbling
+                        closeModal();
+                      }}
+                    />
                   </ButtonRow>
                 </CongratulatoryMessageInnerContainer>
               </CongratulatoryMessage>

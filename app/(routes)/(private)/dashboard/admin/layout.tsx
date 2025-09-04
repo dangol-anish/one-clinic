@@ -1,8 +1,14 @@
 "use client";
-import React, { ReactNode } from "react";
+
+import React, { ReactNode, useEffect, useState } from "react";
 import DashboardNavbar from "@/app/components/shared/dashboard-navbar/DashboardNavbar";
 import styled from "@emotion/styled";
 import MobileWarning from "@/app/components/dashboard/admin/MobileWarning";
+import MultiStepForm from "@/app/components/dashboard/dashboard-onboard/multi-step-form/MultiStepForm";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState, AppDispatch } from "@/app/store/store";
+import { fetchMyClinic } from "@/app/store/slices/clinicSlice";
+import Loader from "@/app/components/shared/loader/Loader";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -20,10 +26,55 @@ const Wrapper = styled.div`
   }
 `;
 
+const LoadingWrapper = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-size: 18px;
+`;
+
 const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { status } = useSelector((state: RootState) => state.clinic);
+  const [showOnboardingModal, setShowOnboardingModal] = useState(false);
+
+  useEffect(() => {
+    const fetchClinicStatus = async () => {
+      try {
+        const resultAction = await dispatch(fetchMyClinic());
+        // @ts-ignore
+        if (fetchMyClinic.fulfilled.match(resultAction)) {
+          const clinicExists =
+            resultAction.payload && resultAction.payload.data;
+          setShowOnboardingModal(!clinicExists);
+        } else {
+          setShowOnboardingModal(true);
+        }
+      } catch {
+        setShowOnboardingModal(true);
+      }
+    };
+
+    fetchClinicStatus();
+  }, [dispatch]);
+
+  const handleCloseModal = () => {
+    setShowOnboardingModal(false);
+  };
+
+  if (status === "loading" && !showOnboardingModal) {
+    return (
+      <LoadingWrapper>
+        <Loader />
+      </LoadingWrapper>
+    );
+  }
+
   return (
     <>
       <Wrapper>
+        {showOnboardingModal && <MultiStepForm onClose={handleCloseModal} />}
         <DashboardNavbar />
         {children}
       </Wrapper>
