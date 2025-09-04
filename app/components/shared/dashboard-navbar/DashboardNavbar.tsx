@@ -124,7 +124,6 @@ const DropdownWrapper = styled.div`
 const menuItems = [
   { name: "Calendar", icon: CalendarIcon, href: "/dashboard/admin/calendar" },
   { name: "Bell", icon: BellIcon, href: "/dashboard/bell" },
-  { name: "Hospital", icon: HospitalIcon, href: "/dashboard/hospital" },
 ];
 
 const navItems = [
@@ -146,7 +145,6 @@ const DashboardNavbar = () => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const { clinic } = useSelector((state: RootState) => state.clinic);
-  console.log("Clinic data from Redux state:", clinic);
 
   // Determine active nav
   const activeHref = navItems

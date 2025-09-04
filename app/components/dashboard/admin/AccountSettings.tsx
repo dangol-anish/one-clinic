@@ -25,10 +25,13 @@ import Settings from "@/public/dashboard/admin/account-settings/Settings.svg";
 import AboutUs from "@/public/dashboard/admin/account-settings/AboutClinic.svg";
 import LogoutIcon from "@/public/dashboard/admin/account-settings/Logout.svg";
 import { useRouter } from "next/navigation";
-import { useDispatch } from "react-redux";
-import { AppDispatch } from "@/app/store/store";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/app/store/store";
 import { submitLogout } from "@/app/store/slices/logoutSlice";
 import { toast } from "react-toastify";
+import { truncateText } from "@/app/utils/truncateText";
+import { base64ToDataUrl } from "@/app/utils/base64ToUrl";
+import { formatEnumLabel } from "@/app/utils/formatEnumLabel";
 
 const Container = styled.div`
   max-width: 380px;
@@ -76,11 +79,12 @@ const ClinicBadges = styled.div`
   display: flex;
   gap: 0.5em;
   align-items: center;
+  width: 100%;
 `;
 const ClinicBadge = styled.div`
   display: flex;
   gap: 0.5em;
-  align-items: center;
+
   border: 1px solid var(--stroke);
   border-radius: 8px;
   padding: 1px 4px;
@@ -133,7 +137,6 @@ const PaymentCard = styled.div`
 `;
 
 const ProfileImage = styled.div`
-  padding: 12px;
   background: #d9dcf9;
   border-radius: 100%;
 `;
@@ -203,6 +206,9 @@ const AccountSettings: React.FC = () => {
   const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
 
+  const { clinic } = useSelector((state: RootState) => state.clinic);
+  console.log("Clinic Logo:", clinic?.data?.clinicLogo?.slice(0, 100));
+
   const handleLogout = async () => {
     const token = localStorage.getItem("token");
     if (!token) {
@@ -225,27 +231,46 @@ const AccountSettings: React.FC = () => {
       {/* Profile */}
       <ProfileSection>
         <ProfileImage>
-          <Image src={ProfileImageIcon} height={40} width={40} alt="Profile" />
+          {clinic?.data?.clinicLogo ? (
+            <img
+              src={clinic.data.clinicLogo}
+              alt="Clinic Logo"
+              width={60}
+              height={60}
+              style={{ borderRadius: "50%", objectFit: "contain" }}
+            />
+          ) : (
+            <Image
+              src={ProfileImageIcon}
+              height={40}
+              width={40}
+              alt="Profile"
+            />
+          )}
         </ProfileImage>
+
         <ProfileText>
           <ClinicName>
-            Clinic Name{" "}
+            {truncateText(clinic?.data?.clinicName || "Account", 15)}
             <Image src={Check} height={20} width={20} alt="Clinic" />
           </ClinicName>
           <ClinicBadges>
-            <ClinicBadge>
+            {/* <ClinicBadge>
               {" "}
               <Image src={Award} height={20} width={20} alt="Clinic" />
               Years of Experience
-            </ClinicBadge>
+            </ClinicBadge> */}
             <ClinicBadge>
-              <Image src={Heart} height={20} width={20} alt="Clinic" />
-              Specialty
+              <Image src={Heart} height={24} width={24} alt="Clinic" />
+              {truncateText(
+                formatEnumLabel(clinic?.data?.clinicType) || "Account",
+                50
+              )}
             </ClinicBadge>
           </ClinicBadges>
           <ClinicLocation>
             <Image src={Location} height={14} width={14} alt="Clinic" />
-            Location
+            {truncateText(clinic?.data?.clinicAddress || "Account", 50)}
           </ClinicLocation>
         </ProfileText>
       </ProfileSection>
