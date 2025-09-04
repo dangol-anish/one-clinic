@@ -15,6 +15,8 @@ interface ClinicState {
   clinics?: ClinicData[];
   status: "idle" | "loading" | "succeeded" | "failed";
   error?: string;
+  clinicName?: string;
+  phoneNumber?: string;
 }
 
 const initialState: ClinicState = {
@@ -22,6 +24,8 @@ const initialState: ClinicState = {
   clinics: undefined,
   status: "idle",
   error: undefined,
+  clinicName: undefined,
+  phoneNumber: undefined,
 };
 
 // Async thunks
@@ -82,6 +86,13 @@ const clinicSlice = createSlice({
     clearError: (state) => {
       state.error = undefined;
     },
+    setClinicDetails: (
+      state,
+      action: PayloadAction<{ clinicName: string; phoneNumber: string }>
+    ) => {
+      state.clinicName = action.payload.clinicName;
+      state.phoneNumber = action.payload.phoneNumber;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -94,7 +105,7 @@ const clinicSlice = createSlice({
         submitClinicOnboarding.fulfilled,
         (state, action: PayloadAction<ClinicData>) => {
           state.status = "succeeded";
-          // @ts-ignore
+
           state.clinic = { success: true, data: action.payload };
         }
       )
@@ -130,7 +141,7 @@ const clinicSlice = createSlice({
         updateMyClinic.fulfilled,
         (state, action: PayloadAction<ClinicData>) => {
           state.status = "succeeded";
-          // @ts-ignore
+
           state.clinic = { success: true, data: action.payload };
         }
       )
@@ -160,5 +171,6 @@ const clinicSlice = createSlice({
   },
 });
 
-export const { resetClinic, clearError } = clinicSlice.actions;
+export const { resetClinic, clearError, setClinicDetails } =
+  clinicSlice.actions;
 export default clinicSlice.reducer;

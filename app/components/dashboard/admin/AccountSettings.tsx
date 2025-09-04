@@ -207,7 +207,6 @@ const AccountSettings: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
 
   const { clinic } = useSelector((state: RootState) => state.clinic);
-  console.log("Clinic Logo:", clinic?.data?.clinicLogo?.slice(0, 100));
 
   const handleLogout = async () => {
     const token = localStorage.getItem("token");
@@ -235,16 +234,21 @@ const AccountSettings: React.FC = () => {
             <img
               src={clinic.data.clinicLogo}
               alt="Clinic Logo"
-              width={60}
-              height={60}
-              style={{ borderRadius: "50%", objectFit: "contain" }}
+              style={{
+                width: "60px", // fixed width
+                height: "60px", // fixed height
+                borderRadius: "50%", // make circle
+                objectFit: "cover", // fill circle properly
+                display: "block", // remove inline spacing issues
+              }}
             />
           ) : (
             <Image
               src={ProfileImageIcon}
-              height={40}
-              width={40}
+              height={60}
+              width={60}
               alt="Profile"
+              style={{ borderRadius: "50%", objectFit: "cover" }}
             />
           )}
         </ProfileImage>

@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { loginUser, LoginPayload } from "@/app/services/loginService";
+import { setClinicDetails } from "./clinicSlice";
 
 interface LoginState {
   token?: string;
@@ -15,10 +16,16 @@ const initialState: LoginState = {
 
 export const submitLogin = createAsyncThunk(
   "login/submit",
-  async (payload: LoginPayload, { rejectWithValue }) => {
+  async (payload: LoginPayload, { dispatch, rejectWithValue }) => {
     try {
       const userData = await loginUser(payload); // now returns data.data
-      return userData.token;
+      dispatch(
+        setClinicDetails({
+          clinicName: userData.clinicName,
+          phoneNumber: userData.phoneNumber,
+        })
+      );
+      return userData;
     } catch (err: any) {
       return rejectWithValue(err.message);
     }
@@ -37,17 +44,14 @@ const loginSlice = createSlice({
         state.status = "loading";
         state.error = undefined;
       })
-      .addCase(
-        submitLogin.fulfilled,
-        (state, action: PayloadAction<string>) => {
-          state.status = "succeeded";
-          state.token = action.payload;
+      .addCase(submitLogin.fulfilled, (state, action: PayloadAction<any>) => {
+        state.status = "succeeded";
+        state.token = action.payload.token;
 
-          // store token in localStorage + sessionStorage
-          localStorage.setItem("token", action.payload);
-          sessionStorage.setItem("token", action.payload);
-        }
-      )
+        // store token in localStorage + sessionStorage
+        localStorage.setItem("token", action.payload.token);
+        sessionStorage.setItem("token", action.payload.token);
+      })
       .addCase(submitLogin.rejected, (state, action: PayloadAction<any>) => {
         state.status = "failed";
         state.error = action.payload;

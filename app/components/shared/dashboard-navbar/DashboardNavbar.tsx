@@ -203,13 +203,14 @@ const DashboardNavbar = () => {
             <img
               src={clinic?.data?.clinicLogo}
               alt="Clinic Logo"
-              width={24}
-              height={24}
-              style={{ borderRadius: "50%", objectFit: "contain" }}
+              style={{
+                width: "24px", // make width & height equal
+                height: "24px",
+                borderRadius: "50%", // perfectly round
+                objectFit: "cover", // fill the circle
+              }}
             />
-          ) : (
-            <></>
-          )}
+          ) : null}
         </LinkContainer>
 
         <div ref={dropdownRef}>

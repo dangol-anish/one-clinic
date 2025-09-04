@@ -39,8 +39,6 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
   const { status, clinic } = useSelector((state: RootState) => state.clinic);
   const [showOnboardingModal, setShowOnboardingModal] = useState(false);
 
-  console.log("Layout - clinic data:", clinic);
-
   useEffect(() => {
     const fetchClinicStatus = async () => {
       try {

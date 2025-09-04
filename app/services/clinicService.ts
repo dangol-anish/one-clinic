@@ -132,7 +132,7 @@ export const getMyClinic = async (): Promise<ApiResponse<ClinicData>> => {
       `${process.env.NEXT_PUBLIC_BASE_URL}/clinics/my-clinic`,
       { headers: getAuthHeaders() }
     );
-    console.log("API Response in getMyClinic:", response.data);
+
     return response.data;
   } catch (err: any) {
     throw new Error(

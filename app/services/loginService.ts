@@ -20,7 +20,8 @@ export const loginUser = async (payload: LoginPayload) => {
         },
       }
     );
-
+    console.log("Login data", response.data.data.data.clinicName);
+    console.log("Login data", response.data.data.data.phoneNumber);
     return response.data.data.data;
   } catch (err: any) {
     throw new Error(

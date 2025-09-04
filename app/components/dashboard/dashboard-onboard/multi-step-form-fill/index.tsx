@@ -635,6 +635,16 @@ const InputWrapper = styled.div`
   align-items: center;
 `;
 
+const InputContainer = styled.div`
+  width: 100%;
+  display: flex;
+  align-items: center; // vertical centering
+  justify-content: center; // horizontal centering if needed
+  padding: 8px; // optional spacing
+  gap: 4px; // space between children
+  border-radius: 8px; // optional
+`;
+
 const CongratulatoryHeadingMessage = styled.div`
   font-size: 14px; /* mobile default */
   text-align: center;
@@ -762,8 +772,8 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
     defaultValues: {
       role: reduxData.role || "",
       photo: undefined,
-      clinicName: reduxData.clinicName || "",
-      clinicContact: reduxData.clinicContact || "",
+      clinicName: clinicState.clinicName || "",
+      clinicContact: clinicState.phoneNumber || "",
       address: reduxData.address || "",
       clinicType: Array.isArray(reduxData.clinicType)
         ? reduxData.clinicType
@@ -903,11 +913,11 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
         description: "Perfect for small clinics with essential features.",
       },
       {
-        name: "Standard Plan",
+        name: "Premium Plan",
         description: "Great for growing practices with advanced tools.",
       },
       {
-        name: "Premium Plan",
+        name: "Custom Plan",
         description: "Complete solution for large clinics and hospitals.",
       },
     ],
@@ -1240,23 +1250,72 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
               )}
             />
 
-            <InputWrapper>
-              <InformationDescriptionTextLeft>
-                Your Preferred Domain
-              </InformationDescriptionTextLeft>
-              <Controller
-                name="preferredDomain"
-                control={control}
-                render={({ field }) => (
-                  <AuthInput
-                    placeholder="Preferred Domain"
-                    value={field.value}
-                    onChange={field.onChange}
-                    aria-label="Preferred domain"
+            {/* Existing Preferred Domain input */}
+            {watch("domainOption") !== "I want to use sub-domain" && (
+              <InputWrapper>
+                <InformationDescriptionTextLeft>
+                  Your Preferred Domain
+                </InformationDescriptionTextLeft>
+                <Controller
+                  name="preferredDomain"
+                  control={control}
+                  render={({ field }) => (
+                    <AuthInput
+                      placeholder="Preferred Domain"
+                      value={field.value}
+                      onChange={field.onChange}
+                      aria-label="Preferred domain"
+                    />
+                  )}
+                />
+              </InputWrapper>
+            )}
+
+            {/* Subdomain input */}
+            {watch("domainOption") === "I want to use sub-domain" && (
+              <InputWrapper>
+                <InformationDescriptionTextLeft>
+                  Choose your subdomain
+                </InformationDescriptionTextLeft>
+                <InputContainer>
+                  <Controller
+                    name="preferredDomain"
+                    control={control}
+                    render={({ field }) => (
+                      <div
+                        style={{ display: "flex", gap: "4px", width: "70%" }}
+                      >
+                        <AuthInput
+                          placeholder="Enter subdomain"
+                          value={
+                            field.value?.replace(".inflancer.com", "") || ""
+                          }
+                          onChange={(e) =>
+                            field.onChange(e.target.value + ".inflancer.com")
+                          }
+                          aria-label="Subdomain input"
+                          style={{ flex: 1 }}
+                        />
+                        <div
+                          style={{
+                            padding: "0 12px",
+                            display: "flex",
+                            alignItems: "center",
+                            background: "var(--foundation)",
+                            borderRadius: "8px",
+                            border: "1px solid var(--border-color)",
+                            color: "var(--text-secondary)",
+                            fontSize: "14px",
+                          }}
+                        >
+                          .inflancer.com
+                        </div>
+                      </div>
+                    )}
                   />
-                )}
-              />
-            </InputWrapper>
+                </InputContainer>
+              </InputWrapper>
+            )}
 
             <InformationBox>
               <InformationBoxTitle>
