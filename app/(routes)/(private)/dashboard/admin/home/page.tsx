@@ -40,15 +40,13 @@ const DashboardContent = styled.span`
 const page = () => {
   return (
     <>
-      <PrivateRoute>
-        <Container>
-          <DashboardContent>
-            <DashboardStats />
-            <AppointmentsAndOrders />
-            <AdminPatientList />
-          </DashboardContent>
-        </Container>
-      </PrivateRoute>
+      <Container>
+        <DashboardContent>
+          <DashboardStats />
+          <AppointmentsAndOrders />
+          <AdminPatientList />
+        </DashboardContent>
+      </Container>
     </>
   );
 };

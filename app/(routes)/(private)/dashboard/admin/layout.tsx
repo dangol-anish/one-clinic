@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState, AppDispatch } from "@/app/store/store";
 import { fetchMyClinic } from "@/app/store/slices/clinicSlice";
 import Loader from "@/app/components/shared/loader/Loader";
+import PrivateRoute from "@/app/components/shared/private-route/PrivateRoute";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -78,12 +79,14 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
 
   return (
     <>
-      <Wrapper>
-        {showOnboardingModal && <MultiStepForm onClose={handleCloseModal} />}
-        <DashboardNavbar />
-        {children}
-      </Wrapper>
-      <MobileWarning />
+      <PrivateRoute>
+        <Wrapper>
+          {showOnboardingModal && <MultiStepForm onClose={handleCloseModal} />}
+          <DashboardNavbar />
+          {children}
+        </Wrapper>
+        <MobileWarning />
+      </PrivateRoute>
     </>
   );
 };
