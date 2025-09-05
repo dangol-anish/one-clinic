@@ -777,6 +777,8 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
       address: reduxData.address || "",
       clinicType: Array.isArray(reduxData.clinicType)
         ? reduxData.clinicType
+        : reduxData.clinicType
+        ? [reduxData.clinicType]
         : [],
       domainOption: reduxData.domainOption || "",
       preferredDomain: reduxData.preferredDomain || "",

@@ -67,11 +67,10 @@ export const mapFormDataToAPIPayload = async (
   };
 
   // Map clinic type
-  const selectedClinicType = formData.clinicType?.[0];
-  const mappedClinicType: BackendClinicType =
-    selectedClinicType && clinicTypeMapping[selectedClinicType]
-      ? clinicTypeMapping[selectedClinicType]
-      : "other";
+  const selectedClinicTypes = formData.clinicType || [];
+  const mappedClinicTypes: BackendClinicType[] = selectedClinicTypes.map(
+    (type: string) => clinicTypeMapping[type] || "other"
+  );
 
   // Convert photo to Base64 if exists
   let base64Photo: string | undefined = undefined;
@@ -89,7 +88,7 @@ export const mapFormDataToAPIPayload = async (
     clinicAdminType: roleMapping[formData.role],
     clinicLogo: base64Photo ?? undefined,
     clinicAddress: formData.address ?? undefined,
-    clinicType: mappedClinicType,
+    clinicTypes: mappedClinicTypes,
     domainOption: domainOptionMapping[formData.domainOption] ?? undefined,
     domainName: formData.preferredDomain ?? undefined,
     preferredDomainName: formData.preferredDomain ?? undefined,

@@ -5,7 +5,7 @@ export interface ClinicOnboardingPayload {
   clinicAdminType: "clinic_owner" | "medical_staff" | "receptionist";
   clinicLogo?: string;
   clinicAddress?: string;
-  clinicType:
+  clinicTypes: (
     | "dental"
     | "gynecology_obstetrics"
     | "neurology"
@@ -17,7 +17,8 @@ export interface ClinicOnboardingPayload {
     | "homeopathy"
     | "cardiology"
     | "ent_clinics"
-    | "other";
+    | "other"
+  )[];
   domainOption?: "have_domain" | "register_domain" | "use_subdomain";
   domainName?: string;
   preferredDomainName?: string;
@@ -69,7 +70,7 @@ export interface ClinicData {
   clinicAdminType: string;
   clinicLogo?: string;
   clinicAddress?: string;
-  clinicType: string;
+  clinicTypes: string[];
   domainOption?: string;
   domainName?: string;
   preferredDomainName?: string;

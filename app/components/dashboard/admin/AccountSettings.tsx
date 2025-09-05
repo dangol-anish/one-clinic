@@ -264,13 +264,20 @@ const AccountSettings: React.FC = () => {
               <Image src={Award} height={20} width={20} alt="Clinic" />
               Years of Experience
             </ClinicBadge> */}
-            <ClinicBadge>
-              <Image src={Heart} height={24} width={24} alt="Clinic" />
-              {truncateText(
-                formatEnumLabel(clinic?.data?.clinicType) || "Account",
-                50
-              )}
-            </ClinicBadge>
+            <div className="flex items-center gap-1">
+              <ClinicBadge>
+                <Image src={Heart} height={24} width={24} alt="Clinic" />
+                {clinic?.data?.clinicTypes && clinic.data.clinicTypes.length > 0
+                  ? formatEnumLabel(clinic.data.clinicTypes[0])
+                  : "Account"}
+              </ClinicBadge>
+              {clinic?.data?.clinicTypes &&
+                clinic.data.clinicTypes.length > 1 && (
+                  <ClinicBadge>
+                    +{clinic.data.clinicTypes.length - 1}
+                  </ClinicBadge>
+                )}
+            </div>
           </ClinicBadges>
           <ClinicLocation>
             <Image src={Location} height={14} width={14} alt="Clinic" />
