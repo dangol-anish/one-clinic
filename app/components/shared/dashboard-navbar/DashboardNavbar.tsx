@@ -112,7 +112,7 @@ const NavLink = styled.div<{ active?: boolean }>`
 const MenuArea = styled.div`
   display: flex;
   align-items: center;
-  gap: 1em;
+  gap: 0.5em;
 `;
 
 const DropdownWrapper = styled.div`

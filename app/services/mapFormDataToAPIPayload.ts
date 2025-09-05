@@ -100,17 +100,6 @@ export const mapFormDataToAPIPayload = async (
     planType: planType,
   };
 
-  // Only add custom plan fields if plan type is custom
-  if (planType === "custom") {
-    return {
-      ...basePayload,
-      customPlanDoctors: formData.customPlanDoctors ?? 100,
-      customPlanStaff: formData.customPlanStaff ?? 100,
-      customPlanStorage: formData.customPlanStorage ?? 100,
-      customPlanPrice: formData.customPlanPrice ?? 100,
-    };
-  }
-
   // For non-custom plans, don't include custom fields at all
   return basePayload;
 };

@@ -238,7 +238,7 @@ const MultiStepForm: React.FC<MultiStepFormProps> = ({ onClose }) => {
                   <AuthButtons text="Visit Website" />
                   <AuthButtons
                     text="Go to Dashboard"
-                    onClick={closeModal} // This now properly closes the entire modal
+                    onClick={() => window.location.reload()}
                   />
                 </div>
               </CongratulatoryMessageInnerContainer>

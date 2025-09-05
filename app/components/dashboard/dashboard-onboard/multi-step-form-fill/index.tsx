@@ -1017,7 +1017,7 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
                       style={{
                         width: "100%",
                         height: "100%",
-                        borderRadius: "50%",
+                        borderRadius: "100%",
                         backgroundColor: "var(--foundation)",
                         color: "var(--light-purple)",
                         display: "flex",
@@ -1041,7 +1041,10 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
                           src={photoPreview}
                           alt="Profile preview"
                           fill
-                          style={{ objectFit: "cover" }}
+                          style={{
+                            objectFit: "cover",
+                            borderRadius: "100%", // <-- add this
+                          }}
                         />
                       ) : (
                         "Upload photo"
