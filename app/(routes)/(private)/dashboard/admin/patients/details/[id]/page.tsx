@@ -1,8 +1,8 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useForm } from "react-hook-form";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/app/store/store";
 import styled from "@emotion/styled";
 import HealthOne from "@/public/dashboard/patient/patient-details/HealthOne.svg";
@@ -14,6 +14,10 @@ import Buttons from "@/app/components/dashboard/patient/ButtonContainer";
 import TreatmentImage from "@/public/dashboard/patient/patient-details/TreatmentImg.svg";
 import { CiCalendar, CiClock1 } from "react-icons/ci";
 import NepalFlag from "@/public/dashboard/NepalFlag.svg";
+import { useParams } from "next/navigation";
+import { fetchPatientById } from "@/app/store/slices/patientSlice";
+import CalendarMock from "@/public/calendar/CalendarMock.svg";
+import AppointmentListEmpty from "@/public/dashboard/patient/EmptyAppointments.svg";
 
 const Container = styled.span`
   @media (min-width: 768px) {
@@ -37,7 +41,7 @@ const LeftContainer = styled.span`
   }
 `;
 
-const RightContainer = styled.span`
+const RightContainer = styled.div`
   @media (min-width: 768px) {
     width: 50%;
     border: 1px solid var(--stroke);
@@ -315,8 +319,7 @@ const HealthIconContainer = styled.div<{
   opacity: ${(props) => (props.isEditable ? 1 : 0.6)};
 
   &:hover {
-    background: ${(props) =>
-      props.isEditable ? "var(--foundation)" : "transparent"};
+    opacity: ${(props) => (props.isEditable ? 0.8 : 0.7)};
   }
 `;
 
@@ -410,6 +413,10 @@ const PinInput = styled.input<{ isEditable?: boolean }>`
   cursor: ${(props) => (props.isEditable ? "text" : "not-allowed")};
 `;
 
+interface StatusBadgeProps {
+  status: string;
+}
+
 const StatusBadge = styled.span<StatusBadgeProps>`
   padding: 4px 12px;
   border-radius: 20px;
@@ -425,6 +432,8 @@ const StatusBadge = styled.span<StatusBadgeProps>`
         return "#e8f2ff";
       case "Under Treatment":
         return "#f3e8ff";
+      case "Unknown":
+        return "#f5f5f5";
       default:
         return "#f0f0f0";
     }
@@ -439,6 +448,8 @@ const StatusBadge = styled.span<StatusBadgeProps>`
         return "#1976d2";
       case "Under Treatment":
         return "#7b1fa2";
+      case "Unknown":
+        return "#888";
       default:
         return "#666";
     }
@@ -465,10 +476,6 @@ const InputWithFlag = styled(Input)`
   padding-left: 44px;
 `;
 
-interface StatusBadgeProps {
-  status: string;
-}
-
 type PatientFormInputs = {
   fullName: string;
   mobile: string;
@@ -481,28 +488,52 @@ type PatientFormInputs = {
   pin: string[];
 };
 
+const EmptyStateContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  text-align: center;
+  color: var(--text-secondary);
+`;
+
+const EmptyStateText = styled.div`
+  margin-top: 1em;
+  font-size: 1.2em;
+`;
+
 // ================= Component =================
 export default function PatientDetails() {
+  const { id } = useParams();
+  const dispatch = useDispatch();
   const selectedPatient = useSelector(
     (state: RootState) => state.patient.selectedPatient
   );
 
+  console.log("selectedPatient from Redux store:", selectedPatient);
+
   const [selectedHealthProblems, setSelectedHealthProblems] = useState<
     string[]
   >([]);
-
   const [isEditing, setIsEditing] = useState(false);
   const [activeFilter, setActiveFilter] = useState<string>("Consultations");
 
+  const { register, handleSubmit, reset, setValue } =
+    useForm<PatientFormInputs>();
+
+  // Define functions before the return statement
   const handleHealthProblemClick = (problemId: string) => {
-    if (!isEditing) return; // Only allow clicking when editing
+    // Removed if (!isEditing) return; as per user request
 
     setSelectedHealthProblems((prev) => {
-      if (prev.includes(problemId)) {
-        return prev.filter((id) => id !== problemId);
-      } else {
-        return [...prev, problemId];
-      }
+      const updated = prev.includes(problemId)
+        ? prev.filter((id) => id !== problemId)
+        : [...prev, problemId];
+
+      // Update form value
+      setValue("healthProblems", updated);
+      return updated;
     });
   };
 
@@ -521,155 +552,72 @@ export default function PatientDetails() {
     // Add your delete logic here
   };
 
-  const healthProblems = [
+  useEffect(() => {
+    if (id) {
+      dispatch(fetchPatientById(id as string) as any);
+    }
+  }, [id, dispatch]);
+
+  // Initialize form with patient data when component mounts or patient changes
+  useEffect(() => {
+    if (selectedPatient) {
+      console.log("Fetched selected patient data:", selectedPatient);
+      // Map the health problems from the patient data
+      const healthProblemsFromPatient = Array.isArray(
+        selectedPatient.healthProblems
+      )
+        ? selectedPatient.healthProblems.map((problem) => problem.id)
+        : [];
+      setSelectedHealthProblems(healthProblemsFromPatient);
+
+      // Parse the account pin if it exists
+      const pinArray = selectedPatient.accountPin
+        ? selectedPatient.accountPin.split("")
+        : ["", "", "", ""];
+
+      // Reset form with patient data
+      reset({
+        fullName: selectedPatient.fullName || "",
+        mobile: selectedPatient.mobileNumber || "",
+        email: selectedPatient.email || "",
+        gender: selectedPatient.gender || "",
+        age: selectedPatient.age || 0,
+        remarks: selectedPatient.remarks || "",
+        bloodGroup: selectedPatient.bloodGroup || "",
+        healthProblems: healthProblemsFromPatient,
+        pin: pinArray,
+      });
+    }
+  }, [selectedPatient, reset]);
+
+  const availableHealthProblems = [
     { id: "fever", label: "Fever", icon: HealthOne },
     { id: "digestion", label: "Digestion", icon: HealthTwo },
     { id: "skin", label: "Skin", icon: HealthThree },
     { id: "jointPain", label: "Joint Pain", icon: HealthFour },
   ];
 
-  const parentsList = [
-    {
-      name: "Amanda Hart",
-      phone: "+977 9876543210",
-      relation: "Father",
-      gender: "Male",
-      age: 28,
-      bloodGroup: "A+",
-      photo: ProfileIcon,
-    },
-    {
-      name: "Amanda Hart",
-      phone: "+977 9876543210",
-      relation: "Father",
-      gender: "Male",
-      age: 28,
-      bloodGroup: "A+",
-      photo: ProfileIcon,
-    },
-    {
-      name: "Amanda Hart",
-      phone: "+977 9876543210",
-      relation: "Father",
-      gender: "Male",
-      age: 28,
-      bloodGroup: "A+",
-      photo: ProfileIcon,
-    },
-    {
-      name: "Amanda Hart",
-      phone: "+977 9876543210",
-      relation: "Father",
-      gender: "Male",
-      age: 28,
-      bloodGroup: "A+",
-      photo: ProfileIcon,
-    },
-    {
-      name: "Amanda Hart",
-      phone: "+977 9876543210",
-      relation: "Father",
-      gender: "Male",
-      age: 28,
-      bloodGroup: "A+",
-      photo: ProfileIcon,
-    },
-    {
-      name: "Amanda Hart",
-      phone: "+977 9876543210",
-      relation: "Father",
-      gender: "Male",
-      age: 28,
-      bloodGroup: "A+",
-      photo: ProfileIcon,
-    },
-    {
-      name: "Amanda Hart",
-      phone: "+977 9876543210",
-      relation: "Father",
-      gender: "Male",
-      age: 28,
-      bloodGroup: "A+",
-      photo: ProfileIcon,
-    },
-  ];
+  // Use actual family members data from selectedPatient if available
+  const familyMembers = selectedPatient?.familyMembers || [];
 
-  const treatmentCard = [
-    {
-      treatmentName: "Botox",
-      treatmentImage: TreatmentImage,
-      treatmentDuration: "4-8 Hrs",
-      treatmentDoctor: "Dr. Cameron Williamson",
-      treatmentDate: "Mon, Feb 3rd ",
-      treatmentTime: "12:00-1:30pm",
-      treatmentPrice: "500",
-      treatmentPayment: "Paid",
-      treatmentStatus: "Upcoming",
-    },
-    {
-      treatmentName: "Botox",
-      treatmentImage: TreatmentImage,
-      treatmentDuration: "4-8 Hrs",
-      treatmentDoctor: "Dr. Cameron Williamson",
-      treatmentDate: "Mon, Feb 3rd ",
-      treatmentTime: "12:00-1:30pm",
-      treatmentPrice: "500",
-      treatmentPayment: "Paid",
-      treatmentStatus: "Upcoming",
-    },
-    {
-      treatmentName: "Botox",
-      treatmentImage: TreatmentImage,
-      treatmentDuration: "4-8 Hrs",
-      treatmentDoctor: "Dr. Cameron Williamson",
-      treatmentDate: "Mon, Feb 3rd ",
-      treatmentTime: "12:00-1:30pm",
-      treatmentPrice: "500",
-      treatmentPayment: "Paid",
-      treatmentStatus: "Upcoming",
-    },
-    {
-      treatmentName: "Botox",
-      treatmentImage: TreatmentImage,
-      treatmentDuration: "4-8 Hrs",
-      treatmentDoctor: "Dr. Cameron Williamson",
-      treatmentDate: "Mon, Feb 3rd ",
-      treatmentTime: "12:00-1:30pm",
-      treatmentPrice: "500",
-      treatmentPayment: "Paid",
-      treatmentStatus: "Upcoming",
-    },
-    {
-      treatmentName: "Botox",
-      treatmentImage: TreatmentImage,
-      treatmentDuration: "4-8 Hrs",
-      treatmentDoctor: "Dr. Cameron Williamson",
-      treatmentDate: "Mon, Feb 3rd ",
-      treatmentTime: "12:00-1:30pm",
-      treatmentPrice: "500",
-      treatmentPayment: "Paid",
-      treatmentStatus: "Upcoming",
-    },
-  ];
+  const treatmentCard: any[] = []; // Removed hardcoded data
 
   const filters: string[] = ["Consultations", "Lab Report", "Medication"];
 
-  const { register, handleSubmit } = useForm<PatientFormInputs>();
-
   if (!selectedPatient) {
-    return <Container>No patient selected.</Container>;
+    return <Container>Loading patient data...</Container>;
   }
 
   return (
     <Container>
       <LeftContainer>
         <TopRow>
-          <HeadingText>Patient List</HeadingText>
+          <HeadingText>Patient Details</HeadingText>
         </TopRow>
         <BadgeRow>
-          <StatusBadge status={selectedPatient.patientStatus}>
+          {/* <StatusBadge status={selectedPatient.patientStatus}>
             {selectedPatient.patientStatus}
-          </StatusBadge>
+          </StatusBadge> */}
         </BadgeRow>
         <Form onSubmit={handleSubmit(handleSave)}>
           <FormRowOne>
@@ -677,7 +625,6 @@ export default function PatientDetails() {
               Full name
               <Input
                 placeholder="Full Name"
-                defaultValue={selectedPatient.patientFullName}
                 isEditable={isEditing}
                 readOnly={!isEditing}
                 {...register("fullName")}
@@ -696,7 +643,6 @@ export default function PatientDetails() {
                 </FlagIcon>
                 <InputWithFlag
                   placeholder="Mobile Number"
-                  defaultValue={selectedPatient.patientPhoneNumber}
                   isEditable={isEditing}
                   readOnly={!isEditing}
                   {...register("mobile")}
@@ -720,7 +666,6 @@ export default function PatientDetails() {
               Gender
               <Input
                 placeholder="Gender"
-                defaultValue={selectedPatient.patientGender}
                 isEditable={isEditing}
                 readOnly={!isEditing}
                 {...register("gender")}
@@ -730,7 +675,6 @@ export default function PatientDetails() {
               Age
               <Input
                 placeholder="Age"
-                defaultValue={selectedPatient.patientAge}
                 type="number"
                 isEditable={isEditing}
                 readOnly={!isEditing}
@@ -751,12 +695,12 @@ export default function PatientDetails() {
               />
             </Label>
           </FormRowThree>
+
           <FormRowFour>
             <Label>
               Blood Group
               <BloodGroupInput
                 placeholder="Blood Group"
-                defaultValue="A+"
                 isEditable={isEditing}
                 readOnly={!isEditing}
                 {...register("bloodGroup")}
@@ -765,11 +709,11 @@ export default function PatientDetails() {
             <HealthProblemRow>
               <HealthProblemTitle>Health Problems</HealthProblemTitle>
               <HealthProblemRowInner>
-                {healthProblems.map((problem) => (
+                {availableHealthProblems.map((problem) => (
                   <HealthIconContainer
                     key={problem.id}
                     isSelected={selectedHealthProblems.includes(problem.id)}
-                    isEditable={isEditing}
+                    isEditable={false}
                     onClick={() => handleHealthProblemClick(problem.id)}
                   >
                     <Image
@@ -783,20 +727,12 @@ export default function PatientDetails() {
                     >
                       {problem.label}
                     </HealthIconLabel>
-
-                    <input
-                      type="checkbox"
-                      value={problem.id}
-                      checked={selectedHealthProblems.includes(problem.id)}
-                      disabled={!isEditing}
-                      {...register("healthProblems")}
-                      style={{ display: "none" }}
-                    />
                   </HealthIconContainer>
                 ))}
               </HealthProblemRowInner>
             </HealthProblemRow>
           </FormRowFour>
+
           <FormRowFive>
             <LabelBold>Account Pin Code</LabelBold>
             <PinCode>
@@ -812,31 +748,33 @@ export default function PatientDetails() {
             </PinCode>
           </FormRowFive>
         </Form>
+
         <BottomRow>
           <HeadingText>Family Members</HeadingText>
           <BoxSection>
-            {parentsList.map((parent, index) => (
-              <Box key={index} isEditable={isEditing}>
+            {familyMembers.map((member, index) => (
+              <Box key={index} isEditable={false}>
                 <Image
-                  src={parent.photo}
-                  alt="Parent Image"
+                  src={ProfileIcon}
+                  alt="Family Member"
                   height={50}
                   width={50}
                 />
                 <BoxWrapper>
-                  <BoxRowOne>{parent.name}</BoxRowOne>
-                  <BoxRowTwo>{parent.phone}</BoxRowTwo>
+                  {/* <BoxRowOne>{member.name}</BoxRowOne>
+                  <BoxRowTwo>{member.phone}</BoxRowTwo> */}
                   <BoxRowThree>
-                    <Badge>{parent.relation}</Badge>
-                    <Badge>{parent.gender}</Badge>
-                    <Badge>{parent.age}</Badge>
-                    <Badge>{parent.bloodGroup}</Badge>
+                    <Badge>{member.relation}</Badge>
+                    <Badge>{member.gender}</Badge>
+                    <Badge>{member.age}</Badge>
+                    <Badge>{member.bloodGroup}</Badge>
                   </BoxRowThree>
                 </BoxWrapper>
               </Box>
             ))}
           </BoxSection>
         </BottomRow>
+
         <Buttons
           isEditing={isEditing}
           onEdit={handleEditToggle}
@@ -864,49 +802,60 @@ export default function PatientDetails() {
           </FiltersContainer>
         </FilterRow>
         <TreatmentContainer>
-          {treatmentCard.map((treatment) => (
-            <TreatmentCard>
-              <TreatmentTopRow>
-                <Separator>
-                  <Image
-                    src={treatment.treatmentImage}
-                    height={40}
-                    width={40}
-                    alt="Treatment Image"
-                  />
-                  <InfoContainer>
-                    <InfoContainerTop>
-                      <TreatmentTopRowOne>
-                        <TreatmentName>{treatment.treatmentName}</TreatmentName>
-
-                        <TreatmentDuration>
-                          {treatment.treatmentDuration}
-                        </TreatmentDuration>
-                      </TreatmentTopRowOne>
-                    </InfoContainerTop>
-                    <InfoContainerDown>
-                      <DoctorName> {treatment.treatmentDoctor}</DoctorName>
-                    </InfoContainerDown>
-                  </InfoContainer>
-                </Separator>
-
-                <StatusCard>{treatment.treatmentStatus}</StatusCard>
-              </TreatmentTopRow>
-              <TreatmentBottomRow>
-                {" "}
-                <CardBottomRow>
-                  <CiCalendar />
-                  <TextBottom>{treatment.treatmentDate}</TextBottom>
-                  <CiClock1 />
-                  <TextBottom>{treatment.treatmentTime}</TextBottom>
-                </CardBottomRow>
-                <RightPayment>
-                  <Amount>Rs. {treatment.treatmentPrice}</Amount>
-                  <Status>{treatment.treatmentPayment}</Status>
-                </RightPayment>
-              </TreatmentBottomRow>
-            </TreatmentCard>
-          ))}
+          {treatmentCard.length === 0 ? (
+            <EmptyStateContainer>
+              <Image
+                src={AppointmentListEmpty}
+                alt="No Appointments"
+                width={200}
+                height={200}
+              />
+              <EmptyStateText>No appointments found.</EmptyStateText>
+            </EmptyStateContainer>
+          ) : (
+            treatmentCard.map((treatment, index) => (
+              <TreatmentCard key={index}>
+                <TreatmentTopRow>
+                  <Separator>
+                    <Image
+                      src={treatment.treatmentImage}
+                      height={40}
+                      width={40}
+                      alt="Treatment Image"
+                    />
+                    <InfoContainer>
+                      <InfoContainerTop>
+                        <TreatmentTopRowOne>
+                          <TreatmentName>
+                            {treatment.treatmentName}
+                          </TreatmentName>
+                          <TreatmentDuration>
+                            {treatment.treatmentDuration}
+                          </TreatmentDuration>
+                        </TreatmentTopRowOne>
+                      </InfoContainerTop>
+                      <InfoContainerDown>
+                        <DoctorName>{treatment.treatmentDoctor}</DoctorName>
+                      </InfoContainerDown>
+                    </InfoContainer>
+                  </Separator>
+                  <StatusCard>{treatment.treatmentStatus}</StatusCard>
+                </TreatmentTopRow>
+                <TreatmentBottomRow>
+                  <CardBottomRow>
+                    <CiCalendar />
+                    <TextBottom>{treatment.treatmentDate}</TextBottom>
+                    <CiClock1 />
+                    <TextBottom>{treatment.treatmentTime}</TextBottom>
+                  </CardBottomRow>
+                  <RightPayment>
+                    <Amount>Rs. {treatment.treatmentPrice}</Amount>
+                    <Status>{treatment.treatmentPayment}</Status>
+                  </RightPayment>
+                </TreatmentBottomRow>
+              </TreatmentCard>
+            ))
+          )}
         </TreatmentContainer>
       </RightContainer>
     </Container>

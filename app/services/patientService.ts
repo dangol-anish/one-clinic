@@ -27,3 +27,31 @@ export const addPatient = async (patientData: PatientFormData) => {
     );
   }
 };
+
+export const getPatients = async () => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/patients`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message || err.message || "Failed to fetch patients"
+    );
+  }
+};
+
+export const getPatientById = async (id: string) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/patients/${id}`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message || err.message || `Failed to fetch patient with ID ${id}`
+    );
+  }
+};
