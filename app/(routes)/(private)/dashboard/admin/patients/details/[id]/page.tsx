@@ -18,10 +18,12 @@ import { useParams } from "next/navigation";
 import {
   fetchPatientById,
   updatePatientData,
+  deletePatient,
 } from "@/app/store/slices/patientSlice";
 import CalendarMock from "@/public/calendar/CalendarMock.svg";
 import AppointmentEmpty from "@/public/dashboard/patient/EmptyAppointments.svg";
 import { GENDER_OPTIONS, BLOOD_GROUP_OPTIONS } from "@/app/utils/constants";
+import { DeleteConfirmModal } from "@/app/components/dashboard/patient/DeleteConfirmModal";
 
 const Container = styled.span`
   @media (min-width: 768px) {
@@ -571,6 +573,7 @@ export default function PatientDetails() {
   >([]);
   const [isEditing, setIsEditing] = useState(false);
   const [activeFilter, setActiveFilter] = useState<string>("Consultations");
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const { register, handleSubmit, reset, setValue } =
     useForm<PatientFormInputs>();
@@ -644,11 +647,28 @@ export default function PatientDetails() {
     }
   };
 
-  const handleDelete = () => {
-    console.log("Delete patient");
-    // Add your delete logic here
+  const handleDelete = async () => {
+    try {
+      const resultAction = await dispatch(deletePatient(id as string) as any);
+
+      if (deletePatient.fulfilled.match(resultAction)) {
+        console.log("Patient deleted successfully");
+        setIsDeleteModalOpen(false); // Close modal
+        // Redirect to patients list or dashboard
+        window.history.back();
+      } else {
+        console.error("Delete failed:", resultAction.payload);
+        alert("Failed to delete patient. Please try again.");
+      }
+    } catch (error) {
+      console.error("Error deleting patient:", error);
+      alert("An error occurred while deleting the patient.");
+    }
   };
 
+  const handleDeleteClick = () => {
+    setIsDeleteModalOpen(true);
+  };
   useEffect(() => {
     if (id) {
       dispatch(fetchPatientById(id as string) as any);
@@ -885,7 +905,7 @@ export default function PatientDetails() {
           isEditing={isEditing}
           onEdit={handleEditToggle}
           onSave={handleSubmit(handleSave)}
-          onDelete={handleDelete}
+          onDelete={handleDeleteClick} // Changed from handleDelete
         />
       </LeftContainer>
 
@@ -964,6 +984,12 @@ export default function PatientDetails() {
           )}
         </TreatmentContainer>
       </RightContainer>
+      <DeleteConfirmModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleDelete}
+        patientName={selectedPatient?.fullName || "this patient"}
+      />
     </Container>
   );
 }

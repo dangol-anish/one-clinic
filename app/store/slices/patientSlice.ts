@@ -5,6 +5,7 @@ import {
   getPatients,
   getPatientById,
   updatePatient,
+  deletePatient as deletePatientService, // Alias to avoid naming conflict
 } from "@/app/services/patientService";
 
 interface FamilyMember {
@@ -96,6 +97,23 @@ export const updatePatientData = createAsyncThunk(
       const response = await updatePatient(id, patientData);
       dispatch(fetchPatientById(id));
       return response;
+    } catch (err: any) {
+      return rejectWithValue(err.message);
+    }
+  }
+);
+
+// Async thunk for deleting patient data
+// Async thunk for deleting patient data
+// Async thunk for deleting patient data
+export const deletePatient = createAsyncThunk(
+  "patient/deletePatient",
+  async (id: string, { dispatch, rejectWithValue }) => {
+    try {
+      await deletePatientService(id);
+      // Refetch the patients list after successful deletion
+      dispatch(fetchPatients());
+      return parseInt(id); // Convert to number before returning
     } catch (err: any) {
       return rejectWithValue(err.message);
     }
@@ -202,6 +220,21 @@ const patientSlice = createSlice({
         }
       })
       .addCase(updatePatientData.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload as string;
+      })
+      .addCase(deletePatient.pending, (state) => {
+        state.status = "loading";
+        state.error = undefined;
+      })
+      .addCase(deletePatient.fulfilled, (state, action) => {
+        state.status = "succeeded";
+        state.patients = state.patients.filter(
+          (patient) => patient.id !== action.payload
+        );
+        state.selectedPatient = null; // Clear selected patient after deletion
+      })
+      .addCase(deletePatient.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;
       });

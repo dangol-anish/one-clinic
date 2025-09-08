@@ -92,3 +92,19 @@ export const updatePatient = async (
     );
   }
 };
+
+export const deletePatient = async (id: string) => {
+  try {
+    const response = await axios.delete(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/patients/${id}`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        `Failed to delete patient with ID ${id}`
+    );
+  }
+};
