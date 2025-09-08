@@ -3,8 +3,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AiOutlineSearch } from "react-icons/ai";
 
-import { setSelectedPatient } from "@/app/store/slices/patientSlice";
+
 import { useDispatch } from "react-redux";
+import { setSelectedPatient, PatientFormData } from "@/app/store/slices/patientSlice";
 import { AiOutlineEdit, AiOutlineDelete } from "react-icons/ai";
 import { BiShow } from "react-icons/bi";
 
@@ -308,7 +309,19 @@ const ServiceList = () => {
   const dispatch = useDispatch();
 
   const handleRowClick = (patient: Patient) => {
-    dispatch(setSelectedPatient(patient)); // store full patient
+    const patientFormData: PatientFormData = {
+      fullName: patient.patientFullName,
+      mobileNumber: patient.patientPhoneNumber,
+      email: "", // Not available in Patient type
+      gender: patient.patientGender,
+      age: patient.patientAge.toString(),
+      remarks: "", // Not available in Patient type
+      bloodGroup: "", // Not available in Patient type
+      healthProblems: [], // Not available in Patient type
+      accountPin: "", // Not available in Patient type
+      familyMembers: [], // Not available in Patient type
+    };
+    dispatch(setSelectedPatient(patientFormData)); // store full patient
     router.push(`/dashboard/admin/patients/details/${patient.patientId}`);
   };
 

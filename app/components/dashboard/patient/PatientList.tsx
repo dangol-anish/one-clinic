@@ -4,7 +4,10 @@ import { AiOutlineSearch } from "react-icons/ai";
 import { useRouter } from "next/navigation";
 
 import { useDispatch } from "react-redux";
-import { setSelectedPatient } from "@/app/store/slices/patientSlice";
+import {
+  setSelectedPatient,
+  PatientFormData,
+} from "@/app/store/slices/patientSlice";
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -284,7 +287,19 @@ const PatientList = () => {
   const dispatch = useDispatch();
 
   const handleRowClick = (patient: Patient) => {
-    dispatch(setSelectedPatient(patient)); // store full patient
+    const patientFormData: PatientFormData = {
+      fullName: patient.patientFullName,
+      mobileNumber: patient.patientPhoneNumber,
+      email: "", // Not available in Patient type
+      gender: patient.patientGender,
+      age: patient.patientAge,
+      remarks: "", // Not available in Patient type
+      bloodGroup: "", // Not available in Patient type
+      healthProblems: [], // Not available in Patient type
+      accountPin: "", // Not available in Patient type
+      familyMembers: [], // Not available in Patient type
+    };
+    dispatch(setSelectedPatient(patientFormData)); // store full patient
     router.push(`/dashboard/admin/patients/details/${patient.patientId}`);
   };
 

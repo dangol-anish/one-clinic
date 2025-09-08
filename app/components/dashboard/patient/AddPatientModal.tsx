@@ -19,24 +19,18 @@ import Separator from "../../home-page/testimonial-container/separator/Separator
 import NotFound from "@/public/dashboard/admin/search/NotFound.svg";
 import Success from "@/public/dashboard/patient/success/FormSuccess.svg";
 import AddAppointmentModal from "../admin/appointment/AddAppointmentModal";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/app/store/store";
+import {
+  PatientFormData,
+  setPatientData,
+  submitPatient,
+} from "@/app/store/slices/patientSlice";
 
 interface AddPatientModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (patientData: PatientFormData) => void;
-}
-
-interface PatientFormData {
-  fullName: string;
-  mobileNumber: string;
-  email: string;
-  gender: string;
-  age: string;
-  remarks: string;
-  bloodGroup: string;
-  healthProblems: string[];
-  accountPin: string;
-  familyMembers: FamilyMember[];
+  onSubmit?: (patientData: any) => void;
 }
 
 interface FamilyMember {
@@ -45,7 +39,7 @@ interface FamilyMember {
   mobileNumber: string;
   relation: string;
   gender: string;
-  age: string;
+  age: number;
   bloodGroup: string;
   healthProblems: string[];
 }
@@ -619,34 +613,24 @@ const allDiseases = [
 const AddPatientModal: React.FC<AddPatientModalProps> = ({
   isOpen,
   onClose,
-  onSubmit,
 }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const formData = useSelector((state: RootState) => state.patient);
   const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState<PatientFormData>({
-    fullName: "",
-    mobileNumber: "",
-    email: "",
-    gender: "",
-    age: "",
-    remarks: "",
-    bloodGroup: "",
-    healthProblems: [],
-    accountPin: "",
-    familyMembers: [],
-  });
   const [editingFamilyIndex, setEditingFamilyIndex] = useState<number | null>(
     null
   );
-  const [familyForm, setFamilyForm] = useState<FamilyMember>({
+  const [currentFamilyMember, setCurrentFamilyMember] = useState<FamilyMember>({
     fullName: "",
     mobileNumber: "",
     relation: "",
     gender: "",
-    age: "",
+    age: 0,
     bloodGroup: "",
     healthProblems: [],
     remarks: "",
   });
+
   const [selectedCustomDiseases, setSelectedCustomDiseases] = useState<
     string[]
   >([]);
@@ -670,10 +654,7 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
   ];
 
   const handleInputChange = (field: keyof PatientFormData, value: any) => {
-    setFormData((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+    dispatch(setPatientData({ ...formData, [field]: value }));
   };
 
   useEffect(() => {
@@ -681,12 +662,12 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
       // Reset to step 1 whenever the modal opens
       setCurrentStep(1);
       setEditingFamilyIndex(null);
-      setFamilyForm({
+      setCurrentFamilyMember({
         fullName: "",
         mobileNumber: "",
         relation: "",
         gender: "",
-        age: "",
+        age: 0,
         bloodGroup: "",
         healthProblems: [],
         remarks: "",
@@ -743,7 +724,7 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
       mobileNumber: "",
       relation: "",
       gender: "",
-      age: "",
+      age: 0,
       bloodGroup: "",
       healthProblems: [],
       remarks: "",
@@ -807,19 +788,19 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
       // Save family member
       let updatedMembers = [...formData.familyMembers];
       if (editingFamilyIndex !== null) {
-        updatedMembers[editingFamilyIndex] = familyForm;
+        updatedMembers[editingFamilyIndex] = currentFamilyMember;
       } else {
-        updatedMembers.push(familyForm);
+        updatedMembers.push(currentFamilyMember);
       }
-      setFormData({ ...formData, familyMembers: updatedMembers });
+      dispatch(setPatientData({ ...formData, familyMembers: updatedMembers }));
       setCurrentStep(1);
       setEditingFamilyIndex(null);
-      setFamilyForm({
+      setCurrentFamilyMember({
         fullName: "",
         mobileNumber: "",
         relation: "",
         gender: "",
-        age: "",
+        age: 0,
         bloodGroup: "",
         healthProblems: [],
         remarks: "",
@@ -1093,7 +1074,7 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                         placeholder="Age"
                         value={formData.age}
                         onChange={(e) =>
-                          handleInputChange("age", e.target.value)
+                          handleInputChange("age", Number(e.target.value))
                         }
                       />
                     </Label>
@@ -1254,7 +1235,15 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                     {formData.familyMembers.length > 0 && (
                       <FamilyCardContainer style={{ marginBottom: 8 }}>
                         {formData.familyMembers.map((member, idx) => (
-                          <FamilyMemberCard key={idx} style={{}}>
+                          <FamilyMemberCard
+                            key={idx}
+                            style={{ cursor: "pointer" }}
+                            onClick={() => {
+                              setEditingFamilyIndex(idx);
+                              setCurrentFamilyMember(member);
+                              setCurrentStep(2);
+                            }}
+                          >
                             <Image
                               src={ProfileIcon}
                               height={16}
@@ -1277,12 +1266,12 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                       type="button"
                       onClick={() => {
                         setEditingFamilyIndex(null);
-                        setFamilyForm({
+                        setCurrentFamilyMember({
                           fullName: "",
                           mobileNumber: "",
                           relation: "",
                           gender: "",
-                          age: "",
+                          age: 0,
                           bloodGroup: "",
                           healthProblems: [],
                           remarks: "",
@@ -1308,10 +1297,10 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                         Full name
                         <Input
                           placeholder="Full Name"
-                          value={familyForm.fullName}
+                          value={currentFamilyMember.fullName}
                           onChange={(e) =>
-                            setFamilyForm({
-                              ...familyForm,
+                            setCurrentFamilyMember({
+                              ...currentFamilyMember,
                               fullName: e.target.value,
                             })
                           }
@@ -1330,10 +1319,10 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                           </FlagIcon>
                           <InputWithFlag
                             placeholder="Mobile Number"
-                            value={familyForm.mobileNumber}
+                            value={currentFamilyMember.mobileNumber}
                             onChange={(e) =>
-                              setFamilyForm({
-                                ...familyForm,
+                              setCurrentFamilyMember({
+                                ...currentFamilyMember,
                                 mobileNumber: e.target.value,
                               })
                             }
@@ -1345,10 +1334,10 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                       <Label>
                         Relation
                         <Select
-                          value={familyForm.relation}
+                          value={currentFamilyMember.relation}
                           onChange={(e) =>
-                            setFamilyForm({
-                              ...familyForm,
+                            setCurrentFamilyMember({
+                              ...currentFamilyMember,
                               relation: e.target.value,
                             })
                           }
@@ -1364,10 +1353,10 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                       <Label>
                         Gender
                         <Select
-                          value={familyForm.gender}
+                          value={currentFamilyMember.gender}
                           onChange={(e) =>
-                            setFamilyForm({
-                              ...familyForm,
+                            setCurrentFamilyMember({
+                              ...currentFamilyMember,
                               gender: e.target.value,
                             })
                           }
@@ -1384,11 +1373,11 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                         Age
                         <Input
                           placeholder="Age"
-                          value={familyForm.age}
+                          value={currentFamilyMember.age}
                           onChange={(e) =>
-                            setFamilyForm({
-                              ...familyForm,
-                              age: e.target.value,
+                            setCurrentFamilyMember({
+                              ...currentFamilyMember,
+                              age: Number(e.target.value),
                             })
                           }
                         />
@@ -1400,10 +1389,10 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                         <TextArea
                           placeholder="Remarks"
                           rows={3}
-                          value={familyForm.remarks || ""}
+                          value={currentFamilyMember.remarks || ""}
                           onChange={(e) =>
-                            setFamilyForm({
-                              ...familyForm,
+                            setCurrentFamilyMember({
+                              ...currentFamilyMember,
                               remarks: e.target.value,
                             })
                           }
@@ -1416,10 +1405,10 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                         {bloodGroups.map((group) => (
                           <BloodGroupOption
                             key={group}
-                            selected={familyForm.bloodGroup === group}
+                            selected={currentFamilyMember.bloodGroup === group}
                             onClick={() =>
-                              setFamilyForm({
-                                ...familyForm,
+                              setCurrentFamilyMember({
+                                ...currentFamilyMember,
                                 bloodGroup: group,
                               })
                             }
@@ -1477,17 +1466,17 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                               key={problem.id}
                               onClick={() => {
                                 const selected =
-                                  familyForm.healthProblems.includes(
+                                  currentFamilyMember.healthProblems.includes(
                                     problem.id
                                   );
-                                setFamilyForm({
-                                  ...familyForm,
+                                setCurrentFamilyMember({
+                                  ...currentFamilyMember,
                                   healthProblems: selected
-                                    ? familyForm.healthProblems.filter(
+                                    ? currentFamilyMember.healthProblems.filter(
                                         (p) => p !== problem.id
                                       )
                                     : [
-                                        ...familyForm.healthProblems,
+                                        ...currentFamilyMember.healthProblems,
                                         problem.id,
                                       ],
                                 });
@@ -1497,22 +1486,24 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                                 style={{
                                   borderRadius: "50%",
                                   background:
-                                    familyForm.healthProblems.includes(
+                                    currentFamilyMember.healthProblems.includes(
                                       problem.id
                                     )
                                       ? "#F2EFF6"
                                       : "#fff",
-                                  border: familyForm.healthProblems.includes(
-                                    problem.id
-                                  )
-                                    ? "2px solid var(--color-primary)"
-                                    : "2px solid transparent",
+                                  border:
+                                    currentFamilyMember.healthProblems.includes(
+                                      problem.id
+                                    )
+                                      ? "2px solid var(--color-primary)"
+                                      : "2px solid transparent",
                                   transition: "all 0.2s",
-                                  boxShadow: familyForm.healthProblems.includes(
-                                    problem.id
-                                  )
-                                    ? "0 0 0 2px #ede9fe"
-                                    : "none",
+                                  boxShadow:
+                                    currentFamilyMember.healthProblems.includes(
+                                      problem.id
+                                    )
+                                      ? "0 0 0 2px #ede9fe"
+                                      : "none",
                                 }}
                               >
                                 <Image
@@ -1524,17 +1515,18 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                                 />
                               </div>
                               <HealthProblemLabel
-                                selected={familyForm.healthProblems.includes(
+                                selected={currentFamilyMember.healthProblems.includes(
                                   problem.id
                                 )}
                                 style={{
-                                  color: familyForm.healthProblems.includes(
-                                    problem.id
-                                  )
-                                    ? "var(--color-primary, #7c3aed)"
-                                    : "#666",
+                                  color:
+                                    currentFamilyMember.healthProblems.includes(
+                                      problem.id
+                                    )
+                                      ? "var(--color-primary, #7c3aed)"
+                                      : "#666",
                                   fontWeight:
-                                    familyForm.healthProblems.includes(
+                                    currentFamilyMember.healthProblems.includes(
                                       problem.id
                                     )
                                       ? 600
@@ -1595,7 +1587,7 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
               {currentStep === 1 && (
                 <NextButton
                   onClick={() => {
-                    onSubmit(formData);
+                    dispatch(submitPatient(formData));
                     setCurrentStep(4);
                   }}
                 >

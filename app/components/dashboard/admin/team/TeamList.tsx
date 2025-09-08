@@ -3,8 +3,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AiOutlineSearch } from "react-icons/ai";
 
-import { setSelectedPatient } from "@/app/store/slices/patientSlice";
+
 import { useDispatch } from "react-redux";
+import { setSelectedPatient } from "@/app/store/slices/patientSlice";
 import { AiOutlineEdit, AiOutlineDelete } from "react-icons/ai";
 import { BiShow } from "react-icons/bi";
 import Image from "next/image";
@@ -303,7 +304,10 @@ const TeamList = () => {
 
   const dispatch = useDispatch();
 
-  const handleRowClick = (patient: Patient) => {};
+  const handleRowClick = (patient: Patient) => {
+    // dispatch(setSelectedPatient(patient)); // store full patient
+    // router.push(`/dashboard/admin/patients/details/${patient.patientId}`);
+  };
 
   const patientData: Patient[] = [
     {
