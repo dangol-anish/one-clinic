@@ -137,6 +137,8 @@ const ModalBody = styled.div`
   padding-bottom: 24px;
   padding: 12px;
   width: 100%;
+
+  padding-bottom: 0;
 `;
 
 const CustomModalBody = styled.div`
@@ -349,6 +351,18 @@ const PinInput = styled.input`
 
   &:focus {
     border-color: var(--color-primary, #7c3aed);
+  }
+
+  /* Hide number input spinner arrows */
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Firefox */
+  &[type="number"] {
+    -moz-appearance: textfield;
   }
 `;
 
@@ -642,7 +656,18 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
   // Add a state for saved message
   const [savedMessage, setSavedMessage] = useState("");
 
-  const bloodGroups = ["A+", "B+", "AB+", "O+", "A-", "B-", "AB-", "O-"];
+  // Enum options based on your schema
+  const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+  const genderOptions = ["male", "female", "other"];
+  const relationOptions = [
+    "father",
+    "mother",
+    "brother",
+    "sister",
+    "spouse",
+    "child",
+    "other",
+  ];
 
   const handleInputChange = (field: keyof PatientFormData, value: any) => {
     setFormData((prev) => ({
@@ -1005,7 +1030,13 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                   <FormRowOne>
                     <Label>
                       Full name
-                      <Input placeholder="Full Name" />
+                      <Input
+                        placeholder="Full Name"
+                        value={formData.fullName}
+                        onChange={(e) =>
+                          handleInputChange("fullName", e.target.value)
+                        }
+                      />
                     </Label>
                     <Label>
                       Enter Mobile Number
@@ -1018,28 +1049,66 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                             height={18}
                           />
                         </FlagIcon>
-                        <InputWithFlag placeholder="Mobile Number" />
+                        <InputWithFlag
+                          placeholder="Mobile Number"
+                          value={formData.mobileNumber}
+                          onChange={(e) =>
+                            handleInputChange("mobileNumber", e.target.value)
+                          }
+                        />
                       </InputWithFlagWrapper>
                     </Label>
                   </FormRowOne>
                   <FormRowTwo>
                     <Label>
                       Email
-                      <Input placeholder="Email" type="Email" />
+                      <Input
+                        placeholder="Email"
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) =>
+                          handleInputChange("email", e.target.value)
+                        }
+                      />
                     </Label>
                     <Label>
                       Gender
-                      <Input placeholder="Gender" />
+                      <Select
+                        value={formData.gender}
+                        onChange={(e) =>
+                          handleInputChange("gender", e.target.value)
+                        }
+                      >
+                        <option value="">Select Gender</option>
+                        {genderOptions.map((option) => (
+                          <option key={option} value={option}>
+                            {option.charAt(0).toUpperCase() + option.slice(1)}
+                          </option>
+                        ))}
+                      </Select>
                     </Label>
                     <Label>
                       Age
-                      <Input placeholder="Age" />
+                      <Input
+                        placeholder="Age"
+                        value={formData.age}
+                        onChange={(e) =>
+                          handleInputChange("age", e.target.value)
+                        }
+                      />
                     </Label>
                   </FormRowTwo>
                   <FormRowThree>
                     <Label>
                       Remarks
-                      <TextArea placeholder="Remarks" rows={3} />
+                      <TextArea
+                        placeholder="Remarks"
+                        rows={3}
+                        value={formData.remarks}
+                        onChange={(e) =>
+                          handleInputChange("remarks", e.target.value)
+                        }
+                      />
                     </Label>
                   </FormRowThree>
 
@@ -1275,8 +1344,7 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                     <FormRowTwo>
                       <Label>
                         Relation
-                        <Input
-                          placeholder="Relation"
+                        <Select
                           value={familyForm.relation}
                           onChange={(e) =>
                             setFamilyForm({
@@ -1284,12 +1352,18 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                               relation: e.target.value,
                             })
                           }
-                        />
+                        >
+                          <option value="">Select Relation</option>
+                          {relationOptions.map((option) => (
+                            <option key={option} value={option}>
+                              {option.charAt(0).toUpperCase() + option.slice(1)}
+                            </option>
+                          ))}
+                        </Select>
                       </Label>
                       <Label>
                         Gender
-                        <Input
-                          placeholder="Gender"
+                        <Select
                           value={familyForm.gender}
                           onChange={(e) =>
                             setFamilyForm({
@@ -1297,7 +1371,14 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                               gender: e.target.value,
                             })
                           }
-                        />
+                        >
+                          <option value="">Select Gender</option>
+                          {genderOptions.map((option) => (
+                            <option key={option} value={option}>
+                              {option.charAt(0).toUpperCase() + option.slice(1)}
+                            </option>
+                          ))}
+                        </Select>
                       </Label>
                       <Label>
                         Age
@@ -1515,11 +1596,14 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                 <NextButton
                   onClick={() => {
                     onSubmit(formData);
-                    setCurrentStep(4); // <-- Add this line to show the saved step
+                    setCurrentStep(4);
                   }}
                 >
                   Save
                 </NextButton>
+              )}
+              {currentStep === 2 && (
+                <NextButton onClick={handleNext}>Save Family Member</NextButton>
               )}
             </ButtonContainer>
           </>
@@ -1528,8 +1612,8 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
       <AddAppointmentModal
         isOpen={isAppointmentModalOpen}
         onClose={handleCloseModal}
-        patientId="12345" // Pass actual patientId dynamically if available
-        patientName="John Doe" // Pass actual patientName dynamically if available
+        patientId="12345"
+        patientName="John Doe"
       />
     </ModalOverlay>
   );
