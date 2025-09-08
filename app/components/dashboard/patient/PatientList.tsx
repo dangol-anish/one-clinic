@@ -1,15 +1,14 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import styled from "@emotion/styled";
 import { AiOutlineSearch } from "react-icons/ai";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import EmptyList from "@/public/dashboard/patient/EmptyList.svg";
 
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import {
   setSelectedPatient,
   PatientFormData,
-  fetchPatients,
 } from "@/app/store/slices/patientSlice";
 
 interface Patient {
@@ -37,6 +36,11 @@ interface Patient {
   patientNextAppointmentDate?: string; // Not in fetched data, will be empty
   patientDoctorName?: string; // Not in fetched data, will be empty
   patientDoctorDesignation?: string; // Not in fetched data, will be empty
+}
+
+interface PatientListProps {
+  patients: Patient[];
+  patientStatus: "idle" | "loading" | "succeeded" | "failed";
 }
 
 const SearchBarContainer = styled.div`
@@ -311,21 +315,14 @@ const EmptyListContainer = styled.div`
   width: 100%;
 `;
 
-const PatientList = () => {
+const PatientList = ({ patients, patientStatus }: PatientListProps) => {
   const filters: string[] = ["All", "Active", "Inactive", "Recovered"];
   const [activeFilter, setActiveFilter] = useState<string>("All");
   const router = useRouter();
 
   const dispatch = useDispatch();
-  const patients = useSelector((state: any) => state.patient.patients);
-  const patientStatus = useSelector((state: any) => state.patient.status);
 
   console.log("Patients variable", patients);
-  useEffect(() => {
-    if (patientStatus === "idle") {
-      dispatch(fetchPatients() as any);
-    }
-  }, [patientStatus, dispatch]);
 
   console.log("Patients", patients);
 

@@ -18,6 +18,10 @@ import React, { useState } from "react";
 import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal";
 import AddAppointmentModal from "../admin/appointment/AddAppointmentModal";
 
+interface PatientDashboardStatsProps {
+  totalPatients: number;
+}
+
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
@@ -303,7 +307,7 @@ const servicesList = [
   },
   {
     icon: ServiceThree,
-    number: 10,
+    number: 0, // This will be dynamically set
     serviceName: "Total Patients",
     href: "#",
   },
@@ -502,7 +506,7 @@ const AddPatientButton = styled.div`
   }
 `;
 
-const PatientDashboardStats = () => {
+const PatientDashboardStats = ({ totalPatients }: PatientDashboardStatsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const handleOpenModal = () => setIsModalOpen(true);
@@ -515,12 +519,18 @@ const PatientDashboardStats = () => {
     // Here you can send data to API or update state
   };
 
+  const updatedServicesList = servicesList.map((service) =>
+    service.serviceName === "Total Patients"
+      ? { ...service, number: totalPatients }
+      : service
+  );
+
   return (
     <Wrapper>
       <BottomRow>
         <LeftSection>
           <BoxSection>
-            {servicesList.map((service, index) => (
+            {updatedServicesList.map((service, index) => (
               <Box>
                 <BoxWrapper>
                   <BoxRowOne>

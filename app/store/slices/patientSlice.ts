@@ -107,9 +107,11 @@ export const submitPatient = createAsyncThunk(
   "patient/submit",
   async (patientData: PatientFormData, { rejectWithValue }) => {
     try {
-      // Destructure to exclude selectedPatient, status, and error
-      const { selectedPatient, status, error, ...dataToSend } =
+      // Destructure to exclude selectedPatient, status, error, and patients array
+      const { selectedPatient, status, error, patients, ...dataToSend } =
         patientData as PatientState;
+
+      console.log(selectedPatient);
       const response = await addPatient(dataToSend);
       return response;
     } catch (err: any) {

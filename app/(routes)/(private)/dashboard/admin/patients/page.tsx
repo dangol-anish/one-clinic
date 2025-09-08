@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import styled from "@emotion/styled";
 import AdminNavbar from "@/app/components/dashboard/admin/AdminNavbar";
 import DashboardStats from "@/app/components/dashboard/admin/DashboardStats";
@@ -8,6 +8,9 @@ import AppointmentsAndOrders from "@/app/components/dashboard/admin/Appointments
 import PatientNavbar from "@/app/components/dashboard/patient/PatientNavbar";
 import PatientDashboardStats from "@/app/components/dashboard/patient/PatientDashboardStats";
 import PatientList from "@/app/components/dashboard/patient/PatientList";
+
+import { useDispatch, useSelector } from "react-redux";
+import { fetchPatients } from "@/app/store/slices/patientSlice";
 
 const Wrapper = styled.span`
   @media (min-width: 768px) {
@@ -39,13 +42,23 @@ const DashboardContent = styled.span`
 `;
 
 const page = () => {
+  const dispatch = useDispatch();
+  const patients = useSelector((state: any) => state.patient.patients);
+  const patientStatus = useSelector((state: any) => state.patient.status);
+
+  useEffect(() => {
+    if (patientStatus === "idle") {
+      dispatch(fetchPatients() as any);
+    }
+  }, [patientStatus, dispatch]);
+
   return (
     <>
       <Container>
         <DashboardContent>
-          <PatientDashboardStats />
+          <PatientDashboardStats totalPatients={patients.length} />
 
-          <PatientList />
+          <PatientList patients={patients} patientStatus={patientStatus} />
         </DashboardContent>
       </Container>
     </>
