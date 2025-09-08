@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import styled from "@emotion/styled";
 import { AiOutlineSearch } from "react-icons/ai";
 import { useRouter } from "next/navigation";
@@ -269,39 +269,40 @@ const StatusBadge = styled.span<StatusBadgeProps>`
   font-size: 12px;
   font-weight: 500;
   background: ${(props) => {
-    switch (props.status) {
-      case "Active":
+    const status = props.status.toLowerCase();
+    switch (status) {
+      case "active":
         return "#e8f5e8";
-      case "Inactive":
+      case "inactive":
         return "#ffeaea";
-      case "Recovered":
+      case "recovered":
         return "#e8f2ff";
-      case "Under Treatment":
+      case "under treatment":
         return "#f3e8ff";
-      case "Unknown":
+      case "unknown":
         return "#f5f5f5";
       default:
         return "#f0f0f0";
     }
   }};
   color: ${(props) => {
-    switch (props.status) {
-      case "Active":
+    const status = props.status.toLowerCase();
+    switch (status) {
+      case "active":
         return "#2d5a2d";
-      case "Inactive":
+      case "inactive":
         return "#d32f2f";
-      case "Recovered":
+      case "recovered":
         return "#1976d2";
-      case "Under Treatment":
+      case "under treatment":
         return "#7b1fa2";
-      case "Unknown":
+      case "unknown":
         return "#888";
       default:
         return "#666";
     }
   }};
 `;
-
 const EmptyListContainer = styled.div`
   display: flex;
   justify-content: center;
@@ -338,7 +339,9 @@ const PatientList = () => {
       age: patient.age,
       remarks: patient.remarks,
       bloodGroup: patient.bloodGroup,
-      healthProblems: Array.isArray(patient.healthProblems) ? patient.healthProblems : [],
+      healthProblems: Array.isArray(patient.healthProblems)
+        ? patient.healthProblems
+        : [],
       accountPin: patient.accountPin || "",
       familyMembers: patient.familyMembers || [],
       patientStatus: patient.patientStatus,
@@ -370,6 +373,31 @@ const PatientList = () => {
     return colors[index % colors.length];
   };
 
+  const [searchTerm, setSearchTerm] = useState<string>("");
+
+  const filteredPatients = useMemo(() => {
+    let filtered = patients;
+
+    // Filter by status (case-insensitive)
+    if (activeFilter !== "All") {
+      filtered = filtered.filter(
+        (patient: Patient) =>
+          patient.patientStatus.toLowerCase() === activeFilter.toLowerCase()
+      );
+    }
+
+    // Filter by search term (already case-insensitive)
+    if (searchTerm.trim()) {
+      filtered = filtered.filter(
+        (patient: Patient) =>
+          patient.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          patient.mobileNumber.includes(searchTerm) ||
+          patient.id.toString().includes(searchTerm)
+      );
+    }
+
+    return filtered;
+  }, [patients, activeFilter, searchTerm]);
   return (
     <Wrapper>
       <TopRow>
@@ -393,12 +421,16 @@ const PatientList = () => {
           <SearchIconWrapper>
             <AiOutlineSearch size={18} />
           </SearchIconWrapper>
-          <SearchInput placeholder="Search for anything" />
+          <SearchInput
+            placeholder="Search for anything"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
           <SearchButton>Search</SearchButton>
         </SearchBarContainer>
       </FilterRow>
 
-      {patients.length === 0 && patientStatus === "succeeded" ? (
+      {filteredPatients.length === 0 && patientStatus === "succeeded" ? (
         <EmptyListContainer>
           <Image src={EmptyList} alt="Empty List" width={200} height={200} />
         </EmptyListContainer>
@@ -416,7 +448,7 @@ const PatientList = () => {
               </tr>
             </thead>
             <tbody>
-              {patients.map((patient: Patient, index: number) => (
+              {filteredPatients.map((patient: Patient, index: number) => (
                 <TableRow
                   key={index}
                   onClick={() => handleRowClick(patient)}
@@ -452,15 +484,13 @@ const PatientList = () => {
                       <GenderIcon
                         style={{
                           color:
-                            patient.gender === "male"
-                              ? "#3b82f6"
-                              : "#ec4899",
+                            patient.gender === "male" ? "#3b82f6" : "#ec4899",
                         }}
                       >
                         {patient.gender === "male" ? "♂" : "♀"}
                       </GenderIcon>
                     </AgeContainer>
-                    <DOB>{patient.patientDOB || '-'}</DOB>
+                    <DOB>{patient.patientDOB || "-"}</DOB>
                   </TableData>
 
                   <TableData>
