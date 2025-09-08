@@ -48,10 +48,47 @@ export const getPatientById = async (id: string) => {
       `${process.env.NEXT_PUBLIC_BASE_URL}/patients/${id}`,
       { headers: getAuthHeaders() }
     );
-    return response.data.data;
+    console.log("Service: getPatientById response:", response.data);
+    // Return the full response to let the slice handle data extraction
+    return response.data;
   } catch (err: any) {
     throw new Error(
-      err.response?.data?.message || err.message || `Failed to fetch patient with ID ${id}`
+      err.response?.data?.message ||
+        err.message ||
+        `Failed to fetch patient with ID ${id}`
+    );
+  }
+};
+
+export const updatePatient = async (
+  id: string,
+  patientData: PatientFormData
+) => {
+  try {
+    console.log("Service: Updating patient", id, "with data:", patientData);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const {
+      id: patientId,
+      familyMembers,
+      healthProblems,
+      accountPin,
+      ...patientOnlyData
+    } = patientData;
+    const response = await axios.patch(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/patients/${id}`,
+      patientOnlyData,
+      { headers: getAuthHeaders() }
+    );
+
+    console.log("Service: Update response:", response.data);
+    // Return the full response to match other services
+    return response.data;
+  } catch (err: any) {
+    console.error("Service: Update error:", err);
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        `Failed to update patient with ID ${id}`
     );
   }
 };

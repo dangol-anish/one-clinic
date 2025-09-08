@@ -15,9 +15,13 @@ import TreatmentImage from "@/public/dashboard/patient/patient-details/Treatment
 import { CiCalendar, CiClock1 } from "react-icons/ci";
 import NepalFlag from "@/public/dashboard/NepalFlag.svg";
 import { useParams } from "next/navigation";
-import { fetchPatientById } from "@/app/store/slices/patientSlice";
+import {
+  fetchPatientById,
+  updatePatientData,
+} from "@/app/store/slices/patientSlice";
 import CalendarMock from "@/public/calendar/CalendarMock.svg";
-import AppointmentListEmpty from "@/public/dashboard/patient/EmptyAppointments.svg";
+import AppointmentEmpty from "@/public/dashboard/patient/EmptyAppointments.svg";
+import { GENDER_OPTIONS, BLOOD_GROUP_OPTIONS } from "@/app/utils/constants";
 
 const Container = styled.span`
   @media (min-width: 768px) {
@@ -244,6 +248,22 @@ const FormRowOne = styled.div`
   width: 100%;
 `;
 
+const InputSmall = styled.input<{ isEditable?: boolean }>`
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  width: 20%;
+  outline: none;
+  background: ${(props) => (props.isEditable ? "white" : "#f5f5f5")};
+  cursor: ${(props) => (props.isEditable ? "text" : "not-allowed")};
+
+  &:focus {
+    border-color: ${(props) =>
+      props.isEditable ? "var(--color-primary)" : "#ccc"};
+  }
+`;
+
 const Input = styled.input<{ isEditable?: boolean }>`
   flex: 1;
   padding: 8px 12px;
@@ -253,6 +273,39 @@ const Input = styled.input<{ isEditable?: boolean }>`
   outline: none;
   background: ${(props) => (props.isEditable ? "white" : "#f5f5f5")};
   cursor: ${(props) => (props.isEditable ? "text" : "not-allowed")};
+
+  &:focus {
+    border-color: ${(props) =>
+      props.isEditable ? "var(--color-primary)" : "#ccc"};
+  }
+`;
+
+const Select = styled.select<{ isEditable?: boolean }>`
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  width: 100%;
+  outline: none;
+  background: ${(props) => (props.isEditable ? "white" : "#f5f5f5")};
+  cursor: ${(props) => (props.isEditable ? "pointer" : "not-allowed")};
+
+  &:focus {
+    border-color: ${(props) =>
+      props.isEditable ? "var(--color-primary)" : "#ccc"};
+  }
+`;
+
+const SelectSmall = styled.select<{ isEditable?: boolean }>`
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  width: 20%;
+  border-radius: 8px;
+
+  outline: none;
+  background: ${(props) => (props.isEditable ? "white" : "#f5f5f5")};
+  cursor: ${(props) => (props.isEditable ? "pointer" : "not-allowed")};
 
   &:focus {
     border-color: ${(props) =>
@@ -484,8 +537,8 @@ type PatientFormInputs = {
   age: number;
   remarks: string;
   bloodGroup: string;
-  healthProblems: string[];
-  pin: string[];
+  healthProblems?: string[]; // Made optional
+  pin?: string[]; // Made optional
 };
 
 const EmptyStateContainer = styled.div`
@@ -541,10 +594,54 @@ export default function PatientDetails() {
     setIsEditing(!isEditing);
   };
 
-  const handleSave = (data: PatientFormInputs) => {
+  const handleSave = async (data: PatientFormInputs) => {
     console.log("Saving data:", data);
-    setIsEditing(false);
-    // Add your save logic here
+
+    try {
+      // Destructure to explicitly exclude fields that should NOT be sent
+      const { healthProblems, pin, mobile, ...restOfData } = data;
+
+      // Construct the payload to send to the backend
+      // Map 'mobile' from form to 'mobileNumber' for API
+      // Preserve family members and other important data from selectedPatient
+      const patientDataToSend = {
+        ...restOfData, // Includes fullName, email, gender, age, remarks, bloodGroup
+        mobileNumber: mobile, // Map 'mobile' from form to 'mobileNumber' for API
+        // Preserve data that's not in the form but should be kept
+        familyMembers: selectedPatient?.familyMembers || [],
+        healthProblems: selectedPatient?.healthProblems || [],
+        // Preserve any other fields that might exist
+        ...(selectedPatient?.patientStatus && {
+          patientStatus: selectedPatient.patientStatus,
+        }),
+        ...(selectedPatient?.id && { id: selectedPatient.id }),
+      };
+
+      console.log("Data being sent to API:", patientDataToSend);
+
+      // Dispatch the update thunk and wait for it to complete
+      const resultAction = await dispatch(
+        updatePatientData({
+          id: id as string,
+          patientData: patientDataToSend,
+        }) as any
+      );
+
+      // Check if the update was successful
+      if (updatePatientData.fulfilled.match(resultAction)) {
+        console.log(
+          "Update successful, updated patient:",
+          resultAction.payload
+        );
+        setIsEditing(false);
+      } else {
+        console.error("Update failed:", resultAction.payload);
+        // Handle error - maybe show a toast notification
+      }
+    } catch (error) {
+      console.error("Error updating patient:", error);
+      // Handle error - maybe show a toast notification
+    }
   };
 
   const handleDelete = () => {
@@ -664,12 +761,22 @@ export default function PatientDetails() {
             </Label>
             <Label>
               Gender
-              <Input
-                placeholder="Gender"
-                isEditable={isEditing}
-                readOnly={!isEditing}
-                {...register("gender")}
-              />
+              {isEditing ? (
+                <Select isEditable={isEditing} {...register("gender")}>
+                  {GENDER_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </Select>
+              ) : (
+                <Input
+                  placeholder="Gender"
+                  isEditable={isEditing}
+                  readOnly={!isEditing}
+                  {...register("gender")}
+                />
+              )}
             </Label>
             <Label>
               Age
@@ -699,54 +806,52 @@ export default function PatientDetails() {
           <FormRowFour>
             <Label>
               Blood Group
-              <BloodGroupInput
-                placeholder="Blood Group"
-                isEditable={isEditing}
-                readOnly={!isEditing}
-                {...register("bloodGroup")}
-              />
+              {isEditing ? (
+                <SelectSmall isEditable={isEditing} {...register("bloodGroup")}>
+                  {BLOOD_GROUP_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </SelectSmall>
+              ) : (
+                <InputSmall
+                  placeholder="Blood Group"
+                  isEditable={isEditing}
+                  readOnly={!isEditing}
+                  {...register("bloodGroup")}
+                />
+              )}
             </Label>
             <HealthProblemRow>
               <HealthProblemTitle>Health Problems</HealthProblemTitle>
               <HealthProblemRowInner>
-                {availableHealthProblems.map((problem) => (
-                  <HealthIconContainer
-                    key={problem.id}
-                    isSelected={selectedHealthProblems.includes(problem.id)}
-                    isEditable={false}
-                    onClick={() => handleHealthProblemClick(problem.id)}
-                  >
-                    <Image
-                      src={problem.icon}
-                      alt={problem.label}
-                      width={40}
-                      height={40}
-                    />
-                    <HealthIconLabel
-                      isSelected={selectedHealthProblems.includes(problem.id)}
+                {availableHealthProblems.map((problem) => {
+                  const isSelected = selectedHealthProblems.includes(
+                    problem.id
+                  );
+                  return (
+                    <HealthIconContainer
+                      key={problem.id}
+                      isSelected={isSelected}
+                      isEditable={false} // Set to false to make it uneditable
+                      onClick={() => handleHealthProblemClick(problem.id)}
                     >
-                      {problem.label}
-                    </HealthIconLabel>
-                  </HealthIconContainer>
-                ))}
+                      <Image
+                        src={problem.icon}
+                        alt={problem.label}
+                        width={40}
+                        height={40}
+                      />
+                      <HealthIconLabel isSelected={isSelected}>
+                        {problem.label}
+                      </HealthIconLabel>
+                    </HealthIconContainer>
+                  );
+                })}
               </HealthProblemRowInner>
             </HealthProblemRow>
           </FormRowFour>
-
-          <FormRowFive>
-            <LabelBold>Account Pin Code</LabelBold>
-            <PinCode>
-              {Array.from({ length: 4 }).map((_, idx) => (
-                <PinInput
-                  key={idx}
-                  maxLength={1}
-                  isEditable={isEditing}
-                  readOnly={!isEditing}
-                  {...register(`pin.${idx}`)}
-                />
-              ))}
-            </PinCode>
-          </FormRowFive>
         </Form>
 
         <BottomRow>
@@ -754,6 +859,7 @@ export default function PatientDetails() {
           <BoxSection>
             {familyMembers.map((member, index) => (
               <Box key={index} isEditable={false}>
+                {" "}
                 <Image
                   src={ProfileIcon}
                   alt="Family Member"
@@ -761,8 +867,8 @@ export default function PatientDetails() {
                   width={50}
                 />
                 <BoxWrapper>
-                  {/* <BoxRowOne>{member.name}</BoxRowOne>
-                  <BoxRowTwo>{member.phone}</BoxRowTwo> */}
+                  <BoxRowOne>{member.fullName}</BoxRowOne>
+                  <BoxRowTwo>{member.mobileNumber}</BoxRowTwo>
                   <BoxRowThree>
                     <Badge>{member.relation}</Badge>
                     <Badge>{member.gender}</Badge>
@@ -805,7 +911,7 @@ export default function PatientDetails() {
           {treatmentCard.length === 0 ? (
             <EmptyStateContainer>
               <Image
-                src={AppointmentListEmpty}
+                src={AppointmentEmpty}
                 alt="No Appointments"
                 width={200}
                 height={200}

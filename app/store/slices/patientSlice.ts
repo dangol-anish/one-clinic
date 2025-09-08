@@ -1,6 +1,11 @@
 // patientSlice.ts
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
-import { addPatient, getPatients, getPatientById } from "@/app/services/patientService";
+import {
+  addPatient,
+  getPatients,
+  getPatientById,
+  updatePatient,
+} from "@/app/services/patientService";
 
 interface FamilyMember {
   remarks: string;
@@ -32,7 +37,7 @@ export interface PatientFormData {
 
 export interface PatientState extends PatientFormData {
   selectedPatient: PatientFormData | null;
-  patients: PatientFormData[]; // Add this line
+  patients: PatientFormData[];
   status?: "idle" | "loading" | "succeeded" | "failed";
   error?: string;
 }
@@ -49,7 +54,7 @@ const initialState: PatientState = {
   accountPin: "",
   familyMembers: [],
   selectedPatient: null,
-  patients: [], // Initialize patients array
+  patients: [],
   status: "idle",
   error: undefined,
 };
@@ -72,6 +77,24 @@ export const fetchPatientById = createAsyncThunk(
   async (id: string, { rejectWithValue }) => {
     try {
       const response = await getPatientById(id);
+      return response;
+    } catch (err: any) {
+      return rejectWithValue(err.message);
+    }
+  }
+);
+
+export const updatePatientData = createAsyncThunk(
+  "patient/updatePatientData",
+  async (
+    { id, patientData }: { id: string; patientData: PatientFormData },
+    { dispatch, rejectWithValue }
+  ) => {
+    try {
+      console.log("Updating patient with data:", patientData);
+      console.log("Patient ID:", id);
+      const response = await updatePatient(id, patientData);
+      dispatch(fetchPatientById(id));
       return response;
     } catch (err: any) {
       return rejectWithValue(err.message);
@@ -129,7 +152,9 @@ const patientSlice = createSlice({
       .addCase(fetchPatients.fulfilled, (state, action) => {
         state.status = "succeeded";
         console.log("Fetched patients data:", action.payload);
-        state.patients = Array.isArray(action.payload.data.data) ? action.payload.data.data : [];
+        state.patients = Array.isArray(action.payload.data.data)
+          ? action.payload.data.data
+          : [];
       })
       .addCase(fetchPatients.rejected, (state, action) => {
         state.status = "failed";
@@ -141,10 +166,40 @@ const patientSlice = createSlice({
       })
       .addCase(fetchPatientById.fulfilled, (state, action) => {
         state.status = "succeeded";
-        const patientData = action.payload.data;
+        console.log("Fetched patient by ID - Full payload:", action.payload);
+
+        // Handle different possible data structures from the API
+        const patientData =
+          action.payload?.data?.data || action.payload?.data || action.payload;
+        console.log("Extracted patient data:", patientData);
+
         state.selectedPatient = patientData;
       })
       .addCase(fetchPatientById.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload as string;
+      })
+      .addCase(updatePatientData.pending, (state) => {
+        state.status = "loading";
+        state.error = undefined;
+      })
+      .addCase(updatePatientData.fulfilled, (state, action) => {
+        state.status = "succeeded";
+        console.log("Updated patient data in slice:", action.payload);
+        // Check if the response has nested data structure
+        const updatedPatient =
+          action.payload.data?.data || action.payload.data || action.payload;
+        state.selectedPatient = updatedPatient;
+
+        // Also update the patient in the patients array if it exists
+        const patientIndex = state.patients.findIndex(
+          (patient) => patient.id === updatedPatient.id
+        );
+        if (patientIndex !== -1) {
+          state.patients[patientIndex] = updatedPatient;
+        }
+      })
+      .addCase(updatePatientData.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;
       });
