@@ -21,27 +21,21 @@ import Success from "@/public/dashboard/patient/success/FormSuccess.svg";
 import AddAppointmentModal from "../admin/appointment/AddAppointmentModal";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
+import { submitPatient } from "@/app/store/slices/patientSlice";
+import { useForm, Controller, useFieldArray } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "react-toastify";
 import {
+  PatientFormSchema,
+  FamilyMemberSchema,
   PatientFormData,
-  setPatientData,
-  submitPatient,
-} from "@/app/store/slices/patientSlice";
+  FamilyMember,
+} from "@/app/form/patientValidators";
 
 interface AddPatientModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit?: (patientData: any) => void;
-}
-
-interface FamilyMember {
-  remarks: string;
-  fullName: string;
-  mobileNumber: string;
-  relation: string;
-  gender: string;
-  age: number;
-  bloodGroup: string;
-  healthProblems: string[];
+  onSubmit?: (patientData: PatientFormData) => void;
 }
 
 const ModalOverlay = styled.div<{ isOpen: boolean }>`
@@ -615,7 +609,46 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
   onClose,
 }) => {
   const dispatch = useDispatch<AppDispatch>();
-  const formData = useSelector((state: RootState) => state.patient);
+
+  const clinic = useSelector((state: RootState) => state.clinic.clinic);
+
+  const clinicId = clinic?.data.id;
+
+  const {
+    control,
+    handleSubmit,
+    watch,
+    setValue,
+    getValues,
+    formState: { errors },
+    reset,
+    trigger,
+  } = useForm<PatientFormData>({
+    resolver: zodResolver(PatientFormSchema),
+    defaultValues: {
+      fullName: "",
+      mobileNumber: "",
+      email: "", // Keep as empty string for optional email
+      gender: "",
+      age: 1, // Changed from 0 to 1 to meet min requirement
+      remarks: "",
+      bloodGroup: "",
+      healthProblems: [],
+      accountPin: "",
+      familyMembers: [],
+    },
+  });
+
+  const {
+    fields: familyMembers,
+    append,
+    remove,
+    update,
+  } = useFieldArray({
+    control,
+    name: "familyMembers",
+  });
+
   const [currentStep, setCurrentStep] = useState(1);
   const [editingFamilyIndex, setEditingFamilyIndex] = useState<number | null>(
     null
@@ -653,10 +686,6 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
     "other",
   ];
 
-  const handleInputChange = (field: keyof PatientFormData, value: any) => {
-    dispatch(setPatientData({ ...formData, [field]: value }));
-  };
-
   useEffect(() => {
     if (isOpen) {
       // Reset to step 1 whenever the modal opens
@@ -673,38 +702,43 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
         remarks: "",
       });
       setSavedMessage("");
-      // Optionally reset other fields if needed:
-      // setFormData({...initialEmptyFormData});
+      reset(); // Reset react-hook-form state
     }
-  }, [isOpen]);
+  }, [isOpen, reset]);
 
   const handleAddHealthProblem = () => {
     setCurrentStep(3); // Go to custom health problem step
   };
+
   const handleBloodGroupSelect = (group: string) => {
-    handleInputChange("bloodGroup", group);
+    setValue("bloodGroup", group, { shouldValidate: true });
   };
 
   const handleHealthProblemToggle = (problemId: string) => {
-    const currentProblems = formData.healthProblems;
+    const currentProblems = watch("healthProblems") || [];
     if (currentProblems.includes(problemId)) {
-      handleInputChange(
+      setValue(
         "healthProblems",
-        currentProblems.filter((p) => p !== problemId)
+        currentProblems.filter((p) => p !== problemId),
+        { shouldValidate: true }
       );
     } else {
-      handleInputChange("healthProblems", [...currentProblems, problemId]);
+      setValue("healthProblems", [...currentProblems, problemId], {
+        shouldValidate: true,
+      });
     }
   };
 
   const handlePinChange = (index: number, value: string) => {
     if (value.length <= 1) {
-      const newPin = formData.accountPin.split("");
-      newPin[index] = value;
-      handleInputChange("accountPin", newPin.join(""));
+      const currentPin = watch("accountPin") || "";
+      const newPinArray = currentPin.padEnd(4, " ").split(""); // Ensure 4 characters
+      newPinArray[index] = value;
+      const newPin = newPinArray.join("").replace(/ /g, ""); // Remove spaces
+      setValue("accountPin", newPin, { shouldValidate: true });
 
-      // Auto-focus next input
-      if (value && index < 5) {
+      // Auto-focus next input (updated for 4-digit)
+      if (value && index < 3) {
         const nextInput = document.querySelector(
           `input[data-pin-index="${index + 1}"]`
         ) as HTMLInputElement;
@@ -712,14 +746,13 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
       }
     }
   };
-
   const generateRandomPin = () => {
-    const pin = Math.floor(100000 + Math.random() * 900000).toString();
-    handleInputChange("accountPin", pin);
+    const pin = Math.floor(1000 + Math.random() * 9000).toString(); // 4 digits instead of 6
+    setValue("accountPin", pin, { shouldValidate: true });
   };
 
   const addFamilyMember = () => {
-    const newMember: FamilyMember = {
+    append({
       fullName: "",
       mobileNumber: "",
       relation: "",
@@ -728,8 +761,7 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
       bloodGroup: "",
       healthProblems: [],
       remarks: "",
-    };
-    handleInputChange("familyMembers", [...formData.familyMembers, newMember]);
+    });
   };
 
   const updateFamilyMember = (
@@ -737,10 +769,7 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
     field: keyof FamilyMember,
     value: any
   ) => {
-    const updatedMembers = formData.familyMembers.map((member, i) =>
-      i === index ? { ...member, [field]: value } : member
-    );
-    handleInputChange("familyMembers", updatedMembers);
+    update(index, { ...familyMembers[index], [field]: value });
   };
 
   const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
@@ -781,30 +810,80 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
     },
   ];
 
-  const handleNext = () => {
+  const onSave = async () => {
+    // First trigger form validation
+    const isFormValid = await trigger();
+
+    if (!isFormValid) {
+      // Show specific field errors
+      Object.entries(errors).forEach(([field, error]) => {
+        if (error?.message) {
+          toast.error(`${field}: ${error.message}`);
+        }
+      });
+      return;
+    }
+
+    const formData = getValues();
+
+    // Clean up email field - convert empty string to undefined for optional field
+    const cleanedData = {
+      ...formData,
+      email: formData.email === "" ? undefined : formData.email,
+    };
+
+    const result = PatientFormSchema.safeParse(cleanedData);
+
+    if (result.success) {
+      const patientDataWithClinic = {
+        ...result.data,
+        clinicId: clinicId,
+      };
+      dispatch(submitPatient(patientDataWithClinic));
+      setCurrentStep(4);
+    } else {
+      console.error("Validation errors:", result.error.errors);
+      result.error.errors.forEach((err) => {
+        toast.error(`${err.path.join(".")}: ${err.message}`);
+      });
+    }
+  };
+  const handleNext = async () => {
     if (currentStep === 1) {
+      const result = PatientFormSchema.safeParse(getValues());
+      if (!result.success) {
+        result.error.errors.forEach((err) => {
+          toast.error(err.message);
+        });
+        return;
+      }
       setCurrentStep(2);
     } else if (currentStep === 2) {
-      // Save family member
-      let updatedMembers = [...formData.familyMembers];
-      if (editingFamilyIndex !== null) {
-        updatedMembers[editingFamilyIndex] = currentFamilyMember;
+      const result = FamilyMemberSchema.safeParse(currentFamilyMember);
+      if (result.success) {
+        // Save family member
+        if (editingFamilyIndex !== null) {
+          update(editingFamilyIndex, currentFamilyMember);
+        } else {
+          append(currentFamilyMember);
+        }
+        setCurrentStep(1);
+        setEditingFamilyIndex(null);
+        setCurrentFamilyMember({
+          fullName: "",
+          mobileNumber: "",
+          relation: "",
+          gender: "",
+          age: 0,
+          bloodGroup: "",
+          healthProblems: [],
+          remarks: "",
+        });
       } else {
-        updatedMembers.push(currentFamilyMember);
+        result.error.errors.forEach((err) => {
+          toast.error(err.message);
+        });
       }
-      dispatch(setPatientData({ ...formData, familyMembers: updatedMembers }));
-      setCurrentStep(1);
-      setEditingFamilyIndex(null);
-      setCurrentFamilyMember({
-        fullName: "",
-        mobileNumber: "",
-        relation: "",
-        gender: "",
-        age: 0,
-        bloodGroup: "",
-        healthProblems: [],
-        remarks: "",
-      });
     } else if (currentStep === 3) {
       // For now, just go back to step 1 (or previous step)
       setCurrentStep(1);
@@ -820,20 +899,6 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
     } else {
       onClose();
     }
-  };
-
-  const isStep1Valid = () => {
-    return (
-      formData.fullName &&
-      formData.mobileNumber &&
-      formData.gender &&
-      formData.age &&
-      formData.bloodGroup
-    );
-  };
-
-  const isStep2Valid = () => {
-    return formData.accountPin.length === 6;
   };
 
   // Handler for selecting/deselecting diseases in custom modal
@@ -1011,12 +1076,12 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                   <FormRowOne>
                     <Label>
                       Full name
-                      <Input
-                        placeholder="Full Name"
-                        value={formData.fullName}
-                        onChange={(e) =>
-                          handleInputChange("fullName", e.target.value)
-                        }
+                      <Controller
+                        name="fullName"
+                        control={control}
+                        render={({ field }) => (
+                          <Input placeholder="Full Name" {...field} />
+                        )}
                       />
                     </Label>
                     <Label>
@@ -1030,12 +1095,15 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                             height={18}
                           />
                         </FlagIcon>
-                        <InputWithFlag
-                          placeholder="Mobile Number"
-                          value={formData.mobileNumber}
-                          onChange={(e) =>
-                            handleInputChange("mobileNumber", e.target.value)
-                          }
+                        <Controller
+                          name="mobileNumber"
+                          control={control}
+                          render={({ field }) => (
+                            <InputWithFlag
+                              placeholder="Mobile Number"
+                              {...field}
+                            />
+                          )}
                         />
                       </InputWithFlagWrapper>
                     </Label>
@@ -1043,52 +1111,59 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                   <FormRowTwo>
                     <Label>
                       Email
-                      <Input
-                        placeholder="Email"
-                        type="email"
-                        value={formData.email}
-                        onChange={(e) =>
-                          handleInputChange("email", e.target.value)
-                        }
+                      <Controller
+                        name="email"
+                        control={control}
+                        render={({ field }) => (
+                          <Input placeholder="Email" type="email" {...field} />
+                        )}
                       />
                     </Label>
                     <Label>
                       Gender
-                      <Select
-                        value={formData.gender}
-                        onChange={(e) =>
-                          handleInputChange("gender", e.target.value)
-                        }
-                      >
-                        <option value="">Select Gender</option>
-                        {genderOptions.map((option) => (
-                          <option key={option} value={option}>
-                            {option.charAt(0).toUpperCase() + option.slice(1)}
-                          </option>
-                        ))}
-                      </Select>
+                      <Controller
+                        name="gender"
+                        control={control}
+                        render={({ field }) => (
+                          <Select {...field}>
+                            <option value="">Select Gender</option>
+                            {genderOptions.map((option) => (
+                              <option key={option} value={option}>
+                                {option.charAt(0).toUpperCase() +
+                                  option.slice(1)}
+                              </option>
+                            ))}
+                          </Select>
+                        )}
+                      />
                     </Label>
                     <Label>
                       Age
-                      <Input
-                        placeholder="Age"
-                        value={formData.age}
-                        onChange={(e) =>
-                          handleInputChange("age", Number(e.target.value))
-                        }
+                      <Controller
+                        name="age"
+                        control={control}
+                        render={({ field }) => (
+                          <Input
+                            placeholder="Age"
+                            type="number"
+                            {...field}
+                            onChange={(e) =>
+                              field.onChange(Number(e.target.value))
+                            }
+                          />
+                        )}
                       />
                     </Label>
                   </FormRowTwo>
                   <FormRowThree>
                     <Label>
                       Remarks
-                      <TextArea
-                        placeholder="Remarks"
-                        rows={3}
-                        value={formData.remarks}
-                        onChange={(e) =>
-                          handleInputChange("remarks", e.target.value)
-                        }
+                      <Controller
+                        name="remarks"
+                        control={control}
+                        render={({ field }) => (
+                          <TextArea placeholder="Remarks" rows={3} {...field} />
+                        )}
                       />
                     </Label>
                   </FormRowThree>
@@ -1099,11 +1174,11 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                       {bloodGroups.map((group) => (
                         <BloodGroupOption
                           key={group}
-                          selected={formData.bloodGroup === group}
+                          selected={watch("bloodGroup") === group}
                           onClick={() => handleBloodGroupSelect(group)}
                           type="button"
                           style={
-                            formData.bloodGroup === group
+                            watch("bloodGroup") === group
                               ? {
                                   border:
                                     "1.5px solid var(--color-primary, #7c3aed)",
@@ -1177,21 +1252,21 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                             <div
                               style={{
                                 borderRadius: "50%",
-                                background: formData.healthProblems.includes(
-                                  problem.id
-                                )
+                                background: (
+                                  watch("healthProblems") || []
+                                ).includes(problem.id)
                                   ? "#F2EFF6"
                                   : "#fff",
-                                border: formData.healthProblems.includes(
-                                  problem.id
-                                )
+                                border: (
+                                  watch("healthProblems") || []
+                                ).includes(problem.id)
                                   ? "2px solid var(--color-primary)"
                                   : "2px solid transparent",
 
                                 transition: "all 0.2s",
-                                boxShadow: formData.healthProblems.includes(
-                                  problem.id
-                                )
+                                boxShadow: (
+                                  watch("healthProblems") || []
+                                ).includes(problem.id)
                                   ? "0 0 0 2px #ede9fe"
                                   : "none",
                               }}
@@ -1205,18 +1280,18 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                               />
                             </div>
                             <HealthProblemLabel
-                              selected={formData.healthProblems.includes(
-                                problem.id
-                              )}
+                              selected={(
+                                watch("healthProblems") || []
+                              ).includes(problem.id)}
                               style={{
-                                color: formData.healthProblems.includes(
+                                color: (watch("healthProblems") || []).includes(
                                   problem.id
                                 )
                                   ? "var(--color-primary, #7c3aed)"
                                   : "#666",
-                                fontWeight: formData.healthProblems.includes(
-                                  problem.id
-                                )
+                                fontWeight: (
+                                  watch("healthProblems") || []
+                                ).includes(problem.id)
                                   ? 600
                                   : 400,
                                 fontSize: 14,
@@ -1232,11 +1307,11 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                   </FormRowFive>
 
                   <FormRowSix>
-                    {formData.familyMembers.length > 0 && (
+                    {familyMembers.length > 0 && (
                       <FamilyCardContainer style={{ marginBottom: 8 }}>
-                        {formData.familyMembers.map((member, idx) => (
+                        {familyMembers.map((member, idx) => (
                           <FamilyMemberCard
-                            key={idx}
+                            key={member.id}
                             style={{ cursor: "pointer" }}
                             onClick={() => {
                               setEditingFamilyIndex(idx);
@@ -1373,6 +1448,7 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                         Age
                         <Input
                           placeholder="Age"
+                          type="number"
                           value={currentFamilyMember.age}
                           onChange={(e) =>
                             setCurrentFamilyMember({
@@ -1566,16 +1642,22 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                   </TopRow>
 
                   <PinInputContainer>
-                    {[0, 1, 2, 3].map((index) => (
-                      <PinInput
-                        key={index}
-                        type="number"
-                        maxLength={1}
-                        value={formData.accountPin[index] || ""}
-                        onChange={(e) => handlePinChange(index, e.target.value)}
-                        data-pin-index={index}
-                      />
-                    ))}
+                    {[0, 1, 2, 3].map(
+                      (
+                        index // Correctly 4 inputs for 4-digit PIN
+                      ) => (
+                        <PinInput
+                          key={index}
+                          type="number"
+                          maxLength={1}
+                          value={watch("accountPin")[index] || ""}
+                          onChange={(e) =>
+                            handlePinChange(index, e.target.value)
+                          }
+                          data-pin-index={index}
+                        />
+                      )
+                    )}
                   </PinInputContainer>
                 </FormGroup>
               </ModalBody>
@@ -1585,14 +1667,7 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                 {currentStep === 1 ? "Cancel" : "Back"}
               </BackButton>
               {currentStep === 1 && (
-                <NextButton
-                  onClick={() => {
-                    dispatch(submitPatient(formData));
-                    setCurrentStep(4);
-                  }}
-                >
-                  Save
-                </NextButton>
+                <NextButton onClick={onSave}>Save</NextButton>
               )}
               {currentStep === 2 && (
                 <NextButton onClick={handleNext}>Save Family Member</NextButton>

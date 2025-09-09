@@ -17,6 +17,8 @@ import ServiceSix from "@/public/dashboard/admin/service/ServiceSix.svg";
 import React, { useState } from "react";
 import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal";
 import AddAppointmentModal from "../admin/appointment/AddAppointmentModal";
+import { useSelector } from "react-redux";
+import { RootState } from "@/app/store/store";
 
 interface PatientDashboardStatsProps {
   totalPatients: number;
@@ -506,10 +508,16 @@ const AddPatientButton = styled.div`
   }
 `;
 
-const PatientDashboardStats = ({ totalPatients }: PatientDashboardStatsProps) => {
+const PatientDashboardStats = ({
+  totalPatients,
+}: PatientDashboardStatsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleOpenModal = () => setIsModalOpen(true);
+  const clinic = useSelector((state: RootState) => state.clinic.clinic);
+
+  const handleOpenModal = () => {
+    setIsModalOpen(true);
+  };
   const handleCloseModal = () => setIsModalOpen(false);
 
   const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);

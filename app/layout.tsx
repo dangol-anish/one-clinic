@@ -5,6 +5,7 @@ import { Urbanist } from "next/font/google";
 import { Provider } from "react-redux";
 import { store } from "./store/store";
 import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import "./globals.css";
 
 const geistSans = Geist({
