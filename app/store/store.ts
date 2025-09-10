@@ -5,6 +5,7 @@ import patientReducer from "./slices/patientSlice";
 import otpReducer from "./slices/otpSlice"; // ✅ import the OTP slice
 import loginReducer from "./slices/loginSlice";
 import clinicReducer from "./slices/clinicSlice";
+import medicalStaffReducer from "./slices/medicalStaffSlice";
 
 export const store = configureStore({
   reducer: {
@@ -14,6 +15,7 @@ export const store = configureStore({
     otp: otpReducer, // ✅ add it here
     login: loginReducer,
     clinic: clinicReducer,
+    medicalStaff: medicalStaffReducer,
   },
 });
 

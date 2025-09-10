@@ -394,7 +394,7 @@ const BannerButton = styled.div`
   font-size: 16px;
 `;
 
-const AddPatientButton = styled.div`
+const AddTeamMemberButton = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -488,9 +488,9 @@ const TeamDashboardStats = () => {
                   Add patients effortlessly and secure information
                 </BannerHeadingDescription>
                 {/* Update the button to open StaffModal */}
-                <AddPatientButton onClick={handleOpenStaffModal}>
+                <AddTeamMemberButton onClick={handleOpenStaffModal}>
                   <AiOutlinePlus /> New Staff
-                </AddPatientButton>
+                </AddTeamMemberButton>
               </BannerColumn>
             </BannerText>
           </BannerSection>

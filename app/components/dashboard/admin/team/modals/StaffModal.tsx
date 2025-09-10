@@ -67,6 +67,7 @@ const ModalWrapper = styled.div`
   border-radius: 16px;
   display: flex;
   flex-direction: column;
+  height: 700px;
 `;
 
 const ModalTitle = styled.div`

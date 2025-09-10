@@ -1,0 +1,205 @@
+"use client";
+
+import React, { useEffect } from "react";
+import {
+  Control,
+  Controller,
+  FieldErrors,
+  UseFormRegister,
+} from "react-hook-form";
+import { IoIosAdd } from "react-icons/io";
+import { AiOutlineSearch } from "react-icons/ai";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
+import {
+  FormGroup,
+  FormRow,
+  Label,
+  FormField,
+  UploadBox,
+  SearchBarContainer,
+  SearchInput,
+  BadgeContainer,
+  Badge,
+  BadgeCloseButton,
+} from "../formStyles";
+import { Qualifications } from "@/app/form/medicalStaffValidators";
+
+interface Props {
+  register: UseFormRegister<any>;
+  errors: FieldErrors<Qualifications>;
+  control: Control<any>;
+}
+
+const MultiSelectInput = ({
+  field,
+  placeholder,
+}: {
+  field: any;
+  placeholder: string;
+}) => (
+  <>
+    <SearchBarContainer>
+      <AiOutlineSearch size={18} style={{ color: "#7e7e7e" }} />
+      <SearchInput
+        placeholder={placeholder}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const value = (e.target as HTMLInputElement).value.trim();
+            if (value && !field.value?.includes(value)) {
+              field.onChange([...(field.value || []), value]);
+              (e.target as HTMLInputElement).value = "";
+            }
+          }
+        }}
+      />
+    </SearchBarContainer>
+    <BadgeContainer>
+      {field.value?.map((item: string) => (
+        <Badge key={item}>
+          {item}
+          <BadgeCloseButton
+            type="button"
+            onClick={() =>
+              field.onChange(field.value.filter((v: string) => v !== item))
+            }
+          >
+            &times;
+          </BadgeCloseButton>
+        </Badge>
+      ))}
+    </BadgeContainer>
+  </>
+);
+
+export const QualificationsStep: React.FC<Props> = ({
+  register,
+  errors,
+  control,
+}) => {
+  // ✅ show validation errors via toast
+  // Safe way to handle all possible error shapes
+  useEffect(() => {
+    const showError = (msg?: string) => msg && toast.error(msg);
+
+    showError(errors.degrees?.message as string);
+    showError(errors.specializations?.message as string);
+    showError(errors.nmc?.message as string);
+    showError(errors.experience?.message as string);
+    showError(errors.patientsServed?.message as string);
+    showError(errors.department?.message as string);
+
+    // documents could be object/array, so cast defensively
+    const docsError = errors.documents as any;
+    if (docsError?.message) {
+      toast.error(docsError.message);
+    }
+  }, [errors]);
+
+  return (
+    <>
+      <FormGroup>
+        <Label>Degrees/Qualifications</Label>
+        <Controller
+          name="qualifications.degrees"
+          control={control}
+          defaultValue={[]}
+          render={({ field }) => (
+            <MultiSelectInput
+              field={field}
+              placeholder="Type a degree and press Enter"
+            />
+          )}
+        />
+      </FormGroup>
+
+      <FormGroup>
+        <Label>Specializations</Label>
+        <Controller
+          name="qualifications.specializations"
+          control={control}
+          defaultValue={[]}
+          render={({ field }) => (
+            <MultiSelectInput
+              field={field}
+              placeholder="Type a specialization and press Enter"
+            />
+          )}
+        />
+      </FormGroup>
+
+      <FormRow>
+        <FormGroup>
+          <Label htmlFor="nmc">NMC Number</Label>
+          <FormField
+            id="nmc"
+            {...register("qualifications.nmc")}
+            placeholder="12345"
+          />
+        </FormGroup>
+        <FormGroup>
+          <Label htmlFor="experience">Experience (Years)</Label>
+          <FormField
+            id="experience"
+            type="number"
+            {...register("qualifications.experience")}
+            placeholder="e.g., 5"
+          />
+        </FormGroup>
+      </FormRow>
+
+      <FormRow>
+        <FormGroup>
+          <Label htmlFor="patientsServed">Patients Served</Label>
+          <FormField
+            id="patientsServed"
+            type="number"
+            {...register("qualifications.patientsServed")}
+            placeholder="e.g., 1000"
+          />
+        </FormGroup>
+        <FormGroup>
+          <Label htmlFor="department">Department</Label>
+          <FormField
+            id="department"
+            {...register("qualifications.department")}
+            placeholder="e.g., Cardiology"
+          />
+        </FormGroup>
+      </FormRow>
+
+      <FormGroup>
+        <Label htmlFor="upload-documents">Upload Documents</Label>
+        <Controller
+          name="qualifications.documents"
+          control={control}
+          render={({ field: { onChange, value } }) => (
+            <UploadBox>
+              <IoIosAdd size={32} style={{ color: "var(--color-highlight)" }} />
+              Upload Degrees, Certificates, etc.
+              <input
+                id="upload-documents"
+                type="file"
+                multiple
+                onChange={(e) => onChange(e.target.files)}
+                style={{ display: "none" }}
+              />
+              {value && value.length > 0 && (
+                <div>
+                  {Array.from(value).map((file: File, index: number) => (
+                    <p key={index}>{file.name}</p>
+                  ))}
+                </div>
+              )}
+            </UploadBox>
+          )}
+        />
+      </FormGroup>
+
+      {/* Toast Container for this step */}
+      <ToastContainer position="top-right" autoClose={3000} />
+    </>
+  );
+};
