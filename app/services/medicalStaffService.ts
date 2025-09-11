@@ -136,4 +136,49 @@ export const medicalStaffService = {
       throw error;
     }
   },
+
+  async getAllMedicalStaff(clinicId: string) {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/${clinicId}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "Api-Key": process.env.NEXT_PUBLIC_API_KEY || "",
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to fetch medical staff");
+      }
+
+      const result = await response.json();
+      return result.data; // Assuming the data is nested under a 'data' key
+    } catch (error) {
+      console.error("Failed to fetch medical staff:", error);
+      throw error;
+    }
+  },
+
+  async deleteMedicalStaff(clinicId: string, staffId: string) {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/${clinicId}/member/${staffId}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          "Api-Key": process.env.NEXT_PUBLIC_API_KEY || "",
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to delete medical staff");
+      }
+
+      return response.json();
+    } catch (error) {
+      console.error("Failed to delete medical staff:", error);
+      throw error;
+    }
+  },
 };

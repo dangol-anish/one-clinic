@@ -1,15 +1,16 @@
 import styled from "@emotion/styled";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AiOutlineSearch } from "react-icons/ai";
+import { medicalStaffService } from "@/app/services/medicalStaffService";
 
-
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { setSelectedPatient } from "@/app/store/slices/patientSlice";
 import { AiOutlineEdit, AiOutlineDelete } from "react-icons/ai";
 import { BiShow } from "react-icons/bi";
 import Image from "next/image";
 import TableImage from "@/public/dashboard/admin/team/TableImage.svg";
+import { RootState } from "@/app/store/store";
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -288,13 +289,126 @@ const StatusBadge = styled.span<StatusBadgeProps>`
   }};
 `;
 
-interface Patient {
-  patientId: string;
-  patientFullName: string;
-  patientImage: string;
-  patientCategory: string;
-  patientDepartment: string;
-  patientStatus: string;
+// Modal Styles following your existing UI theme
+const ModalOverlay = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+`;
+
+const ModalContainer = styled.div`
+  background: white;
+  border-radius: 16px;
+  border: 1px solid var(--stroke);
+  min-width: 400px;
+  max-width: 500px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
+`;
+
+const ModalHeader = styled.div`
+  padding: 20px 24px 0 24px;
+`;
+
+const ModalTitle = styled.h3`
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+`;
+
+const ModalContent = styled.div`
+  padding: 24px;
+  text-align: center;
+`;
+
+const DeleteIcon = styled.div`
+  margin-bottom: 16px;
+
+  display: flex;
+  justify-content: center;
+`;
+
+const DeleteMessage = styled.p`
+  font-size: 16px;
+  color: #333;
+  margin: 0 0 12px 0;
+  line-height: 1.5;
+`;
+
+const DeleteWarning = styled.p`
+  font-size: 14px;
+  color: #7e7e7e;
+  margin: 0;
+  line-height: 1.4;
+`;
+
+const ModalActions = styled.div`
+  display: flex;
+  gap: 12px;
+  padding: 0 24px 24px 24px;
+  justify-content: flex-end;
+`;
+
+const CancelButton = styled.button`
+  background: transparent;
+  border: 1px solid var(--stroke);
+  color: #7e7e7e;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: #f8f8f8;
+    border-color: #ccc;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+`;
+
+const DeleteButton = styled.button`
+  background: #ef4444;
+  border: 1px solid #ef4444;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: #dc2626;
+    border-color: #dc2626;
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+`;
+
+// Updated interface to handle image as array
+interface MedicalStaff {
+  id: string;
+  fullName: string;
+  image: string | string[]; // Can be string or array of strings
+  category: string;
+  department: string;
+  status: string;
 }
 
 const TeamList = () => {
@@ -304,103 +418,50 @@ const TeamList = () => {
 
   const dispatch = useDispatch();
 
-  const handleRowClick = (patient: Patient) => {
+  const [medicalStaffList, setMedicalStaffList] = useState<MedicalStaff[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showDeleteModal, setShowDeleteModal] = useState<boolean>(false);
+  const [staffToDelete, setStaffToDelete] = useState<MedicalStaff | null>(null);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
+  const [searchTerm, setSearchTerm] = useState<string>("");
+
+  console.log(medicalStaffList);
+
+  // TODO: Replace 'your_clinic_id_here' with the actual clinic ID
+  const clinic = useSelector((state: RootState) => state.clinic.clinic);
+
+  const clinicId = clinic?.data.id;
+
+  const fetchMedicalStaffData = async () => {
+    if (typeof clinicId === "number") {
+      try {
+        setLoading(true);
+        const data = await medicalStaffService.getAllMedicalStaff(clinicId);
+
+        setMedicalStaffList(data.data);
+        setError(null);
+      } catch (err: any) {
+        setError(err.message || "Failed to fetch medical staff.");
+        setMedicalStaffList([]);
+      } finally {
+        setLoading(false);
+      }
+    } else {
+      // Handle the case where clinicId is undefined (e.g., clinic data not yet loaded)
+      setLoading(false);
+      setError("Clinic ID not available. Please ensure clinic data is loaded.");
+    }
+  };
+
+  useEffect(() => {
+    fetchMedicalStaffData();
+  }, [clinicId]); // Add clinicId to dependency array to re-fetch when it becomes available
+
+  const handleRowClick = (patient: MedicalStaff) => {
     // dispatch(setSelectedPatient(patient)); // store full patient
     // router.push(`/dashboard/admin/patients/details/${patient.patientId}`);
   };
-
-  const patientData: Patient[] = [
-    {
-      patientId: "p001",
-      patientFullName: "Cameron Williamson",
-      patientImage: "test",
-      patientCategory: "Doctor",
-      patientDepartment: "Dermatology",
-      patientStatus: "Active",
-    },
-    {
-      patientId: "p001",
-      patientFullName: "Cameron Williamson",
-      patientImage: "test",
-      patientCategory: "Doctor",
-      patientDepartment: "Dermatology",
-      patientStatus: "Active",
-    },
-    {
-      patientId: "p001",
-      patientFullName: "Cameron Williamson",
-      patientImage: "test",
-      patientCategory: "Doctor",
-      patientDepartment: "Dermatology",
-      patientStatus: "Active",
-    },
-    {
-      patientId: "p001",
-      patientFullName: "Cameron Williamson",
-      patientImage: "test",
-      patientCategory: "Doctor",
-      patientDepartment: "Dermatology",
-      patientStatus: "Active",
-    },
-    {
-      patientId: "p001",
-      patientFullName: "Cameron Williamson",
-      patientImage: "test",
-      patientCategory: "Doctor",
-      patientDepartment: "Dermatology",
-      patientStatus: "Active",
-    },
-
-    {
-      patientId: "p001",
-      patientFullName: "Cameron Williamson",
-      patientImage: "test",
-      patientCategory: "Doctor",
-      patientDepartment: "Dermatology",
-      patientStatus: "Active",
-    },
-    {
-      patientId: "p001",
-      patientFullName: "Cameron Williamson",
-      patientImage: "test",
-      patientCategory: "Doctor",
-      patientDepartment: "Dermatology",
-      patientStatus: "Active",
-    },
-    {
-      patientId: "p001",
-      patientFullName: "Cameron Williamson",
-      patientImage: "test",
-      patientCategory: "Doctor",
-      patientDepartment: "Dermatology",
-      patientStatus: "Active",
-    },
-    {
-      patientId: "p001",
-      patientFullName: "Cameron Williamson",
-      patientImage: "test",
-      patientCategory: "Doctor",
-      patientDepartment: "Dermatology",
-      patientStatus: "Active",
-    },
-    {
-      patientId: "p001",
-      patientFullName: "Cameron Williamson",
-      patientImage: "test",
-      patientCategory: "Doctor",
-      patientDepartment: "Dermatology",
-      patientStatus: "Active",
-    },
-
-    {
-      patientId: "p001",
-      patientFullName: "Cameron Williamson",
-      patientImage: "test",
-      patientCategory: "Doctor",
-      patientDepartment: "Dermatology",
-      patientStatus: "Active",
-    },
-  ];
 
   const getInitials = (name: string) => {
     return name
@@ -421,6 +482,63 @@ const TeamList = () => {
     ];
     return colors[index % colors.length];
   };
+
+  // Updated function to handle image arrays
+  const getAvatarSrc = (image?: string | string[]) => {
+    // If no image, use default placeholder
+    if (!image) return TableImage;
+
+    let firstImage: string;
+
+    // If image is an array, get the first image
+    if (Array.isArray(image)) {
+      if (image.length === 0) return TableImage;
+      firstImage = image[0];
+    } else {
+      // If image is a string
+      firstImage = image;
+    }
+
+    // If the image is already a data URL, use it directly
+    if (firstImage.startsWith("data:")) {
+      return firstImage;
+    }
+
+    // If it's a base64 string without data URL prefix, add it
+    return `data:image/jpeg;base64,${firstImage}`;
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!staffToDelete || typeof clinicId !== "number") return;
+
+    setIsDeleting(true);
+    setError(null);
+
+    try {
+      await medicalStaffService.deleteMedicalStaff(
+        clinicId.toString(),
+        staffToDelete.id
+      );
+      await fetchMedicalStaffData(); // Re-fetch the list after successful deletion
+      setShowDeleteModal(false);
+      setStaffToDelete(null);
+    } catch (err: any) {
+      setError(err.message || "Failed to delete medical staff.");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  const filteredMedicalStaff = medicalStaffList.filter((staff) => {
+    const matchesFilter =
+      activeFilter === "All" ||
+      staff.status.toLowerCase() === activeFilter.toLowerCase();
+    const matchesSearch =
+      staff.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      staff.department.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      staff.category.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchesFilter && matchesSearch;
+  });
 
   return (
     <Wrapper>
@@ -445,7 +563,11 @@ const TeamList = () => {
           <SearchIconWrapper>
             <AiOutlineSearch size={18} />
           </SearchIconWrapper>
-          <SearchInput placeholder="Search for anything" />
+          <SearchInput
+            placeholder="Search for anything"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
           <SearchButton>Search</SearchButton>
         </SearchBarContainer>
       </FilterRow>
@@ -454,7 +576,7 @@ const TeamList = () => {
         <Table>
           <thead>
             <tr>
-              <TableHeader>Patient ID/MRN</TableHeader>
+              <TableHeader>ID</TableHeader>
               <TableHeader>Team name</TableHeader>
               <TableHeader>Image</TableHeader>
               <TableHeader>Category</TableHeader>
@@ -464,94 +586,170 @@ const TeamList = () => {
             </tr>
           </thead>
           <tbody>
-            {patientData.map((patient, index) => (
-              <TableRow
-                key={index}
-                onClick={() => handleRowClick(patient)}
-                style={{ cursor: "pointer" }}
-              >
-                <TableData>
-                  <span
-                    style={{
-                      fontSize: "14px",
-                      fontWeight: "500",
-                      color: "#333",
-                    }}
-                  >
-                    {patient.patientId}
-                  </span>
+            {loading ? (
+              <tr>
+                <TableData colSpan={7} style={{ textAlign: "center" }}>
+                  Loading medical staff...
                 </TableData>
-
-                <TableData>
-                  <PatientInfo>
-                    <PatientDetails>
-                      <PatientName>{patient.patientFullName}</PatientName>
-                    </PatientDetails>
-                  </PatientInfo>
-                </TableData>
-
-                <TableData>
-                  <Image
-                    src={TableImage}
-                    height={50}
-                    width={100}
-                    alt="Table Image"
-                  />
-                </TableData>
-
-                <TableData>{patient.patientCategory}</TableData>
-
-                <TableData>{patient.patientDepartment}</TableData>
-
-                <TableData>
-                  <StatusBadge status={patient.patientStatus}>
-                    {patient.patientStatus}
-                  </StatusBadge>
-                </TableData>
+              </tr>
+            ) : error ? (
+              <tr>
                 <TableData
-                  style={{
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center", // add this for vertical centering
-                    // optional: spacing between buttons
-                    height: "75px",
-                  }}
+                  colSpan={7}
+                  style={{ textAlign: "center", color: "red" }}
                 >
-                  <ActionButton
-                    color="var(--color-highlight)" // green for view
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRowClick(patient);
-                    }}
-                  >
-                    <BiShow />
-                  </ActionButton>
-
-                  <ActionButton
-                    color="var(--color-primary)" // blue for edit
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      alert(`Edit ${patient.patientFullName}`);
-                    }}
-                  >
-                    <AiOutlineEdit />
-                  </ActionButton>
-
-                  <ActionButton
-                    color="#ef4444" // red for delete
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      alert(`Delete ${patient.patientFullName}`);
-                    }}
-                  >
-                    <AiOutlineDelete />
-                  </ActionButton>
+                  Error: {error}
                 </TableData>
-              </TableRow>
-            ))}
+              </tr>
+            ) : filteredMedicalStaff.length === 0 ? (
+              <tr>
+                <TableData colSpan={7} style={{ textAlign: "center" }}>
+                  No medical staff found.
+                </TableData>
+              </tr>
+            ) : (
+              filteredMedicalStaff.map((staff, index) => (
+                <TableRow
+                  key={staff.id}
+                  onClick={() => handleRowClick(staff)}
+                  style={{ cursor: "pointer" }}
+                >
+                  <TableData>
+                    <span
+                      style={{
+                        fontSize: "14px",
+                        fontWeight: "500",
+                        color: "#333",
+                      }}
+                    >
+                      {staff.id}
+                    </span>
+                  </TableData>
+
+                  <TableData>
+                    <PatientInfo>
+                      <PatientDetails>
+                        <PatientName>{staff.fullName}</PatientName>
+                      </PatientDetails>
+                    </PatientInfo>
+                  </TableData>
+
+                  <TableData>
+                    <Image
+                      src={getAvatarSrc(staff.images)}
+                      height={100}
+                      width={100}
+                      alt={staff.fullName}
+                      style={{
+                        borderRadius: "10%",
+                        objectFit: "cover",
+                      }}
+                      onError={(e) => {
+                        // Fallback to default image if image fails to load
+                        console.log(
+                          `Image failed to load for ${staff.fullName}`
+                        );
+                        const target = e.target as HTMLImageElement;
+                        target.src = TableImage.src || TableImage;
+                      }}
+                      onLoad={() => {
+                        console.log(
+                          `Image loaded successfully for ${staff.fullName}`
+                        );
+                      }}
+                    />
+                  </TableData>
+
+                  <TableData>{staff.category}</TableData>
+
+                  <TableData>{staff.department}</TableData>
+
+                  <TableData>
+                    <StatusBadge status={staff.status}>
+                      {staff.status}
+                    </StatusBadge>
+                  </TableData>
+                  <TableData
+                    style={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      height: "75px",
+                    }}
+                  >
+                    <ActionButton
+                      color="var(--color-highlight)"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRowClick(staff);
+                      }}
+                    >
+                      <BiShow />
+                    </ActionButton>
+
+                    <ActionButton
+                      color="var(--color-primary)"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        alert(`Edit ${staff.fullName}`);
+                      }}
+                    >
+                      <AiOutlineEdit />
+                    </ActionButton>
+
+                    <ActionButton
+                      color="#ef4444"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setStaffToDelete(staff);
+                        setShowDeleteModal(true);
+                      }}
+                    >
+                      <AiOutlineDelete />
+                    </ActionButton>
+                  </TableData>
+                </TableRow>
+              ))
+            )}
           </tbody>
         </Table>
       </PatientTable>
+      {showDeleteModal && staffToDelete && (
+        <ModalOverlay>
+          <ModalContainer>
+            <ModalHeader>
+              <ModalTitle>Confirm Deletion</ModalTitle>
+            </ModalHeader>
+            <ModalContent>
+              <DeleteIcon>
+                {/* You can add a delete icon here, e.g., from react-icons */}
+                <AiOutlineDelete size={48} color="#ef4444" />
+              </DeleteIcon>
+              <DeleteMessage>
+                Are you sure you want to delete <b>{staffToDelete.fullName}</b>?
+              </DeleteMessage>
+              <DeleteWarning>
+                This action cannot be undone. All associated data will be
+                permanently removed.
+              </DeleteWarning>
+            </ModalContent>
+            <ModalActions>
+              <CancelButton
+                onClick={() => {
+                  setShowDeleteModal(false);
+                  setStaffToDelete(null);
+                }}
+                disabled={isDeleting}
+              >
+                Cancel
+              </CancelButton>
+              <DeleteButton onClick={handleDeleteConfirm} disabled={isDeleting}>
+                {isDeleting ? "Deleting..." : "Delete"}
+              </DeleteButton>
+            </ModalActions>
+          </ModalContainer>
+        </ModalOverlay>
+      )}
     </Wrapper>
   );
 };
