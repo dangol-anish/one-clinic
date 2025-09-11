@@ -2,7 +2,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 
 import { AppDispatch, RootState } from "@/app/store/store";
-import { onboardMedicalStaff } from "@/app/store/slices/medicalStaffSlice";
+import {
+  onboardMedicalStaff,
+  updateFormData,
+} from "@/app/store/slices/medicalStaffSlice";
 import { mapMedicalStaffFormDataToDto } from "@/app/utils/mapMedicalStaffFormDataToDto";
 import TrashIcon from "@/public/dashboard/services/modal/Trash.svg";
 import styled from "@emotion/styled";
@@ -179,7 +182,9 @@ const StaffModal: React.FC<StaffModalProps> = ({
   onClose,
 }) => {
   const dispatch: AppDispatch = useDispatch();
-  const { status } = useSelector((state: RootState) => state.medicalStaff);
+  const { status, formData: medicalStaffReduxFormData } = useSelector(
+    (state: RootState) => state.medicalStaff
+  );
   const clinic = useSelector((state: RootState) => state.clinic.clinic);
   const clinicId = clinic?.data.id;
 
@@ -275,7 +280,9 @@ const StaffModal: React.FC<StaffModalProps> = ({
       } else {
         if (resultAction.payload) {
           const errorPayload = resultAction.payload as { message?: string };
-          toast.error(`Submission failed: ${errorPayload.message || 'Unknown error'}`);
+          toast.error(
+            `Submission failed: ${errorPayload.message || "Unknown error"}`
+          );
         } else {
           toast.error("An unknown error occurred during submission.");
         }
@@ -287,7 +294,10 @@ const StaffModal: React.FC<StaffModalProps> = ({
   };
 
   const handleMedicalStaffPreviewEdit = () => {
-    setShowMedicalStaffPreview(false); // return to main modal
+    setShowMedicalStaffPreview(false); // Close the preview modal
+    setCurrentStep(0); // Go back to the first step of the form
+    // Update Redux with the current preview data so the form can access it
+    dispatch(updateFormData(previewMedicalStaffData));
   };
 
   // Management Team preview actions
@@ -314,6 +324,7 @@ const StaffModal: React.FC<StaffModalProps> = ({
             onNext={handleNextStep}
             onSubmit={() => {}} // No longer used here
             onShowMedicalStaffPreview={handleShowMedicalStaffPreview}
+            initialFormData={medicalStaffReduxFormData} // Pass Redux formData
           />
         );
       case "ManagementTeam":
@@ -398,7 +409,7 @@ const StaffModal: React.FC<StaffModalProps> = ({
           onDone={handleMedicalStaffPreviewDone}
           onEdit={handleMedicalStaffPreviewEdit}
           onClose={onClose} // optional
-          isSubmitting={status === 'loading'}
+          isSubmitting={status === "loading"}
         />
       )}
 

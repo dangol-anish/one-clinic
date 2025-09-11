@@ -47,6 +47,7 @@ interface AddMedicalStaffFormProps {
   onSubmit: (data: any) => void;
   setCurrentStep: (step: number) => void;
   onShowMedicalStaffPreview: (data: any) => void;
+  initialFormData?: Partial<MedicalStaffFormData>;
 }
 
 const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
@@ -55,15 +56,36 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
   onSubmit,
   setCurrentStep,
   onShowMedicalStaffPreview,
+  initialFormData,
 }) => {
-  const { formData, departments } = useSelector(
-    (state: RootState) => state.medicalStaff
-  );
+  const { departments } = useSelector((state: RootState) => state.medicalStaff);
   const [isPreviewing, setIsPreviewing] = useState(false);
 
-  const form = useForm<MedicalStaffFormData>({
-    resolver: zodResolver(medicalStaffSchema),
-    defaultValues: {
+  // Create default values
+  const getDefaultValues = (
+    formData?: Partial<MedicalStaffFormData>
+  ): MedicalStaffFormData => {
+    const daysOfWeek = [
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+    ];
+
+    const defaultAvailability = daysOfWeek.map((day) => ({
+      day,
+      enabled: false,
+      slots: {
+        morning: [],
+        afternoon: [],
+        evening: [],
+      },
+    }));
+
+    return {
       basicInfo: {
         firstName: "",
         lastName: "",
@@ -90,12 +112,21 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
       },
       availability: {
         isActive: true,
-        availability: [],
+        availability: defaultAvailability,
         consultationFee: "",
         followUpFee: "",
         ...formData?.availability,
+        // Ensure availability array is properly initialized even if coming from formData
+        availability: formData?.availability?.availability?.length
+          ? formData.availability.availability
+          : defaultAvailability,
       },
-    },
+    };
+  };
+
+  const form = useForm<MedicalStaffFormData>({
+    resolver: zodResolver(medicalStaffSchema),
+    defaultValues: getDefaultValues(initialFormData),
     mode: "onChange",
   });
 
@@ -103,7 +134,23 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
     form;
   const { errors } = formState;
 
-  // Initialize availability array on mount
+  // Reset form when initialFormData changes (this is key for the Edit functionality)
+  useEffect(() => {
+    if (initialFormData) {
+      const newDefaultValues = getDefaultValues(initialFormData);
+      reset(newDefaultValues);
+
+      // Ensure availability is properly set if it exists in initialFormData
+      if (initialFormData.availability?.availability) {
+        setValue(
+          "availability.availability",
+          initialFormData.availability.availability
+        );
+      }
+    }
+  }, [initialFormData, reset, setValue]);
+
+  // Initialize availability array on mount if not already set
   useEffect(() => {
     const currentAvailability = getValues("availability.availability");
     if (!currentAvailability || currentAvailability.length === 0) {
@@ -146,8 +193,6 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
       });
     }
   };
-
-  
 
   const handleNext = async () => {
     const stepKey = steps[currentStep].key as keyof MedicalStaffFormData;
