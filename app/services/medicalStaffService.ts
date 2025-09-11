@@ -80,6 +80,81 @@ export const medicalStaffService = {
     }
   },
 
+  async getMedicalStaffById(clinicId: number, staffId: string) {
+    console.log(`Service: Fetching medical staff with ID: ${staffId} for clinic: ${clinicId}`); // Added log
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/onboard/${clinicId}/member/${staffId}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "Api-Key": process.env.NEXT_PUBLIC_API_KEY || "",
+        },
+      });
+
+      console.log(`Service: Response status for ${staffId}:`, response.status); // Added log
+
+      if (!response.ok) {
+        let errorData;
+        try {
+          errorData = await response.json();
+          console.error(`Service: Error response for ${staffId}:`, errorData); // Added log
+        } catch (parseError) {
+          console.error("Service: Failed to parse error response:", parseError); // Added log
+        }
+        throw new Error(errorData?.message || "Failed to fetch medical staff by ID");
+      }
+
+      const result = await response.json();
+      console.log(`Service: Success response for ${staffId}:`, result); // Added log
+      return result.data; // Assuming the data is nested under a 'data' key
+    } catch (error) {
+      console.error("Service: Network or service error fetching medical staff by ID:", error); // Modified log
+      throw error;
+    }
+  },
+
+  async updateMedicalStaff(clinicId: number, staffId: string, data: MedicalStaffDto) {
+    const jsonPayload = JSON.stringify(data, null, 2);
+    console.log("=".repeat(80));
+    console.log("📡 COMPLETE JSON PAYLOAD BEING SENT FOR UPDATE");
+    console.log("=".repeat(80));
+    console.log("🎯 URL:", `${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/onboard/${clinicId}/member/${staffId}`);
+    console.log("📊 Payload Size:", new Blob([jsonPayload]).size, "bytes");
+    console.log("📋 Complete JSON:");
+    console.log(jsonPayload);
+    console.log("=".repeat(80));
+
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/onboard/${clinicId}/member/${staffId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Api-Key": process.env.NEXT_PUBLIC_API_KEY || "",
+        },
+        body: jsonPayload,
+      });
+
+      if (!response.ok) {
+        let errorMessage = "Failed to update medical staff";
+        try {
+          const errorData = await response.json();
+          errorMessage = errorData.message || errorData.error || errorMessage;
+        } catch (parseError) {
+          console.error("❌ Failed to parse error response:", parseError);
+          errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+        }
+        throw new Error(errorMessage);
+      }
+
+      const result = await response.json();
+      console.log("✅ Success response:", result);
+      return result;
+    } catch (error) {
+      console.error("❌ Network or service error during update:", error);
+      throw error;
+    }
+  },
+
   async getDepartments(): Promise<string[]> {
     try {
       const response = await fetch(`${BASE_URL}/departments`, {

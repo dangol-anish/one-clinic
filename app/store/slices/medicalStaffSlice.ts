@@ -13,6 +13,9 @@ interface MedicalStaffState {
   error?: string;
   departments: string[];
   lastSubmissionResult?: any;
+  staffIdToEdit: string | null;
+  isEditMode: boolean;
+  editedStaffData: MedicalStaffDto | null;
 }
 
 const initialState: MedicalStaffState = {
@@ -34,6 +37,9 @@ const initialState: MedicalStaffState = {
     "Surgery",
   ],
   lastSubmissionResult: undefined,
+  staffIdToEdit: null,
+  isEditMode: false,
+  editedStaffData: null,
 };
 
 // Async thunk for onboarding medical staff
@@ -53,6 +59,32 @@ export const onboardMedicalStaff = createAsyncThunk(
       return rejectWithValue(
         error.message || "Failed to onboard medical staff"
       );
+    }
+  }
+);
+
+// Async thunk for fetching medical staff for edit
+export const fetchMedicalStaffForEdit = createAsyncThunk(
+  "medicalStaff/fetchForEdit",
+  async ({ clinicId, staffId }: { clinicId: number; staffId: string }, { rejectWithValue }) => {
+    try {
+      const data = await medicalStaffService.getMedicalStaffById(clinicId, staffId);
+      return data;
+    } catch (error: any) {
+      return rejectWithValue(error.message || "Failed to fetch medical staff for edit");
+    }
+  }
+);
+
+// Async thunk for updating medical staff
+export const updateMedicalStaff = createAsyncThunk(
+  "medicalStaff/update",
+  async (payload: { clinicId: number; staffId: string; data: MedicalStaffDto }, { rejectWithValue }) => {
+    try {
+      const result = await medicalStaffService.updateMedicalStaff(payload.clinicId, payload.staffId, payload.data);
+      return result;
+    } catch (error: any) {
+      return rejectWithValue(error.message || "Failed to update medical staff");
     }
   }
 );
@@ -110,6 +142,9 @@ const medicalStaffSlice = createSlice({
       state.status = "idle";
       state.error = undefined;
       state.lastSubmissionResult = undefined;
+      state.staffIdToEdit = null;
+      state.isEditMode = false;
+      state.editedStaffData = null;
     },
 
     resetStatus: (state) => {
@@ -130,6 +165,18 @@ const medicalStaffSlice = createSlice({
     clearError: (state) => {
       state.error = undefined;
     },
+
+    setEditMode: (state, action: PayloadAction<{ id: string | null; isEdit: boolean }>) => {
+      state.staffIdToEdit = action.payload.id;
+      state.isEditMode = action.payload.isEdit;
+      if (!action.payload.isEdit) {
+        state.editedStaffData = null;
+      }
+    },
+
+    setEditedStaffData: (state, action: PayloadAction<MedicalStaffDto | null>) => {
+      state.editedStaffData = action.payload;
+    },
   },
 
   extraReducers: (builder) => {
@@ -148,6 +195,42 @@ const medicalStaffSlice = createSlice({
       })
       .addCase(onboardMedicalStaff.rejected, (state, action) => {
         console.log("Redux: onboardMedicalStaff rejected", action.payload);
+        state.status = "failed";
+        state.error = action.payload as string;
+      })
+
+      // Fetch medical staff for edit cases
+      .addCase(fetchMedicalStaffForEdit.pending, (state) => {
+        console.log("Redux: fetchMedicalStaffForEdit pending"); // Added log
+        state.status = "loading";
+        state.error = undefined;
+      })
+      .addCase(fetchMedicalStaffForEdit.fulfilled, (state, action) => {
+        console.log("Redux: fetchMedicalStaffForEdit fulfilled", action.payload); // Added log
+        state.status = "succeeded";
+        state.editedStaffData = action.payload; // Store fetched data
+      })
+      .addCase(fetchMedicalStaffForEdit.rejected, (state, action) => {
+        console.log("Redux: fetchMedicalStaffForEdit rejected", action.payload); // Added log
+        state.status = "failed";
+        state.error = action.payload as string;
+        state.editedStaffData = null;
+      })
+
+      // Update medical staff cases
+      .addCase(updateMedicalStaff.pending, (state) => {
+        state.status = "loading";
+        state.error = undefined;
+      })
+      .addCase(updateMedicalStaff.fulfilled, (state, action) => {
+        state.status = "succeeded";
+        state.lastSubmissionResult = action.payload;
+        state.error = undefined;
+        state.isEditMode = false;
+        state.staffIdToEdit = null;
+        state.editedStaffData = null;
+      })
+      .addCase(updateMedicalStaff.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;
       })
@@ -188,6 +271,8 @@ export const {
   addDepartmentLocal,
   setDepartments,
   clearError,
+  setEditMode,
+  setEditedStaffData,
 } = medicalStaffSlice.actions;
 
 export default medicalStaffSlice.reducer;

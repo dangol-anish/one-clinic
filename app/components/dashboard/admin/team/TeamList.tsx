@@ -11,6 +11,8 @@ import { BiShow } from "react-icons/bi";
 import Image from "next/image";
 import TableImage from "@/public/dashboard/admin/team/TableImage.svg";
 import { RootState } from "@/app/store/store";
+import StaffModal, { StaffModalType } from "@/app/components/dashboard/admin/team/modals/StaffModal";
+import { setEditMode } from "@/app/store/slices/medicalStaffSlice";
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -425,6 +427,7 @@ const TeamList = () => {
   const [staffToDelete, setStaffToDelete] = useState<MedicalStaff | null>(null);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const [showStaffModal, setShowStaffModal] = useState(false);
 
   console.log(medicalStaffList);
 
@@ -432,6 +435,17 @@ const TeamList = () => {
   const clinic = useSelector((state: RootState) => state.clinic.clinic);
 
   const clinicId = clinic?.data.id;
+
+  const handleEditStaff = (staffId: string) => {
+    if (typeof clinicId === "number") {
+      dispatch(setEditMode({ id: staffId, isEdit: true }));
+      setShowStaffModal(true);
+    } else {
+      // Handle case where clinicId is not available
+      console.error("Clinic ID not available for editing staff.");
+      toast.error("Clinic information not loaded. Cannot edit staff.");
+    }
+  };
 
   const fetchMedicalStaffData = async () => {
     if (typeof clinicId === "number") {
@@ -564,8 +578,7 @@ const TeamList = () => {
             <AiOutlineSearch size={18} />
           </SearchIconWrapper>
           <SearchInput
-            placeholder="Search for anything"
-            value={searchTerm}
+            placeholder="Search for anything"n            value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
           <SearchButton>Search</SearchButton>
@@ -691,7 +704,7 @@ const TeamList = () => {
                       color="var(--color-primary)"
                       onClick={(e) => {
                         e.stopPropagation();
-                        alert(`Edit ${staff.fullName}`);
+                        handleEditStaff(staff.id);
                       }}
                     >
                       <AiOutlineEdit />
@@ -749,6 +762,14 @@ const TeamList = () => {
             </ModalActions>
           </ModalContainer>
         </ModalOverlay>
+      )}
+      {showStaffModal && (
+        <StaffModal
+          isOpen={showStaffModal}
+          currentModal="MedicalStaff"
+          setCurrentModal={() => {}}
+          onClose={() => setShowStaffModal(false)}
+        />
       )}
     </Wrapper>
   );

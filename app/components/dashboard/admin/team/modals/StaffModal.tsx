@@ -1,16 +1,21 @@
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import { useEffect, useState } from "react";
 
 import { AppDispatch, RootState } from "@/app/store/store";
 import {
   onboardMedicalStaff,
   updateFormData,
+  fetchMedicalStaffForEdit,
+  updateMedicalStaff,
+  setEditMode,
+  resetForm,
 } from "@/app/store/slices/medicalStaffSlice";
 import { mapMedicalStaffFormDataToDto } from "@/app/utils/mapMedicalStaffFormDataToDto";
 import TrashIcon from "@/public/dashboard/services/modal/Trash.svg";
 import styled from "@emotion/styled";
 import Image from "next/image";
-import React, { useState } from "react";
+import React from "react";
 import { AiOutlineClose } from "react-icons/ai";
 
 import AddMedicalStaffForm from "./AddMedicalStaffForm";
@@ -182,9 +187,13 @@ const StaffModal: React.FC<StaffModalProps> = ({
   onClose,
 }) => {
   const dispatch: AppDispatch = useDispatch();
-  const { status, formData: medicalStaffReduxFormData } = useSelector(
-    (state: RootState) => state.medicalStaff
-  );
+  const {
+    status,
+    formData: medicalStaffReduxFormData,
+    staffIdToEdit,
+    isEditMode,
+    editedStaffData,
+  } = useSelector((state: RootState) => state.medicalStaff);
   const clinic = useSelector((state: RootState) => state.clinic.clinic);
   const clinicId = clinic?.data.id;
 
@@ -205,6 +214,18 @@ const StaffModal: React.FC<StaffModalProps> = ({
     useState(false);
   const [previewManagementTeamData, setPreviewManagementTeamData] =
     useState<any>({});
+
+  useEffect(() => {
+    if (isOpen && isEditMode && staffIdToEdit && clinicId) {
+      dispatch(fetchMedicalStaffForEdit({ clinicId, staffId: staffIdToEdit }));
+    }
+  }, [isOpen, isEditMode, staffIdToEdit, clinicId, dispatch]);
+
+  useEffect(() => {
+    if (isEditMode && editedStaffData) {
+      console.log("StaffModal: editedStaffData updated:", editedStaffData);
+    }
+  }, [isEditMode, editedStaffData]);
 
   // Medical Staff
   const handleShowMedicalStaffPreview = (data: any) => {
@@ -268,14 +289,33 @@ const StaffModal: React.FC<StaffModalProps> = ({
         clinicId
       );
 
-      const resultAction = await dispatch(onboardMedicalStaff(medicalStaffDto));
+      let resultAction;
+      if (isEditMode && staffIdToEdit) {
+        resultAction = await dispatch(
+          updateMedicalStaff({
+            clinicId,
+            staffId: staffIdToEdit,
+            data: medicalStaffDto,
+          })
+        );
+      } else {
+        resultAction = await dispatch(onboardMedicalStaff(medicalStaffDto));
+      }
 
-      if (onboardMedicalStaff.fulfilled.match(resultAction)) {
-        toast.success("Medical staff onboarded successfully!");
+      if (
+        (isEditMode && updateMedicalStaff.fulfilled.match(resultAction)) ||
+        (!isEditMode && onboardMedicalStaff.fulfilled.match(resultAction))
+      ) {
+        toast.success(
+          isEditMode
+            ? "Medical staff updated successfully!"
+            : "Medical staff onboarded successfully!"
+        );
         setShowMedicalStaffPreview(false); // close preview
         setFormData({});
         setCurrentStep(0);
         setIsDirty(false);
+        dispatch(resetForm()); // Reset Redux form state and edit mode
         onClose(); // close main modal
       } else {
         if (resultAction.payload) {
@@ -324,7 +364,7 @@ const StaffModal: React.FC<StaffModalProps> = ({
             onNext={handleNextStep}
             onSubmit={() => {}} // No longer used here
             onShowMedicalStaffPreview={handleShowMedicalStaffPreview}
-            initialFormData={medicalStaffReduxFormData} // Pass Redux formData
+            initialFormData={isEditMode ? editedStaffData?.data : medicalStaffReduxFormData} // Pass Redux formData
           />
         );
       case "ManagementTeam":
@@ -341,17 +381,22 @@ const StaffModal: React.FC<StaffModalProps> = ({
   };
 
   const modalHeadings: Record<StaffModalType, string> = {
-    MedicalStaff: "Add Medical Staff",
+    MedicalStaff: isEditMode ? "Edit Medical Staff" : "Add Medical Staff",
     ManagementTeam: "Add Management Team",
+  };
+
+  const handleCloseModal = () => {
+    dispatch(resetForm()); // Reset Redux form state and edit mode
+    onClose();
   };
 
   return (
     <>
       {/* Main Modal */}
       {isOpen && !showMedicalStaffPreview && !showManagementTeamPreview && (
-        <Backdrop onClick={onClose}>
+        <Backdrop onClick={handleCloseModal}>
           <ModalContainer onClick={(e) => e.stopPropagation()}>
-            <CloseButton onClick={onClose}>
+            <CloseButton onClick={handleCloseModal}>
               <AiOutlineClose />
             </CloseButton>
 
@@ -408,7 +453,7 @@ const StaffModal: React.FC<StaffModalProps> = ({
           formData={previewMedicalStaffData}
           onDone={handleMedicalStaffPreviewDone}
           onEdit={handleMedicalStaffPreviewEdit}
-          onClose={onClose} // optional
+          onClose={handleCloseModal} // optional
           isSubmitting={status === "loading"}
         />
       )}
@@ -419,7 +464,7 @@ const StaffModal: React.FC<StaffModalProps> = ({
           formData={previewManagementTeamData}
           onDone={handleManagementTeamPreviewDone}
           onEdit={handleManagementTeamPreviewEdit}
-          onClose={onClose}
+          onClose={handleCloseModal}
         />
       )}
     </>
