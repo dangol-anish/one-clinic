@@ -442,7 +442,7 @@ const TeamDashboardStats = () => {
   };
 
   const handleOpenStaffModal = () => {
-    setCurrentStaffModal("MedicalStaff"); // or "ManagementTeam" based on your preference
+    setCurrentStaffModal("MedicalStaff");
     setIsStaffModalOpen(true);
   };
 
@@ -497,7 +497,6 @@ const TeamDashboardStats = () => {
         </LeftSection>
       </BottomRow>
 
-      {/* Replace DashboardModal with StaffModal */}
       <StaffModal
         isOpen={isStaffModalOpen}
         currentModal={currentStaffModal}

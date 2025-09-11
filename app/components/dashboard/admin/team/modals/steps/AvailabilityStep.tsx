@@ -28,7 +28,7 @@ import {
   ChipRow,
   SlotChip,
 } from "../formStyles";
-import { Availability, Period } from "@/app/form/medicalStaffValidators";
+import { Availability, Period, Slot } from "@/app/form/medicalStaffValidators";
 
 interface Props {
   register: UseFormRegister<any>;
@@ -36,33 +36,35 @@ interface Props {
   control: Control<any>;
 }
 
+// Fixed time slots with proper 24-hour format
 const initialSlots = {
   morning: [
-    "06:00-06:30",
-    "06:30-07:30",
-    "08:30-09:00",
-    "09:00-09:30",
-    "09:30-10:00",
-    "10:00-11:30",
-    "11:30-12:00",
+    { startTime: "06:00", endTime: "06:30", maxPatients: 5 },
+    { startTime: "06:30", endTime: "07:30", maxPatients: 5 },
+    { startTime: "07:30", endTime: "08:30", maxPatients: 5 },
+    { startTime: "08:30", endTime: "09:00", maxPatients: 5 },
+    { startTime: "09:00", endTime: "09:30", maxPatients: 5 },
+    { startTime: "09:30", endTime: "10:00", maxPatients: 5 },
+    { startTime: "10:00", endTime: "11:00", maxPatients: 5 },
+    { startTime: "11:00", endTime: "12:00", maxPatients: 5 },
   ],
   afternoon: [
-    "12:00-12:30",
-    "12:30-01:30",
-    "01:30-02:00",
-    "02:00-02:30",
-    "02:30-03:00",
-    "03:00-04:30",
-    "04:30-05:00",
+    { startTime: "12:00", endTime: "12:30", maxPatients: 5 },
+    { startTime: "12:30", endTime: "13:30", maxPatients: 5 },
+    { startTime: "13:30", endTime: "14:00", maxPatients: 5 },
+    { startTime: "14:00", endTime: "14:30", maxPatients: 5 },
+    { startTime: "14:30", endTime: "15:00", maxPatients: 5 },
+    { startTime: "15:00", endTime: "16:00", maxPatients: 5 },
+    { startTime: "16:00", endTime: "17:00", maxPatients: 5 },
   ],
   evening: [
-    "05:00-05:30",
-    "05:30-06:30",
-    "06:30-07:00",
-    "07:00-07:30",
-    "07:30-08:00",
-    "08:00-09:30",
-    "09:30-10:00",
+    { startTime: "17:00", endTime: "17:30", maxPatients: 5 },
+    { startTime: "17:30", endTime: "18:30", maxPatients: 5 },
+    { startTime: "18:30", endTime: "19:00", maxPatients: 5 },
+    { startTime: "19:00", endTime: "19:30", maxPatients: 5 },
+    { startTime: "19:30", endTime: "20:00", maxPatients: 5 },
+    { startTime: "20:00", endTime: "21:00", maxPatients: 5 },
+    { startTime: "21:00", endTime: "22:00", maxPatients: 5 },
   ],
 };
 
@@ -94,17 +96,23 @@ export const AvailabilityStep: React.FC<Props> = ({
     defaultValue: [],
   });
 
+  // Initialize availability structure
   useEffect(() => {
-    if (fields.length > 0) return;
-    const initialAvailability = daysOfWeek.map((day) => ({
-      day,
-      enabled: false,
-      slots: { morning: [], afternoon: [], evening: [] },
-    }));
-    replace(initialAvailability);
-  }, [fields, replace]);
+    if (fields.length === 0) {
+      const initialAvailability = daysOfWeek.map((day) => ({
+        day,
+        enabled: false,
+        slots: {
+          morning: [],
+          afternoon: [],
+          evening: [],
+        },
+      }));
+      replace(initialAvailability);
+    }
+  }, [fields.length, replace]);
 
-  // ✅ show validation errors in toast
+  // Show validation errors in toast
   useEffect(() => {
     if (errors.consultationFee?.message)
       toast.error(errors.consultationFee.message);
@@ -171,22 +179,41 @@ export const AvailabilityStep: React.FC<Props> = ({
                       <>
                         <PeriodLabel>
                           {period.charAt(0).toUpperCase() + period.slice(1)}{" "}
-                          Slot
+                          Slots
                         </PeriodLabel>
                         <ChipRow>
-                          {initialSlots[period].map((slotLabel) => {
-                            const isSelected = field.value.includes(slotLabel);
+                          {initialSlots[period].map((slot) => {
+                            const slotLabel = `${slot.startTime}-${slot.endTime}`;
+                            const isSelected =
+                              field.value?.some(
+                                (s: Slot) =>
+                                  s.startTime === slot.startTime &&
+                                  s.endTime === slot.endTime
+                              ) || false;
+
                             return (
                               <SlotChip
                                 key={slotLabel}
                                 type="button"
                                 $selected={isSelected}
                                 onClick={() => {
+                                  const newSlot = {
+                                    startTime: slot.startTime,
+                                    endTime: slot.endTime,
+                                    maxPatients: slot.maxPatients || 5,
+                                  };
+
+                                  const currentSlots = field.value || [];
                                   const newValue = isSelected
-                                    ? field.value.filter(
-                                        (s: string) => s !== slotLabel
+                                    ? currentSlots.filter(
+                                        (s: Slot) =>
+                                          !(
+                                            s.startTime === newSlot.startTime &&
+                                            s.endTime === newSlot.endTime
+                                          )
                                       )
-                                    : [...field.value, slotLabel];
+                                    : [...currentSlots, newSlot];
+
                                   field.onChange(newValue);
                                 }}
                               >
@@ -210,6 +237,7 @@ export const AvailabilityStep: React.FC<Props> = ({
           <Label htmlFor="consultationFee">Consultation Fee</Label>
           <FormField
             id="consultationFee"
+            type="number"
             {...register("availability.consultationFee")}
             placeholder="e.g., 500"
           />
@@ -219,6 +247,7 @@ export const AvailabilityStep: React.FC<Props> = ({
           <Label htmlFor="followUpFee">Follow-up Fee</Label>
           <FormField
             id="followUpFee"
+            type="number"
             {...register("availability.followUpFee")}
             placeholder="e.g., 300"
           />

@@ -1,69 +1,139 @@
-import axios from "axios";
-import {
-  CreateMedicalStaffRequest,
-  MedicalStaffResponse,
-} from "../form/medicalStaffValidators";
+import { MedicalStaffDto } from "../form/medicalStaffValidators";
 
 const BASE_URL = `${process.env.NEXT_PUBLIC_BASE_URL}/medical-staff`;
 
-export const createMedicalStaff = async (data: CreateMedicalStaffRequest) => {
-  try {
-    const response = await axios.post<MedicalStaffResponse>(
-      `${BASE_URL}`,
-      data,
-      {
+export const medicalStaffService = {
+  async onboardMedicalStaff(data: MedicalStaffDto) {
+    // 1. Log the complete JSON payload
+    const jsonPayload = JSON.stringify(data, null, 2);
+
+    console.log("=".repeat(80));
+    console.log("📡 COMPLETE JSON PAYLOAD BEING SENT TO BACKEND");
+    console.log("=".repeat(80));
+    console.log("🎯 URL:", `${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/onboard`);
+    console.log("📊 Payload Size:", new Blob([jsonPayload]).size, "bytes");
+    console.log("📋 Complete JSON:");
+    console.log(jsonPayload);
+    console.log("=".repeat(80));
+
+    // 2. Also log minified version for copying
+    const minifiedPayload = JSON.stringify(data);
+    console.log("📝 MINIFIED JSON (for copying):");
+    console.log(minifiedPayload);
+    console.log("=".repeat(80));
+
+    // 3. Log each section separately for easier debugging
+    console.log("🔍 PAYLOAD BREAKDOWN:");
+    console.log("- Clinic ID:", data.clinicId);
+    console.log("- Full Name:", data.fullName);
+    console.log("- Category:", data.category);
+    console.log("- Images count:", data.images?.length || 0);
+    console.log("- Documents count:", data.documents?.length || 0);
+    console.log("- Working Days count:", data.workingDays?.length || 0);
+
+    if (data.workingDays && data.workingDays.length > 0) {
+      console.log("📅 Working Days Details:");
+      data.workingDays.forEach((day, index) => {
+        console.log(
+          `  ${index + 1}. ${day.dayOfWeek} (${day.isActive}) - ${
+            day.timeSlots?.length || 0
+          } slots`
+        );
+      });
+    }
+    console.log("=".repeat(80));
+
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/onboard`, {
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
           "Api-Key": process.env.NEXT_PUBLIC_API_KEY || "",
         },
-      }
-    );
-    return response.data;
-  } catch (err: any) {
-    throw new Error(
-      err.response?.data?.message || err.message || "Failed to create staff"
-    );
-  }
-};
+        body: jsonPayload,
+      });
 
-export const getDepartments = async (): Promise<string[]> => {
-  try {
-    const response = await axios.get<{ data: string[] }>(
-      `${BASE_URL}/departments`,
-      {
-        headers: {
-          "Api-Key": process.env.NEXT_PUBLIC_API_KEY || "",
-        },
-      }
-    );
-    return response.data.data;
-  } catch (err: any) {
-    throw new Error(
-      err.response?.data?.message ||
-        err.message ||
-        "Failed to fetch departments"
-    );
-  }
-};
+      console.log("📡 Response status:", response.status);
+      console.log("📡 Response headers:", response.headers);
 
-export const createDepartment = async (name: string) => {
-  try {
-    const response = await axios.post<{ name: string }>(
-      `${BASE_URL}/departments`,
-      { name },
-      {
+      if (!response.ok) {
+        let errorMessage = "Failed to onboard medical staff";
+
+        try {
+          const errorData = await response.json();
+          console.error("❌ Error response:", errorData);
+          errorMessage = errorData.message || errorData.error || errorMessage;
+        } catch (parseError) {
+          console.error("❌ Failed to parse error response:", parseError);
+          errorMessage = `HTTP ${response.status}: ${response.statusText}`;
+        }
+
+        throw new Error(errorMessage);
+      }
+
+      const result = await response.json();
+      console.log("✅ Success response:", result);
+      return result;
+    } catch (error) {
+      console.error("❌ Network or service error:", error);
+      throw error;
+    }
+  },
+
+  async getDepartments(): Promise<string[]> {
+    try {
+      const response = await fetch(`${BASE_URL}/departments`, {
+        method: "GET",
         headers: {
           "Content-Type": "application/json",
           "Api-Key": process.env.NEXT_PUBLIC_API_KEY || "",
         },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch departments: ${response.statusText}`);
       }
-    );
-    return response.data;
-  } catch (err: any) {
-    throw new Error(
-      err.response?.data?.message ||
-        err.message ||
-        "Failed to create department"
-    );
-  }
+
+      const result = await response.json();
+      return result.data || [];
+    } catch (error) {
+      console.error("Failed to fetch departments:", error);
+      // Return default departments on error
+      return [
+        "Cardiology",
+        "Dermatology",
+        "Emergency Medicine",
+        "General Medicine",
+        "Gynecology",
+        "Neurology",
+        "Orthopedics",
+        "Pediatrics",
+        "Radiology",
+        "Surgery",
+      ];
+    }
+  },
+
+  async createDepartment(name: string) {
+    try {
+      const response = await fetch(`${BASE_URL}/departments`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Api-Key": process.env.NEXT_PUBLIC_API_KEY || "",
+        },
+        body: JSON.stringify({ name }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to create department");
+      }
+
+      return response.json();
+    } catch (error) {
+      console.error("Failed to create department:", error);
+      throw error;
+    }
+  },
 };

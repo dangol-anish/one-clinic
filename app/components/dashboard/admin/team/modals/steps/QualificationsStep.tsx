@@ -11,7 +11,7 @@ import { IoIosAdd } from "react-icons/io";
 import { AiOutlineSearch } from "react-icons/ai";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-
+import { convertFilesToBase64, FileWithBase64 } from "@/app/utils/fileUtils";
 import {
   FormGroup,
   FormRow,
@@ -80,7 +80,6 @@ export const QualificationsStep: React.FC<Props> = ({
   control,
 }) => {
   // ✅ show validation errors via toast
-  // Safe way to handle all possible error shapes
   useEffect(() => {
     const showError = (msg?: string) => msg && toast.error(msg);
 
@@ -135,7 +134,9 @@ export const QualificationsStep: React.FC<Props> = ({
           <Label htmlFor="nmc">NMC Number</Label>
           <FormField
             id="nmc"
-            {...register("qualifications.nmc")}
+            {...register("qualifications.nmc", {
+              setValueAs: (value) => (value === "" ? "" : String(value)),
+            })}
             placeholder="12345"
           />
         </FormGroup>
@@ -144,7 +145,12 @@ export const QualificationsStep: React.FC<Props> = ({
           <FormField
             id="experience"
             type="number"
-            {...register("qualifications.experience")}
+            {...register("qualifications.experience", {
+              setValueAs: (value) =>
+                value === "" || value === null || value === undefined
+                  ? ""
+                  : String(value),
+            })}
             placeholder="e.g., 5"
           />
         </FormGroup>
@@ -156,7 +162,12 @@ export const QualificationsStep: React.FC<Props> = ({
           <FormField
             id="patientsServed"
             type="number"
-            {...register("qualifications.patientsServed")}
+            {...register("qualifications.patientsServed", {
+              setValueAs: (value) =>
+                value === "" || value === null || value === undefined
+                  ? ""
+                  : String(value),
+            })}
             placeholder="e.g., 1000"
           />
         </FormGroup>
@@ -164,7 +175,9 @@ export const QualificationsStep: React.FC<Props> = ({
           <Label htmlFor="department">Department</Label>
           <FormField
             id="department"
-            {...register("qualifications.department")}
+            {...register("qualifications.department", {
+              setValueAs: (value) => (value === "" ? "" : String(value)),
+            })}
             placeholder="e.g., Cardiology"
           />
         </FormGroup>
@@ -183,13 +196,65 @@ export const QualificationsStep: React.FC<Props> = ({
                 id="upload-documents"
                 type="file"
                 multiple
-                onChange={(e) => onChange(e.target.files)}
+                accept="image/*,.pdf,.doc,.docx"
+                onChange={async (e) => {
+                  const files = e.target.files;
+                  if (files) {
+                    const filesArray = Array.from(files);
+
+                    // ✅ Convert files to FileWithBase64[]
+                    const base64Files: FileWithBase64[] =
+                      await convertFilesToBase64(filesArray);
+
+                    // ✅ Append or set in form state
+                    if (value && Array.isArray(value)) {
+                      onChange([...value, ...base64Files]);
+                    } else {
+                      onChange(base64Files);
+                    }
+                  }
+                }}
                 style={{ display: "none" }}
               />
-              {value && value.length > 0 && (
-                <div>
-                  {Array.from(value).map((file: File, index: number) => (
-                    <p key={index}>{file.name}</p>
+              {value && Array.isArray(value) && value.length > 0 && (
+                <div style={{ marginTop: "10px" }}>
+                  <p>
+                    <strong>Selected files ({value.length}):</strong>
+                  </p>
+                  {value.map((file: FileWithBase64, index: number) => (
+                    <div
+                      key={index}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        padding: "5px 0",
+                        borderBottom: "1px solid #eee",
+                      }}
+                    >
+                      {/* Show file name */}
+                      <span style={{ fontSize: "0.9em" }}>{file.name}</span>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newFiles = value.filter((_, i) => i !== index);
+                          onChange(newFiles.length > 0 ? newFiles : undefined);
+                        }}
+                        style={{
+                          background: "#ff4444",
+                          color: "white",
+                          border: "none",
+                          borderRadius: "50%",
+                          width: "20px",
+                          height: "20px",
+                          cursor: "pointer",
+                          fontSize: "12px",
+                        }}
+                      >
+                        ×
+                      </button>
+                    </div>
                   ))}
                 </div>
               )}

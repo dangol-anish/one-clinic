@@ -4,6 +4,7 @@ import Image from "next/image";
 import NepalFlag from "@/public/dashboard/admin/team/Nepal.svg";
 import { IoIosAdd } from "react-icons/io";
 import { AiOutlineSearch } from "react-icons/ai";
+import { toast } from "react-toastify";
 import {
   FormGroup,
   FormRow,
@@ -24,9 +25,13 @@ import {
   BadgeCloseButton,
 } from "../formStyles";
 import { BasicInfo } from "@/app/form/medicalStaffValidators";
+import {
+  convertFileToBase64Object,
+  FileWithBase64,
+} from "@/app/utils/fileUtils";
 
 interface Props {
-  register: UseFormRegister<any>; // Using any for now to avoid deep nesting issues with RHF
+  register: UseFormRegister<any>;
   control: Control<any>;
   departments: string[];
   errors: any;
@@ -54,6 +59,27 @@ export const BasicInfoStep: React.FC<Props> = ({
   departments,
   errors,
 }) => {
+  const handleProfilePhotoChange = async (
+    file: File | null,
+    onChange: (value: FileWithBase64 | null) => void
+  ) => {
+    if (!file) {
+      onChange(null);
+      return;
+    }
+
+    try {
+      toast.info("Converting image to base64...", { autoClose: 1000 });
+      const base64File = await convertFileToBase64Object(file);
+      onChange(base64File);
+      toast.success("Profile photo uploaded successfully!");
+    } catch (error) {
+      console.error("Error converting file to base64:", error);
+      toast.error("Failed to process the image. Please try again.");
+      onChange(null);
+    }
+  };
+
   return (
     <>
       <FormRow>
@@ -212,12 +238,35 @@ export const BasicInfoStep: React.FC<Props> = ({
                 id="upload-photo"
                 type="file"
                 accept="image/*"
-                onChange={(e) =>
-                  onChange(e.target.files ? e.target.files[0] : null)
-                }
+                onChange={(e) => {
+                  const file = e.target.files?.[0] || null;
+                  handleProfilePhotoChange(file, onChange);
+                }}
                 style={{ display: "none" }}
               />
-              {value && <p>{value.name}</p>}
+              {value && (
+                <div style={{ marginTop: "10px" }}>
+                  <p style={{ fontSize: "0.9em", color: "#666" }}>
+                    ✅ {value.name} ({(value.size / 1024).toFixed(1)} KB)
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onChange(null)}
+                    style={{
+                      background: "#ff4444",
+                      color: "white",
+                      border: "none",
+                      borderRadius: "4px",
+                      padding: "4px 8px",
+                      cursor: "pointer",
+                      fontSize: "12px",
+                      marginTop: "5px",
+                    }}
+                  >
+                    Remove Photo
+                  </button>
+                </div>
+              )}
             </UploadBox>
           )}
         />
