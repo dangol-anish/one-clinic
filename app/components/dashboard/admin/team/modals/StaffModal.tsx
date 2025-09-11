@@ -1,3 +1,9 @@
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+
+import { AppDispatch, RootState } from "@/app/store/store";
+import { onboardMedicalStaff } from "@/app/store/slices/medicalStaffSlice";
+import { mapMedicalStaffFormDataToDto } from "@/app/utils/mapMedicalStaffFormDataToDto";
 import TrashIcon from "@/public/dashboard/services/modal/Trash.svg";
 import styled from "@emotion/styled";
 import Image from "next/image";
@@ -17,7 +23,6 @@ interface StaffModalProps {
   currentModal: StaffModalType;
   setCurrentModal: (modal: StaffModalType) => void;
   onClose: () => void;
-  onSubmit: (data: any, type: StaffModalType) => void;
 }
 
 const Backdrop = styled.div`
@@ -172,8 +177,12 @@ const StaffModal: React.FC<StaffModalProps> = ({
   currentModal,
   setCurrentModal,
   onClose,
-  onSubmit,
 }) => {
+  const dispatch: AppDispatch = useDispatch();
+  const { status } = useSelector((state: RootState) => state.medicalStaff);
+  const clinic = useSelector((state: RootState) => state.clinic.clinic);
+  const clinicId = clinic?.data.id;
+
   const [currentStep, setCurrentStep] = useState(0);
   const [formData, setFormData] = useState<any>({});
   const [isDirty, setIsDirty] = useState(false);
@@ -241,22 +250,40 @@ const StaffModal: React.FC<StaffModalProps> = ({
     setCurrentStep((prev) => prev + 1);
   };
 
-  const handleSubmit = (data: any) => {
-    onSubmit({ ...formData, ...data }, currentModal);
-    setFormData({});
-    setCurrentStep(0);
-    setIsDirty(false);
-    onClose();
-  };
-
   // Medical Staff preview actions
-  const handleMedicalStaffPreviewDone = () => {
-    onSubmit(previewMedicalStaffData, currentModal); // submit data
-    setShowMedicalStaffPreview(false); // close preview
-    setFormData({});
-    setCurrentStep(0);
-    setIsDirty(false);
-    onClose(); // close main modal
+  const handleMedicalStaffPreviewDone = async () => {
+    if (!clinicId) {
+      toast.error("Clinic ID not found. Cannot submit data.");
+      return;
+    }
+
+    try {
+      const medicalStaffDto = await mapMedicalStaffFormDataToDto(
+        previewMedicalStaffData,
+        clinicId
+      );
+
+      const resultAction = await dispatch(onboardMedicalStaff(medicalStaffDto));
+
+      if (onboardMedicalStaff.fulfilled.match(resultAction)) {
+        toast.success("Medical staff onboarded successfully!");
+        setShowMedicalStaffPreview(false); // close preview
+        setFormData({});
+        setCurrentStep(0);
+        setIsDirty(false);
+        onClose(); // close main modal
+      } else {
+        if (resultAction.payload) {
+          const errorPayload = resultAction.payload as { message?: string };
+          toast.error(`Submission failed: ${errorPayload.message || 'Unknown error'}`);
+        } else {
+          toast.error("An unknown error occurred during submission.");
+        }
+      }
+    } catch (error) {
+      console.error("❌ Error processing or submitting form data:", error);
+      toast.error("Failed to process or submit form data. Please try again.");
+    }
   };
 
   const handleMedicalStaffPreviewEdit = () => {
@@ -265,7 +292,7 @@ const StaffModal: React.FC<StaffModalProps> = ({
 
   // Management Team preview actions
   const handleManagementTeamPreviewDone = () => {
-    onSubmit(previewManagementTeamData, currentModal); // submit data
+    // onSubmit(previewManagementTeamData, currentModal); // submit data
     setShowManagementTeamPreview(false);
     setFormData({});
     setCurrentStep(0);
@@ -285,7 +312,7 @@ const StaffModal: React.FC<StaffModalProps> = ({
             setCurrentStep={setCurrentStep}
             currentStep={currentStep}
             onNext={handleNextStep}
-            onSubmit={handleSubmit}
+            onSubmit={() => {}} // No longer used here
             onShowMedicalStaffPreview={handleShowMedicalStaffPreview}
           />
         );
@@ -295,7 +322,7 @@ const StaffModal: React.FC<StaffModalProps> = ({
             setCurrentStep={setCurrentStep}
             currentStep={currentStep}
             onNext={handleNextStep}
-            onSubmit={handleSubmit}
+            onSubmit={() => {}} // No longer used here
             onShowManagementTeamPreview={handleShowManagementTeamPreview}
           />
         );
@@ -371,6 +398,7 @@ const StaffModal: React.FC<StaffModalProps> = ({
           onDone={handleMedicalStaffPreviewDone}
           onEdit={handleMedicalStaffPreviewEdit}
           onClose={onClose} // optional
+          isSubmitting={status === 'loading'}
         />
       )}
 

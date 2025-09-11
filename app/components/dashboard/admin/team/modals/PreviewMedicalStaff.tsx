@@ -1,20 +1,22 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import styled from "@emotion/styled";
 import { AiOutlineClose } from "react-icons/ai";
-import PreviewOne from "@/public/dashboard/services/preview/PreviewOne.svg";
-import PreviewTwo from "@/public/dashboard/services/preview/PreviewTwo.svg";
-import PreviewThree from "@/public/dashboard/services/preview/PreviewThree.svg";
 import Image from "next/image";
 
-import ProcedureTwo from "@/public/dashboard/services/form/ProcedureTwo.svg";
-import ProcedureThree from "@/public/dashboard/services/form/ProcedureThree.svg";
-import ProcedureFour from "@/public/dashboard/services/form/ProcedureFour.svg";
-import ProcedureFive from "@/public/dashboard/services/form/ProcedureFive.svg";
-
-import HealthOne from "@/public/dashboard/patient/patient-details/HealthOne.svg";
-import HealthTwo from "@/public/dashboard/patient/patient-details/HealthTwo.svg";
-import HealthThree from "@/public/dashboard/patient/patient-details/HealthThree.svg";
-import HealthFour from "@/public/dashboard/patient/patient-details/HealthFour.svg";
+// Helper to create a URL from a file or base64 string
+const createImageUrl = (image: any): string => {
+  if (!image) return "";
+  if (typeof image === "string" && image.startsWith("data:")) {
+    return image;
+  }
+  if (image instanceof File) {
+    return URL.createObjectURL(image);
+  }
+  if (image.fileData) {
+    return image.fileData;
+  }
+  return "";
+};
 
 const Backdrop = styled.div`
   position: fixed;
@@ -38,6 +40,7 @@ const CloseButton = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
+  background: #fff;
 
   svg {
     width: 20px;
@@ -55,7 +58,9 @@ const ModalContainer = styled.div`
   border-radius: 20px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
   position: relative;
-  min-height: 60vh;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
 `;
 
 const ModalWrapper = styled.div`
@@ -64,15 +69,16 @@ const ModalWrapper = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.5em;
+  flex-grow: 1;
+  overflow: hidden;
 `;
 
 const ModalBody = styled.div`
-  max-height: 500px; /* optional, can be removed if using fixed height */
-  height: 900px; /* fixed height */
-  overflow-y: auto; /* makes content scrollable if it exceeds height */
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 1em;
+  padding: 10px;
 `;
 
 const ModalBlocks = styled.div`
@@ -86,34 +92,33 @@ const ModalBlocks = styled.div`
 
 const ModalHeader = styled.div`
   color: #000;
-
-  /* Button */
   font-family: Urbanist;
   font-size: 16px;
   font-style: normal;
   font-weight: 600;
-  line-height: 140%; /* 22.4px */
+  line-height: 140%;
 `;
 
-const DoctorsList = styled.div`
+const RowOne = styled.div`
   display: flex;
-  flex-wrap: wrap;
-  padding-top: 1em;
+  justify-content: space-between;
 `;
-
-const DoctorCard = styled.div`
+const RowTwo = styled.div`
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+`;
+const TreatmentLeft = styled.div`
+  display: flex;
+  gap: 0.5em;
   align-items: center;
-  width: 100px;
-  text-align: center;
 `;
-
-const DoctorName = styled.span`
-  margin-top: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #342945;
+const TreatmentName = styled.div``;
+const TreatmentBadge = styled.div`
+  font-size: 12px;
+  color: #c20ebf;
+  background: #fcddfc;
+  padding: 0.2em 1em;
+  border-radius: 1em;
 `;
 
 const ModalDescription = styled.div`
@@ -123,6 +128,26 @@ const ModalDescription = styled.div`
 `;
 
 const Row = styled.div``;
+
+const ImageContainer = styled.div`
+  display: flex;
+  gap: 1em;
+  flex-wrap: wrap;
+`;
+
+const ProfileImage = styled.img`
+    width: 100px;
+    height: 100px;
+    border-radius: 12px;
+    object-fit: cover;
+`;
+
+const DocumentImage = styled.img`
+    width: 120px;
+    height: 80px;
+    border-radius: 8px;
+    object-fit: cover;
+`;
 
 const ToggleWrapper = styled.label`
   position: relative;
@@ -143,10 +168,6 @@ const ToggleCheckbox = styled.input`
   &:checked + span:before {
     transform: translateX(24px);
   }
-`;
-
-const FeatureContainerRow = styled.label`
-  color: var(--text-secondary);
 `;
 
 const Slider = styled.span`
@@ -173,45 +194,12 @@ const Slider = styled.span`
   }
 `;
 
-const RowOne = styled.div`
-  display: flex;
-  justify-content: space-between;
-`;
-const RowTwo = styled.div`
-  display: flex;
-`;
-const TreatmentLeft = styled.div`
-  display: flex;
-  gap: 0.5em;
-  align-items: center;
-`;
-const TreatmentName = styled.div``;
-const TreatmentBadge = styled.div`
-  font-size: 12px;
-  color: #c20ebf;
-  background: #fcddfc;
-  padding: 0.2em 1em;
-  border-radius: 1em;
-`;
-const TreatmentCode = styled.div``;
-const ImageContainer = styled.div`
-  display: flex;
-  flex: 1;
-  justify-content: space-between;
-`;
-
-const ToggleContainer = styled.label`
-  display: flex;
-  gap: 1em;
-  align-items: center;
-  padding-top: 1em;
-`;
-
 const ModalFooter = styled.div`
   display: flex;
   justify-content: flex-end;
   gap: 1em;
   padding-top: 1em;
+  border-top: 1px solid #eee;
 `;
 
 const Button = styled.button<{ variant?: "primary" | "secondary" }>`
@@ -233,33 +221,12 @@ const Button = styled.button<{ variant?: "primary" | "secondary" }>`
   &:hover {
     opacity: 0.9;
   }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 `;
-
-interface PreviewMedicalStaffProps {
-  onDone: () => void;
-  onEdit: () => void;
-  onClose: () => void; // <--- added
-  formData?: any;
-}
-
-const availableDoctors = [
-  {
-    name: "Dr. Jane",
-    img: ProcedureTwo,
-  },
-  {
-    name: "Dr. Alex",
-    img: ProcedureThree,
-  },
-  {
-    name: "Dr. Maria",
-    img: ProcedureFour,
-  },
-  {
-    name: "Dr. Lee",
-    img: ProcedureFive,
-  },
-];
 
 const Label = styled.label`
   color: var(--Primary-Text, #342945);
@@ -269,26 +236,12 @@ const Label = styled.label`
   line-height: 140%;
 `;
 
-const PricingBlock = styled.label`
+const PricingBlock = styled.div`
   display: flex;
   gap: 1em;
   justify-content: space-between;
 `;
 
-const ScrollableBadgeContainer = styled.div`
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-
-  scrollbar-width: thin;
-  &::-webkit-scrollbar {
-    height: 6px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background: #c0bfc7;
-    border-radius: 3px;
-  }
-`;
 const Badge = styled.span`
   background: var(--color-primary);
   color: white;
@@ -297,17 +250,6 @@ const Badge = styled.span`
   font-size: 12px;
 `;
 
-const SelectableBadge = styled(Badge)<{ selected: boolean }>`
-  cursor: pointer;
-  background: white;
-  color: ${({ selected }) => (selected ? "var(--color-primary)" : "#8B8B8B")};
-  border: ${({ selected }) =>
-    selected ? "1px solid var(--color-primary)" : "1px solid #8B8B8B"};
-  transition: 0.2s;
-  user-select: none;
-  min-width: 120px;
-  text-align: center;
-`;
 const Price = styled.label`
   display: flex;
   flex-direction: column;
@@ -329,49 +271,6 @@ const DurationAmount = styled.label`
 `;
 const DurationTag = styled.label`
   color: var(--text-secondary);
-`;
-
-const FeatureBlock = styled.label``;
-const FeatureContainer = styled.label`
-  color: var(--text-secondary);
-`;
-
-const HealthProblemRow = styled.div``;
-
-const HealthProblemTitle = styled.div`
-  display: flex;
-`;
-
-const HealthProblemRowInner = styled.div`
-  display: flex;
-  gap: 1em;
-`;
-
-const HealthIconContainer = styled.div<{
-  isSelected: boolean;
-  isEditable?: boolean;
-}>`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  cursor: ${(props) => (props.isEditable ? "pointer" : "not-allowed")};
-  padding: 8px;
-  padding-bottom: 0;
-  border-radius: 12px;
-  background: ${(props) =>
-    props.isSelected ? "var(--foundation)" : "transparent"};
-  border: ${(props) =>
-    props.isSelected
-      ? "1px solid var(--color-primary)"
-      : "1px solid transparent"};
-  transition: all 0.2s ease;
-  opacity: ${(props) => (props.isEditable ? 1 : 0.6)};
-
-  &:hover {
-    background: ${(props) =>
-      props.isEditable ? "var(--foundation)" : "transparent"};
-  }
 `;
 
 const DayCard = styled.div`
@@ -414,225 +313,55 @@ const ChipRow = styled.div`
   padding: 0 8px 8px 8px;
 `;
 
-const SlotChip = styled.button<{ $selected: boolean }>`
+const SlotChip = styled.button`
   border-radius: 12px;
   padding: 6px 10px;
   font-size: 12px;
   line-height: 1;
   cursor: pointer;
-  border: 1.5px solid
-    ${({ $selected }) => ($selected ? "var(--color-primary)" : "#E5E7EB")};
-  background: ${({ $selected }) =>
-    $selected ? "var(--foundation, #F5F3FF)" : "#F5F5F5"};
-  color: ${({ $selected }) => ($selected ? "var(--color-primary)" : "#6B7280")};
+  border: 1.5px solid #E5E7EB;
+  background: #F5F5F5;
+  color: #6B7280;
   user-select: none;
 `;
 
-const HealthIconImage = styled.img`
-  width: 40px;
-  height: 40px;
-`;
-
-const HealthIconLabel = styled.span<{ isSelected: boolean }>`
-  font-size: 12px;
-  color: ${(props) =>
-    props.isSelected ? "var(--color-primary)" : "var(--text-secondary)"};
-  font-weight: ${(props) => (props.isSelected ? "600" : "400")};
-`;
+interface PreviewMedicalStaffProps {
+  onDone: () => void;
+  onEdit: () => void;
+  onClose: () => void;
+  formData?: any;
+  isSubmitting?: boolean;
+}
 
 const PreviewMedicalStaff: React.FC<PreviewMedicalStaffProps> = ({
   onDone,
   onEdit,
   onClose,
   formData,
+  isSubmitting,
 }) => {
-  const imageList = [PreviewOne];
-  const imageList2 = [PreviewOne, PreviewTwo, PreviewThree];
+  const { basicInfo, qualifications, availability } = formData || {};
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState("");
+  const [documentUrls, setDocumentUrls] = useState<string[]>([]);
 
-  const featureList = [
-    "Avoid alcohol for 24 hours before the procedure.",
-    "Inform the doctor about any medications or supplements you're taking",
-    "Wash your face thoroughly before the appointment.",
-    "Come without makeup if possible.",
-    "Eat a light meal before the procedure",
-  ];
-
-  const [selectedHealthProblems, setSelectedHealthProblems] = useState<
-    string[]
-  >([]);
-
-  const handleHealthProblemClick = (id: string) => {
-    if (selectedHealthProblems.includes(id)) {
-      setSelectedHealthProblems(selectedHealthProblems.filter((p) => p !== id));
-    } else {
-      setSelectedHealthProblems([...selectedHealthProblems, id]);
+  useEffect(() => {
+    if (basicInfo?.profilePhoto) {
+      const url = createImageUrl(basicInfo.profilePhoto);
+      setProfilePhotoUrl(url);
+      return () => URL.revokeObjectURL(url); // Clean up
     }
-  };
+  }, [basicInfo?.profilePhoto]);
 
-  const [guidelines, setGuidelines] = useState([
-    "Sterilization",
-    "Patient Prep",
-    "Post-care",
-    "Anesthesia",
-    "Equipment Check",
-    "Follow-up",
-    "Hygiene",
-    "Documentation",
-    "Safety",
-    "Consent Form",
-  ]);
-  const [selectedGuidelines, setSelectedGuidelines] = useState<string[]>([]);
-  const toggleGuideline = (guideline: string) => {
-    if (selectedGuidelines.includes(guideline)) {
-      setSelectedGuidelines(selectedGuidelines.filter((g) => g !== guideline));
-    } else {
-      setSelectedGuidelines([...selectedGuidelines, guideline]);
+  useEffect(() => {
+    if (qualifications?.documents && qualifications.documents.length > 0) {
+      const urls = qualifications.documents.map(createImageUrl);
+      setDocumentUrls(urls);
+      return () => urls.forEach(url => URL.revokeObjectURL(url)); // Clean up
     }
-  };
+  }, [qualifications?.documents]);
 
-  interface Slot {
-    label: string; // e.g., "06:00–06:30"
-    selected: boolean;
-  }
+  if (!formData) return null;
 
-  type Period = "morning" | "afternoon" | "evening";
-  interface DayAvailability {
-    day: string; // "Sunday"...
-    enabled: boolean; // toggle ON/OFF
-    expanded: boolean; // card open/closed
-    slots: Record<Period, Slot[]>;
-  }
-
-  const initialSlots = {
-    morning: [
-      { label: "06:00–06:30", selected: false },
-      { label: "06:30–07:30", selected: false },
-      { label: "08:30–09:00", selected: false },
-      { label: "09:00–09:30", selected: false },
-      { label: "09:30–10:00", selected: false },
-      { label: "10:00–11:30", selected: true },
-      { label: "11:30–12:00", selected: true },
-    ],
-    afternoon: [
-      { label: "06:00–06:30", selected: false },
-      { label: "06:30–07:30", selected: false },
-      { label: "08:30–09:00", selected: false },
-      { label: "09:00–09:30", selected: false },
-      { label: "09:30–10:00", selected: false },
-      { label: "10:00–11:30", selected: false },
-      { label: "11:30–12:00", selected: true },
-    ],
-    evening: [
-      { label: "06:00–06:30", selected: false },
-      { label: "06:30–07:30", selected: false },
-      { label: "08:30–09:00", selected: false },
-      { label: "09:00–09:30", selected: false },
-      { label: "09:30–10:00", selected: false },
-      { label: "10:00–11:30", selected: true },
-      { label: "11:30–12:00", selected: true },
-    ],
-  } as const;
-
-  const [availability, setAvailability] = useState<DayAvailability[]>([
-    {
-      day: "Sunday",
-      enabled: true,
-      expanded: true,
-      slots: JSON.parse(JSON.stringify(initialSlots)),
-    },
-    {
-      day: "Monday",
-      enabled: false,
-      expanded: false,
-      slots: JSON.parse(JSON.stringify(initialSlots)),
-    },
-    {
-      day: "Tuesday",
-      enabled: true,
-      expanded: false,
-      slots: JSON.parse(JSON.stringify(initialSlots)),
-    },
-    {
-      day: "Wednesday",
-      enabled: false,
-      expanded: false,
-      slots: JSON.parse(JSON.stringify(initialSlots)),
-    },
-    {
-      day: "Thursday",
-      enabled: false,
-      expanded: false,
-      slots: JSON.parse(JSON.stringify(initialSlots)),
-    },
-    {
-      day: "Friday",
-      enabled: true,
-      expanded: false,
-      slots: JSON.parse(JSON.stringify(initialSlots)),
-    },
-    {
-      day: "Saturday",
-      enabled: true,
-      expanded: false,
-      slots: JSON.parse(JSON.stringify(initialSlots)),
-    },
-  ]);
-
-  const healthProblems = [
-    { id: "fever", label: "Fever", icon: HealthOne },
-    { id: "digestion", label: "Digestion", icon: HealthTwo },
-    { id: "skin", label: "Skin", icon: HealthThree },
-    { id: "jointPain", label: "Joint Pain", icon: HealthFour },
-  ];
-
-  const ingredientsList = [
-    "Ingredients",
-    "Ingredients",
-    "Ingredients",
-    "Ingredients",
-  ];
-
-  const toggleDayEnabled = (idx: number): void => {
-    setAvailability((prev) =>
-      prev.map((d, i) =>
-        i === idx
-          ? {
-              ...d,
-              enabled: !d.enabled,
-              expanded: i === idx && !d.enabled ? true : d.expanded,
-            }
-          : d
-      )
-    );
-  };
-
-  const toggleExpand = (idx: number): void => {
-    setAvailability((prev) =>
-      prev.map((d, i) => (i === idx ? { ...d, expanded: !d.expanded } : d))
-    );
-  };
-
-  const toggleSlot = (
-    dayIndex: number,
-    period: Period,
-    slotIndex: number
-  ): void => {
-    setAvailability((prev) =>
-      prev.map((d, i) =>
-        i !== dayIndex
-          ? d
-          : {
-              ...d,
-              slots: {
-                ...d.slots,
-                [period]: d.slots[period].map((s, si) =>
-                  si === slotIndex ? { ...s, selected: !s.selected } : s
-                ),
-              },
-            }
-      )
-    );
-  };
   return (
     <Backdrop onClick={onClose}>
       <ModalContainer onClick={(e) => e.stopPropagation()}>
@@ -643,240 +372,127 @@ const PreviewMedicalStaff: React.FC<PreviewMedicalStaffProps> = ({
         <ModalWrapper>
           <ModalHeader>Review Doctor details before saving</ModalHeader>
           <ModalBody>
-            <ModalBlocks>
-              <ModalHeader>Basic Information</ModalHeader>
-              <RowOne>
-                <TreatmentLeft>
-                  <TreatmentName>Hair Transplant</TreatmentName>
-                  <TreatmentBadge>Dermatology</TreatmentBadge>
-                  <TreatmentCode>00P1</TreatmentCode>
-                </TreatmentLeft>
-                <ToggleWrapper>
-                  <ToggleCheckbox type="checkbox" />
-                  <Slider />
-                </ToggleWrapper>
-              </RowOne>
-              <RowTwo>
-                <ModalDescription>
-                  <Row>32, Female</Row>
-                  <Row>9812345678</Row>
-                  <Row>Chakupat, Lalitput</Row>
-                </ModalDescription>
+            {basicInfo && (
+              <ModalBlocks>
+                <ModalHeader>Basic Information</ModalHeader>
+                <RowOne>
+                  <TreatmentLeft>
+                    <TreatmentName>{`${basicInfo.firstName} ${basicInfo.lastName}`}</TreatmentName>
+                    <TreatmentBadge>{basicInfo.role}</TreatmentBadge>
+                  </TreatmentLeft>
+                  <ToggleWrapper>
+                    <ToggleCheckbox type="checkbox" checked={availability?.isActive} readOnly />
+                    <Slider />
+                  </ToggleWrapper>
+                </RowOne>
+                <RowTwo>
+                  <ModalDescription>
+                    <Row>{`${basicInfo.age}, ${basicInfo.gender}`}</Row>
+                    <Row>{basicInfo.phone}</Row>
+                    <Row>{basicInfo.address}</Row>
+                  </ModalDescription>
+                  {profilePhotoUrl && 
+                    <ImageContainer>
+                        <ProfileImage src={profilePhotoUrl} alt="Profile Photo" />
+                    </ImageContainer>
+                  }
+                </RowTwo>
+              </ModalBlocks>
+            )}
+
+            {qualifications && (
+              <ModalBlocks>
+                <ModalHeader>Qualifications & Documents</ModalHeader>
+                <Label>Degrees</Label>
+                <div>
+                  {qualifications.degrees?.map((d: string, i: number) => <Badge key={i}>{d}</Badge>)}
+                </div>
+                <Label>Specializations</Label>
+                <div>
+                  {qualifications.specializations?.map((s: string, i: number) => <Badge key={i}>{s}</Badge>)}
+                </div>
+
+                <PricingBlock>
+                  <Price>
+                    <PriceAmount>{qualifications.nmc}</PriceAmount>
+                    <PriceTag>NMC Number</PriceTag>
+                  </Price>
+                  <Duration>
+                    <DurationAmount>{`${qualifications.experience} Years`}</DurationAmount>
+                    <DurationTag>Experience</DurationTag>
+                  </Duration>
+                  <Duration>
+                    <DurationAmount>{qualifications.patientsServed}</DurationAmount>
+                    <DurationTag>Patients Served</DurationTag>
+                  </Duration>
+                </PricingBlock>
+                <Label>Documents/Certificates</Label>
                 <ImageContainer>
-                  {imageList.map((image, index) => (
-                    <Image
-                      key={index}
-                      src={image}
-                      width={170}
-                      height={100}
-                      alt={`Preview ${index + 1}`}
-                    />
+                  {documentUrls.map((url, index) => (
+                    <DocumentImage key={index} src={url} alt={`Document ${index + 1}`} />
                   ))}
                 </ImageContainer>
-              </RowTwo>
-            </ModalBlocks>
+              </ModalBlocks>
+            )}
 
-            <ModalBlocks>
-              <HealthProblemRow>
-                <ModalHeader>Suggested For</ModalHeader>
-                <HealthProblemRowInner>
-                  {healthProblems.map((problem) => (
-                    <HealthIconContainer
-                      key={problem.id}
-                      isSelected={selectedHealthProblems.includes(problem.id)}
-                      onClick={() => handleHealthProblemClick(problem.id)}
-                      isEditable={true}
-                    >
-                      <Image
-                        src={problem.icon}
-                        alt={problem.label}
-                        width={40}
-                        height={40}
-                      />
-                      <HealthIconLabel
-                        isSelected={selectedHealthProblems.includes(problem.id)}
-                      >
-                        {problem.label}
-                      </HealthIconLabel>
+            {availability && (
+              <ModalBlocks>
+                <ModalHeader>Availability & Charges</ModalHeader>
+                <PricingBlock>
+                  <Price>
+                    <PriceAmount>In-clinic</PriceAmount>
+                    <PriceTag>Appointment Type</PriceTag>
+                  </Price>
+                  <Duration>
+                    <DurationAmount>{`Rs. ${availability.consultationFee}`}</DurationAmount>
+                    <DurationTag>Consultation Fee</DurationTag>
+                  </Duration>
+                  <Duration>
+                    <DurationAmount>{`Rs. ${availability.followUpFee}`}</DurationAmount>
+                    <DurationTag>Follow up Fee</DurationTag>
+                  </Duration>
+                </PricingBlock>
+                {availability.availability?.map((day: any, idx: number) => (
+                  <DayCard key={day.day}>
+                    <DayHeader>
+                      <ToggleWrapper>
+                        <ToggleCheckbox type="checkbox" checked={day.enabled} readOnly />
+                        <Slider />
+                      </ToggleWrapper>
+                      <DayName $enabled={day.enabled} style={{ flex: 1 }}>
+                        {day.day}
+                      </DayName>
+                    </DayHeader>
 
-                      <input
-                        type="checkbox"
-                        value={problem.id}
-                        checked={selectedHealthProblems.includes(problem.id)}
-                        style={{ display: "none" }}
-                      />
-                    </HealthIconContainer>
-                  ))}
-                </HealthProblemRowInner>
-              </HealthProblemRow>
-            </ModalBlocks>
+                    {day.enabled && (
+                      <SlotsWrap>
+                        {day.slots.morning?.length > 0 && <PeriodLabel>Morning Slot</PeriodLabel>}
+                        <ChipRow>
+                          {day.slots.morning?.map((s: any, si: number) => <SlotChip key={si}>{s.time}</SlotChip>)}
+                        </ChipRow>
 
-            <ModalBlocks>
-              <ModalHeader>Qualifications & Documents</ModalHeader>
-              <Label>Key Ingredients</Label>
-              <FeatureContainerRow as="div">
-                <ul
-                  style={{
-                    paddingLeft: "1.2em",
-                    margin: 0,
-                    listStyleType: "disc", // ensures bullets show
-                    display: "flex",
-                    gap: "1.5em",
-                  }}
-                >
-                  {ingredientsList.map((feature, idx) => (
-                    <li
-                      key={idx}
-                      style={{ fontSize: "14px", marginBottom: "0.5em" }}
-                    >
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </FeatureContainerRow>
-              <Label>Specialization</Label>
-              <FeatureContainerRow as="div">
-                <ul
-                  style={{
-                    paddingLeft: "1.2em",
-                    margin: 0,
-                    listStyleType: "disc", // ensures bullets show
-                    display: "flex",
-                    gap: "1.5em",
-                  }}
-                >
-                  {ingredientsList.map((feature, idx) => (
-                    <li
-                      key={idx}
-                      style={{ fontSize: "14px", marginBottom: "0.5em" }}
-                    >
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </FeatureContainerRow>
+                        {day.slots.afternoon?.length > 0 && <PeriodLabel>Afternoon Slot</PeriodLabel>}
+                        <ChipRow>
+                          {day.slots.afternoon?.map((s: any, si: number) => <SlotChip key={si}>{s.time}</SlotChip>)}
+                        </ChipRow>
 
-              <PricingBlock>
-                <Price>
-                  <PriceAmount>123</PriceAmount>
-                  <PriceTag>Procedure Cost</PriceTag>
-                </Price>
-                <Duration>
-                  <DurationAmount>7 Years</DurationAmount>
-                  <DurationTag>Estimated Duration</DurationTag>
-                </Duration>
-                <Duration>
-                  <DurationAmount>600</DurationAmount>
-                  <DurationTag>Estimated Duration</DurationTag>
-                </Duration>
-              </PricingBlock>
-              <Label>Documents/Certificates</Label>
-              <ImageContainer>
-                {imageList2.map((image, index) => (
-                  <Image
-                    key={index}
-                    src={image}
-                    width={170}
-                    height={100}
-                    alt={`Preview ${index + 1}`}
-                  />
+                        {day.slots.evening?.length > 0 && <PeriodLabel>Evening Slot</PeriodLabel>}
+                        <ChipRow>
+                          {day.slots.evening?.map((s: any, si: number) => <SlotChip key={si}>{s.time}</SlotChip>)}
+                        </ChipRow>
+                      </SlotsWrap>
+                    )}
+                  </DayCard>
                 ))}
-              </ImageContainer>
-            </ModalBlocks>
-
-            <ModalBlocks>
-              <ModalHeader>Availability & Charges</ModalHeader>
-
-              <PricingBlock>
-                <Price>
-                  <PriceAmount>In-clinic</PriceAmount>
-                  <PriceTag>Appointment Type</PriceTag>
-                </Price>
-                <Duration>
-                  <DurationAmount>Rs. 500</DurationAmount>
-                  <DurationTag>Consultation Fee</DurationTag>
-                </Duration>
-                <Duration>
-                  <DurationAmount>Rs. 500</DurationAmount>
-                  <DurationTag>Follow up Fee</DurationTag>
-                </Duration>
-              </PricingBlock>
-              {availability.map((day, idx) => (
-                <DayCard key={day.day}>
-                  <DayHeader>
-                    <ToggleWrapper>
-                      <ToggleCheckbox
-                        type="checkbox"
-                        checked={day.enabled}
-                        onChange={() => toggleDayEnabled(idx)}
-                      />
-                      <Slider />
-                    </ToggleWrapper>
-
-                    <DayName
-                      $enabled={day.enabled}
-                      onClick={() => day.enabled && toggleExpand(idx)}
-                      style={{ flex: 1 }}
-                    >
-                      {day.day}
-                    </DayName>
-                  </DayHeader>
-
-                  {day.enabled && day.expanded && (
-                    <SlotsWrap>
-                      <PeriodLabel>Morning Slot</PeriodLabel>
-                      <ChipRow>
-                        {day.slots.morning.map((s, si) => (
-                          <SlotChip
-                            key={si}
-                            type="button"
-                            $selected={s.selected}
-                            onClick={() => toggleSlot(idx, "morning", si)}
-                          >
-                            {s.label}
-                          </SlotChip>
-                        ))}
-                      </ChipRow>
-
-                      <PeriodLabel>Afternoon Slot</PeriodLabel>
-                      <ChipRow>
-                        {day.slots.afternoon.map((s, si) => (
-                          <SlotChip
-                            key={si}
-                            type="button"
-                            $selected={s.selected}
-                            onClick={() => toggleSlot(idx, "afternoon", si)}
-                          >
-                            {s.label}
-                          </SlotChip>
-                        ))}
-                      </ChipRow>
-
-                      <PeriodLabel>Evening Slot</PeriodLabel>
-                      <ChipRow>
-                        {day.slots.evening.map((s, si) => (
-                          <SlotChip
-                            key={si}
-                            type="button"
-                            $selected={s.selected}
-                            onClick={() => toggleSlot(idx, "evening", si)}
-                          >
-                            {s.label}
-                          </SlotChip>
-                        ))}
-                      </ChipRow>
-                    </SlotsWrap>
-                  )}
-                </DayCard>
-              ))}
-            </ModalBlocks>
+              </ModalBlocks>
+            )}
           </ModalBody>
           <ModalFooter>
-            <Button variant="secondary" onClick={onEdit}>
+            <Button variant="secondary" onClick={onEdit} disabled={isSubmitting}>
               Edit
             </Button>
-            <Button variant="primary" onClick={onDone}>
-              Done
+            <Button variant="primary" onClick={onDone} disabled={isSubmitting}>
+              {isSubmitting ? "Submitting..." : "Confirm & Submit"}
             </Button>
           </ModalFooter>
         </ModalWrapper>

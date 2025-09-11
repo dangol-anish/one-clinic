@@ -1,7 +1,7 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { AiOutlineCheck } from "react-icons/ai";
 import { toast } from "react-toastify";
 
@@ -12,12 +12,8 @@ import {
   qualificationsSchema,
   availabilitySchema,
 } from "@/app/form/medicalStaffValidators";
-import {
-  setCurrentStep,
-  onboardMedicalStaff,
-} from "@/app/store/slices/medicalStaffSlice";
-import { RootState, AppDispatch } from "@/app/store/store";
-import { mapMedicalStaffFormDataToDto } from "@/app/utils/mapMedicalStaffFormDataToDto";
+import { setCurrentStep } from "@/app/store/slices/medicalStaffSlice";
+import { RootState } from "@/app/store/store";
 
 import { BasicInfoStep } from "./steps/BasicInfoStep";
 import { QualificationsStep } from "./steps/QualificationsStep";
@@ -60,12 +56,10 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
   setCurrentStep,
   onShowMedicalStaffPreview,
 }) => {
-  const dispatch: AppDispatch = useDispatch();
-  const { formData, departments, status, error } = useSelector(
+  const { formData, departments } = useSelector(
     (state: RootState) => state.medicalStaff
   );
-  const clinic = useSelector((state: RootState) => state.clinic.clinic);
-  const clinicId = clinic?.data.id;
+  const [isPreviewing, setIsPreviewing] = useState(false);
 
   const form = useForm<MedicalStaffFormData>({
     resolver: zodResolver(medicalStaffSchema),
@@ -153,14 +147,7 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
     }
   };
 
-  // Show API errors
-  useEffect(() => {
-    if (status === "failed" && error) {
-      toast.error(`API Error: ${error}`);
-    } else if (status === "succeeded") {
-      toast.success("Medical staff onboarded successfully!");
-    }
-  }, [status, error]);
+  
 
   const handleNext = async () => {
     const stepKey = steps[currentStep].key as keyof MedicalStaffFormData;
@@ -194,144 +181,25 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
   };
 
   const handlePreview = async () => {
-    // Validate entire form
-    let isValid = false;
+    setIsPreviewing(true);
     try {
-      isValid = await trigger();
+      // Validate entire form
+      const isValid = await trigger();
+
+      if (!isValid) {
+        displayErrors(errors);
+        toast.error("Please complete all required fields before previewing.");
+        return;
+      }
+
+      const finalData = getValues();
+      onShowMedicalStaffPreview(finalData);
+      toast.success("Great! Now you can preview the data.");
     } catch (validationError) {
       console.error("❌ Full form validation error:", validationError);
       toast.error("Form validation failed. Please check all fields.");
-      return;
-    }
-
-    if (!isValid) {
-      displayErrors(errors);
-      toast.error("Please complete all required fields before previewing.");
-      return;
-    }
-
-    // Check clinic ID
-    if (clinicId === undefined) {
-      toast.error("Clinic ID not found. Cannot onboard medical staff.");
-      return;
-    }
-
-    const finalData = getValues();
-
-    try {
-      // Transform to DTO
-      const medicalStaffDto = await mapMedicalStaffFormDataToDto(
-        finalData,
-        clinicId
-      );
-
-      // Create sanitized versions for logging to avoid browser crashes
-      const sanitizedFinalData = JSON.parse(JSON.stringify(finalData));
-
-      // Sanitize profilePhoto in form data
-      const profilePhoto = sanitizedFinalData.basicInfo?.profilePhoto;
-      if (profilePhoto) {
-        if (typeof profilePhoto === "string" && profilePhoto.startsWith("data:")) {
-          sanitizedFinalData.basicInfo.profilePhoto =
-            profilePhoto.substring(0, 30) + "...";
-        } else if (
-          profilePhoto.fileData &&
-          typeof profilePhoto.fileData === "string" &&
-          profilePhoto.fileData.startsWith("data:")
-        ) {
-          profilePhoto.fileData = profilePhoto.fileData.substring(0, 30) + "...";
-        }
-      }
-
-      // Sanitize documents in form data
-      const documents = sanitizedFinalData.qualifications?.documents;
-      if (documents && Array.isArray(documents)) {
-        sanitizedFinalData.qualifications.documents = documents.map(
-          (doc: any) => {
-            if (typeof doc === "string" && doc.startsWith("data:")) {
-              return doc.substring(0, 30) + "...";
-            }
-            if (
-              doc &&
-              doc.fileData &&
-              typeof doc.fileData === "string" &&
-              doc.fileData.startsWith("data:")
-            ) {
-              return { ...doc, fileData: doc.fileData.substring(0, 30) + "..." };
-            }
-            return doc;
-          }
-        );
-      }
-
-      // Create a deep copy of the DTO to sanitize for logging
-      const sanitizedDto = JSON.parse(JSON.stringify(medicalStaffDto));
-
-      // Sanitize profilePhoto in DTO (assuming it might be at the root or nested)
-      if (
-        sanitizedDto.profilePhoto &&
-        typeof sanitizedDto.profilePhoto === "string" &&
-        sanitizedDto.profilePhoto.startsWith("data:")
-      ) {
-        sanitizedDto.profilePhoto =
-          sanitizedDto.profilePhoto.substring(0, 30) + "...";
-      } else if (
-        sanitizedDto.basicInfo?.profilePhoto &&
-        typeof sanitizedDto.basicInfo.profilePhoto === "string" &&
-        sanitizedDto.basicInfo.profilePhoto.startsWith("data:")
-      ) {
-        sanitizedDto.basicInfo.profilePhoto =
-          sanitizedDto.basicInfo.profilePhoto.substring(0, 30) + "...";
-      }
-
-      // Sanitize documents in DTO
-      const dtoDocs =
-        sanitizedDto.documents || sanitizedDto.qualifications?.documents;
-      if (dtoDocs && Array.isArray(dtoDocs)) {
-        const sanitizedDocs = dtoDocs.map((doc: any) => {
-          if (
-            doc &&
-            doc.fileData &&
-            typeof doc.fileData === "string" &&
-            doc.fileData.startsWith("data:")
-          ) {
-            return { ...doc, fileData: doc.fileData.substring(0, 30) + "..." };
-          }
-          return doc;
-        });
-        if (sanitizedDto.documents) {
-          sanitizedDto.documents = sanitizedDocs;
-        }
-        if (sanitizedDto.qualifications) {
-          sanitizedDto.qualifications.documents = sanitizedDocs;
-        }
-      }
-
-      console.log("📊 COMPLETE FORM DATA & DTO ANALYSIS (SANITIZED)");
-      console.log("=".repeat(60));
-      console.log(
-        "🎯 Full Form Data:",
-        JSON.stringify(sanitizedFinalData, null, 2)
-      );
-      console.log(
-        "🔄 Transformed DTO:",
-        JSON.stringify(sanitizedDto, null, 2)
-      );
-      console.log("=".repeat(60));
-
-      // Dispatch the action
-      dispatch(onboardMedicalStaff(medicalStaffDto));
-
-      // Show preview
-      onShowMedicalStaffPreview(finalData);
-
-      console.log("✅ Preview process completed successfully!");
-      toast.success(
-        "Data processed successfully! Check console for detailed breakdown."
-      );
-    } catch (error) {
-      console.error("❌ Error processing form data:", error);
-      toast.error("Failed to process form data. Please try again.");
+    } finally {
+      setIsPreviewing(false);
     }
   };
 
@@ -409,9 +277,9 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
               type="button"
               variant="primary"
               onClick={handlePreview}
-              disabled={status === "loading"}
+              disabled={isPreviewing}
             >
-              {status === "loading" ? "Processing..." : "Preview & Submit"}
+              {isPreviewing ? "Processing..." : "Preview"}
             </Button>
           )}
         </ButtonGroup>
