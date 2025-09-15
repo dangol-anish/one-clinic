@@ -399,7 +399,7 @@ const serviceSlice = createSlice({
           if (responseData) {
             const products =
               responseData.products?.map((p: any) => ({
-                id: p.id,
+                id: `product-${p.id}`,
                 name: p.productName,
                 price: p.cost,
                 status: p.productStatus ? "Available" : "Unavailable",
@@ -409,7 +409,7 @@ const serviceSlice = createSlice({
 
             const procedures =
               responseData.procedures?.map((p: any) => ({
-                id: p.id,
+                id: `procedure-${p.id}`,
                 name: p.procedureName,
                 price: p.procedureCost,
                 status: p.serviceStatus ? "Available" : "Unavailable",
@@ -419,7 +419,7 @@ const serviceSlice = createSlice({
 
             const labTests =
               responseData.labTests?.map((lt: any) => ({
-                id: lt.id,
+                id: `labTest-${lt.id}`,
                 name: lt.testName,
                 price: lt.testCost,
                 status: lt.testStatus ? "Available" : "Unavailable",

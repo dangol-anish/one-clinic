@@ -443,13 +443,13 @@ const ServiceList = () => {
     setServiceToDelete(serviceForDeletion);
     setShowDeleteModal(true);
   };
-
   const handleEditClick = (item: ProcedureItem) => {
     if (item.type === "Procedure") {
+      console.log("Raw item data:", item); // Add this line
+      const formData = convertToFormData(item);
+      console.log("Converted form data:", formData); // Add this line
       setProcedureToEdit(item);
       setShowEditModal(true);
-    } else {
-      alert(`Edit functionality for ${item.type} is not implemented yet.`);
     }
   };
 
@@ -471,25 +471,24 @@ const ServiceList = () => {
   };
 
   const convertToFormData = (item: ProcedureItem) => {
+    const original = item.originalItem;
     return {
-      procedureName: item.name || "",
-      description: item.description || "",
-      department: item.department || [],
-      serviceStatus: item.serviceStatus ?? true,
-      preConsultation: item.preConsultation ?? false,
-      procedureCost: item.procedureCost || item.price || 0,
-      estimatedDuration: item.estimatedDuration || "",
-      downtime: item.downtime || 0,
-      painLevel: item.painLevel || "",
-      doctors: item.doctors || [],
-      images: item.images || [],
-      whatWeOffer: item.whatWeOffer || [],
-      suppliesUsed: item.suppliesUsed || [],
-      preProcedure: item.preProcedure || [],
-      postProcedure: item.postProcedure || [],
-      guidelines: item.guidelines
-        ? item.guidelines.map((g: any) => (typeof g === 'object' && g !== null && 'category' in g) ? g.category : g)
-        : [],
+      procedureName: original.procedureName || "",
+      description: original.description || "",
+      department: original.department || [],
+      serviceStatus: original.serviceStatus ?? true,
+      preConsultation: original.preConsultation ?? false,
+      procedureCost: Number(original.procedureCost) || 0,
+      estimatedDuration: original.estimatedDuration || "",
+      downtime: original.downtime || 0,
+      painLevel: original.painLevel || "",
+      doctors: original.doctors?.map((d) => d.doctorId) || [],
+      images: [],
+      whatWeOffer: original.offers?.map((o) => o.offer) || [],
+      suppliesUsed: original.supplies?.map((s) => s.supply) || [],
+      preProcedure: original.preSteps?.map((p) => p.step) || [],
+      postProcedure: original.postSteps?.map((p) => p.step) || [],
+      guidelines: original.guidelines?.map((g) => g.category) || [],
     };
   };
 
@@ -647,7 +646,6 @@ const ServiceList = () => {
                   }}
                   onShowPreview={(data, doctors) => {
                     // Handle preview if needed
-                    console.log("Preview data:", data);
                   }}
                   initialData={convertToFormData(procedureToEdit)}
                   isEditing={true}

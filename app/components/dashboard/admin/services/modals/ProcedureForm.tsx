@@ -516,6 +516,12 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
     }
   }, [clinicId, lastFetchedClinicId, dispatch]);
 
+  useEffect(() => {
+    if (initialData && isEditing) {
+      reset(initialData);
+    }
+  }, [currentStep, initialData, isEditing, reset]);
+
   const selectedDepartments = watch("department") || [];
   const selectedDoctors = watch("doctors") || [];
   const selectedGuidelines = watch("guidelines") || [];
@@ -700,7 +706,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
       return;
     }
 
-    const payload: any = {
+    const payload = {
       procedureName: data.procedureName,
       description: data.description,
       department: data.department,
@@ -710,6 +716,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
       estimatedDuration: data.estimatedDuration,
       downtime: Number(data.downtime),
       painLevel: data.painLevel,
+      clinicId: clinicId,
       doctors: data.doctors,
       images: data.images,
       whatWeOffer: data.whatWeOffer,
@@ -718,16 +725,11 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
       postProcedure: data.postProcedure,
       guidelines: data.guidelines.map((g: string) => ({ category: g })),
     };
-
-    if (!isEditing) {
-      payload.clinicId = clinicId;
-    }
-
     console.log("Payload to send:", payload);
 
     if (isEditing && procedureId) {
       await dispatch(
-        editProcedure({ clinicId: String(clinicId), id: procedureId, data: payload })
+        editProcedure({ clinicId, id: procedureId, data: payload })
       );
     } else {
       await dispatch(addProcedure(payload));
