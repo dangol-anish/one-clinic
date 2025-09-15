@@ -7,12 +7,14 @@ import {
   AiOutlineSearch,
   AiOutlineEdit,
   AiOutlineDelete,
+  AiOutlineClose,
 } from "react-icons/ai";
 import { BiShow } from "react-icons/bi";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
 import { fetchMarketplaceItems } from "@/app/store/slices/serviceSlice";
 import DeleteServiceModal from "./modals/DeleteModal";
+import ProcedureForm from "./modals/ProcedureForm";
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -35,6 +37,30 @@ interface Service {
   name: string;
   type: ServiceType;
 }
+
+interface ProcedureItem {
+  id: string;
+  name: string;
+  type: string;
+  price: number;
+  status: string;
+  description?: string;
+  department?: string[];
+  serviceStatus?: boolean;
+  preConsultation?: boolean;
+  procedureCost?: number;
+  estimatedDuration?: string;
+  downtime?: number;
+  painLevel?: string;
+  doctors?: number[];
+  images?: string[];
+  whatWeOffer?: string[];
+  suppliesUsed?: string[];
+  preProcedure?: string[];
+  postProcedure?: string[];
+  guidelines?: string[];
+}
+
 const ActionButton = styled.button<ActionButtonProps>`
   background: transparent;
   border: none;
@@ -244,6 +270,102 @@ const StatusBadge = styled.span<StatusBadgeProps>`
   }};
 `;
 
+const ModalOverlay = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+`;
+
+const ModalContainer = styled.div`
+  width: 600px;
+  max-width: 90%;
+  background: var(
+    --Yellow-Linear,
+    linear-gradient(245deg, #fff 0%, #fff8f1 97.81%)
+  );
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  position: relative;
+`;
+
+const CloseButton = styled.button`
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+`;
+
+const ModalWrapper = styled.div`
+  padding: 1em;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+`;
+
+const ModalTitle = styled.div`
+  color: #000;
+  background: white;
+  padding: 1em;
+  font-family: Urbanist;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  line-height: 140%;
+`;
+
+const ModalTabs = styled.div`
+  color: white;
+  display: flex;
+  gap: 8px;
+  background: white;
+  padding: 0 1em;
+  padding-bottom: 1em;
+`;
+
+const TabButton = styled.div<{ active: boolean }>`
+  padding: 4px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  text-align: center;
+  color: var(--White, #fff);
+  font-family: Urbanist;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 140%;
+  background: ${(props) =>
+    props.active ? "var(--color-primary)" : "var(--foundation)"};
+  color: ${(props) => (props.active ? "white" : "black")};
+  border: ${(props) =>
+    props.active
+      ? "1px solid var(--color-primary)"
+      : "1px solid var(--color-stroke)"};
+`;
+
+const ModalBody = styled.div``;
+
 const ServiceList = () => {
   const filters: string[] = ["All", "Products", "Procedures", "Lab Tests"];
   const [activeFilter, setActiveFilter] = useState<string>("All");
@@ -288,6 +410,10 @@ const ServiceList = () => {
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [serviceToDelete, setServiceToDelete] = useState<Service | null>(null);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [procedureToEdit, setProcedureToEdit] = useState<ProcedureItem | null>(
+    null
+  );
 
   const handleDeleteClick = (item: any) => {
     let formattedType: ServiceType;
@@ -318,6 +444,15 @@ const ServiceList = () => {
     setShowDeleteModal(true);
   };
 
+  const handleEditClick = (item: ProcedureItem) => {
+    if (item.type === "Procedure") {
+      setProcedureToEdit(item);
+      setShowEditModal(true);
+    } else {
+      alert(`Edit functionality for ${item.type} is not implemented yet.`);
+    }
+  };
+
   const handleRowClick = (item: any) => {
     // Handle row click, e.g., navigate to item details page
     console.log("Clicked item:", item);
@@ -333,6 +468,29 @@ const ServiceList = () => {
       "#06b6d4",
     ];
     return colors[index % colors.length];
+  };
+
+  const convertToFormData = (item: ProcedureItem) => {
+    return {
+      procedureName: item.name || "",
+      description: item.description || "",
+      department: item.department || [],
+      serviceStatus: item.serviceStatus ?? true,
+      preConsultation: item.preConsultation ?? false,
+      procedureCost: item.procedureCost || item.price || 0,
+      estimatedDuration: item.estimatedDuration || "",
+      downtime: item.downtime || 0,
+      painLevel: item.painLevel || "",
+      doctors: item.doctors || [],
+      images: item.images || [],
+      whatWeOffer: item.whatWeOffer || [],
+      suppliesUsed: item.suppliesUsed || [],
+      preProcedure: item.preProcedure || [],
+      postProcedure: item.postProcedure || [],
+      guidelines: item.guidelines
+        ? item.guidelines.map((g: any) => (typeof g === 'object' && g !== null && 'category' in g) ? g.category : g)
+        : [],
+    };
   };
 
   return (
@@ -438,7 +596,7 @@ const ServiceList = () => {
                       color="var(--color-primary)"
                       onClick={(e) => {
                         e.stopPropagation();
-                        alert(`Edit ${item.name}`);
+                        handleEditClick(item);
                       }}
                     >
                       <AiOutlineEdit />
@@ -459,6 +617,7 @@ const ServiceList = () => {
           </tbody>
         </Table>
       </ItemTable>
+
       <DeleteServiceModal
         show={showDeleteModal}
         onClose={() => {
@@ -467,6 +626,38 @@ const ServiceList = () => {
         }}
         serviceToDelete={serviceToDelete}
       />
+
+      {showEditModal && procedureToEdit && (
+        <ModalOverlay>
+          <ModalContainer>
+            <CloseButton onClick={() => setShowEditModal(false)}>
+              <AiOutlineClose />
+            </CloseButton>
+            <ModalWrapper>
+              <ModalTitle>Edit Procedure</ModalTitle>
+              <ModalTabs>
+                <TabButton active={true}>Procedure</TabButton>
+              </ModalTabs>
+
+              <ModalBody>
+                <ProcedureForm
+                  onClose={() => {
+                    setShowEditModal(false);
+                    setProcedureToEdit(null);
+                  }}
+                  onShowPreview={(data, doctors) => {
+                    // Handle preview if needed
+                    console.log("Preview data:", data);
+                  }}
+                  initialData={convertToFormData(procedureToEdit)}
+                  isEditing={true}
+                  procedureId={procedureToEdit.id}
+                />
+              </ModalBody>
+            </ModalWrapper>
+          </ModalContainer>
+        </ModalOverlay>
+      )}
     </Wrapper>
   );
 };

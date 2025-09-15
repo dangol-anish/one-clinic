@@ -11,7 +11,7 @@ import { AiOutlineCheck, AiOutlinePlus, AiOutlineSearch } from "react-icons/ai";
 import { IoIosAdd } from "react-icons/io";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
-import { addProcedure } from "@/app/store/slices/serviceSlice";
+import { addProcedure, editProcedure } from "@/app/store/slices/serviceSlice";
 import {
   fetchDoctorsByClinic,
   selectDoctors,
@@ -33,6 +33,8 @@ interface ProcedureFormProps {
   onClose: () => void;
   onShowPreview: (data: ProcedureFormData, doctors: any[]) => void;
   initialData?: ProcedureFormData;
+  isEditing?: boolean;
+  procedureId?: string;
 }
 
 type ProcedureFormData = {
@@ -450,6 +452,8 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
   onClose,
   onShowPreview,
   initialData,
+  isEditing,
+  procedureId,
 }) => {
   const {
     register,
@@ -696,7 +700,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
       return;
     }
 
-    const payload = {
+    const payload: any = {
       procedureName: data.procedureName,
       description: data.description,
       department: data.department,
@@ -706,7 +710,6 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
       estimatedDuration: data.estimatedDuration,
       downtime: Number(data.downtime),
       painLevel: data.painLevel,
-      clinicId: clinicId,
       doctors: data.doctors,
       images: data.images,
       whatWeOffer: data.whatWeOffer,
@@ -715,8 +718,20 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
       postProcedure: data.postProcedure,
       guidelines: data.guidelines.map((g: string) => ({ category: g })),
     };
+
+    if (!isEditing) {
+      payload.clinicId = clinicId;
+    }
+
     console.log("Payload to send:", payload);
-    await dispatch(addProcedure(payload));
+
+    if (isEditing && procedureId) {
+      await dispatch(
+        editProcedure({ clinicId: String(clinicId), id: procedureId, data: payload })
+      );
+    } else {
+      await dispatch(addProcedure(payload));
+    }
     onClose();
   };
 
@@ -1015,10 +1030,9 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
               <ScrollableBadgeContainer>
                 {[
                   "Pre and Post Care",
+                  "Post Procedure",
                   "Symptoms",
-                  "Sterilization",
-                  "Patient Prep",
-                  "Anesthesia",
+                  "Dos and Donts",
                 ].map((guideline) => (
                   <SelectableBadge
                     key={guideline}
