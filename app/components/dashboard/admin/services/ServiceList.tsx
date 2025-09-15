@@ -1,21 +1,23 @@
+"use client";
+
 import styled from "@emotion/styled";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { AiOutlineSearch } from "react-icons/ai";
-
-
-import { useDispatch } from "react-redux";
-import { setSelectedPatient, PatientFormData } from "@/app/store/slices/patientSlice";
-import { AiOutlineEdit, AiOutlineDelete } from "react-icons/ai";
+import { useState, useEffect, useMemo } from "react";
+import {
+  AiOutlineSearch,
+  AiOutlineEdit,
+  AiOutlineDelete,
+} from "react-icons/ai";
 import { BiShow } from "react-icons/bi";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/app/store/store";
+import { fetchMarketplaceItems } from "@/app/store/slices/serviceSlice";
 
 const SearchBarContainer = styled.div`
   display: flex;
   align-items: center;
-
   border: 1px solid var(--stroke);
   border-radius: 12px;
-
   width: 100%;
   max-width: 400px;
 `;
@@ -44,7 +46,6 @@ const SearchInput = styled.input`
   flex: 1;
   border: none;
   outline: none;
-
   font-size: 14px;
   border-radius: 12px 0 0 12px;
   background: transparent;
@@ -134,7 +135,7 @@ const Filter = styled.div<FilterProps>`
   align-items: center;
 `;
 
-const PatientTable = styled.div`
+const ItemTable = styled.div`
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
@@ -168,11 +169,10 @@ const TableData = styled.td`
   padding: 16px 0;
   vertical-align: middle;
   padding-left: 1em;
-
   height: 100%;
 `;
 
-const PatientInfo = styled.div`
+const ItemInfo = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
@@ -191,60 +191,15 @@ const Avatar = styled.div<{ bgColor: string }>`
   font-size: 14px;
 `;
 
-const PatientDetails = styled.div``;
+const ItemDetails = styled.div``;
 
-const PatientName = styled.div`
+const ItemName = styled.div`
   font-size: 14px;
   font-weight: 500;
   color: #333;
 `;
 
-const PatientPhone = styled.div`
-  font-size: 12px;
-  color: #7e7e7e;
-`;
-
-const AgeContainer = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 8px;
-`;
-
-const Age = styled.span`
-  font-size: 14px;
-  color: #333;
-`;
-
-const GenderIcon = styled.span`
-  color: #7e7e7e;
-  font-size: 16px;
-`;
-
-const DOB = styled.div`
-  font-size: 12px;
-  color: #7e7e7e;
-`;
-
-const DoctorAvatar = styled.div<{ bgColor: string }>`
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: ${(props) => props.bgColor};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-weight: 500;
-  font-size: 12px;
-`;
-
-const DoctorName = styled.div`
-  font-size: 14px;
-  font-weight: 500;
-  color: #333;
-`;
-
-const DoctorDesignation = styled.div`
+const ItemType = styled.div`
   font-size: 12px;
   color: #7e7e7e;
 `;
@@ -260,237 +215,71 @@ const StatusBadge = styled.span<StatusBadgeProps>`
   font-weight: 500;
   background: ${(props) => {
     switch (props.status) {
-      case "Active":
+      case "Available":
         return "#e8f5e8";
-      case "Inactive":
+      case "Unavailable":
         return "#ffeaea";
-      case "Recovered":
-        return "#e8f2ff";
-      case "Under Treatment":
-        return "#f3e8ff";
       default:
         return "#f0f0f0";
     }
   }};
   color: ${(props) => {
     switch (props.status) {
-      case "Active":
+      case "Available":
         return "#2d5a2d";
-      case "Inactive":
+      case "Unavailable":
         return "#d32f2f";
-      case "Recovered":
-        return "#1976d2";
-      case "Under Treatment":
-        return "#7b1fa2";
       default:
         return "#666";
     }
   }};
 `;
 
-interface Patient {
-  patientId: string;
-  patientFullName: string;
-  patientPhoneNumber: string;
-  patientAge: number;
-  patientGender: string;
-  patientDOB: string;
-  patientStatus: string;
-  patientNextAppointmentDate: string;
-  patientDoctorName: string;
-  patientDoctorDesignation: string;
-}
-
 const ServiceList = () => {
-  const filters: string[] = ["All", "Active", "Inactive", "Recovered"];
+  const filters: string[] = ["All", "Products", "Procedures", "Lab Tests"];
   const [activeFilter, setActiveFilter] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
+  const dispatch: AppDispatch = useDispatch();
 
-  const dispatch = useDispatch();
+  const { marketplaceItems, status, error } = useSelector(
+    (state: RootState) => state.service
+  );
+  const clinicId = useSelector(
+    (state: RootState) => state.clinic.clinic?.data.id
+  );
 
-  const handleRowClick = (patient: Patient) => {
-    const patientFormData: PatientFormData = {
-      fullName: patient.patientFullName,
-      mobileNumber: patient.patientPhoneNumber,
-      email: "", // Not available in Patient type
-      gender: patient.patientGender,
-      age: patient.patientAge.toString(),
-      remarks: "", // Not available in Patient type
-      bloodGroup: "", // Not available in Patient type
-      healthProblems: [], // Not available in Patient type
-      accountPin: "", // Not available in Patient type
-      familyMembers: [], // Not available in Patient type
-    };
-    dispatch(setSelectedPatient(patientFormData)); // store full patient
-    router.push(`/dashboard/admin/patients/details/${patient.patientId}`);
-  };
+  useEffect(() => {
+    if (clinicId && status === "idle") {
+      dispatch(fetchMarketplaceItems(String(clinicId)));
+    }
+  }, [clinicId, status, dispatch]);
 
-  const patientData: Patient[] = [
-    {
-      patientId: "P001",
-      patientFullName: "Nikita Shrestha",
-      patientPhoneNumber: "9812345678",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Active",
-    },
+  const filteredItems = useMemo(() => {
+    let items = marketplaceItems;
 
-    {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
-    },
-  ];
+    // Category filter
+    if (activeFilter === "Products") {
+      items = items.filter((item) => item.type === "Product");
+    } else if (activeFilter === "Procedures") {
+      items = items.filter((item) => item.type === "Procedure");
+    } else if (activeFilter === "Lab Tests") {
+      items = items.filter((item) => item.type === "Lab Test");
+    }
 
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase();
+    // Search filter
+    if (searchQuery) {
+      items = items.filter((item) =>
+        item.name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    return items;
+  }, [marketplaceItems, activeFilter, searchQuery]);
+
+  const handleRowClick = (item: any) => {
+    // Handle row click, e.g., navigate to item details page
+    console.log("Clicked item:", item);
   };
 
   const getAvatarColor = (index: number) => {
@@ -508,7 +297,7 @@ const ServiceList = () => {
   return (
     <Wrapper>
       <TopRow>
-        <HeadingText>Patient List</HeadingText>
+        <HeadingText>Service List</HeadingText>
         <LinkButton>View All</LinkButton>
       </TopRow>
 
@@ -528,145 +317,107 @@ const ServiceList = () => {
           <SearchIconWrapper>
             <AiOutlineSearch size={18} />
           </SearchIconWrapper>
-          <SearchInput placeholder="Search for anything" />
+          <SearchInput
+            placeholder="Search for anything"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
           <SearchButton>Search</SearchButton>
         </SearchBarContainer>
       </FilterRow>
 
-      <PatientTable>
+      <ItemTable>
         <Table>
           <thead>
             <tr>
-              <TableHeader>Patient ID/MRN</TableHeader>
-              <TableHeader>Full name</TableHeader>
-              <TableHeader>Age/DOB</TableHeader>
-              <TableHeader>Next Appointment</TableHeader>
-              <TableHeader>Doctor Assigned</TableHeader>
+              <TableHeader>Name</TableHeader>
+              <TableHeader>Type</TableHeader>
+              <TableHeader>Price</TableHeader>
               <TableHeader>Status</TableHeader>
               <TableHeader>Actions</TableHeader>
             </tr>
           </thead>
           <tbody>
-            {patientData.map((patient, index) => (
-              <TableRow
-                key={index}
-                onClick={() => handleRowClick(patient)}
-                style={{ cursor: "pointer" }}
-              >
-                <TableData>
-                  <span
+            {status === "loading" && (
+              <tr>
+                <td colSpan={5}>Loading...</td>
+              </tr>
+            )}
+            {status === "failed" && (
+              <tr>
+                <td colSpan={5}>{error}</td>
+              </tr>
+            )}
+            {status === "succeeded" &&
+              filteredItems.map((item, index) => (
+                <TableRow
+                  key={item.id}
+                  onClick={() => handleRowClick(item)}
+                  style={{ cursor: "pointer" }}
+                >
+                  <TableData>
+                    <ItemInfo>
+                      <Avatar bgColor={getAvatarColor(index)}>
+                        {item.type ? item.type[0] : "S"}
+                      </Avatar>
+                      <ItemDetails>
+                        <ItemName>{item.name}</ItemName>
+                      </ItemDetails>
+                    </ItemInfo>
+                  </TableData>
+
+                  <TableData>{item.type}</TableData>
+                  <TableData>{item.price}</TableData>
+
+                  <TableData>
+                    <StatusBadge status={item.status}>
+                      {item.status}
+                    </StatusBadge>
+                  </TableData>
+                  <TableData
                     style={{
-                      fontSize: "14px",
-                      fontWeight: "500",
-                      color: "#333",
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      gap: "8px",
+                      height: "75px",
                     }}
                   >
-                    {patient.patientId}
-                  </span>
-                </TableData>
-
-                <TableData>
-                  <PatientInfo>
-                    <Avatar bgColor={getAvatarColor(index)}>
-                      {getInitials(patient.patientFullName)}
-                    </Avatar>
-                    <PatientDetails>
-                      <PatientName>{patient.patientFullName}</PatientName>
-                      <PatientPhone>{patient.patientPhoneNumber}</PatientPhone>
-                    </PatientDetails>
-                  </PatientInfo>
-                </TableData>
-
-                <TableData>
-                  <AgeContainer>
-                    <Age>{patient.patientAge}</Age>
-                    <GenderIcon
-                      style={{
-                        color:
-                          patient.patientGender === "Male"
-                            ? "#3b82f6"
-                            : "#ec4899",
+                    <ActionButton
+                      color="var(--color-highlight)"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRowClick(item);
                       }}
                     >
-                      {patient.patientGender === "Male" ? "♂" : "♀"}
-                    </GenderIcon>
-                  </AgeContainer>
-                  <DOB>{patient.patientDOB}</DOB>
-                </TableData>
+                      <BiShow />
+                    </ActionButton>
 
-                <TableData>
-                  {patient.patientNextAppointmentDate && (
-                    <span style={{ fontSize: "14px", color: "#333" }}>
-                      {patient.patientNextAppointmentDate}
-                    </span>
-                  )}
-                </TableData>
+                    <ActionButton
+                      color="var(--color-primary)"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        alert(`Edit ${item.name}`);
+                      }}
+                    >
+                      <AiOutlineEdit />
+                    </ActionButton>
 
-                <TableData>
-                  {patient.patientDoctorName && (
-                    <PatientInfo>
-                      <DoctorAvatar bgColor={getAvatarColor(index + 1)}>
-                        {getInitials(patient.patientDoctorName)}
-                      </DoctorAvatar>
-                      <PatientDetails>
-                        <DoctorName>{patient.patientDoctorName}</DoctorName>
-                        <DoctorDesignation>
-                          {patient.patientDoctorDesignation}
-                        </DoctorDesignation>
-                      </PatientDetails>
-                    </PatientInfo>
-                  )}
-                </TableData>
-
-                <TableData>
-                  <StatusBadge status={patient.patientStatus}>
-                    {patient.patientStatus}
-                  </StatusBadge>
-                </TableData>
-                <TableData
-                  style={{
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center", // add this for vertical centering
-                    gap: "8px", // optional: spacing between buttons
-                    height: "75px",
-                  }}
-                >
-                  <ActionButton
-                    color="var(--color-highlight)" // green for view
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRowClick(patient);
-                    }}
-                  >
-                    <BiShow />
-                  </ActionButton>
-
-                  <ActionButton
-                    color="var(--color-primary)" // blue for edit
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      alert(`Edit ${patient.patientFullName}`);
-                    }}
-                  >
-                    <AiOutlineEdit />
-                  </ActionButton>
-
-                  <ActionButton
-                    color="#ef4444" // red for delete
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      alert(`Delete ${patient.patientFullName}`);
-                    }}
-                  >
-                    <AiOutlineDelete />
-                  </ActionButton>
-                </TableData>
-              </TableRow>
-            ))}
+                    <ActionButton
+                      color="#ef4444"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        alert(`Delete ${item.name}`);
+                      }}
+                    >
+                      <AiOutlineDelete />
+                    </ActionButton>
+                  </TableData>
+                </TableRow>
+              ))}
           </tbody>
         </Table>
-      </PatientTable>
+      </ItemTable>
     </Wrapper>
   );
 };
