@@ -1185,8 +1185,8 @@ export default function AppointmentDetailsID() {
           <HeadingText>Patient List</HeadingText>
         </TopRow>
         <BadgeRow>
-          <StatusBadge status={selectedPatient.patientStatus}>
-            {selectedPatient.patientStatus}
+          <StatusBadge status={selectedPatient.patientStatus || "Unknown"}>
+            {selectedPatient.patientStatus || "Unknown"}
           </StatusBadge>
         </BadgeRow>
         <Form onSubmit={handleSubmit(handleSave)}>
