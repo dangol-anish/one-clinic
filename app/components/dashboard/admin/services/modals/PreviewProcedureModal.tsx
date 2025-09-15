@@ -5,11 +5,8 @@ import PreviewOne from "@/public/dashboard/services/preview/PreviewOne.svg";
 import PreviewTwo from "@/public/dashboard/services/preview/PreviewTwo.svg";
 import PreviewThree from "@/public/dashboard/services/preview/PreviewThree.svg";
 import Image from "next/image";
-
-import ProcedureTwo from "@/public/dashboard/services/form/ProcedureTwo.svg";
-import ProcedureThree from "@/public/dashboard/services/form/ProcedureThree.svg";
-import ProcedureFour from "@/public/dashboard/services/form/ProcedureFour.svg";
-import ProcedureFive from "@/public/dashboard/services/form/ProcedureFive.svg";
+import { base64ToDataUrl } from "@/app/utils/base64ToUrl";
+import GenericProfile from "@/public/dashboard/patient/patient-form/Profile.svg";
 
 const Backdrop = styled.div`
   position: fixed;
@@ -231,25 +228,6 @@ interface PreviewProcedureModalProps {
   formData?: any;
 }
 
-const availableDoctors = [
-  {
-    name: "Dr. Jane",
-    img: ProcedureTwo,
-  },
-  {
-    name: "Dr. Alex",
-    img: ProcedureThree,
-  },
-  {
-    name: "Dr. Maria",
-    img: ProcedureFour,
-  },
-  {
-    name: "Dr. Lee",
-    img: ProcedureFive,
-  },
-];
-
 const Label = styled.label`
   color: var(--Primary-Text, #342945);
   font-family: Urbanist;
@@ -408,16 +386,20 @@ const PreviewProcedureModal: React.FC<PreviewProcedureModalProps> = ({
             <ModalBlocks>
               <ModalHeader>Available Doctors</ModalHeader>
               <DoctorsList>
-                {availableDoctors.map((doctor, idx) => (
+                {formData?.doctors?.map((doctor: any, idx: number) => (
                   <DoctorCard key={idx}>
                     <Image
-                      src={doctor.img}
-                      alt={doctor.name}
+                      src={
+                        doctor.profilePicture
+                          ? base64ToDataUrl(doctor.profilePicture)
+                          : GenericProfile
+                      }
+                      alt={doctor.fullName}
                       width={60}
                       height={60}
                       style={{ borderRadius: "50%" }}
                     />
-                    <DoctorName>{doctor.name}</DoctorName>
+                    <DoctorName>{doctor.fullName}</DoctorName>
                   </DoctorCard>
                 ))}
               </DoctorsList>

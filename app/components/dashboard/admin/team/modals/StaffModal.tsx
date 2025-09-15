@@ -364,7 +364,9 @@ const StaffModal: React.FC<StaffModalProps> = ({
             onNext={handleNextStep}
             onSubmit={() => {}} // No longer used here
             onShowMedicalStaffPreview={handleShowMedicalStaffPreview}
-            initialFormData={isEditMode ? editedStaffData?.data : medicalStaffReduxFormData} // Pass Redux formData
+            initialFormData={
+              isEditMode ? editedStaffData?.data : medicalStaffReduxFormData
+            } // Pass Redux formData
           />
         );
       case "ManagementTeam":

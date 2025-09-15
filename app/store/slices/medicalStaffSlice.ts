@@ -29,43 +29,26 @@ export const fetchDoctorsByClinic = createAsyncThunk(
   "medicalStaff/fetchByClinic",
   async (clinicId: number, { rejectWithValue }) => {
     try {
-      console.log(`Fetching doctors for clinic ID: ${clinicId}`);
-      const data = await getMedicalTeamByClinic(clinicId.toString());
+      const response = await getMedicalTeamByClinic(clinicId.toString());
 
-      // Handle both cases: data.data or direct data
-      const doctors = data?.data || data;
+      console.log("Raw API response:", response);
 
-      console.log("Raw doctors data received:", doctors);
+      // Normalize doctors array safely
+      const doctorsArray = Array.isArray(response)
+        ? response
+        : Array.isArray(response?.data?.data)
+        ? response.data.data
+        : [];
 
-      // Ensure we return an array
-      if (Array.isArray(doctors)) {
-        // Filter out any invalid doctor objects
-        const validDoctors = doctors.filter(
-          (doctor: any) =>
-            doctor && typeof doctor === "object" && doctor.id && doctor.fullName
-        );
+      console.log("Normalized doctors array:", doctorsArray);
 
-        console.log("Valid doctors filtered:", validDoctors);
-        return validDoctors;
-      } else if (doctors && typeof doctors === "object" && doctors.id) {
-        // If single doctor object, wrap in array
-        console.log("Single doctor received, wrapping in array");
-        return [doctors];
-      } else {
-        console.warn(
-          "Expected array of doctors but got:",
-          typeof doctors,
-          doctors
-        );
-        return [];
-      }
+      return doctorsArray;
     } catch (error: any) {
-      console.error("Error fetching doctors:", error);
-      const errorMessage =
+      return rejectWithValue(
         error?.response?.data?.message ||
-        error?.message ||
-        "Failed to fetch doctors";
-      return rejectWithValue(errorMessage);
+          error?.message ||
+          "Failed to fetch doctors"
+      );
     }
   }
 );

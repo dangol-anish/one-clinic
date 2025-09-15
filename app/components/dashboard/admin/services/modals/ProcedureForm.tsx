@@ -4,14 +4,21 @@ import ProcedureOne from "@/public/dashboard/services/form/ProcedureOne.svg";
 import ProcedureThree from "@/public/dashboard/services/form/ProcedureThree.svg";
 import ProcedureTwo from "@/public/dashboard/services/form/ProcedureTwo.svg";
 import styled from "@emotion/styled";
-import Image from "next/image";
-import React, { useState } from "react";
+import Image, { StaticImageData } from "next/image";
+import React, { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { AiOutlineCheck, AiOutlinePlus, AiOutlineSearch } from "react-icons/ai";
 import { IoIosAdd } from "react-icons/io";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
 import { addProcedure } from "@/app/store/slices/serviceSlice";
+import {
+  fetchDoctorsByClinic,
+  selectDoctors,
+  selectDoctorsStatus,
+} from "@/app/store/slices/medicalStaffSlice";
+import DoctorPlaceholder from "@/public/dashboard/patient/patient-details/ProfileIcon.svg";
+import { base64ToDataUrl } from "@/app/utils/base64ToUrl";
 
 // Helper to convert file to base64
 const toBase64 = (file: File): Promise<string> =>
@@ -23,7 +30,8 @@ const toBase64 = (file: File): Promise<string> =>
   });
 
 interface ProcedureFormProps {
-  onClose: () => void; // Assuming an onClose prop to close the modal
+  onClose: () => void;
+  onShowPreview: (data: ProcedureFormData) => void;
 }
 
 type ProcedureFormData = {
@@ -50,14 +58,6 @@ const steps = [
   { title: "Available Doctors" },
   { title: "Pricing & Duration" },
   { title: "Preparation Info" },
-];
-
-const availableDoctors = [
-  { id: 52, name: "Dr. Smith", img: ProcedureOne },
-  { id: 53, name: "Dr. Jane", img: ProcedureTwo },
-  { id: 54, name: "Dr. Alex", img: ProcedureThree },
-  { id: 55, name: "Dr. Maria", img: ProcedureFour },
-  { id: 56, name: "Dr. Lee", img: ProcedureFive },
 ];
 
 // Styled components remain the same...
@@ -161,6 +161,8 @@ const FormRow = styled.div`
 const TopRow = styled.div`
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 100px;
 `;
 
 const Label = styled.label`
@@ -224,7 +226,6 @@ const ToggleContainer = styled.label`
   display: flex;
   gap: 1em;
   align-items: center;
-  padding-top: 1em;
 `;
 
 const TextArea = styled.textarea`
@@ -296,11 +297,21 @@ const ScrollableBadgeContainer = styled.div`
 `;
 
 const Badge = styled.span`
-  background: var(--color-primary);
-  color: white;
+  background: var(--foundation);
+
+  color: var(--color-primary);
   padding: 4px 8px;
   border-radius: 12px;
   font-size: 12px;
+`;
+
+const BadgeCloseButton = styled.button`
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  margin-left: 5px;
+  cursor: pointer;
+  font-weight: bold;
 `;
 
 const SelectableBadge = styled(Badge)<{ selected: boolean }>`
@@ -375,6 +386,18 @@ const AddContainer = styled.div`
 const FormContent = styled.div`
   max-height: 400px;
   overflow-y: auto;
+
+  /* Hide scrollbar for Chrome, Safari, Opera */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hide scrollbar for Firefox */
+  scrollbar-width: none;
+
+  /* Hide scrollbar for IE, Edge */
+  -ms-overflow-style: none;
+
   padding-right: 8px;
   display: flex;
   flex-direction: column;
@@ -411,13 +434,28 @@ const RemoveImageButton = styled.button`
   font-size: 12px;
 `;
 
-const ProcedureForm: React.FC<ProcedureFormProps> = ({ onClose }) => {
+const DoctorImageWrapper = styled.div`
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #f0f0f0; // optional placeholder bg color
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`;
+
+const ProcedureForm: React.FC<ProcedureFormProps> = ({
+  onClose,
+  onShowPreview,
+}) => {
   const {
     register,
     handleSubmit,
     control,
     watch,
     setValue,
+    getValues,
     formState: { errors },
   } = useForm<ProcedureFormData>({
     defaultValues: {
@@ -446,7 +484,20 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({ onClose }) => {
   );
   const { status, error } = useSelector((state: RootState) => state.service);
 
+  const availableDoctors = useSelector(selectDoctors);
+  const doctorsStatus = useSelector(selectDoctorsStatus);
+  const { lastFetchedClinicId } = useSelector(
+    (state: RootState) => state.medicalStaff
+  );
+
   const [currentStep, setCurrentStep] = useState(0);
+  const [departmentInput, setDepartmentInput] = useState("");
+
+  useEffect(() => {
+    if (clinicId && clinicId !== lastFetchedClinicId) {
+      dispatch(fetchDoctorsByClinic(clinicId));
+    }
+  }, [clinicId, lastFetchedClinicId, dispatch]);
 
   const selectedDepartments = watch("department");
   const selectedDoctors = watch("doctors");
@@ -470,7 +521,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({ onClose }) => {
   };
 
   const toggleSelection = (
-    field: "doctors" | "guidelines" | "department",
+    field: "doctors" | "guidelines",
     value: string | number
   ) => {
     const currentValues = watch(field) as (string | number)[];
@@ -480,6 +531,32 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({ onClose }) => {
     setValue(field, newValues as any);
   };
 
+  const handleDepartmentAdd = () => {
+    if (
+      departmentInput.trim() &&
+      !selectedDepartments.includes(departmentInput.trim())
+    ) {
+      setValue("department", [...selectedDepartments, departmentInput.trim()]);
+      setDepartmentInput("");
+    }
+  };
+
+  const handleDepartmentKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleDepartmentAdd();
+    }
+  };
+
+  const removeDepartment = (deptToRemove: string) => {
+    setValue(
+      "department",
+      selectedDepartments.filter((dept) => dept !== deptToRemove)
+    );
+  };
+
   const handleFinalSubmit = async (data: ProcedureFormData) => {
     if (!clinicId) {
       alert("Clinic ID is not available. Cannot submit.");
@@ -487,17 +564,25 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({ onClose }) => {
     }
 
     const payload = {
-      ...data,
+      procedureName: data.procedureName,
+      description: data.description,
+      department: data.department,
+      serviceStatus: data.serviceStatus,
+      preConsultation: data.preConsultation,
       procedureCost: Number(data.procedureCost),
+      estimatedDuration: data.estimatedDuration,
       downtime: Number(data.downtime),
+      painLevel: data.painLevel,
       clinicId: clinicId,
+      doctors: data.doctors,
+      images: data.images,
       whatWeOffer: data.whatWeOffer.split(",").map((s: string) => s.trim()),
       suppliesUsed: data.suppliesUsed.split(",").map((s: string) => s.trim()),
       preProcedure: data.preProcedure.split(",").map((s: string) => s.trim()),
       postProcedure: data.postProcedure.split(",").map((s: string) => s.trim()),
       guidelines: data.guidelines.map((g: string) => ({ category: g })),
     };
-
+    console.log("Payload to send:", payload);
     await dispatch(addProcedure(payload));
     onClose();
   };
@@ -539,8 +624,18 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({ onClose }) => {
               />
             </FormGroup>
             <FormGroup>
+              <Label>Department/Category</Label>
               <TopRow>
-                <Label>Department/Category</Label>
+                <SearchInputWrapper style={{ width: "100%" }}>
+                  <SearchIcon />
+                  <SearchInput
+                    placeholder="Enter department and press Enter"
+                    value={departmentInput}
+                    onChange={(e) => setDepartmentInput(e.target.value)}
+                    onKeyDown={handleDepartmentKeyDown}
+                  />
+                  <PlusIcon onClick={handleDepartmentAdd} />
+                </SearchInputWrapper>
                 <Controller
                   name="serviceStatus"
                   control={control}
@@ -558,9 +653,18 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({ onClose }) => {
                   )}
                 />
               </TopRow>
+
               <BadgeContainer>
-                {selectedDepartments.map((cat: string) => (
-                  <Badge key={cat}>{cat}</Badge>
+                {selectedDepartments.map((dept: string) => (
+                  <Badge key={dept}>
+                    {dept}
+                    <BadgeCloseButton
+                      type="button"
+                      onClick={() => removeDepartment(dept)}
+                    >
+                      &times;
+                    </BadgeCloseButton>
+                  </Badge>
                 ))}
               </BadgeContainer>
             </FormGroup>
@@ -610,22 +714,31 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({ onClose }) => {
             <FormGroup>
               <Label>Available Doctors</Label>
               <DoctorsList>
-                {availableDoctors.map((doctor) => (
-                  <DoctorCard
-                    key={doctor.id}
-                    selected={selectedDoctors.includes(doctor.id)}
-                    onClick={() => toggleSelection("doctors", doctor.id)}
-                  >
-                    <Image
-                      src={doctor.img}
-                      alt={doctor.name}
-                      width={60}
-                      height={60}
-                      style={{ borderRadius: "50%" }}
-                    />
-                    <DoctorName>{doctor.name}</DoctorName>
-                  </DoctorCard>
-                ))}
+                {doctorsStatus === "loading" && <p>Loading doctors...</p>}
+                {doctorsStatus === "succeeded" &&
+                  availableDoctors.map((doctor) => (
+                    <DoctorCard
+                      key={doctor.id}
+                      selected={selectedDoctors.includes(doctor.id)}
+                      onClick={() => toggleSelection("doctors", doctor.id)}
+                    >
+                      <DoctorImageWrapper>
+                        <Image
+                          src={
+                            doctor.images && doctor.images[0]
+                              ? base64ToDataUrl(doctor.images[0])
+                              : DoctorPlaceholder
+                          }
+                          alt={doctor.fullName}
+                          width={60}
+                          height={60}
+                          style={{ objectFit: "cover" }} // cover ensures the container is fully filled
+                        />
+                      </DoctorImageWrapper>
+                      <DoctorName>{doctor.fullName}</DoctorName>
+                    </DoctorCard>
+                  ))}
+                {doctorsStatus === "failed" && <p>Error loading doctors.</p>}
               </DoctorsList>
               <Controller
                 name="preConsultation"
@@ -766,6 +879,15 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({ onClose }) => {
               onClick={() => setCurrentStep(currentStep - 1)}
             >
               Back
+            </Button>
+          )}
+          {isLastStep && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onShowPreview(getValues())}
+            >
+              Preview
             </Button>
           )}
           <Button

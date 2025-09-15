@@ -3,6 +3,8 @@ import styled from "@emotion/styled";
 import Image from "next/image";
 import React, { useState } from "react";
 import { AiOutlineClose } from "react-icons/ai";
+import { useSelector } from "react-redux";
+import { selectDoctors } from "@/app/store/slices/medicalStaffSlice";
 
 import PreviewProcedureModal from "./PreviewProcedureModal";
 import ProcedureForm from "./ProcedureForm";
@@ -191,6 +193,8 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
   const [showProductPreview, setProductShowPreview] = useState(false);
   const [previewProductData, setPreviewProductData] = useState<any>({});
 
+  const availableDoctors = useSelector(selectDoctors);
+
   const handleTabSwitch = (newType: ModalType) => {
     if (newType === currentModal) return;
 
@@ -238,9 +242,19 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
 
   // New function to handle showing preview
   const handleShowPreview = (data: any) => {
-    setPreviewData({ ...formData, ...data });
+    const selectedDoctorIds = data.doctors || [];
+    const selectedDoctors = availableDoctors.filter((doc) =>
+      selectedDoctorIds.includes(doc.id)
+    );
+
+    const newPreviewData = {
+      ...formData,
+      ...data,
+      doctors: selectedDoctors,
+    };
+
+    setPreviewData(newPreviewData);
     setShowPreview(true);
-    // Don't close the main modal yet, we'll handle that in preview
   };
 
   const handleShowLabTestPreview = (data: any) => {
@@ -312,7 +326,7 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
   const renderForm = () => {
     switch (currentModal) {
       case "Procedure":
-        return <ProcedureForm onClose={onClose} />;
+        return <ProcedureForm onClose={onClose} onShowPreview={handleShowPreview} />;
       case "LabTest":
         return (
           <>
