@@ -6,17 +6,44 @@ import ProcedureTwo from "@/public/dashboard/services/form/ProcedureTwo.svg";
 import styled from "@emotion/styled";
 import Image from "next/image";
 import React, { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { AiOutlineCheck, AiOutlinePlus, AiOutlineSearch } from "react-icons/ai";
 import { IoIosAdd } from "react-icons/io";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/app/store/store";
+import { addProcedure } from "@/app/store/slices/serviceSlice";
+
+// Helper to convert file to base64
+const toBase64 = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = (error) => reject(error);
+  });
 
 interface ProcedureFormProps {
-  currentStep: number;
-  onNext: (data: any) => void;
-  onSubmit: (data: any) => void;
-  setCurrentStep: (step: number) => void;
-  onShowPreview: (data: any) => void; // New prop to handle showing preview
+  onClose: () => void; // Assuming an onClose prop to close the modal
 }
+
+type ProcedureFormData = {
+  procedureName: string;
+  description: string;
+  department: string[];
+  serviceStatus: boolean;
+  preConsultation: boolean;
+  procedureCost: number;
+  estimatedDuration: string;
+  downtime: number;
+  painLevel: string;
+  doctors: number[];
+  images: string[];
+  whatWeOffer: string;
+  suppliesUsed: string;
+  preProcedure: string;
+  postProcedure: string;
+  guidelines: string[];
+};
 
 const steps = [
   { title: "Basic Info" },
@@ -26,40 +53,32 @@ const steps = [
 ];
 
 const availableDoctors = [
-  {
-    name: "Dr. Smith",
-    img: ProcedureOne,
-  },
-  {
-    name: "Dr. Jane",
-    img: ProcedureTwo,
-  },
-  {
-    name: "Dr. Alex",
-    img: ProcedureThree,
-  },
-  {
-    name: "Dr. Maria",
-    img: ProcedureFour,
-  },
-  {
-    name: "Dr. Lee",
-    img: ProcedureFive,
-  },
+  { id: 52, name: "Dr. Smith", img: ProcedureOne },
+  { id: 53, name: "Dr. Jane", img: ProcedureTwo },
+  { id: 54, name: "Dr. Alex", img: ProcedureThree },
+  { id: 55, name: "Dr. Maria", img: ProcedureFour },
+  { id: 56, name: "Dr. Lee", img: ProcedureFive },
 ];
 
-// All your existing styled components remain the same...
+// Styled components remain the same...
 const DoctorsList = styled.div`
   display: flex;
   flex-wrap: wrap;
+  gap: 1rem;
 `;
 
-const DoctorCard = styled.div`
+const DoctorCard = styled.div<{ selected: boolean }>`
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100px;
   text-align: center;
+  cursor: pointer;
+  border: 2px solid
+    ${({ selected }) => (selected ? "var(--color-primary)" : "transparent")};
+  border-radius: 12px;
+  padding: 8px;
+  transition: all 0.2s ease-in-out;
 `;
 
 const DoctorName = styled.span`
@@ -208,8 +227,6 @@ const ToggleContainer = styled.label`
   padding-top: 1em;
 `;
 
-const ToggleText = styled.label``;
-
 const TextArea = styled.textarea`
   padding: 0.5rem;
   border: 1px solid var(--stroke);
@@ -298,29 +315,6 @@ const SelectableBadge = styled(Badge)<{ selected: boolean }>`
   text-align: center;
 `;
 
-const ModalOverlay = styled.div`
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000; /* Add high z-index to ensure it appears on top */
-`;
-
-const ModalContent = styled.div`
-  background: white;
-  padding: 1rem;
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  width: 300px;
-`;
-
 const ButtonGroup = styled.div`
   display: flex;
   gap: 1rem;
@@ -364,11 +358,6 @@ const UploadBox = styled.label`
   cursor: pointer;
 `;
 
-const BottomTextContainer = styled.div``;
-const BottomButtonContainer = styled.div`
-  padding-top: 1em;
-`;
-
 const UploadLabel = styled.div`
   font-size: 14px;
   display: flex;
@@ -392,101 +381,125 @@ const FormContent = styled.div`
   gap: 1em;
 `;
 
-const ProcedureForm: React.FC<ProcedureFormProps> = ({
-  currentStep,
-  onNext,
-  onSubmit,
-  setCurrentStep,
-  onShowPreview, // New prop
-}) => {
-  const { register, handleSubmit, getValues } = useForm();
-  const [categories, setCategories] = useState<string[]>([
-    "Cardiology",
-    "Neurology",
-  ]);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [search, setSearch] = useState("");
-  const [showModal, setShowModal] = useState(false);
-  const [newCategory, setNewCategory] = useState("");
-  const [serviceToggle, setServiceToggle] = useState(false);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
+const ImagePreviewContainer = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+`;
 
-  // State to store all form data
-  const [formData, setFormData] = useState<any>({});
+const ImagePreviewWrapper = styled.div`
+  position: relative;
+  width: 100px;
+  height: 100px;
+`;
 
-  const handleAddCategory = () => {
-    if (newCategory && !categories.includes(newCategory)) {
-      setCategories([...categories, newCategory]);
-    }
-    setShowModal(false);
-    setNewCategory("");
-  };
+const RemoveImageButton = styled.button`
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+`;
 
-  const handleSelectCategory = (value: string) => {
-    if (!selectedCategories.includes(value)) {
-      setSelectedCategories([...selectedCategories, value]);
-    }
-    setSearch("");
-  };
+const ProcedureForm: React.FC<ProcedureFormProps> = ({ onClose }) => {
+  const {
+    register,
+    handleSubmit,
+    control,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<ProcedureFormData>({
+    defaultValues: {
+      procedureName: "",
+      description: "",
+      department: [],
+      serviceStatus: true,
+      preConsultation: false,
+      procedureCost: 0,
+      estimatedDuration: "",
+      downtime: 0,
+      painLevel: "",
+      doctors: [],
+      images: [],
+      whatWeOffer: "",
+      suppliesUsed: "",
+      preProcedure: "",
+      postProcedure: "",
+      guidelines: [],
+    },
+  });
 
-  const [guidelines, setGuidelines] = useState([
-    "Sterilization",
-    "Patient Prep",
-    "Post-care",
-    "Anesthesia",
-    "Equipment Check",
-    "Follow-up",
-    "Hygiene",
-    "Documentation",
-    "Safety",
-    "Consent Form",
-  ]);
-  const [selectedGuidelines, setSelectedGuidelines] = useState<string[]>([]);
-
-  const filteredCategories = categories.filter((c) =>
-    c.toLowerCase().includes(search.toLowerCase())
+  const dispatch: AppDispatch = useDispatch();
+  const clinicId = useSelector(
+    (state: RootState) => state.clinic.clinic?.data.id
   );
+  const { status, error } = useSelector((state: RootState) => state.service);
 
-  const toggleGuideline = (guideline: string) => {
-    if (selectedGuidelines.includes(guideline)) {
-      setSelectedGuidelines(selectedGuidelines.filter((g) => g !== guideline));
-    } else {
-      setSelectedGuidelines([...selectedGuidelines, guideline]);
+  const [currentStep, setCurrentStep] = useState(0);
+
+  const selectedDepartments = watch("department");
+  const selectedDoctors = watch("doctors");
+  const selectedGuidelines = watch("guidelines");
+  const uploadedImages = watch("images");
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const files = Array.from(e.target.files);
+      const base64Promises = files.map((file) => toBase64(file));
+      const newBase64Images = await Promise.all(base64Promises);
+      const currentImages = watch("images");
+      setValue("images", [...currentImages, ...newBase64Images]);
     }
   };
 
-  const handleNextStep = (data: any) => {
-    const stepData = {
-      ...data,
-      categories: selectedCategories,
-      serviceToggle,
-      guidelines: selectedGuidelines,
-    };
-
-    // Store the current step data
-    setFormData((prev: any) => ({ ...prev, ...stepData }));
-
-    onNext(stepData);
+  const handleRemoveImage = (index: number) => {
+    const currentImages = watch("images");
+    const newImages = currentImages.filter((_, i) => i !== index);
+    setValue("images", newImages);
   };
 
-  const handleFinalSubmit = (data: any) => {
-    console.log("handleFinalSubmit called!", data); // Debug log
+  const toggleSelection = (
+    field: "doctors" | "guidelines" | "department",
+    value: string | number
+  ) => {
+    const currentValues = watch(field) as (string | number)[];
+    const newValues = currentValues.includes(value)
+      ? currentValues.filter((v) => v !== value)
+      : [...currentValues, value];
+    setValue(field, newValues as any);
+  };
 
-    const finalData = {
-      ...formData,
+  const handleFinalSubmit = async (data: ProcedureFormData) => {
+    if (!clinicId) {
+      alert("Clinic ID is not available. Cannot submit.");
+      return;
+    }
+
+    const payload = {
       ...data,
-      categories: selectedCategories,
-      serviceToggle,
-      guidelines: selectedGuidelines,
+      procedureCost: Number(data.procedureCost),
+      downtime: Number(data.downtime),
+      clinicId: clinicId,
+      whatWeOffer: data.whatWeOffer.split(",").map((s: string) => s.trim()),
+      suppliesUsed: data.suppliesUsed.split(",").map((s: string) => s.trim()),
+      preProcedure: data.preProcedure.split(",").map((s: string) => s.trim()),
+      postProcedure: data.postProcedure.split(",").map((s: string) => s.trim()),
+      guidelines: data.guidelines.map((g: string) => ({ category: g })),
     };
 
-    console.log("Final data:", finalData); // Debug log
-
-    // Store the final form data
-    setFormData(finalData);
-
-    // Call the parent to show preview (this will close the main modal)
-    onShowPreview(finalData);
+    await dispatch(addProcedure(payload));
+    onClose();
   };
 
   const isLastStep = currentStep === steps.length - 1;
@@ -515,99 +528,76 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
         ))}
       </StepHeader>
 
-      <Form id={`procedureForm-step-${currentStep}`}>
+      <Form onSubmit={handleSubmit(handleFinalSubmit)}>
         {currentStep === 0 && (
           <FormContent>
             <FormGroup>
-              <Label htmlFor={`step${currentStep}`}>Procedure Name</Label>
+              <Label>Procedure Name</Label>
               <FormField
-                id={`step${currentStep}`}
-                {...register(`step${currentStep}`, { required: true })}
-                placeholder={`Enter info for ${steps[currentStep].title}`}
+                {...register("procedureName", { required: true })}
+                placeholder="Enter procedure name"
               />
             </FormGroup>
-
             <FormGroup>
               <TopRow>
                 <Label>Department/Category</Label>
-                <Label>Service Status</Label>
+                <Controller
+                  name="serviceStatus"
+                  control={control}
+                  render={({ field }) => (
+                    <ToggleContainer>
+                      <ToggleWrapper>
+                        <ToggleCheckbox
+                          type="checkbox"
+                          checked={field.value}
+                          onChange={field.onChange}
+                        />
+                        <Slider />
+                      </ToggleWrapper>
+                    </ToggleContainer>
+                  )}
+                />
               </TopRow>
-
-              <SearchRow>
-                <SearchInputWrapper>
-                  <SearchIcon size={16} />
-                  <SearchInput
-                    placeholder="Search or select category"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    list="categories"
-                  />
-                  <PlusIcon size={18} onClick={() => setShowModal(true)} />
-                  <datalist id="categories">
-                    {filteredCategories.map((cat) => (
-                      <option key={cat} value={cat} />
-                    ))}
-                  </datalist>
-                </SearchInputWrapper>
-
-                <ToggleWrapper>
-                  <ToggleCheckbox
-                    type="checkbox"
-                    checked={serviceToggle}
-                    onChange={() => setServiceToggle(!serviceToggle)}
-                  />
-                  <Slider />
-                </ToggleWrapper>
-              </SearchRow>
-
-              {search && filteredCategories.includes(search) && (
-                <Button
-                  variant="outline"
-                  type="button"
-                  onClick={() => handleSelectCategory(search)}
-                >
-                  Add
-                </Button>
-              )}
-
               <BadgeContainer>
-                {selectedCategories.map((cat) => (
+                {selectedDepartments.map((cat: string) => (
                   <Badge key={cat}>{cat}</Badge>
                 ))}
               </BadgeContainer>
             </FormGroup>
             <FormGroup>
               <Label>Upload Images</Label>
-              <UploadBox htmlFor={`upload-photo`}>
-                <UploadLabel style={{ display: "var(--color-highlight)" }}>
-                  <AddContainer>
-                    <IoIosAdd
-                      size={24}
-                      style={{
-                        color: "white",
-                        backgroundColor: "var(--color-highlight)",
-                        width: "25px",
-                        height: "25px",
-                        borderRadius: "50%",
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                      }}
-                    />
-                  </AddContainer>
-                  Upload Image
+              <UploadBox htmlFor="upload-photo">
+                <UploadLabel>
+                  <IoIosAdd size={24} /> Upload Image
                 </UploadLabel>
                 <input
-                  id={`upload-photo`}
+                  id="upload-photo"
                   type="file"
+                  multiple
                   style={{ display: "none" }}
+                  onChange={handleImageUpload}
                 />
               </UploadBox>
+              <ImagePreviewContainer>
+                {uploadedImages.map((image, index) => (
+                  <ImagePreviewWrapper key={index}>
+                    <Image
+                      src={image}
+                      alt={`preview ${index}`}
+                      layout="fill"
+                      objectFit="cover"
+                      style={{ borderRadius: "8px" }}
+                    />
+                    <RemoveImageButton onClick={() => handleRemoveImage(index)}>
+                      &times;
+                    </RemoveImageButton>
+                  </ImagePreviewWrapper>
+                ))}
+              </ImagePreviewContainer>
             </FormGroup>
             <FormGroup>
-              <Label htmlFor="description">What is it for?</Label>
+              <Label>What is it for?</Label>
               <TextArea
-                id="description"
                 {...register("description", { required: true })}
                 placeholder="Describe the purpose of the procedure"
               />
@@ -620,8 +610,12 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
             <FormGroup>
               <Label>Available Doctors</Label>
               <DoctorsList>
-                {availableDoctors.map((doctor, idx) => (
-                  <DoctorCard key={idx}>
+                {availableDoctors.map((doctor) => (
+                  <DoctorCard
+                    key={doctor.id}
+                    selected={selectedDoctors.includes(doctor.id)}
+                    onClick={() => toggleSelection("doctors", doctor.id)}
+                  >
                     <Image
                       src={doctor.img}
                       alt={doctor.name}
@@ -633,17 +627,23 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
                   </DoctorCard>
                 ))}
               </DoctorsList>
-              <ToggleContainer>
-                <Label>Requires pre-consultation?</Label>
-                <ToggleWrapper>
-                  <ToggleCheckbox
-                    type="checkbox"
-                    checked={serviceToggle}
-                    onChange={() => setServiceToggle(!serviceToggle)}
-                  />
-                  <Slider />
-                </ToggleWrapper>
-              </ToggleContainer>
+              <Controller
+                name="preConsultation"
+                control={control}
+                render={({ field }) => (
+                  <ToggleContainer>
+                    <Label>Requires pre-consultation?</Label>
+                    <ToggleWrapper>
+                      <ToggleCheckbox
+                        type="checkbox"
+                        checked={field.value}
+                        onChange={field.onChange}
+                      />
+                      <Slider />
+                    </ToggleWrapper>
+                  </ToggleContainer>
+                )}
+              />
             </FormGroup>
           </FormContent>
         )}
@@ -652,34 +652,36 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
           <FormContent>
             <FormRow>
               <FormGroup>
-                <Label htmlFor={`step${currentStep}`}>Procedure Cost</Label>
+                <Label>Procedure Cost</Label>
                 <FormField
-                  id={`step${currentStep}`}
-                  {...register(`step${currentStep}`, { required: true })}
-                  placeholder={`Enter info for ${steps[currentStep].title}`}
+                  type="number"
+                  {...register("procedureCost", {
+                    required: true,
+                    valueAsNumber: true,
+                  })}
+                  placeholder="Enter cost"
                 />
               </FormGroup>
               <FormGroup>
-                <Label htmlFor={`step${currentStep}`}>Procedure Duration</Label>
+                <Label>Procedure Duration</Label>
                 <FormField
                   as="select"
-                  {...register(`duration`, { required: true })}
+                  {...register("estimatedDuration", { required: true })}
                 >
                   <option value="">Select duration</option>
-                  <option value="15">15 minutes</option>
-                  <option value="30">30 minutes</option>
-                  <option value="45">45 minutes</option>
-                  <option value="60">1 hour</option>
-                  <option value="90">1 hour 30 mins</option>
+                  <option value="15 minutes">15 minutes</option>
+                  <option value="30 minutes">30 minutes</option>
+                  <option value="45 minutes">45 minutes</option>
+                  <option value="1 hour">1 hour</option>
+                  <option value="1 hour 30 mins">1 hour 30 mins</option>
                 </FormField>
               </FormGroup>
             </FormRow>
             <FormGroup>
-              <Label htmlFor="description">What we offer?</Label>
+              <Label>What we offer? (comma separated)</Label>
               <TextArea
-                id="description"
-                {...register("description", { required: true })}
-                placeholder="Describe the purpose of the procedure"
+                {...register("whatWeOffer")}
+                placeholder="e.g. Pre-op care, Post-op monitoring"
               />
             </FormGroup>
           </FormContent>
@@ -689,48 +691,50 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
           <FormContent>
             <FormRow>
               <FormGroup>
-                <Label htmlFor={`step${currentStep}`}>Downtime</Label>
+                <Label>Downtime (days)</Label>
                 <FormField
-                  as="select"
-                  {...register(`duration`, { required: true })}
-                >
-                  <option value="">Select duration</option>
-                  <option value="15">15 minutes</option>
-                  <option value="30">30 minutes</option>
-                  <option value="45">45 minutes</option>
-                  <option value="60">1 hour</option>
-                  <option value="90">1 hour 30 mins</option>
-                </FormField>
+                  type="number"
+                  {...register("downtime", {
+                    required: true,
+                    valueAsNumber: true,
+                  })}
+                  placeholder="e.g. 7"
+                />
               </FormGroup>
               <FormGroup>
-                <Label htmlFor={`step${currentStep}`}>Pain Level</Label>
+                <Label>Pain Level</Label>
                 <FormField
                   as="select"
-                  {...register(`painLevel`, { required: true })}
+                  {...register("painLevel", { required: true })}
                 >
                   <option value="">Select pain level</option>
-                  <option value="minimal">Minimal</option>
-                  <option value="severe">Severe</option>
-                  <option value="extreme">Extreme</option>
+                  <option value="Mild">Minimal</option>
+                  <option value="Moderate">Severe</option>
+                  <option value="Severe">Extreme</option>
                 </FormField>
               </FormGroup>
             </FormRow>
             <FormGroup>
-              <Label htmlFor={`step${currentStep}`}>Supplies Used</Label>
+              <Label>Supplies Used (comma separated)</Label>
               <FormField
-                id={`step${currentStep}`}
-                {...register(`supplies`, { required: true })}
-                placeholder={`Enter info for supplies`}
+                {...register("suppliesUsed")}
+                placeholder="e.g. Scalpel, Sutures"
               />
             </FormGroup>
             <FormGroup>
               <Label>Guidelines</Label>
               <ScrollableBadgeContainer>
-                {guidelines.map((guideline) => (
+                {[
+                  "Pre and Post Care",
+                  "Symptoms",
+                  "Sterilization",
+                  "Patient Prep",
+                  "Anesthesia",
+                ].map((guideline) => (
                   <SelectableBadge
                     key={guideline}
                     selected={selectedGuidelines.includes(guideline)}
-                    onClick={() => toggleGuideline(guideline)}
+                    onClick={() => toggleSelection("guidelines", guideline)}
                   >
                     {guideline}
                   </SelectableBadge>
@@ -738,70 +742,49 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
               </ScrollableBadgeContainer>
             </FormGroup>
             <FormGroup>
-              <Label htmlFor="beforeCare">Before Care Instructions</Label>
+              <Label>Before Care Instructions (comma separated)</Label>
               <TextArea
-                id="beforeCare"
-                {...register("beforeCare", { required: true })}
-                placeholder="Describe pre-procedure care instructions"
+                {...register("preProcedure")}
+                placeholder="e.g. Fasting for 12 hours"
               />
             </FormGroup>
             <FormGroup>
-              <Label htmlFor="afterCare">After Care Instructions</Label>
+              <Label>After Care Instructions (comma separated)</Label>
               <TextArea
-                id="afterCare"
-                {...register("afterCare", { required: true })}
-                placeholder="Describe post-procedure care instructions"
+                {...register("postProcedure")}
+                placeholder="e.g. Avoid heavy lifting, Take antibiotics"
               />
             </FormGroup>
           </FormContent>
         )}
-      </Form>
 
-      {/* Remove the preview modal from here - it will be handled by parent */}
-
-      <ButtonGroup>
-        {currentStep > 0 && (
+        <ButtonGroup>
+          {currentStep > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setCurrentStep(currentStep - 1)}
+            >
+              Back
+            </Button>
+          )}
           <Button
             type="button"
-            variant="outline"
-            onClick={() => setCurrentStep(currentStep - 1)}
+            variant="primary"
+            onClick={() =>
+              isLastStep
+                ? handleSubmit(handleFinalSubmit)()
+                : setCurrentStep(currentStep + 1)
+            }
           >
-            Back
+            {isLastStep
+              ? status === "loading"
+                ? "Submitting..."
+                : "Submit"
+              : "Next"}
           </Button>
-        )}
-        <Button
-          type="button"
-          variant="primary"
-          onClick={() => {
-            console.log("Submit button clicked, isLastStep:", isLastStep); // Debug log
-            handleSubmit(
-              isLastStep ? handleFinalSubmit : handleNextStep,
-              (errors) => {
-                console.log("Form validation errors:", errors); // Debug log for validation errors
-              }
-            )();
-          }}
-        >
-          {isLastStep ? "Submit" : "Next"}
-        </Button>
-      </ButtonGroup>
-
-      {/* Category Addition Modal */}
-      {showModal && (
-        <ModalOverlay>
-          <ModalContent>
-            <Label>Add Custom Category</Label>
-            <FormField
-              placeholder="Enter category"
-              value={newCategory}
-              onChange={(e) => setNewCategory(e.target.value)}
-            />
-            <Button variant="primary" type="button" onClick={handleAddCategory}>
-              Add
-            </Button>
-          </ModalContent>
-        </ModalOverlay>
-      )}
+        </ButtonGroup>
+      </Form>
     </Container>
   );
 };

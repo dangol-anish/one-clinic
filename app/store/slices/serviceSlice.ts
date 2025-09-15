@@ -194,6 +194,31 @@ const serviceSlice = createSlice({
         state.status = "failed";
         state.error = action.payload as string;
       })
+      .addCase(removeServiceItem.pending, (state) => {
+        state.status = "loading";
+        state.error = null;
+      })
+      .addCase(removeServiceItem.fulfilled, (state, action) => {
+        state.status = "succeeded";
+        const { type, id } = action.payload;
+
+        if (type === "product") {
+          state.products = state.products.filter((p) => p.id !== id);
+        } else if (type === "procedure") {
+          state.procedures = state.procedures.filter((p) => p.id !== id);
+        } else if (type === "labTest") {
+          state.labTests = state.labTests.filter((lt) => lt.id !== id);
+        }
+
+        // Always also clean up marketplace items
+        state.marketplaceItems = state.marketplaceItems.filter(
+          (item) => item.id !== id
+        );
+      })
+      .addCase(removeServiceItem.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload as string;
+      })
 
       .addCase(editProduct.pending, (state) => {
         state.status = "loading";
@@ -219,6 +244,9 @@ const serviceSlice = createSlice({
       .addCase(removeProduct.fulfilled, (state, action) => {
         state.status = "succeeded";
         state.products = state.products.filter((p) => p.id !== action.payload);
+        state.marketplaceItems = state.marketplaceItems.filter(
+          (item) => item.id !== action.payload
+        );
       })
       .addCase(removeProduct.rejected, (state, action) => {
         state.status = "failed";
@@ -281,6 +309,9 @@ const serviceSlice = createSlice({
         state.status = "succeeded";
         state.procedures = state.procedures.filter(
           (p) => p.id !== action.payload
+        );
+        state.marketplaceItems = state.marketplaceItems.filter(
+          (item) => item.id !== action.payload
         );
       })
       .addCase(removeProcedure.rejected, (state, action) => {
@@ -345,6 +376,9 @@ const serviceSlice = createSlice({
         state.labTests = state.labTests.filter(
           (lt) => lt.id !== action.payload
         );
+        state.marketplaceItems = state.marketplaceItems.filter(
+          (item) => item.id !== action.payload
+        );
       })
       .addCase(removeLabTest.rejected, (state, action) => {
         state.status = "failed";
@@ -356,49 +390,90 @@ const serviceSlice = createSlice({
         state.status = "loading";
         state.error = null;
       })
-      .addCase(fetchMarketplaceItems.fulfilled, (state, action: PayloadAction<any>) => {
-        state.status = "succeeded";
-        const responseData = action.payload?.data?.data;
+      .addCase(
+        fetchMarketplaceItems.fulfilled,
+        (state, action: PayloadAction<any>) => {
+          state.status = "succeeded";
+          const responseData = action.payload?.data?.data;
 
-        if (responseData) {
-          const products = responseData.products?.map((p: any) => ({
-            id: p.id,
-            name: p.productName,
-            price: p.cost,
-            status: p.productStatus ? 'Available' : 'Unavailable',
-            type: 'Product',
-            originalItem: p,
-          })) || [];
+          if (responseData) {
+            const products =
+              responseData.products?.map((p: any) => ({
+                id: p.id,
+                name: p.productName,
+                price: p.cost,
+                status: p.productStatus ? "Available" : "Unavailable",
+                type: "Product",
+                originalItem: p,
+              })) || [];
 
-          const procedures = responseData.procedures?.map((p: any) => ({
-            id: p.id,
-            name: p.procedureName,
-            price: p.procedureCost,
-            status: p.serviceStatus ? 'Available' : 'Unavailable',
-            type: 'Procedure',
-            originalItem: p,
-          })) || [];
+            const procedures =
+              responseData.procedures?.map((p: any) => ({
+                id: p.id,
+                name: p.procedureName,
+                price: p.procedureCost,
+                status: p.serviceStatus ? "Available" : "Unavailable",
+                type: "Procedure",
+                originalItem: p,
+              })) || [];
 
-          const labTests = responseData.labTests?.map((lt: any) => ({
-            id: lt.id,
-            name: lt.testName,
-            price: lt.testCost,
-            status: lt.testStatus ? 'Available' : 'Unavailable',
-            type: 'Lab Test',
-            originalItem: lt,
-          })) || [];
+            const labTests =
+              responseData.labTests?.map((lt: any) => ({
+                id: lt.id,
+                name: lt.testName,
+                price: lt.testCost,
+                status: lt.testStatus ? "Available" : "Unavailable",
+                type: "Lab Test",
+                originalItem: lt,
+              })) || [];
 
-        state.marketplaceItems = [...products, ...procedures, ...labTests];
-        } else {
+            state.marketplaceItems = [...products, ...procedures, ...labTests];
+          } else {
             state.marketplaceItems = [];
+          }
         }
-      })
+      )
       .addCase(fetchMarketplaceItems.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;
       });
   },
 });
+
+export const removeServiceItem = createAsyncThunk(
+  "service/removeItem",
+  async (
+    {
+      type,
+      clinicId,
+      id,
+    }: {
+      type: "product" | "procedure" | "labTest";
+      clinicId: string;
+      id: string;
+    },
+    { rejectWithValue }
+  ) => {
+    try {
+      switch (type) {
+        case "product":
+          await serviceApi.deleteProduct(clinicId, id);
+          break;
+        case "procedure":
+          await serviceApi.deleteProcedure(clinicId, id);
+          break;
+        case "labTest":
+          await serviceApi.deleteLabTest(clinicId, id);
+          break;
+        default:
+          throw new Error("Unknown service type");
+      }
+      return { type, id };
+    } catch (err: any) {
+      return rejectWithValue(err.message);
+    }
+  }
+);
 
 export const { setSelectedItem, resetServiceState } = serviceSlice.actions;
 export default serviceSlice.reducer;

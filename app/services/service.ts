@@ -173,6 +173,7 @@ export const deleteProcedure = async (clinicId: string, id: string) => {
       `${process.env.NEXT_PUBLIC_BASE_URL}/procedures/${clinicId}/${id}`,
       { headers: getAuthHeaders() }
     );
+
     return response.data;
   } catch (err: any) {
     throw new Error(
@@ -299,6 +300,24 @@ export const deleteLabTest = async (clinicId: string, id: string) => {
       err.response?.data?.message ||
         err.message ||
         `Failed to delete lab test with ID ${id}`
+    );
+  }
+};
+
+// --- Medical Team ---
+
+export const getMedicalTeamByClinic = async (clinicId: string) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/${clinicId}`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch medical team"
     );
   }
 };

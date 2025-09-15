@@ -1,117 +1,71 @@
-import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import { medicalStaffService } from "@/app/services/medicalStaffService";
-import {
-  MedicalStaffFormData,
-  MedicalStaffDto,
-} from "../../form/medicalStaffValidators";
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { getMedicalTeamByClinic } from "@/app/services/service";
+
+interface Doctor {
+  id: number;
+  fullName: string;
+  profilePicture: string | null;
+  specialization?: string;
+  email?: string;
+  phone?: string;
+  isActive?: boolean;
+}
 
 interface MedicalStaffState {
-  currentStep: number;
-  formData: Partial<MedicalStaffFormData>;
-  isPreviewMode: boolean;
+  doctors: Doctor[];
   status: "idle" | "loading" | "succeeded" | "failed";
-  error?: string;
-  departments: string[];
-  lastSubmissionResult?: any;
-  staffIdToEdit: string | null;
-  isEditMode: boolean;
-  editedStaffData: MedicalStaffDto | null;
+  error: string | null | undefined;
+  lastFetchedClinicId: number | null;
 }
 
 const initialState: MedicalStaffState = {
-  currentStep: 0,
-  formData: {},
-  isPreviewMode: false,
+  doctors: [],
   status: "idle",
-  error: undefined,
-  departments: [
-    "Cardiology",
-    "Dermatology",
-    "Emergency Medicine",
-    "General Medicine",
-    "Gynecology",
-    "Neurology",
-    "Orthopedics",
-    "Pediatrics",
-    "Radiology",
-    "Surgery",
-  ],
-  lastSubmissionResult: undefined,
-  staffIdToEdit: null,
-  isEditMode: false,
-  editedStaffData: null,
+  error: null,
+  lastFetchedClinicId: null,
 };
 
-// Async thunk for onboarding medical staff
-export const onboardMedicalStaff = createAsyncThunk(
-  "medicalStaff/onboard",
-  async (payload: MedicalStaffDto, { rejectWithValue }) => {
+export const fetchDoctorsByClinic = createAsyncThunk(
+  "medicalStaff/fetchByClinic",
+  async (clinicId: number, { rejectWithValue }) => {
     try {
-      console.log("Redux Thunk: Starting onboard process...");
-      console.log("Redux Thunk: Payload:", JSON.stringify(payload, null, 2));
+      console.log(`Fetching doctors for clinic ID: ${clinicId}`);
+      const data = await getMedicalTeamByClinic(clinicId.toString());
 
-      const result = await medicalStaffService.onboardMedicalStaff(payload);
+      // Handle both cases: data.data or direct data
+      const doctors = data?.data || data;
 
-      console.log("Redux Thunk: Onboard successful:", result);
-      return result;
+      console.log("Raw doctors data received:", doctors);
+
+      // Ensure we return an array
+      if (Array.isArray(doctors)) {
+        // Filter out any invalid doctor objects
+        const validDoctors = doctors.filter(
+          (doctor: any) =>
+            doctor && typeof doctor === "object" && doctor.id && doctor.fullName
+        );
+
+        console.log("Valid doctors filtered:", validDoctors);
+        return validDoctors;
+      } else if (doctors && typeof doctors === "object" && doctors.id) {
+        // If single doctor object, wrap in array
+        console.log("Single doctor received, wrapping in array");
+        return [doctors];
+      } else {
+        console.warn(
+          "Expected array of doctors but got:",
+          typeof doctors,
+          doctors
+        );
+        return [];
+      }
     } catch (error: any) {
-      console.error("Redux Thunk: Onboard failed:", error);
-      return rejectWithValue(
-        error.message || "Failed to onboard medical staff"
-      );
-    }
-  }
-);
-
-// Async thunk for fetching medical staff for edit
-export const fetchMedicalStaffForEdit = createAsyncThunk(
-  "medicalStaff/fetchForEdit",
-  async ({ clinicId, staffId }: { clinicId: number; staffId: string }, { rejectWithValue }) => {
-    try {
-      const data = await medicalStaffService.getMedicalStaffById(clinicId, staffId);
-      return data;
-    } catch (error: any) {
-      return rejectWithValue(error.message || "Failed to fetch medical staff for edit");
-    }
-  }
-);
-
-// Async thunk for updating medical staff
-export const updateMedicalStaff = createAsyncThunk(
-  "medicalStaff/update",
-  async (payload: { clinicId: number; staffId: string; data: MedicalStaffDto }, { rejectWithValue }) => {
-    try {
-      const result = await medicalStaffService.updateMedicalStaff(payload.clinicId, payload.staffId, payload.data);
-      return result;
-    } catch (error: any) {
-      return rejectWithValue(error.message || "Failed to update medical staff");
-    }
-  }
-);
-
-// Async thunk for fetching departments
-export const fetchDepartments = createAsyncThunk(
-  "medicalStaff/fetchDepartments",
-  async (_, { rejectWithValue }) => {
-    try {
-      const departments = await medicalStaffService.getDepartments();
-      return departments;
-    } catch (error: any) {
-      console.error("Failed to fetch departments:", error);
-      return rejectWithValue(error.message || "Failed to fetch departments");
-    }
-  }
-);
-
-// Async thunk for creating departments
-export const createDepartment = createAsyncThunk(
-  "medicalStaff/createDepartment",
-  async (name: string, { rejectWithValue }) => {
-    try {
-      const result = await medicalStaffService.createDepartment(name);
-      return { name, result };
-    } catch (error: any) {
-      return rejectWithValue(error.message || "Failed to create department");
+      console.error("Error fetching doctors:", error);
+      const errorMessage =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to fetch doctors";
+      return rejectWithValue(errorMessage);
     }
   }
 );
@@ -120,159 +74,118 @@ const medicalStaffSlice = createSlice({
   name: "medicalStaff",
   initialState,
   reducers: {
-    setCurrentStep: (state, action: PayloadAction<number>) => {
-      state.currentStep = action.payload;
-    },
-
-    updateFormData: (
-      state,
-      action: PayloadAction<Partial<MedicalStaffFormData>>
-    ) => {
-      state.formData = { ...state.formData, ...action.payload };
-    },
-
-    setPreviewMode: (state, action: PayloadAction<boolean>) => {
-      state.isPreviewMode = action.payload;
-    },
-
-    resetForm: (state) => {
-      state.currentStep = 0;
-      state.formData = {};
-      state.isPreviewMode = false;
+    // Reset doctors and status
+    resetDoctors: (state) => {
+      state.doctors = [];
       state.status = "idle";
-      state.error = undefined;
-      state.lastSubmissionResult = undefined;
-      state.staffIdToEdit = null;
-      state.isEditMode = false;
-      state.editedStaffData = null;
+      state.error = null;
+      state.lastFetchedClinicId = null;
     },
 
-    resetStatus: (state) => {
-      state.status = "idle";
-      state.error = undefined;
-    },
-
-    addDepartmentLocal: (state, action: PayloadAction<string>) => {
-      if (!state.departments.includes(action.payload)) {
-        state.departments.push(action.payload);
-      }
-    },
-
-    setDepartments: (state, action: PayloadAction<string[]>) => {
-      state.departments = action.payload;
-    },
-
+    // Clear error
     clearError: (state) => {
-      state.error = undefined;
+      state.error = null;
     },
 
-    setEditMode: (state, action: PayloadAction<{ id: string | null; isEdit: boolean }>) => {
-      state.staffIdToEdit = action.payload.id;
-      state.isEditMode = action.payload.isEdit;
-      if (!action.payload.isEdit) {
-        state.editedStaffData = null;
+    // Add a single doctor (useful for real-time updates)
+    addDoctor: (state, action: PayloadAction<Doctor>) => {
+      const existingIndex = state.doctors.findIndex(
+        (doctor) => doctor.id === action.payload.id
+      );
+
+      if (existingIndex === -1) {
+        state.doctors.push(action.payload);
+      } else {
+        // Update existing doctor
+        state.doctors[existingIndex] = action.payload;
       }
     },
 
-    setEditedStaffData: (state, action: PayloadAction<MedicalStaffDto | null>) => {
-      state.editedStaffData = action.payload;
+    // Remove a doctor
+    removeDoctor: (state, action: PayloadAction<number>) => {
+      state.doctors = state.doctors.filter(
+        (doctor) => doctor.id !== action.payload
+      );
+    },
+
+    // Update a doctor
+    updateDoctor: (state, action: PayloadAction<Doctor>) => {
+      const index = state.doctors.findIndex(
+        (doctor) => doctor.id === action.payload.id
+      );
+
+      if (index !== -1) {
+        state.doctors[index] = action.payload;
+      }
     },
   },
-
   extraReducers: (builder) => {
     builder
-      // Onboard medical staff cases
-      .addCase(onboardMedicalStaff.pending, (state) => {
-        console.log("Redux: onboardMedicalStaff pending");
+      .addCase(fetchDoctorsByClinic.pending, (state, action) => {
         state.status = "loading";
-        state.error = undefined;
+        state.error = null;
+        console.log("Starting to fetch doctors for clinic:", action.meta.arg);
       })
-      .addCase(onboardMedicalStaff.fulfilled, (state, action) => {
-        console.log("Redux: onboardMedicalStaff fulfilled", action.payload);
+      .addCase(fetchDoctorsByClinic.fulfilled, (state, action) => {
         state.status = "succeeded";
-        state.lastSubmissionResult = action.payload;
-        state.error = undefined;
-      })
-      .addCase(onboardMedicalStaff.rejected, (state, action) => {
-        console.log("Redux: onboardMedicalStaff rejected", action.payload);
-        state.status = "failed";
-        state.error = action.payload as string;
-      })
+        state.lastFetchedClinicId = action.meta.arg;
 
-      // Fetch medical staff for edit cases
-      .addCase(fetchMedicalStaffForEdit.pending, (state) => {
-        console.log("Redux: fetchMedicalStaffForEdit pending"); // Added log
-        state.status = "loading";
-        state.error = undefined;
-      })
-      .addCase(fetchMedicalStaffForEdit.fulfilled, (state, action) => {
-        console.log("Redux: fetchMedicalStaffForEdit fulfilled", action.payload); // Added log
-        state.status = "succeeded";
-        state.editedStaffData = action.payload; // Store fetched data
-      })
-      .addCase(fetchMedicalStaffForEdit.rejected, (state, action) => {
-        console.log("Redux: fetchMedicalStaffForEdit rejected", action.payload); // Added log
-        state.status = "failed";
-        state.error = action.payload as string;
-        state.editedStaffData = null;
-      })
+        const doctors = action.payload;
+        console.log("Successfully fetched doctors:", doctors);
 
-      // Update medical staff cases
-      .addCase(updateMedicalStaff.pending, (state) => {
-        state.status = "loading";
-        state.error = undefined;
-      })
-      .addCase(updateMedicalStaff.fulfilled, (state, action) => {
-        state.status = "succeeded";
-        state.lastSubmissionResult = action.payload;
-        state.error = undefined;
-        state.isEditMode = false;
-        state.staffIdToEdit = null;
-        state.editedStaffData = null;
-      })
-      .addCase(updateMedicalStaff.rejected, (state, action) => {
-        state.status = "failed";
-        state.error = action.payload as string;
-      })
+        // Double-check that we have an array
+        if (Array.isArray(doctors)) {
+          // Deduplicate the array of doctors based on their ID
+          const uniqueDoctors = doctors.filter(
+            (doctor, index, self) =>
+              index === self.findIndex((d) => d.id === doctor.id)
+          );
 
-      // Fetch departments cases
-      .addCase(fetchDepartments.pending, (state) => {
-        // Don't change main status for department fetching
-      })
-      .addCase(fetchDepartments.fulfilled, (state, action) => {
-        state.departments = action.payload;
-      })
-      .addCase(fetchDepartments.rejected, (state, action) => {
-        console.error("Failed to fetch departments:", action.payload);
-        // Keep default departments on error
-      })
-
-      // Create department cases
-      .addCase(createDepartment.pending, (state) => {
-        // Don't change main status for department creation
-      })
-      .addCase(createDepartment.fulfilled, (state, action) => {
-        if (!state.departments.includes(action.payload.name)) {
-          state.departments.push(action.payload.name);
+          state.doctors = uniqueDoctors;
+          console.log("Unique doctors set in state:", uniqueDoctors.length);
+        } else {
+          console.error(
+            "Received non-array doctors data in fulfilled case:",
+            doctors
+          );
+          state.doctors = [];
         }
       })
-      .addCase(createDepartment.rejected, (state, action) => {
-        console.error("Failed to create department:", action.payload);
+      .addCase(fetchDoctorsByClinic.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload as string;
+        state.doctors = []; // Clear doctors on error
+        console.error("Failed to fetch doctors:", action.payload);
       });
   },
 });
 
 export const {
-  setCurrentStep,
-  updateFormData,
-  setPreviewMode,
-  resetForm,
-  resetStatus,
-  addDepartmentLocal,
-  setDepartments,
+  resetDoctors,
   clearError,
-  setEditMode,
-  setEditedStaffData,
+  addDoctor,
+  removeDoctor,
+  updateDoctor,
 } = medicalStaffSlice.actions;
 
 export default medicalStaffSlice.reducer;
+
+// Selectors for easy access to state
+export const selectDoctors = (state: { medicalStaff: MedicalStaffState }) =>
+  state.medicalStaff.doctors;
+
+export const selectDoctorsStatus = (state: {
+  medicalStaff: MedicalStaffState;
+}) => state.medicalStaff.status;
+
+export const selectDoctorsError = (state: {
+  medicalStaff: MedicalStaffState;
+}) => state.medicalStaff.error;
+
+export const selectDoctorById =
+  (doctorId: number) => (state: { medicalStaff: MedicalStaffState }) =>
+    state.medicalStaff.doctors.find((doctor) => doctor.id === doctorId);
+
+export const selectActiveDoctors = (state: {
+  medicalStaff: MedicalStaffState;
+}) => state.medicalStaff.doctors.filter((doctor) => doctor.isActive !== false);

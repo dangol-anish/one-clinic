@@ -12,6 +12,7 @@ import { BiShow } from "react-icons/bi";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
 import { fetchMarketplaceItems } from "@/app/store/slices/serviceSlice";
+import DeleteServiceModal from "./modals/DeleteModal";
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -26,6 +27,14 @@ interface ActionButtonProps {
   color: string;
 }
 
+type ServiceType = "product" | "procedure" | "labTest";
+
+interface Service {
+  id: string;
+  clinicId: string;
+  name: string;
+  type: ServiceType;
+}
 const ActionButton = styled.button<ActionButtonProps>`
   background: transparent;
   border: none;
@@ -277,6 +286,38 @@ const ServiceList = () => {
     return items;
   }, [marketplaceItems, activeFilter, searchQuery]);
 
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [serviceToDelete, setServiceToDelete] = useState<Service | null>(null);
+
+  const handleDeleteClick = (item: any) => {
+    let formattedType: ServiceType;
+    if (item.type === "Product") {
+      formattedType = "product";
+    } else if (item.type === "Procedure") {
+      formattedType = "procedure";
+    } else if (item.type === "Lab Test") {
+      formattedType = "labTest";
+    } else {
+      console.error("Unexpected service type:", item.type);
+      return;
+    }
+
+    if (!clinicId) {
+      console.error("Clinic ID is not available for deletion.");
+      return;
+    }
+
+    const serviceForDeletion: Service = {
+      id: item.id,
+      clinicId: clinicId,
+      name: item.name,
+      type: formattedType,
+    };
+
+    setServiceToDelete(serviceForDeletion);
+    setShowDeleteModal(true);
+  };
+
   const handleRowClick = (item: any) => {
     // Handle row click, e.g., navigate to item details page
     console.log("Clicked item:", item);
@@ -407,7 +448,7 @@ const ServiceList = () => {
                       color="#ef4444"
                       onClick={(e) => {
                         e.stopPropagation();
-                        alert(`Delete ${item.name}`);
+                        handleDeleteClick(item);
                       }}
                     >
                       <AiOutlineDelete />
@@ -418,6 +459,14 @@ const ServiceList = () => {
           </tbody>
         </Table>
       </ItemTable>
+      <DeleteServiceModal
+        show={showDeleteModal}
+        onClose={() => {
+          setShowDeleteModal(false);
+          setServiceToDelete(null);
+        }}
+        serviceToDelete={serviceToDelete}
+      />
     </Wrapper>
   );
 };

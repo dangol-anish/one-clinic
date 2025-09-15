@@ -312,15 +312,7 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
   const renderForm = () => {
     switch (currentModal) {
       case "Procedure":
-        return (
-          <ProcedureForm
-            setCurrentStep={setCurrentStep}
-            currentStep={currentStep}
-            onNext={handleNextStep}
-            onSubmit={handleSubmit}
-            onShowPreview={handleShowPreview} // Pass the new prop
-          />
-        );
+        return <ProcedureForm onClose={onClose} />;
       case "LabTest":
         return (
           <>
