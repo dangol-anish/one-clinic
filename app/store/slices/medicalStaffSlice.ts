@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { getMedicalTeamByClinic } from "@/app/services/service";
+import { getMedicalStaff, getMedicalStaffById, MedicalStaffPayload } from "@/app/services/medicalStaffService";
 
 interface Doctor {
   id: number;
@@ -16,6 +16,10 @@ interface MedicalStaffState {
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null | undefined;
   lastFetchedClinicId: number | null;
+  formData: Partial<MedicalStaffPayload>; // For form data
+  editMode: boolean; // To indicate if we are in edit mode
+  currentMedicalStaffId: number | null; // ID of the staff being edited
+  selectedMedicalStaff: Doctor | null; // To store the medical staff data when in edit mode
 }
 
 const initialState: MedicalStaffState = {
@@ -23,13 +27,17 @@ const initialState: MedicalStaffState = {
   status: "idle",
   error: null,
   lastFetchedClinicId: null,
+  formData: {},
+  editMode: false,
+  currentMedicalStaffId: null,
+  selectedMedicalStaff: null,
 };
 
 export const fetchDoctorsByClinic = createAsyncThunk(
   "medicalStaff/fetchByClinic",
   async (clinicId: number, { rejectWithValue }) => {
     try {
-      const response = await getMedicalTeamByClinic(clinicId.toString());
+      const response = await getMedicalStaff(clinicId.toString());
 
       console.log("Raw API response:", response);
 
@@ -48,6 +56,22 @@ export const fetchDoctorsByClinic = createAsyncThunk(
         error?.response?.data?.message ||
           error?.message ||
           "Failed to fetch doctors"
+      );
+    }
+  }
+);
+
+export const fetchMedicalStaffForEdit = createAsyncThunk(
+  "medicalStaff/fetchForEdit",
+  async ({ clinicId, staffId }: { clinicId: number; staffId: number }, { rejectWithValue }) => {
+    try {
+      const response = await getMedicalStaffById(clinicId.toString(), staffId.toString());
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error?.response?.data?.message ||
+          error?.message ||
+          `Failed to fetch medical staff with ID ${staffId}`
       );
     }
   }
@@ -101,6 +125,23 @@ const medicalStaffSlice = createSlice({
         state.doctors[index] = action.payload;
       }
     },
+    updateFormData: (state, action: PayloadAction<Partial<MedicalStaffPayload>>) => {
+      state.formData = { ...state.formData, ...action.payload };
+    },
+    setEditMode: (state, action: PayloadAction<{ enable: boolean; id?: number }>) => {
+      state.editMode = action.payload.enable;
+      state.currentMedicalStaffId = action.payload.id || null;
+      if (!action.payload.enable) {
+        state.formData = {};
+        state.selectedMedicalStaff = null;
+      }
+    },
+    resetForm: (state) => {
+      state.formData = {};
+      state.editMode = false;
+      state.currentMedicalStaffId = null;
+      state.selectedMedicalStaff = null;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -139,6 +180,21 @@ const medicalStaffSlice = createSlice({
         state.error = action.payload as string;
         state.doctors = []; // Clear doctors on error
         console.error("Failed to fetch doctors:", action.payload);
+      })
+      .addCase(fetchMedicalStaffForEdit.pending, (state) => {
+        state.status = "loading";
+        state.error = null;
+      })
+      .addCase(fetchMedicalStaffForEdit.fulfilled, (state, action) => {
+        state.status = "succeeded";
+        state.selectedMedicalStaff = action.payload;
+        state.formData = action.payload; // Populate form with fetched data
+      })
+      .addCase(fetchMedicalStaffForEdit.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload as string;
+        state.selectedMedicalStaff = null;
+        state.formData = {};
       });
   },
 });
@@ -149,6 +205,9 @@ export const {
   addDoctor,
   removeDoctor,
   updateDoctor,
+  updateFormData,
+  setEditMode,
+  resetForm,
 } = medicalStaffSlice.actions;
 
 export default medicalStaffSlice.reducer;
@@ -172,3 +231,17 @@ export const selectDoctorById =
 export const selectActiveDoctors = (state: {
   medicalStaff: MedicalStaffState;
 }) => state.medicalStaff.doctors.filter((doctor) => doctor.isActive !== false);
+
+export const selectFormData = (state: { medicalStaff: MedicalStaffState }) =>
+  state.medicalStaff.formData;
+
+export const selectEditMode = (state: { medicalStaff: MedicalStaffState }) =>
+  state.medicalStaff.editMode;
+
+export const selectCurrentMedicalStaffId = (state: {
+  medicalStaff: MedicalStaffState;
+}) => state.medicalStaff.currentMedicalStaffId;
+
+export const selectSelectedMedicalStaff = (state: {
+  medicalStaff: MedicalStaffState;
+}) => state.medicalStaff.selectedMedicalStaff;

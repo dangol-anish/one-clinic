@@ -2,7 +2,7 @@ import styled from "@emotion/styled";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AiOutlineSearch } from "react-icons/ai";
-import { medicalStaffService } from "@/app/services/medicalStaffService";
+import { getMedicalStaff, deleteMedicalStaff } from "@/app/services/medicalStaffService";
 
 import { useDispatch, useSelector } from "react-redux";
 import { setSelectedPatient } from "@/app/store/slices/patientSlice";
@@ -11,7 +11,9 @@ import { BiShow } from "react-icons/bi";
 import Image from "next/image";
 import TableImage from "@/public/dashboard/admin/team/TableImage.svg";
 import { RootState } from "@/app/store/store";
-import StaffModal, { StaffModalType } from "@/app/components/dashboard/admin/team/modals/StaffModal";
+import StaffModal, {
+  StaffModalType,
+} from "@/app/components/dashboard/admin/team/modals/StaffModal";
 import { setEditMode } from "@/app/store/slices/medicalStaffSlice";
 
 const SearchBarContainer = styled.div`
@@ -451,9 +453,15 @@ const TeamList = () => {
     if (typeof clinicId === "number") {
       try {
         setLoading(true);
-        const data = await medicalStaffService.getAllMedicalStaff(clinicId);
+        const response = await getMedicalStaff(clinicId.toString());
 
-        setMedicalStaffList(data.data);
+        const doctorsArray = Array.isArray(response)
+          ? response
+          : Array.isArray(response?.data?.data)
+          ? response.data.data
+          : [];
+
+        setMedicalStaffList(doctorsArray);
         setError(null);
       } catch (err: any) {
         setError(err.message || "Failed to fetch medical staff.");
@@ -578,7 +586,9 @@ const TeamList = () => {
             <AiOutlineSearch size={18} />
           </SearchIconWrapper>
           <SearchInput
-            placeholder="Search for anything"n            value={searchTerm}
+            placeholder="Search for anything"
+            n
+            value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
           <SearchButton>Search</SearchButton>

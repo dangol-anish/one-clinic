@@ -4,13 +4,12 @@ import { useEffect, useState } from "react";
 
 import { AppDispatch, RootState } from "@/app/store/store";
 import {
-  onboardMedicalStaff,
   updateFormData,
   fetchMedicalStaffForEdit,
-  updateMedicalStaff,
   setEditMode,
   resetForm,
 } from "@/app/store/slices/medicalStaffSlice";
+import { onboardMedicalStaff, updateMedicalStaff } from "@/app/services/medicalStaffService";
 import { mapMedicalStaffFormDataToDto } from "@/app/utils/mapMedicalStaffFormDataToDto";
 import TrashIcon from "@/public/dashboard/services/modal/Trash.svg";
 import styled from "@emotion/styled";
@@ -289,23 +288,18 @@ const StaffModal: React.FC<StaffModalProps> = ({
         clinicId
       );
 
-      let resultAction;
+      let result;
       if (isEditMode && staffIdToEdit) {
-        resultAction = await dispatch(
-          updateMedicalStaff({
-            clinicId,
-            staffId: staffIdToEdit,
-            data: medicalStaffDto,
-          })
+        result = await updateMedicalStaff(
+          clinicId.toString(),
+          staffIdToEdit,
+          medicalStaffDto
         );
       } else {
-        resultAction = await dispatch(onboardMedicalStaff(medicalStaffDto));
+        result = await onboardMedicalStaff(medicalStaffDto);
       }
 
-      if (
-        (isEditMode && updateMedicalStaff.fulfilled.match(resultAction)) ||
-        (!isEditMode && onboardMedicalStaff.fulfilled.match(resultAction))
-      ) {
+      if (result) {
         toast.success(
           isEditMode
             ? "Medical staff updated successfully!"
@@ -318,14 +312,7 @@ const StaffModal: React.FC<StaffModalProps> = ({
         dispatch(resetForm()); // Reset Redux form state and edit mode
         onClose(); // close main modal
       } else {
-        if (resultAction.payload) {
-          const errorPayload = resultAction.payload as { message?: string };
-          toast.error(
-            `Submission failed: ${errorPayload.message || "Unknown error"}`
-          );
-        } else {
-          toast.error("An unknown error occurred during submission.");
-        }
+        toast.error("An unknown error occurred during submission.");
       }
     } catch (error) {
       console.error("❌ Error processing or submitting form data:", error);
