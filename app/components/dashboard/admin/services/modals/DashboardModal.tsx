@@ -283,7 +283,9 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
   const handlePreviewEdit = () => {
     // Close preview modal and keep the main modal open
     setShowPreview(false);
-    // The form data is already preserved in formData state
+    setFormData(previewData); // Preserve the data from preview
+    setCurrentStep(0); // Go back to the first step
+    setIsDirty(true); // Mark as dirty to prevent accidental tab switching
   };
 
   const handleLabTestDone = () => {
@@ -323,10 +325,20 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
     // The form data is already preserved in formData state
   };
 
+  const handleClosePreview = () => {
+    setShowPreview(false);
+  };
+
   const renderForm = () => {
     switch (currentModal) {
       case "Procedure":
-        return <ProcedureForm onClose={onClose} onShowPreview={handleShowPreview} />;
+        return (
+          <ProcedureForm
+            onClose={onClose}
+            onShowPreview={handleShowPreview}
+            initialData={formData}
+          />
+        );
       case "LabTest":
         return (
           <>
@@ -419,7 +431,7 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
           onDone={handlePreviewDone}
           onEdit={handlePreviewEdit}
           formData={previewData}
-          onClose={onClose}
+          onClose={handleClosePreview}
         />
       )}
 

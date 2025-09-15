@@ -7,6 +7,7 @@ import PreviewThree from "@/public/dashboard/services/preview/PreviewThree.svg";
 import Image from "next/image";
 import { base64ToDataUrl } from "@/app/utils/base64ToUrl";
 import GenericProfile from "@/public/dashboard/patient/patient-form/Profile.svg";
+import DoctorPlaceholder from "@/public/dashboard/patient/patient-details/ProfileIcon.svg";
 
 const Backdrop = styled.div`
   position: fixed;
@@ -183,7 +184,7 @@ const TreatmentCode = styled.div``;
 const ImageContainer = styled.div`
   display: flex;
   flex: 1;
-  justify-content: space-between;
+  gap: 1em;
 `;
 
 const ToggleContainer = styled.label`
@@ -224,8 +225,9 @@ const Button = styled.button<{ variant?: "primary" | "secondary" }>`
 interface PreviewProcedureModalProps {
   onDone: () => void;
   onEdit: () => void;
-  onClose: () => void; // <--- added
+  onClose: () => void;
   formData?: any;
+  availableDoctors?: any[];
 }
 
 const Label = styled.label`
@@ -302,23 +304,27 @@ const FeatureContainer = styled.label`
   color: var(--text-secondary);
 `;
 
+const DoctorImageWrapper = styled.div`
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`;
+
 const PreviewProcedureModal: React.FC<PreviewProcedureModalProps> = ({
   onDone,
   onEdit,
   onClose,
   formData,
+  availableDoctors = [],
 }) => {
   const imageList = [PreviewOne, PreviewTwo, PreviewThree];
 
-  const featureList = [
-    "Avoid alcohol for 24 hours before the procedure.",
-    "Inform the doctor about any medications or supplements you're taking",
-    "Wash your face thoroughly before the appointment.",
-    "Come without makeup if possible.",
-    "Eat a light meal before the procedure",
-  ];
-
-  const [guidelines, setGuidelines] = useState([
+  const [guidelines] = useState([
     "Sterilization",
     "Patient Prep",
     "Post-care",
@@ -330,14 +336,40 @@ const PreviewProcedureModal: React.FC<PreviewProcedureModalProps> = ({
     "Safety",
     "Consent Form",
   ]);
-  const [selectedGuidelines, setSelectedGuidelines] = useState<string[]>([]);
-  const toggleGuideline = (guideline: string) => {
-    if (selectedGuidelines.includes(guideline)) {
-      setSelectedGuidelines(selectedGuidelines.filter((g) => g !== guideline));
+
+  // Get selected doctors from form data
+  const getSelectedDoctors = () => {
+    if (!formData?.doctors || !availableDoctors) return [];
+    return availableDoctors.filter((doctor) =>
+      formData.doctors.includes(doctor.id)
+    );
+  };
+
+  // Parse comma-separated strings into arrays
+  const parseCommaSeparated = (text: any) => {
+    if (!text) return [];
+    if (typeof text === "string") {
+      return text
+        .split(",")
+        .map((item) => item.trim())
+        .filter((item) => item);
+    } else if (Array.isArray(text)) {
+      return text.map(String); // convert each item to string
     } else {
-      setSelectedGuidelines([...selectedGuidelines, guideline]);
+      return [String(text)];
     }
   };
+
+  const selectedDoctors = getSelectedDoctors();
+  const whatWeOfferList = formData?.whatWeOffer || [];
+  const preProcedureList = formData?.preProcedure || [];
+
+  const preProcedureArray = Array.isArray(preProcedureList)
+    ? preProcedureList
+    : typeof preProcedureList === "string"
+    ? preProcedureList.split(",").map((item) => item.trim())
+    : [];
+
   return (
     <Backdrop onClick={onClose}>
       <ModalContainer onClick={(e) => e.stopPropagation()}>
@@ -352,37 +384,55 @@ const PreviewProcedureModal: React.FC<PreviewProcedureModalProps> = ({
               <ModalHeader>Basic Information</ModalHeader>
               <RowOne>
                 <TreatmentLeft>
-                  <TreatmentName>Hair Transplant</TreatmentName>
-                  <TreatmentBadge>Dermatology</TreatmentBadge>
+                  <TreatmentName>
+                    {formData?.procedureName || "Hair Transplant"}
+                  </TreatmentName>
+                  {formData?.department?.length > 0 && (
+                    <TreatmentBadge>{formData.department[0]}</TreatmentBadge>
+                  )}
                   <TreatmentCode>00P1</TreatmentCode>
                 </TreatmentLeft>
                 <ToggleWrapper>
-                  <ToggleCheckbox type="checkbox" />
+                  <ToggleCheckbox
+                    type="checkbox"
+                    checked={formData?.serviceStatus || false}
+                    readOnly
+                  />
                   <Slider />
                 </ToggleWrapper>
               </RowOne>
               <RowTwo>
                 <ModalDescription>
-                  Lorem ipsum dolor sit, amet consectetur adipisicing elit.
-                  Natus, excepturi. Culpa earum eum impedit. Officia dolorum
-                  quasi temporibus veniam. Vel est consequatur voluptatibus
-                  corrupti expedita sint, perspiciatis enim aut molestias,
-                  fugiat recusandae voluptatem obcaecati maxime facilis deserunt
-                  vitae,
+                  {formData?.description ||
+                    "Lorem ipsum dolor sit, amet consectetur adipisicing elit. Natus, excepturi. Culpa earum eum impedit. Officia dolorum quasi temporibus veniam. Vel est consequatur voluptatibus corrupti expedita sint, perspiciatis enim aut molestias, fugiat recusandae voluptatem obcaecati maxime facilis deserunt vitae,"}
                 </ModalDescription>
                 <ImageContainer>
-                  {imageList.map((image, index) => (
-                    <Image
-                      key={index}
-                      src={image}
-                      width={170}
-                      height={100}
-                      alt={`Preview ${index + 1}`}
-                    />
-                  ))}
+                  {formData?.images?.length > 0
+                    ? formData.images
+                        .slice(0, 3)
+                        .map((image: string, index: number) => (
+                          <Image
+                            key={index}
+                            src={image}
+                            width={170}
+                            height={100}
+                            alt={`Preview ${index + 1}`}
+                            style={{ objectFit: "cover", borderRadius: "8px" }}
+                          />
+                        ))
+                    : imageList.map((image, index) => (
+                        <Image
+                          key={index}
+                          src={image}
+                          width={170}
+                          height={100}
+                          alt={`Preview ${index + 1}`}
+                        />
+                      ))}
                 </ImageContainer>
               </RowTwo>
             </ModalBlocks>
+
             <ModalBlocks>
               <ModalHeader>Available Doctors</ModalHeader>
               <DoctorsList>
@@ -406,99 +456,143 @@ const PreviewProcedureModal: React.FC<PreviewProcedureModalProps> = ({
               <ToggleContainer>
                 <Label>Requires pre-consultation?</Label>
                 <ToggleWrapper>
-                  <ToggleCheckbox type="checkbox" />
+                  <ToggleCheckbox
+                    type="checkbox"
+                    checked={formData?.preConsultation || false}
+                    readOnly
+                  />
                   <Slider />
                 </ToggleWrapper>
-              </ToggleContainer>{" "}
-              {/* <-- close ToggleContainer */}
+              </ToggleContainer>
             </ModalBlocks>
 
             <ModalBlocks>
               <ModalHeader>Pricing & Duration</ModalHeader>
               <PricingBlock>
                 <Price>
-                  <PriceAmount>Rs. 8000 per session</PriceAmount>
+                  <PriceAmount>
+                    Rs. {formData?.procedureCost || "8000"} per session
+                  </PriceAmount>
                   <PriceTag>Procedure Cost</PriceTag>
                 </Price>
                 <Duration>
-                  <DurationAmount>Minimal</DurationAmount>
+                  <DurationAmount>
+                    {formData?.estimatedDuration || "Minimal"}
+                  </DurationAmount>
                   <DurationTag>Estimated Duration</DurationTag>
                 </Duration>
               </PricingBlock>
-              <FeatureBlock>
-                <ModalHeader>What we offer</ModalHeader>
-                <FeatureContainer as="div">
-                  <ul
-                    style={{
-                      paddingLeft: "1.2em",
-                      margin: 0,
-                      listStyleType: "disc", // ensures bullets show
-                    }}
-                  >
-                    {featureList.map((feature, idx) => (
-                      <li
-                        key={idx}
-                        style={{ fontSize: "14px", marginBottom: "0.5em" }}
-                      >
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                </FeatureContainer>
-              </FeatureBlock>
+              {whatWeOfferList.length > 0 && (
+                <FeatureBlock>
+                  <ModalHeader>What we offer</ModalHeader>
+                  <FeatureContainer as="div">
+                    <ul
+                      style={{
+                        paddingLeft: "1.2em",
+                        margin: 0,
+                        listStyleType: "disc",
+                      }}
+                    >
+                      {whatWeOfferList.map((feature, idx) => (
+                        <li
+                          key={idx}
+                          style={{ fontSize: "14px", marginBottom: "0.5em" }}
+                        >
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  </FeatureContainer>
+                </FeatureBlock>
+              )}
             </ModalBlocks>
 
             <ModalBlocks>
               <ModalHeader>Preparation Info</ModalHeader>
               <PricingBlock>
                 <Price>
-                  <PriceAmount>After 12 months</PriceAmount>
+                  <PriceAmount>
+                    {formData?.downtime
+                      ? `${formData.downtime} days`
+                      : "After 12 months"}
+                  </PriceAmount>
                   <PriceTag>Downtime</PriceTag>
                 </Price>
                 <Duration>
-                  <DurationAmount>4Hrs - 8Hrs</DurationAmount>
+                  <DurationAmount>
+                    {formData?.painLevel || "4Hrs - 8Hrs"}
+                  </DurationAmount>
                   <DurationTag>Pain Level</DurationTag>
                 </Duration>
+                {formData?.suppliesUsed?.length > 0 && (
+                  <FeatureBlock>
+                    <ModalHeader>Supplies Used</ModalHeader>
+                    <FeatureContainer as="div">
+                      <ul
+                        style={{
+                          paddingLeft: "1.2em",
+                          margin: 0,
+                          listStyleType: "disc",
+                        }}
+                      >
+                        {formData.suppliesUsed.map(
+                          (supply: string, idx: number) => (
+                            <li
+                              key={idx}
+                              style={{
+                                fontSize: "14px",
+                                marginBottom: "0.5em",
+                              }}
+                            >
+                              {supply}
+                            </li>
+                          )
+                        )}
+                      </ul>
+                    </FeatureContainer>
+                  </FeatureBlock>
+                )}
+
                 <Duration>
-                  <DurationAmount>Syringes</DurationAmount>
-                  <DurationTag>Supplies Used</DurationTag>
-                </Duration>
-                <Duration>
-                  <DurationAmount>Injection</DurationAmount>
+                  <DurationAmount>
+                    {formData?.estimatedDuration || "Injection"}
+                  </DurationAmount>
                   <DurationTag>Estimated Duration</DurationTag>
                 </Duration>
               </PricingBlock>
-              <ScrollableBadgeContainer>
-                {guidelines.map((guideline) => (
-                  <SelectableBadge
-                    key={guideline}
-                    selected={selectedGuidelines.includes(guideline)}
-                    onClick={() => toggleGuideline(guideline)}
-                  >
-                    {guideline}
-                  </SelectableBadge>
-                ))}
-              </ScrollableBadgeContainer>
-              <FeatureBlock>
-                <FeatureContainer as="div">
-                  <ul
-                    style={{
-                      paddingLeft: "1.2em",
-                      margin: 0,
-                      listStyleType: "disc", // ensures bullets show
-                    }}
-                  >
-                    {featureList.map((feature, idx) => (
-                      <li
-                        key={idx}
-                        style={{ fontSize: "14px", marginBottom: "0.5em" }}
-                      >
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                </FeatureContainer>
-              </FeatureBlock>
+
+              {formData?.guidelines?.length > 0 && (
+                <ScrollableBadgeContainer>
+                  {formData.guidelines.map((guideline: string) => (
+                    <SelectableBadge key={guideline} selected>
+                      {guideline}
+                    </SelectableBadge>
+                  ))}
+                </ScrollableBadgeContainer>
+              )}
+
+              {preProcedureArray.length > 0 && (
+                <FeatureBlock>
+                  <FeatureContainer as="div">
+                    <ul
+                      style={{
+                        paddingLeft: "1.2em",
+                        margin: 0,
+                        listStyleType: "disc",
+                      }}
+                    >
+                      {preProcedureArray.map((feature, idx) => (
+                        <li
+                          key={idx}
+                          style={{ fontSize: "14px", marginBottom: "0.5em" }}
+                        >
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  </FeatureContainer>
+                </FeatureBlock>
+              )}
             </ModalBlocks>
           </ModalBody>
           <ModalFooter>

@@ -31,7 +31,8 @@ const toBase64 = (file: File): Promise<string> =>
 
 interface ProcedureFormProps {
   onClose: () => void;
-  onShowPreview: (data: ProcedureFormData) => void;
+  onShowPreview: (data: ProcedureFormData, doctors: any[]) => void;
+  initialData?: ProcedureFormData;
 }
 
 type ProcedureFormData = {
@@ -46,10 +47,10 @@ type ProcedureFormData = {
   painLevel: string;
   doctors: number[];
   images: string[];
-  whatWeOffer: string;
-  suppliesUsed: string;
-  preProcedure: string;
-  postProcedure: string;
+  whatWeOffer: string[];
+  suppliesUsed: string[];
+  preProcedure: string[];
+  postProcedure: string[];
   guidelines: string[];
 };
 
@@ -448,6 +449,7 @@ const DoctorImageWrapper = styled.div`
 const ProcedureForm: React.FC<ProcedureFormProps> = ({
   onClose,
   onShowPreview,
+  initialData,
 }) => {
   const {
     register,
@@ -456,9 +458,10 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
     watch,
     setValue,
     getValues,
+    reset,
     formState: { errors },
   } = useForm<ProcedureFormData>({
-    defaultValues: {
+    defaultValues: initialData || {
       procedureName: "",
       description: "",
       department: [],
@@ -470,10 +473,10 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
       painLevel: "",
       doctors: [],
       images: [],
-      whatWeOffer: "",
-      suppliesUsed: "",
-      preProcedure: "",
-      postProcedure: "",
+      whatWeOffer: [],
+      suppliesUsed: [],
+      preProcedure: [],
+      postProcedure: [],
       guidelines: [],
     },
   });
@@ -492,6 +495,16 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
 
   const [currentStep, setCurrentStep] = useState(0);
   const [departmentInput, setDepartmentInput] = useState("");
+  const [whatWeOfferInput, setWhatWeOfferInput] = useState("");
+  const [suppliesUsedInput, setSuppliesUsedInput] = useState("");
+  const [preProcedureInput, setPreProcedureInput] = useState("");
+  const [postProcedureInput, setPostProcedureInput] = useState("");
+
+  useEffect(() => {
+    if (initialData) {
+      reset(initialData);
+    }
+  }, [initialData, reset]);
 
   useEffect(() => {
     if (clinicId && clinicId !== lastFetchedClinicId) {
@@ -499,23 +512,27 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
     }
   }, [clinicId, lastFetchedClinicId, dispatch]);
 
-  const selectedDepartments = watch("department");
-  const selectedDoctors = watch("doctors");
-  const selectedGuidelines = watch("guidelines");
-  const uploadedImages = watch("images");
+  const selectedDepartments = watch("department") || [];
+  const selectedDoctors = watch("doctors") || [];
+  const selectedGuidelines = watch("guidelines") || [];
+  const uploadedImages = watch("images") || [];
+  const selectedWhatWeOffer = watch("whatWeOffer") || [];
+  const selectedSuppliesUsed = watch("suppliesUsed") || [];
+  const selectedPreProcedure = watch("preProcedure") || [];
+  const selectedPostProcedure = watch("postProcedure") || [];
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       const files = Array.from(e.target.files);
       const base64Promises = files.map((file) => toBase64(file));
       const newBase64Images = await Promise.all(base64Promises);
-      const currentImages = watch("images");
+      const currentImages = watch("images") || [];
       setValue("images", [...currentImages, ...newBase64Images]);
     }
   };
 
   const handleRemoveImage = (index: number) => {
-    const currentImages = watch("images");
+    const currentImages = watch("images") || [];
     const newImages = currentImages.filter((_, i) => i !== index);
     setValue("images", newImages);
   };
@@ -524,7 +541,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
     field: "doctors" | "guidelines",
     value: string | number
   ) => {
-    const currentValues = watch(field) as (string | number)[];
+    const currentValues = (watch(field) as (string | number)[]) || [];
     const newValues = currentValues.includes(value)
       ? currentValues.filter((v) => v !== value)
       : [...currentValues, value];
@@ -557,6 +574,122 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
     );
   };
 
+  const handleWhatWeOfferAdd = () => {
+    if (
+      whatWeOfferInput.trim() &&
+      !selectedWhatWeOffer.includes(whatWeOfferInput.trim())
+    ) {
+      setValue("whatWeOffer", [
+        ...selectedWhatWeOffer,
+        whatWeOfferInput.trim(),
+      ]);
+      setWhatWeOfferInput("");
+    }
+  };
+
+  const handleWhatWeOfferKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleWhatWeOfferAdd();
+    }
+  };
+
+  const removeWhatWeOffer = (itemToRemove: string) => {
+    setValue(
+      "whatWeOffer",
+      selectedWhatWeOffer.filter((item) => item !== itemToRemove)
+    );
+  };
+
+  const handleSuppliesUsedAdd = () => {
+    if (
+      suppliesUsedInput.trim() &&
+      !selectedSuppliesUsed.includes(suppliesUsedInput.trim())
+    ) {
+      setValue("suppliesUsed", [
+        ...selectedSuppliesUsed,
+        suppliesUsedInput.trim(),
+      ]);
+      setSuppliesUsedInput("");
+    }
+  };
+
+  const handleSuppliesUsedKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSuppliesUsedAdd();
+    }
+  };
+
+  const removeSuppliesUsed = (itemToRemove: string) => {
+    setValue(
+      "suppliesUsed",
+      selectedSuppliesUsed.filter((item) => item !== itemToRemove)
+    );
+  };
+
+  const handlePreProcedureAdd = () => {
+    if (
+      preProcedureInput.trim() &&
+      !selectedPreProcedure.includes(preProcedureInput.trim())
+    ) {
+      setValue("preProcedure", [
+        ...selectedPreProcedure,
+        preProcedureInput.trim(),
+      ]);
+      setPreProcedureInput("");
+    }
+  };
+
+  const handlePreProcedureKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handlePreProcedureAdd();
+    }
+  };
+
+  const removePreProcedure = (itemToRemove: string) => {
+    setValue(
+      "preProcedure",
+      selectedPreProcedure.filter((item) => item !== itemToRemove)
+    );
+  };
+
+  const handlePostProcedureAdd = () => {
+    if (
+      postProcedureInput.trim() &&
+      !selectedPostProcedure.includes(postProcedureInput.trim())
+    ) {
+      setValue("postProcedure", [
+        ...selectedPostProcedure,
+        postProcedureInput.trim(),
+      ]);
+      setPostProcedureInput("");
+    }
+  };
+
+  const handlePostProcedureKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handlePostProcedureAdd();
+    }
+  };
+
+  const removePostProcedure = (itemToRemove: string) => {
+    setValue(
+      "postProcedure",
+      selectedPostProcedure.filter((item) => item !== itemToRemove)
+    );
+  };
+
   const handleFinalSubmit = async (data: ProcedureFormData) => {
     if (!clinicId) {
       alert("Clinic ID is not available. Cannot submit.");
@@ -576,15 +709,20 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
       clinicId: clinicId,
       doctors: data.doctors,
       images: data.images,
-      whatWeOffer: data.whatWeOffer.split(",").map((s: string) => s.trim()),
-      suppliesUsed: data.suppliesUsed.split(",").map((s: string) => s.trim()),
-      preProcedure: data.preProcedure.split(",").map((s: string) => s.trim()),
-      postProcedure: data.postProcedure.split(",").map((s: string) => s.trim()),
+      whatWeOffer: data.whatWeOffer,
+      suppliesUsed: data.suppliesUsed,
+      preProcedure: data.preProcedure,
+      postProcedure: data.postProcedure,
       guidelines: data.guidelines.map((g: string) => ({ category: g })),
     };
     console.log("Payload to send:", payload);
     await dispatch(addProcedure(payload));
     onClose();
+  };
+
+  const handlePreviewClick = () => {
+    const currentFormData = getValues();
+    onShowPreview(currentFormData, availableDoctors);
   };
 
   const isLastStep = currentStep === steps.length - 1;
@@ -732,7 +870,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
                           alt={doctor.fullName}
                           width={60}
                           height={60}
-                          style={{ objectFit: "cover" }} // cover ensures the container is fully filled
+                          style={{ objectFit: "cover" }}
                         />
                       </DoctorImageWrapper>
                       <DoctorName>{doctor.fullName}</DoctorName>
@@ -791,11 +929,30 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
               </FormGroup>
             </FormRow>
             <FormGroup>
-              <Label>What we offer? (comma separated)</Label>
-              <TextArea
-                {...register("whatWeOffer")}
-                placeholder="e.g. Pre-op care, Post-op monitoring"
-              />
+              <Label>What we offer?</Label>
+              <SearchInputWrapper style={{ width: "100%" }}>
+                <SearchIcon />
+                <SearchInput
+                  placeholder="Enter item and press Enter"
+                  value={whatWeOfferInput}
+                  onChange={(e) => setWhatWeOfferInput(e.target.value)}
+                  onKeyDown={handleWhatWeOfferKeyDown}
+                />
+                <PlusIcon onClick={handleWhatWeOfferAdd} />
+              </SearchInputWrapper>
+              <BadgeContainer>
+                {selectedWhatWeOffer.map((item: string) => (
+                  <Badge key={item}>
+                    {item}
+                    <BadgeCloseButton
+                      type="button"
+                      onClick={() => removeWhatWeOffer(item)}
+                    >
+                      &times;
+                    </BadgeCloseButton>
+                  </Badge>
+                ))}
+              </BadgeContainer>
             </FormGroup>
           </FormContent>
         )}
@@ -821,18 +978,37 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
                   {...register("painLevel", { required: true })}
                 >
                   <option value="">Select pain level</option>
-                  <option value="Mild">Minimal</option>
-                  <option value="Moderate">Severe</option>
-                  <option value="Severe">Extreme</option>
+                  <option value="Low">Low</option>
+                  <option value="Mild">Mild</option>
+                  <option value="Severe">Severe</option>
                 </FormField>
               </FormGroup>
             </FormRow>
             <FormGroup>
-              <Label>Supplies Used (comma separated)</Label>
-              <FormField
-                {...register("suppliesUsed")}
-                placeholder="e.g. Scalpel, Sutures"
-              />
+              <Label>Supplies Used</Label>
+              <SearchInputWrapper style={{ width: "100%" }}>
+                <SearchIcon />
+                <SearchInput
+                  placeholder="Enter supply and press Enter"
+                  value={suppliesUsedInput}
+                  onChange={(e) => setSuppliesUsedInput(e.target.value)}
+                  onKeyDown={handleSuppliesUsedKeyDown}
+                />
+                <PlusIcon onClick={handleSuppliesUsedAdd} />
+              </SearchInputWrapper>
+              <BadgeContainer>
+                {selectedSuppliesUsed.map((item: string) => (
+                  <Badge key={item}>
+                    {item}
+                    <BadgeCloseButton
+                      type="button"
+                      onClick={() => removeSuppliesUsed(item)}
+                    >
+                      &times;
+                    </BadgeCloseButton>
+                  </Badge>
+                ))}
+              </BadgeContainer>
             </FormGroup>
             <FormGroup>
               <Label>Guidelines</Label>
@@ -855,18 +1031,56 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
               </ScrollableBadgeContainer>
             </FormGroup>
             <FormGroup>
-              <Label>Before Care Instructions (comma separated)</Label>
-              <TextArea
-                {...register("preProcedure")}
-                placeholder="e.g. Fasting for 12 hours"
-              />
+              <Label>Before Care Instructions</Label>
+              <SearchInputWrapper style={{ width: "100%" }}>
+                <SearchIcon />
+                <SearchInput
+                  placeholder="Enter instruction and press Enter"
+                  value={preProcedureInput}
+                  onChange={(e) => setPreProcedureInput(e.target.value)}
+                  onKeyDown={handlePreProcedureKeyDown}
+                />
+                <PlusIcon onClick={handlePreProcedureAdd} />
+              </SearchInputWrapper>
+              <BadgeContainer>
+                {selectedPreProcedure.map((item: string) => (
+                  <Badge key={item}>
+                    {item}
+                    <BadgeCloseButton
+                      type="button"
+                      onClick={() => removePreProcedure(item)}
+                    >
+                      &times;
+                    </BadgeCloseButton>
+                  </Badge>
+                ))}
+              </BadgeContainer>
             </FormGroup>
             <FormGroup>
-              <Label>After Care Instructions (comma separated)</Label>
-              <TextArea
-                {...register("postProcedure")}
-                placeholder="e.g. Avoid heavy lifting, Take antibiotics"
-              />
+              <Label>After Care Instructions</Label>
+              <SearchInputWrapper style={{ width: "100%" }}>
+                <SearchIcon />
+                <SearchInput
+                  placeholder="Enter instruction and press Enter"
+                  value={postProcedureInput}
+                  onChange={(e) => setPostProcedureInput(e.target.value)}
+                  onKeyDown={handlePostProcedureKeyDown}
+                />
+                <PlusIcon onClick={handlePostProcedureAdd} />
+              </SearchInputWrapper>
+              <BadgeContainer>
+                {selectedPostProcedure.map((item: string) => (
+                  <Badge key={item}>
+                    {item}
+                    <BadgeCloseButton
+                      type="button"
+                      onClick={() => removePostProcedure(item)}
+                    >
+                      &times;
+                    </BadgeCloseButton>
+                  </Badge>
+                ))}
+              </BadgeContainer>
             </FormGroup>
           </FormContent>
         )}
@@ -885,7 +1099,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
             <Button
               type="button"
               variant="outline"
-              onClick={() => onShowPreview(getValues())}
+              onClick={handlePreviewClick}
             >
               Preview
             </Button>
