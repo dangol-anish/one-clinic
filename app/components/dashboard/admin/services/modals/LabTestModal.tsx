@@ -16,6 +16,10 @@ import HealthTwo from "@/public/dashboard/patient/patient-details/HealthTwo.svg"
 import HealthThree from "@/public/dashboard/patient/patient-details/HealthThree.svg";
 import HealthFour from "@/public/dashboard/patient/patient-details/HealthFour.svg";
 
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/app/store/store";
+import { addLabTest } from "@/app/store/slices/serviceSlice";
+
 const Backdrop = styled.div`
   position: fixed;
   inset: 0;
@@ -251,7 +255,8 @@ const TreatmentCode = styled.div``;
 const ImageContainer = styled.div`
   display: flex;
   flex: 1;
-  justify-content: space-between;
+  gap: 1em;
+  justify-content: flex-start;
 `;
 
 const ToggleContainer = styled.label`
@@ -291,7 +296,7 @@ const Button = styled.button<{ variant?: "primary" | "secondary" }>`
 
 interface LabTestModalProps {
   onDone: () => void;
-  onEdit: () => void;
+  onEdit: (data: any) => void;
   onClose: () => void; // <--- added
   formData?: any;
 }
@@ -402,6 +407,9 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
 }) => {
   const imageList = [PreviewOne, PreviewTwo, PreviewThree];
 
+  const dispatch: AppDispatch = useDispatch();
+  const clinicId = useSelector((state: RootState) => state.clinic.clinic?.data.id);
+
   const featureList = [
     "Avoid alcohol for 24 hours before the procedure.",
     "Inform the doctor about any medications or supplements you're taking",
@@ -429,15 +437,7 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
     "Ingredients",
   ];
 
-  const [tags, setTags] = useState(["New", "Best Seller", "Discount"]);
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const toggleTag = (tag: string) => {
-    setSelectedTags(
-      selectedTags.includes(tag)
-        ? selectedTags.filter((t) => t !== tag)
-        : [...selectedTags, tag]
-    );
-  };
+  
   const [selectedGuidelines, setSelectedGuidelines] = useState<string[]>([]);
   const toggleGuideline = (guideline: string) => {
     if (selectedGuidelines.includes(guideline)) {
@@ -446,17 +446,7 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
       setSelectedGuidelines([...selectedGuidelines, guideline]);
     }
   };
-  const [selectedHealthProblems, setSelectedHealthProblems] = useState<
-    string[]
-  >([]);
-
-  const handleHealthProblemClick = (id: string) => {
-    if (selectedHealthProblems.includes(id)) {
-      setSelectedHealthProblems(selectedHealthProblems.filter((p) => p !== id));
-    } else {
-      setSelectedHealthProblems([...selectedHealthProblems, id]);
-    }
-  };
+  const [selectedHealthProblems, setSelectedHealthProblems] = useState<string[]>([]);
 
   const healthProblems = [
     { id: "fever", label: "Fever", icon: HealthOne },
@@ -464,6 +454,72 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
     { id: "skin", label: "Skin", icon: HealthThree },
     { id: "jointPain", label: "Joint Pain", icon: HealthFour },
   ];
+  React.useEffect(() => {
+    if (Array.isArray(formData?.healthProblems)) {
+      setSelectedHealthProblems(formData.healthProblems);
+    }
+  }, [formData?.healthProblems]);
+  const handleDone = async () => {
+    try {
+      if (!clinicId) {
+        alert("Clinic ID is not available. Cannot submit.");
+        return;
+      }
+
+      const normalizeGuidelines = (gl: any[]) =>
+        (gl || []).map((g: any) =>
+          typeof g === "string" ? { category: g } : { category: g?.category }
+        );
+
+      const healthProblemIdToLabel: Record<string, string> = {
+        fever: "Fever",
+        digestion: "Digestion",
+        skin: "Skin",
+        jointPain: "Joint Pain",
+      };
+
+      const toHealthProblemLabels = (ids: any[]) =>
+        (ids || [])
+          .map((id) => healthProblemIdToLabel[String(id)])
+          .filter(Boolean);
+
+      const payload = {
+        testName: formData?.testName || "",
+        description: formData?.description || "",
+        department: Array.isArray(formData?.department) ? formData.department : [],
+        testStatus: Boolean(formData?.testStatus),
+        sampleType: Array.isArray(formData?.sampleType) ? formData.sampleType : [],
+        healthProblems: toHealthProblemLabels(
+          Array.isArray(formData?.healthProblems)
+            ? formData.healthProblems
+            : selectedHealthProblems
+        ),
+        testCost: Number(formData?.testCost) || 0,
+        resultEstimate: Number(formData?.resultEstimate) || 0,
+        prescription: Boolean(formData?.prescription),
+        availability: formData?.availability === "Clinic" ? "Clinic" : "Home",
+        vat: Number(formData?.vat) || 0,
+        vatIncluded: Boolean(formData?.vatIncluded),
+        clinicId: Number(clinicId),
+        images: Array.isArray(formData?.images) ? formData.images : [],
+        features: Array.isArray(formData?.features) ? formData.features : [],
+        parameters: Array.isArray(formData?.parameters) ? formData.parameters : [],
+        preProcedure: Array.isArray(formData?.preProcedure)
+          ? formData.preProcedure
+          : [],
+        postProcedure: Array.isArray(formData?.postProcedure)
+          ? formData.postProcedure
+          : [],
+        guidelines: normalizeGuidelines(formData?.guidelines || []),
+      } as const;
+
+      await dispatch(addLabTest(payload) as any);
+      onDone();
+    } catch (e) {
+      console.error(e);
+      alert("Failed to submit lab test. Please try again.");
+    }
+  };
   return (
     <Backdrop onClick={onClose}>
       <ModalContainer onClick={(e) => e.stopPropagation()}>
@@ -478,34 +534,42 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
               <ModalHeader>Basic Information</ModalHeader>
               <RowOne>
                 <TreatmentLeft>
-                  <TreatmentName>Hair Transplant</TreatmentName>
-                  <TreatmentBadge>Dermatology</TreatmentBadge>
+                  <TreatmentName>{formData?.testName || "Lab Test"}</TreatmentName>
+                  {Array.isArray(formData?.department) && formData.department.length > 0 && (
+                    <TreatmentBadge>{formData.department[0]}</TreatmentBadge>
+                  )}
                   <TreatmentCode>00P1</TreatmentCode>
                 </TreatmentLeft>
                 <ToggleWrapper>
-                  <ToggleCheckbox type="checkbox" />
+                  <ToggleCheckbox type="checkbox" checked={!!formData?.testStatus} readOnly />
                   <Slider />
                 </ToggleWrapper>
               </RowOne>
               <RowTwo>
                 <ModalDescription>
-                  Lorem ipsum dolor sit, amet consectetur adipisicing elit.
-                  Natus, excepturi. Culpa earum eum impedit. Officia dolorum
-                  quasi temporibus veniam. Vel est consequatur voluptatibus
-                  corrupti expedita sint, perspiciatis enim aut molestias,
-                  fugiat recusandae voluptatem obcaecati maxime facilis deserunt
-                  vitae,
+                  {formData?.description || ""}
                 </ModalDescription>
                 <ImageContainer>
-                  {imageList.map((image, index) => (
-                    <Image
-                      key={index}
-                      src={image}
-                      width={170}
-                      height={100}
-                      alt={`Preview ${index + 1}`}
-                    />
-                  ))}
+                  {formData?.images?.length > 0
+                    ? formData.images.slice(0, 3).map((image: string, index: number) => (
+                        <Image
+                          key={index}
+                          src={image}
+                          width={170}
+                          height={100}
+                          alt={`Preview ${index + 1}`}
+                          style={{ objectFit: "cover", borderRadius: "8px" }}
+                        />
+                      ))
+                    : imageList.map((image, index) => (
+                        <Image
+                          key={index}
+                          src={image}
+                          width={170}
+                          height={100}
+                          alt={`Preview ${index + 1}`}
+                        />
+                      ))}
                 </ImageContainer>
               </RowTwo>
             </ModalBlocks>
@@ -513,33 +577,25 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
               <HealthProblemRow>
                 <Label>Suggested For</Label>
                 <HealthProblemRowInner>
-                  {healthProblems.map((problem) => (
-                    <HealthIconContainer
-                      key={problem.id}
-                      isSelected={selectedHealthProblems.includes(problem.id)}
-                      onClick={() => handleHealthProblemClick(problem.id)}
-                      isEditable={true}
-                    >
-                      <Image
-                        src={problem.icon}
-                        alt={problem.label}
-                        width={40}
-                        height={40}
-                      />
-                      <HealthIconLabel
-                        isSelected={selectedHealthProblems.includes(problem.id)}
+                  {healthProblems
+                    .filter((p) => selectedHealthProblems.includes(p.id))
+                    .map((problem) => (
+                      <HealthIconContainer
+                        key={problem.id}
+                        isSelected
+                        isEditable={false}
                       >
-                        {problem.label}
-                      </HealthIconLabel>
-
-                      <input
-                        type="checkbox"
-                        value={problem.id}
-                        checked={selectedHealthProblems.includes(problem.id)}
-                        style={{ display: "none" }}
-                      />
-                    </HealthIconContainer>
-                  ))}
+                        <Image
+                          src={problem.icon}
+                          alt={problem.label}
+                          width={40}
+                          height={40}
+                        />
+                        <HealthIconLabel isSelected>
+                          {problem.label}
+                        </HealthIconLabel>
+                      </HealthIconContainer>
+                    ))}
                 </HealthProblemRowInner>
               </HealthProblemRow>
             </ModalBlocks>
@@ -548,18 +604,18 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
               <PricingBlock>
                 <LeftContainer>
                   <Price>
-                    <PriceAmount>Rs. 8000</PriceAmount>
+                    <PriceAmount>Rs. {formData?.testCost || "0"}</PriceAmount>
                     <PriceTag>Price</PriceTag>
                   </Price>
                   <Duration>
-                    <DurationAmount>6</DurationAmount>
-                    <DurationTag>Stock Available</DurationTag>
+                    <DurationAmount>{formData?.resultEstimate || ""}</DurationAmount>
+                    <DurationTag>Result Estimate</DurationTag>
                   </Duration>
                 </LeftContainer>
                 <RightContainer>
                   Prescription?
                   <ToggleWrapper>
-                    <ToggleCheckbox type="checkbox" />
+                    <ToggleCheckbox type="checkbox" checked={!!formData?.prescription} readOnly />
                     <Slider />
                   </ToggleWrapper>
                 </RightContainer>
@@ -567,18 +623,18 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
               <PricingBlock>
                 <LeftContainer>
                   <Price>
-                    <PriceAmount>Bottle</PriceAmount>
-                    <PriceTag>Unit Type</PriceTag>
+                    <PriceAmount>{formData?.availability === "Clinic" ? "Clinic" : "Home"}</PriceAmount>
+                    <PriceTag>Availability</PriceTag>
                   </Price>
                   <Duration>
-                    <DurationAmount>12%</DurationAmount>
+                    <DurationAmount>{formData?.vat || 0}%</DurationAmount>
                     <DurationTag> VAT</DurationTag>
                   </Duration>
                 </LeftContainer>
                 <RightContainer>
-                  Prescription?
+                  VAT Included?
                   <ToggleWrapper>
-                    <ToggleCheckbox type="checkbox" />
+                    <ToggleCheckbox type="checkbox" checked={!!formData?.vatIncluded} readOnly />
                     <Slider />
                   </ToggleWrapper>
                 </RightContainer>
@@ -593,7 +649,7 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
                       listStyleType: "disc", // ensures bullets show
                     }}
                   >
-                    {featureList.map((feature, idx) => (
+                    {(formData?.features || featureList).map((feature: string, idx: number) => (
                       <li
                         key={idx}
                         style={{ fontSize: "14px", marginBottom: "0.5em" }}
@@ -609,44 +665,100 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
             <ModalBlocks>
               <ModalHeader>Preparation Info</ModalHeader>
               <PricingBlock>
-                <Price>
-                  <PriceAmount>After 12 months</PriceAmount>
-                  <PriceTag>Downtime</PriceTag>
-                </Price>
-                <Duration>
-                  <DurationAmount>4Hrs - 8Hrs</DurationAmount>
-                  <DurationTag>Pain Level</DurationTag>
-                </Duration>
-                <Duration>
-                  <DurationAmount>Syringes</DurationAmount>
-                  <DurationTag>Supplies Used</DurationTag>
-                </Duration>
-                <Duration>
-                  <DurationAmount>Injection</DurationAmount>
-                  <DurationTag>Estimated Duration</DurationTag>
-                </Duration>
+                {typeof formData?.downtime !== "undefined" && (
+                  <Price>
+                    <PriceAmount>{String(formData.downtime)}</PriceAmount>
+                    <PriceTag>Downtime</PriceTag>
+                  </Price>
+                )}
+                {formData?.painLevel && (
+                  <Duration>
+                    <DurationAmount>{formData.painLevel}</DurationAmount>
+                    <DurationTag>Pain Level</DurationTag>
+                  </Duration>
+                )}
+                {Array.isArray(formData?.suppliesUsed) && formData.suppliesUsed.length > 0 && (
+                  <Duration>
+                    <DurationAmount>{formData.suppliesUsed.join(", ")}</DurationAmount>
+                    <DurationTag>Supplies Used</DurationTag>
+                  </Duration>
+                )}
+                {formData?.estimatedDuration && (
+                  <Duration>
+                    <DurationAmount>{formData.estimatedDuration}</DurationAmount>
+                    <DurationTag>Estimated Duration</DurationTag>
+                  </Duration>
+                )}
               </PricingBlock>
-              <ScrollableBadgeContainer>
-                {guidelines.map((guideline) => (
-                  <SelectableBadge
-                    key={guideline}
-                    selected={selectedGuidelines.includes(guideline)}
-                    onClick={() => toggleGuideline(guideline)}
-                  >
-                    {guideline}
-                  </SelectableBadge>
-                ))}
-              </ScrollableBadgeContainer>
-              <FeatureBlock>
+              {Array.isArray(formData?.parameters) && formData.parameters.length > 0 && (
                 <FeatureContainer as="div">
                   <ul
                     style={{
                       paddingLeft: "1.2em",
                       margin: 0,
-                      listStyleType: "disc", // ensures bullets show
+                      listStyleType: "disc",
                     }}
                   >
-                    {featureList.map((feature, idx) => (
+                    {formData.parameters.map((p: string, idx: number) => (
+                      <li
+                        key={idx}
+                        style={{ fontSize: "14px", marginBottom: "0.5em" }}
+                      >
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                </FeatureContainer>
+              )}
+              <ScrollableBadgeContainer>
+                {(formData?.guidelines || guidelines).map((guideline: any) => {
+                  const text = typeof guideline === "string" ? guideline : guideline?.category;
+                  return (
+                    <SelectableBadge key={text} selected>
+                      {text}
+                    </SelectableBadge>
+                  );
+                })}
+              </ScrollableBadgeContainer>
+            </ModalBlocks>
+            <ModalBlocks>
+              <ModalHeader>Product Description</ModalHeader>
+              {Array.isArray(formData?.keyIngredients) && formData.keyIngredients.length > 0 && (
+                <>
+                  <Label>Key Ingredients</Label>
+                  <FeatureContainerRow as="div">
+                    <ul
+                      style={{
+                        paddingLeft: "1.2em",
+                        margin: 0,
+                        listStyleType: "disc",
+                        display: "flex",
+                        gap: "1.5em",
+                      }}
+                    >
+                      {formData.keyIngredients.map((feature: string, idx: number) => (
+                        <li
+                          key={idx}
+                          style={{ fontSize: "14px", marginBottom: "0.5em" }}
+                        >
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  </FeatureContainerRow>
+                </>
+              )}
+              {Array.isArray(formData?.preProcedure) && formData.preProcedure.length > 0 && (
+                <FeatureContainerRow as="div">
+                  <Label>Pre Procedure</Label>
+                  <ul
+                    style={{
+                      paddingLeft: "1.2em",
+                      margin: 0,
+                      listStyleType: "disc",
+                    }}
+                  >
+                    {formData.preProcedure.map((feature: string, idx: number) => (
                       <li
                         key={idx}
                         style={{ fontSize: "14px", marginBottom: "0.5em" }}
@@ -655,69 +767,36 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
                       </li>
                     ))}
                   </ul>
-                </FeatureContainer>
-              </FeatureBlock>
-            </ModalBlocks>
-            <ModalBlocks>
-              <ModalHeader>Product Description</ModalHeader>
-              <Label>Key Ingredients</Label>
-              <FeatureContainerRow as="div">
-                <ul
-                  style={{
-                    paddingLeft: "1.2em",
-                    margin: 0,
-                    listStyleType: "disc", // ensures bullets show
-                    display: "flex",
-                    gap: "1.5em",
-                  }}
-                >
-                  {ingredientsList.map((feature, idx) => (
-                    <li
-                      key={idx}
-                      style={{ fontSize: "14px", marginBottom: "0.5em" }}
-                    >
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </FeatureContainerRow>
-              <ScrollableBadgeContainer>
-                {tags.map((tag: string) => (
-                  <SelectableBadge
-                    key={tag}
-                    selected={selectedTags.includes(tag)}
-                    onClick={() => toggleTag(tag)}
+                </FeatureContainerRow>
+              )}
+              {Array.isArray(formData?.postProcedure) && formData.postProcedure.length > 0 && (
+                <FeatureContainerRow as="div">
+                  <Label>Post Procedure</Label>
+                  <ul
+                    style={{
+                      paddingLeft: "1.2em",
+                      margin: 0,
+                      listStyleType: "disc",
+                    }}
                   >
-                    {tag}
-                  </SelectableBadge>
-                ))}
-              </ScrollableBadgeContainer>
-
-              <FeatureContainerRow as="div">
-                <ul
-                  style={{
-                    paddingLeft: "1.2em",
-                    margin: 0,
-                    listStyleType: "disc", // ensures bullets show
-                  }}
-                >
-                  {featureList.map((feature, idx) => (
-                    <li
-                      key={idx}
-                      style={{ fontSize: "14px", marginBottom: "0.5em" }}
-                    >
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </FeatureContainerRow>
+                    {formData.postProcedure.map((feature: string, idx: number) => (
+                      <li
+                        key={idx}
+                        style={{ fontSize: "14px", marginBottom: "0.5em" }}
+                      >
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                </FeatureContainerRow>
+              )}
             </ModalBlocks>
           </ModalBody>
           <ModalFooter>
-            <Button variant="secondary" onClick={onEdit}>
+            <Button variant="secondary" onClick={() => onEdit(formData)}>
               Edit
             </Button>
-            <Button variant="primary" onClick={onDone}>
+            <Button variant="primary" onClick={handleDone}>
               Done
             </Button>
           </ModalFooter>

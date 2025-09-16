@@ -322,10 +322,13 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
     setIsDirty(true); // Mark as dirty to prevent accidental tab switching
   };
 
-  const handleLabTestEdit = () => {
+  const handleLabTestEdit = (data: any) => {
     // Close preview modal and keep the main modal open
     setLabTestShowPreview(false);
-    // The form data is already preserved in formData state
+    // Populate the form with preview data and jump to first step
+    setFormData(data);
+    setCurrentStep(0);
+    setIsDirty(true);
   };
 
   const handleClosePreview = () => {
@@ -350,7 +353,9 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
               currentStep={currentStep}
               onNext={handleNextStep}
               onSubmit={handleSubmit}
-              onShowLabTestPreview={handleShowLabTestPreview} // Pass the new prop
+              onShowLabTestPreview={handleShowLabTestPreview}
+              initialData={formData}
+              isEditing={Object.keys(formData || {}).length > 0}
             />
           </>
         );

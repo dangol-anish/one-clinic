@@ -5,7 +5,10 @@ import ProcedureThree from "@/public/dashboard/services/form/ProcedureThree.svg"
 import ProcedureTwo from "@/public/dashboard/services/form/ProcedureTwo.svg";
 import styled from "@emotion/styled";
 import Image from "next/image";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/app/store/store";
+import { addLabTest } from "@/app/store/slices/serviceSlice";
 import { useForm } from "react-hook-form";
 import { AiOutlineCheck, AiOutlinePlus, AiOutlineSearch } from "react-icons/ai";
 import { IoIosAdd } from "react-icons/io";
@@ -21,7 +24,31 @@ interface LabTestFormProps {
   onSubmit: (data: any) => void;
   setCurrentStep: (step: number) => void;
   onShowLabTestPreview: (data: any) => void; // New prop to handle showing preview
+  initialData?: LabTestFormData;
+  isEditing?: boolean;
 }
+
+type LabTestFormData = {
+  testName: string;
+  description: string;
+  department: string[];
+  testStatus: boolean;
+  sampleType: string[];
+  healthProblems: string[];
+  testCost: number;
+  resultEstimate: number | string;
+  prescription: boolean;
+  availability: "Home" | "Clinic";
+  vat: number;
+  vatIncluded: boolean;
+  images: string[];
+  guidelines: string[];
+  features: string[];
+  parameters: string[];
+  preProcedure: string[];
+  postProcedure: string[];
+  afterCare?: string;
+};
 
 const steps = [
   { title: "Basic Info" },
@@ -292,7 +319,7 @@ const BadgeContainer = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  bak
+  
 `;
 
 const ScrollableBadgeContainer = styled.div`
@@ -506,30 +533,107 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
   onSubmit,
   setCurrentStep,
   onShowLabTestPreview, // New prop
+  initialData,
+  isEditing,
 }) => {
-  const { register, handleSubmit, getValues } = useForm();
+  const { register, handleSubmit, getValues, setValue, watch, reset } = useForm<LabTestFormData>({
+    defaultValues: {
+      testName: "",
+      description: "",
+      department: [],
+      testStatus: true,
+      sampleType: [],
+      healthProblems: [],
+      testCost: 0,
+      resultEstimate: 0,
+      prescription: false,
+      availability: "Home",
+      vat: 0,
+      vatIncluded: false,
+      images: [],
+      guidelines: [],
+      features: [],
+      parameters: [],
+      preProcedure: [],
+      postProcedure: [],
+    },
+  });
+  const dispatch: AppDispatch = useDispatch();
+  const clinicId = useSelector((state: RootState) => state.clinic.clinic?.data.id);
   const [categories, setCategories] = useState<string[]>([
     "Cardiology",
     "Neurology",
   ]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [search, setSearch] = useState("");
+  const [departmentSearch, setDepartmentSearch] = useState("");
+  const [sampleTypeInput, setSampleTypeInput] = useState("");
+  const [parametersInput, setParametersInput] = useState("");
+  const [preProcedureInput, setPreProcedureInput] = useState("");
+  const [postProcedureInput, setPostProcedureInput] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [newCategory, setNewCategory] = useState("");
-  const [serviceToggle, setServiceToggle] = useState(false);
+  const [serviceToggle, setServiceToggle] = useState<boolean>(true); // testStatus
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [selectedHealthProblems, setSelectedHealthProblems] = useState<
     string[]
   >([]);
-  const [activeToggle, setActiveToggle] = useState(false);
-  const [selectedLocation, setSelectedLocation] = useState<"Home" | "Clinic">(
-    "Home"
-  );
+  const [prescriptionToggle, setPrescriptionToggle] = useState<boolean>(false);
+  const [vatIncludedToggle, setVatIncludedToggle] = useState<boolean>(false);
+  const [selectedLocation, setSelectedLocation] = useState<"Home" | "Clinic">("Home");
 
   // State to store all form data
   const [formData, setFormData] = useState<any>({});
 
-  const handleAddCategory = () => {
+  // Map labels to ids (fallback if initialData.healthProblems are labels)
+  const healthProblemLabelToId: Record<string, string> = {
+    Fever: "fever",
+    Digestion: "digestion",
+    Skin: "skin",
+    "Joint Pain": "jointPain",
+  };
+
+  // Prefill when editing
+  useEffect(() => {
+    if (initialData) {
+      reset({
+        ...initialData,
+      });
+      setSelectedCategories(initialData.department || []);
+      setServiceToggle(initialData.testStatus ?? true);
+      setSelectedGuidelines(initialData.guidelines || []);
+      setPrescriptionToggle(initialData.prescription ?? false);
+      setVatIncludedToggle(initialData.vatIncluded ?? false);
+      setSelectedLocation((initialData.availability as any) || "Home");
+
+      if (Array.isArray(initialData.healthProblems)) {
+        const ids = initialData.healthProblems.map((hp) =>
+          healthProblemLabelToId[hp] ? healthProblemLabelToId[hp] : hp
+        );
+        setSelectedHealthProblems(ids);
+      }
+      setFormData(initialData);
+    }
+  }, [initialData, reset]);
+
+  // Images handling (base64), matching ProductForm behavior but without visual change
+  const toBase64 = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (error) => reject(error);
+    });
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const files = Array.from(e.target.files);
+      const base64Promises = files.map((file) => toBase64(file));
+      const newBase64Images = await Promise.all(base64Promises);
+      const currentImages = watch("images") || [];
+      setValue("images", [...currentImages, ...newBase64Images]);
+    }
+  }
+    const handleAddCategory = () => {
     if (newCategory && !categories.includes(newCategory)) {
       setCategories([...categories, newCategory]);
     }
@@ -541,7 +645,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
     if (!selectedCategories.includes(value)) {
       setSelectedCategories([...selectedCategories, value]);
     }
-    setSearch("");
+    setDepartmentSearch("");
   };
 
   const healthProblems = [
@@ -552,21 +656,17 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
   ];
 
   const [guidelines, setGuidelines] = useState([
-    "Sterilization",
-    "Patient Prep",
-    "Post-care",
-    "Anesthesia",
-    "Equipment Check",
-    "Follow-up",
-    "Hygiene",
-    "Documentation",
-    "Safety",
-    "Consent Form",
+    "Pre and Post Care",
+    "Post-Procedure",
+    "Dos and Donts",
   ]);
   const [selectedGuidelines, setSelectedGuidelines] = useState<string[]>([]);
 
   const filteredCategories = categories.filter((c) =>
-    c.toLowerCase().includes(search.toLowerCase())
+    c.toLowerCase().includes(departmentSearch.toLowerCase())
+  );
+  const filteredSampleTypes = categories.filter((c) =>
+    c.toLowerCase().includes(sampleTypeInput.toLowerCase())
   );
 
   const locationOptions: ("Home" | "Clinic")[] = ["Home", "Clinic"];
@@ -579,12 +679,120 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
     }
   };
 
+  const removeCategory = (categoryToRemove: string) => {
+    setSelectedCategories(selectedCategories.filter((cat) => cat !== categoryToRemove));
+  };
+
+  const handleDepartmentAdd = () => {
+    if (
+      departmentSearch.trim() &&
+      !selectedCategories.includes(departmentSearch.trim())
+    ) {
+      setSelectedCategories([...selectedCategories, departmentSearch.trim()]);
+      setDepartmentSearch("");
+    }
+  };
+
+  const handleDepartmentKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleDepartmentAdd();
+    }
+  };
+
+  const handleSampleTypeAdd = () => {
+    const current = (watch("sampleType") || []) as string[];
+    if (sampleTypeInput.trim() && !current.includes(sampleTypeInput.trim())) {
+      setValue("sampleType", [...current, sampleTypeInput.trim()]);
+      setSampleTypeInput("");
+    }
+  };
+
+  const handleSampleTypeKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleSampleTypeAdd();
+    }
+  };
+
+  const removeSampleType = (value: string) => {
+    const current = (watch("sampleType") || []) as string[];
+    setValue("sampleType", current.filter((v) => v !== value));
+  };
+
+  const handleParametersAdd = () => {
+    const current = (watch("parameters") || []) as string[];
+    if (parametersInput.trim() && !current.includes(parametersInput.trim())) {
+      setValue("parameters", [...current, parametersInput.trim()]);
+      setParametersInput("");
+    }
+  };
+
+  const handleParametersKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleParametersAdd();
+    }
+  };
+
+  const removeParameter = (value: string) => {
+    const current = (watch("parameters") || []) as string[];
+    setValue("parameters", current.filter((v) => v !== value));
+  };
+
+  const handlePreProcedureAdd = () => {
+    const current = (watch("preProcedure") || []) as string[];
+    if (preProcedureInput.trim() && !current.includes(preProcedureInput.trim())) {
+      setValue("preProcedure", [...current, preProcedureInput.trim()]);
+      setPreProcedureInput("");
+    }
+  };
+
+  const handlePreProcedureKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handlePreProcedureAdd();
+    }
+  };
+
+  const removePreProcedure = (value: string) => {
+    const current = (watch("preProcedure") || []) as string[];
+    setValue("preProcedure", current.filter((v) => v !== value));
+  };
+
+  const handlePostProcedureAdd = () => {
+    const current = (watch("postProcedure") || []) as string[];
+    if (postProcedureInput.trim() && !current.includes(postProcedureInput.trim())) {
+      setValue("postProcedure", [...current, postProcedureInput.trim()]);
+      setPostProcedureInput("");
+    }
+  };
+
+  const handlePostProcedureKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handlePostProcedureAdd();
+    }
+  };
+
+  const removePostProcedure = (value: string) => {
+    const current = (watch("postProcedure") || []) as string[];
+    setValue("postProcedure", current.filter((v) => v !== value));
+  };
+
   const handleNextStep = (data: any) => {
     const stepData = {
       ...data,
-      categories: selectedCategories,
-      serviceToggle,
+      department: selectedCategories,
+      testStatus: serviceToggle,
       guidelines: selectedGuidelines,
+      prescription: prescriptionToggle,
+      vatIncluded: vatIncludedToggle,
+      availability: selectedLocation,
+      sampleType: (watch("sampleType") || []) as string[],
+      features: (watch("features") || []) as string[],
+      parameters: (watch("parameters") || []) as string[],
+      healthProblems: selectedHealthProblems,
     };
 
     const healthProblems = [
@@ -601,14 +809,39 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
   };
 
   const handleFinalSubmit = (data: any) => {
-    console.log("handleFinalSubmit called!", data); // Debug log
+    console.log("handleFinalSubmit called!", data); // used for preview
 
-    const finalData = {
-      ...formData,
-      ...data,
-      categories: selectedCategories,
-      serviceToggle,
+    // Use the chip-added arrays directly from form state
+    const preProcedure = ((watch("preProcedure") || []) as string[]).slice();
+    const postProcedure = ((watch("postProcedure") || []) as string[]).slice();
+
+    // Optionally map features from multi-line After Care textarea
+    const featuresFromAfterCare = (data.afterCare
+      ? (data.afterCare as string)
+          .split("\n")
+          .map((s: string) => s.trim())
+          .filter(Boolean)
+      : []) as string[];
+
+    const finalData: LabTestFormData = {
+      ...(formData as LabTestFormData),
+      ...(data as LabTestFormData),
+      department: selectedCategories,
+      testStatus: serviceToggle,
       guidelines: selectedGuidelines,
+      prescription: prescriptionToggle,
+      vatIncluded: vatIncludedToggle,
+      availability: selectedLocation,
+      preProcedure,
+      postProcedure,
+      images: watch("images") || [],
+      sampleType: (watch("sampleType") || []) as any,
+      features:
+        ((watch("features") || []) as string[]).length
+          ? ((watch("features") || []) as any)
+          : (featuresFromAfterCare as any),
+      parameters: (watch("parameters") || []) as any,
+      healthProblems: selectedHealthProblems,
     };
 
     console.log("Final data:", finalData); // Debug log
@@ -618,6 +851,60 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
 
     // Call the parent to show preview (this will close the main modal)
     onShowLabTestPreview(finalData);
+  };
+
+  const handleDirectSubmit = async (data: any) => {
+    if (!clinicId) {
+      alert("Clinic ID is not available. Cannot submit.");
+      return;
+    }
+
+    const preProcedure = ((watch("preProcedure") || []) as string[]).slice();
+    const postProcedure = ((watch("postProcedure") || []) as string[]).slice();
+
+    const featuresFromAfterCare = (data.afterCare
+      ? (data.afterCare as string)
+          .split("\n")
+          .map((s: string) => s.trim())
+          .filter(Boolean)
+      : []) as string[];
+
+    const healthProblemIdToLabel: Record<string, string> = {
+      fever: "Fever",
+      digestion: "Digestion",
+      skin: "Skin",
+      jointPain: "Joint Pain",
+    };
+    const toHealthProblemLabels = (ids: string[]) =>
+      (ids || []).map((id) => healthProblemIdToLabel[id]).filter(Boolean);
+
+    const payload = {
+      testName: data.testName || "",
+      description: data.description || "",
+      department: selectedCategories,
+      testStatus: serviceToggle,
+      sampleType: (watch("sampleType") || []) as string[],
+      healthProblems: toHealthProblemLabels(selectedHealthProblems),
+      testCost: Number(data.testCost) || 0,
+      resultEstimate: Number(data.resultEstimate) || 0,
+      prescription: prescriptionToggle,
+      availability: selectedLocation,
+      vat: Number(data.vat) || 0,
+      vatIncluded: vatIncludedToggle,
+      clinicId: Number(clinicId),
+      images: (watch("images") || []) as string[],
+      features:
+        ((watch("features") || []) as string[]).length
+          ? ((watch("features") || []) as string[])
+          : featuresFromAfterCare,
+      parameters: (watch("parameters") || []) as string[],
+      preProcedure,
+      postProcedure,
+      guidelines: selectedGuidelines.map((g) => ({ category: g })),
+    } as const;
+
+    await dispatch(addLabTest(payload) as any);
+    onSubmit?.(payload);
   };
 
   const isLastStep = currentStep === steps.length - 1;
@@ -665,7 +952,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
               <Label htmlFor={`step${currentStep}`}>Test Name</Label>
               <FormField
                 id={`step${currentStep}`}
-                {...register(`step${currentStep}`, { required: true })}
+                {...register("testName", { required: true })}
                 placeholder={`Enter info for ${steps[currentStep].title}`}
               />
             </FormGroup>
@@ -681,12 +968,13 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                   <SearchIcon size={16} />
                   <SearchInput
                     placeholder="Search or select category"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    list="categories"
+                    value={departmentSearch}
+                    onChange={(e) => setDepartmentSearch(e.target.value)}
+                    onKeyDown={handleDepartmentKeyDown}
+                    list="department-categories"
                   />
                   <PlusIcon size={18} onClick={() => setShowModal(true)} />
-                  <datalist id="categories">
+                  <datalist id="department-categories">
                     {filteredCategories.map((cat) => (
                       <option key={cat} value={cat} />
                     ))}
@@ -704,11 +992,11 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                 </ToggleSpaceWrapper>
               </SearchRowNew>
 
-              {search && filteredCategories.includes(search) && (
+              {departmentSearch && filteredCategories.includes(departmentSearch) && (
                 <Button
                   variant="outline"
                   type="button"
-                  onClick={() => handleSelectCategory(search)}
+                  onClick={handleDepartmentAdd}
                 >
                   Add
                 </Button>
@@ -716,7 +1004,23 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
 
               <BadgeContainer>
                 {selectedCategories.map((cat) => (
-                  <Badge key={cat}>{cat}</Badge>
+                  <Badge key={cat}>
+                    {cat}
+                    <button
+                      type="button"
+                      onClick={() => removeCategory(cat)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "white",
+                        marginLeft: "5px",
+                        cursor: "pointer",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      &times;
+                    </button>
+                  </Badge>
                 ))}
               </BadgeContainer>
             </FormGroup>
@@ -730,19 +1034,52 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                 <SearchInputWrapperFull>
                   <SearchIcon size={16} />
                   <SearchInput
-                    placeholder="Search or select category"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    list="categories"
+                    placeholder="Search or select sample type"
+                    value={sampleTypeInput}
+                    onChange={(e) => setSampleTypeInput(e.target.value)}
+                    onKeyDown={handleSampleTypeKeyDown}
+                    list="sample-types"
                   />
                   <PlusIcon size={18} onClick={() => setShowModal(true)} />
-                  <datalist id="categories">
-                    {filteredCategories.map((cat) => (
+                  <datalist id="sample-types">
+                    {filteredSampleTypes.map((cat) => (
                       <option key={cat} value={cat} />
                     ))}
                   </datalist>
                 </SearchInputWrapperFull>
               </SearchRow>
+
+              <BadgeContainer>
+                {(watch("sampleType") || []).map((item: string) => (
+                  <Badge key={item}>
+                    {item}
+                    <button
+                      type="button"
+                      onClick={() => removeSampleType(item)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "white",
+                        marginLeft: "5px",
+                        cursor: "pointer",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      &times;
+                    </button>
+                  </Badge>
+                ))}
+              </BadgeContainer>
+
+              {sampleTypeInput && filteredSampleTypes.includes(sampleTypeInput) && (
+                <Button
+                  variant="outline"
+                  type="button"
+                  onClick={handleSampleTypeAdd}
+                >
+                  Add
+                </Button>
+              )}
 
               <HealthProblemRow>
                 <Label>Health Problems</Label>
@@ -778,21 +1115,21 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                 </HealthProblemRowInner>
               </HealthProblemRow>
 
-              {search && filteredCategories.includes(search) && (
+              {departmentSearch && filteredCategories.includes(departmentSearch) && (
                 <Button
                   variant="outline"
                   type="button"
-                  onClick={() => handleSelectCategory(search)}
+                  onClick={() => handleSelectCategory(departmentSearch)}
                 >
                   Add
                 </Button>
               )}
 
-              <BadgeContainer>
+              {/* <BadgeContainer>
                 {selectedCategories.map((cat) => (
                   <Badge key={cat}>{cat}</Badge>
                 ))}
-              </BadgeContainer>
+              </BadgeContainer> */}
             </FormGroup>
             <FormGroup>
               <Label>Upload Images</Label>
@@ -818,9 +1155,48 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                 <input
                   id={`upload-photo`}
                   type="file"
+                  multiple
                   style={{ display: "none" }}
+                  onChange={handleImageUpload}
                 />
               </UploadBox>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "10px" }}>
+                {(watch("images") || []).map((image, index) => (
+                  <div key={index} style={{ position: "relative", width: "100px", height: "100px" }}>
+                    <Image
+                      src={image}
+                      alt={`preview ${index}`}
+                      fill
+                      style={{ borderRadius: "8px", objectFit: "cover" }}
+                    />
+                    <button
+                      onClick={() => {
+                        const currentImages = watch("images") || [];
+                        const newImages = currentImages.filter((_: string, i: number) => i !== index);
+                        setValue("images", newImages);
+                      }}
+                      style={{
+                        position: "absolute",
+                        top: "2px",
+                        right: "2px",
+                        background: "rgba(0, 0, 0, 0.5)",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "50%",
+                        width: "20px",
+                        height: "20px",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: "12px",
+                      }}
+                    >
+                      &times;
+                    </button>
+                  </div>
+                ))}
+              </div>
             </FormGroup>
             <FormGroup>
               <Label htmlFor="description">What is it for?</Label>
@@ -846,33 +1222,30 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                 <SearchInputWrapper>
                   <FormField
                     id={`step${currentStep}`}
-                    {...register(`supplies`, { required: true })}
-                    placeholder={`Enter info for supplies`}
+                    type="number"
+                    {...register("testCost", { required: true, valueAsNumber: true })}
+                    placeholder={`Enter test cost`}
                   />
                 </SearchInputWrapper>
                 <MiddleWrapper>
                   <FormField
+                    placeholder="e.g., 4 Hr"
                     type="number"
-                    placeholder="4 Hr"
-                    {...register("stock", { required: true })}
+                    {...register("resultEstimate", { required: true, valueAsNumber: true })}
                   />
                 </MiddleWrapper>
                 <ToggleSpaceWrapper>
                   <ToggleWrapper>
                     <ToggleCheckbox
                       type="checkbox"
-                      checked={activeToggle}
-                      onChange={() => setActiveToggle(!activeToggle)}
+                      checked={prescriptionToggle}
+                      onChange={() => setPrescriptionToggle(!prescriptionToggle)}
                     />
                     <Slider />
                   </ToggleWrapper>
                 </ToggleSpaceWrapper>
               </SearchRow>
-              <BadgeContainer>
-                {selectedCategories.map((cat) => (
-                  <Badge key={cat}>{cat}</Badge>
-                ))}
-              </BadgeContainer>
+           
             </FormGroup>
             <FormGroup>
               <TopRow>
@@ -898,25 +1271,21 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                   <FormField
                     type="number"
                     placeholder="12%"
-                    {...register("stock", { required: true })}
+                    {...register("vat", { required: true, valueAsNumber: true })}
                   />
                 </MiddleWrapper>
                 <ToggleSpaceWrapper>
                   <ToggleWrapper>
                     <ToggleCheckbox
                       type="checkbox"
-                      checked={activeToggle}
-                      onChange={() => setActiveToggle(!activeToggle)}
+                      checked={vatIncludedToggle}
+                      onChange={() => setVatIncludedToggle(!vatIncludedToggle)}
                     />
                     <Slider />
                   </ToggleWrapper>
                 </ToggleSpaceWrapper>
               </SearchRow>
-              <BadgeContainer>
-                {selectedCategories.map((cat) => (
-                  <Badge key={cat}>{cat}</Badge>
-                ))}
-              </BadgeContainer>
+  
             </FormGroup>
 
             <FormGroup>
@@ -934,14 +1303,38 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
           <FormContent>
             <FormRow>
               <FormGroup>
-                <Label htmlFor={`step${currentStep}`}>
-                  Parameters Measured
-                </Label>
-                <FormField
-                  id={`step${currentStep}`}
-                  {...register(`step${currentStep}`, { required: true })}
-                  placeholder={`Enter info for ${steps[currentStep].title}`}
-                />
+                <Label>Parameters Used</Label>
+                <SearchInputWrapperFull>
+                  <SearchIcon size={16} />
+                  <SearchInput
+                    placeholder="Enter parameter and press Enter"
+                    value={parametersInput}
+                    onChange={(e) => setParametersInput(e.target.value)}
+                    onKeyDown={handleParametersKeyDown}
+                  />
+                  <PlusIcon size={18} onClick={handleParametersAdd} />
+                </SearchInputWrapperFull>
+                <BadgeContainer>
+                  {(watch("parameters") || []).map((p: string) => (
+                    <Badge key={p}>
+                      {p}
+                      <button
+                        type="button"
+                        onClick={() => removeParameter(p)}
+                        style={{
+                          background: "none",
+                          border: "none",
+                          color: "white",
+                          marginLeft: "5px",
+                          cursor: "pointer",
+                          fontWeight: "bold",
+                        }}
+                      >
+                        &times;
+                      </button>
+                    </Badge>
+                  ))}
+                </BadgeContainer>
               </FormGroup>
             </FormRow>
 
@@ -962,20 +1355,72 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
               </FormGroup>
             </FormRow>
             <FormGroup>
-              <Label htmlFor="description">Pre Procedure</Label>
-              <TextArea
-                id="description"
-                {...register("description", { required: true })}
-                placeholder="Describe the purpose of the procedure"
-              />
+              <Label>Pre Procedure</Label>
+              <SearchInputWrapperFull>
+                <SearchIcon size={16} />
+                <SearchInput
+                  placeholder="Enter instruction and press Enter"
+                  value={preProcedureInput}
+                  onChange={(e) => setPreProcedureInput(e.target.value)}
+                  onKeyDown={handlePreProcedureKeyDown}
+                />
+                <PlusIcon size={18} onClick={handlePreProcedureAdd} />
+              </SearchInputWrapperFull>
+              <BadgeContainer>
+                {(watch("preProcedure") || []).map((item: string) => (
+                  <Badge key={item}>
+                    {item}
+                    <button
+                      type="button"
+                      onClick={() => removePreProcedure(item)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "white",
+                        marginLeft: "5px",
+                        cursor: "pointer",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      &times;
+                    </button>
+                  </Badge>
+                ))}
+              </BadgeContainer>
             </FormGroup>
             <FormGroup>
-              <Label htmlFor="description">Post Procedure</Label>
-              <TextArea
-                id="description"
-                {...register("description", { required: true })}
-                placeholder="Describe the purpose of the procedure"
-              />
+              <Label>Post Procedure</Label>
+              <SearchInputWrapperFull>
+                <SearchIcon size={16} />
+                <SearchInput
+                  placeholder="Enter instruction and press Enter"
+                  value={postProcedureInput}
+                  onChange={(e) => setPostProcedureInput(e.target.value)}
+                  onKeyDown={handlePostProcedureKeyDown}
+                />
+                <PlusIcon size={18} onClick={handlePostProcedureAdd} />
+              </SearchInputWrapperFull>
+              <BadgeContainer>
+                {(watch("postProcedure") || []).map((item: string) => (
+                  <Badge key={item}>
+                    {item}
+                    <button
+                      type="button"
+                      onClick={() => removePostProcedure(item)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "white",
+                        marginLeft: "5px",
+                        cursor: "pointer",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      &times;
+                    </button>
+                  </Badge>
+                ))}
+              </BadgeContainer>
             </FormGroup>
           </FormContent>
         )}
@@ -993,15 +1438,25 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
             Back
           </Button>
         )}
+        {isLastStep && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              handleSubmit(handleFinalSubmit)();
+            }}
+          >
+            Preview
+          </Button>
+        )}
         <Button
           type="button"
           variant="primary"
           onClick={() => {
-            console.log("Submit button clicked, isLastStep:", isLastStep); // Debug log
             handleSubmit(
-              isLastStep ? handleFinalSubmit : handleNextStep,
+              isLastStep ? handleDirectSubmit : handleNextStep,
               (errors) => {
-                console.log("Form validation errors:", errors); // Debug log for validation errors
+                console.log("Form validation errors:", errors);
               }
             )();
           }}
