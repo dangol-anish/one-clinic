@@ -1195,7 +1195,7 @@ export default function AppointmentDetailsID() {
               Full name
               <Input
                 placeholder="Full Name"
-                defaultValue={selectedPatient.patientFullName}
+                // defaultValue={selectedPatient.patientFullName}
                 isEditable={isEditing}
                 readOnly={!isEditing}
                 {...register("fullName")}
@@ -1214,7 +1214,7 @@ export default function AppointmentDetailsID() {
                 </FlagIcon>
                 <InputWithFlag
                   placeholder="Mobile Number"
-                  defaultValue={selectedPatient.patientPhoneNumber}
+                  // defaultValue={selectedPatient.patientPhoneNumber}
                   isEditable={isEditing}
                   readOnly={!isEditing}
                   {...register("mobile")}
@@ -1238,7 +1238,7 @@ export default function AppointmentDetailsID() {
               Gender
               <Input
                 placeholder="Gender"
-                defaultValue={selectedPatient.patientGender}
+                // defaultValue={selectedPatient.patientGender}
                 isEditable={isEditing}
                 readOnly={!isEditing}
                 {...register("gender")}
@@ -1248,7 +1248,7 @@ export default function AppointmentDetailsID() {
               Age
               <Input
                 placeholder="Age"
-                defaultValue={selectedPatient.patientAge}
+                // defaultValue={selectedPatient.patientAge}
                 type="number"
                 isEditable={isEditing}
                 readOnly={!isEditing}
