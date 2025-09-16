@@ -469,20 +469,24 @@ export const removeServiceItem = createAsyncThunk(
     { rejectWithValue }
   ) => {
     try {
+      const numericId = id.split("-").pop();
+      if (!numericId) {
+        throw new Error(`Invalid ID format: ${id}`);
+      }
       switch (type) {
         case "product":
-          await serviceApi.deleteProduct(clinicId, id);
+          await serviceApi.deleteProduct(clinicId, numericId);
           break;
         case "procedure":
-          await serviceApi.deleteProcedure(clinicId, id);
+          await serviceApi.deleteProcedure(clinicId, numericId);
           break;
         case "labTest":
-          await serviceApi.deleteLabTest(clinicId, id);
+          await serviceApi.deleteLabTest(clinicId, numericId);
           break;
         default:
           throw new Error("Unknown service type");
       }
-      return { type, id };
+      return { type, id }; // Return original prefixed ID for the reducer
     } catch (err: any) {
       return rejectWithValue(err.message);
     }

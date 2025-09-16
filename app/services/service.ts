@@ -84,6 +84,7 @@ export const updateProduct = async (
 };
 
 export const deleteProduct = async (clinicId: string, id: string) => {
+  console.log(`Deleting product with ID: ${id} from clinic: ${clinicId}`);
   try {
     const response = await axios.delete(
       `${process.env.NEXT_PUBLIC_BASE_URL}/products/${clinicId}/${id}`,
@@ -321,3 +322,5 @@ export const getMedicalTeamByClinic = async (clinicId: string) => {
     );
   }
 };
+
+
