@@ -714,7 +714,6 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
       estimatedDuration: data.estimatedDuration,
       downtime: Number(data.downtime),
       painLevel: data.painLevel,
-      clinicId: clinicId,
       doctors: data.doctors,
       images: data.images,
       whatWeOffer: data.whatWeOffer,

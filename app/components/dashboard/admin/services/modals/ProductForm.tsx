@@ -688,7 +688,6 @@ const ProductForm: React.FC<ProductFormProps> = ({
       unitType: data.unitType,
       vat: Number(data.vat) || 0,
       vatIncluded: data.vatIncluded,
-      clinicId: Number(clinicId),
       images: data.images || [],
       features: data.features || [],
       keyIngredients: data.keyIngredients || [],
@@ -700,6 +699,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
     console.log("Payload JSON stringified:", JSON.stringify(payload, null, 2));
 
     if (isEditing && productId) {
+      console.log("[ProductForm] Editing Product ID:", productId, "Clinic ID:", clinicId);
       await dispatch(
         editProduct({ clinicId, id: productId, data: payload })
       );

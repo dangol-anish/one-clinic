@@ -454,15 +454,15 @@ const ServiceList = () => {
   const handleEditClick = (item: any) => {
     if (item.type === "Procedure") {
       const formData = convertToProcedureFormData(item);
-      setProcedureToEdit(item);
+      setProcedureToEdit({ ...item, id: String(item.originalItem?.id ?? item.id) });
       setShowEditModal(true);
     } else if (item.type === "Product") {
       const formData = convertToProductFormData(item);
-      setProductToEdit({ id: String(item.id), formData });
+      setProductToEdit({ id: String(item.originalItem?.id ?? item.id), formData });
       setShowProductEditModal(true);
     } else if (item.type === "Lab Test") {
       const formData = convertToLabTestFormData(item);
-      setLabTestToEdit({ id: String(item.id), formData });
+      setLabTestToEdit({ id: String(item.originalItem?.id ?? item.id), formData });
       setLabTestEditStep(0);
       setShowLabTestEditModal(true);
     }
@@ -822,6 +822,7 @@ const ServiceList = () => {
                   onShowLabTestPreview={() => {}}
                   initialData={labTestToEdit.formData}
                   isEditing={true}
+                  labTestId={labTestToEdit.id}
                 />
               </ModalBody>
             </ModalWrapper>
