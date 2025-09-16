@@ -5,10 +5,24 @@ import * as serviceApi from "@/app/services/service";
 
 // TODO: Define these types more accurately based on the actual API response.
 export interface ProductData {
-  id: string;
+  id?: string; // Optional for new products
   clinicId: string;
-  name: string;
-  [key: string]: any;
+  productName: string;
+  description: string;
+  department: string[];
+  productStatus: boolean;
+  cost: number;
+  availableStock: number;
+  prescription: boolean;
+  unitType: string;
+  vat: number;
+  vatIncluded: boolean;
+  images: string[];
+  features: string[];
+  keyIngredients: string[];
+  guidelines: string[];
+  preProcedure: string[];
+  postProcedure: string[];
 }
 
 export interface ProcedureData {

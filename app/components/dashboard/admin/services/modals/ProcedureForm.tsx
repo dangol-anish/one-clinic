@@ -506,7 +506,11 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
 
   useEffect(() => {
     if (initialData) {
-      reset(initialData);
+      reset({
+        ...initialData,
+        serviceStatus: initialData.serviceStatus ?? true,
+        preConsultation: initialData.preConsultation ?? false,
+      });
     }
   }, [initialData, reset]);
 
@@ -515,12 +519,6 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
       dispatch(fetchDoctorsByClinic(clinicId));
     }
   }, [clinicId, lastFetchedClinicId, dispatch]);
-
-  useEffect(() => {
-    if (initialData && isEditing) {
-      reset(initialData);
-    }
-  }, [currentStep, initialData, isEditing, reset]);
 
   const selectedDepartments = watch("department") || [];
   const selectedDoctors = watch("doctors") || [];

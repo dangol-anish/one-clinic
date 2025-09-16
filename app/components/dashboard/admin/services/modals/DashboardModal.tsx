@@ -315,8 +315,11 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
   };
 
   const handleProductEdit = () => {
-    // Close preview modal but keep main form open
+    // Close preview modal and keep the main modal open
     setProductShowPreview(false);
+    setFormData(previewProductData); // Preserve the data from preview
+    setCurrentStep(0); // Go back to the first step
+    setIsDirty(true); // Mark as dirty to prevent accidental tab switching
   };
 
   const handleLabTestEdit = () => {
@@ -354,11 +357,9 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
       case "Product":
         return (
           <ProductForm
-            setCurrentStep={setCurrentStep}
-            currentStep={currentStep}
-            onNext={handleNextStep}
-            onSubmit={handleSubmit}
-            onShowProductPreview={handleShowProductPreview}
+            onClose={onClose}
+            onShowPreview={handleShowProductPreview}
+            initialData={formData}
           />
         );
     }
@@ -448,7 +449,7 @@ const DashboardModal: React.FC<DashboardModalProps> = ({
         <PreviewProductModal
           onDone={handleProductDone}
           onEdit={handleProductEdit}
-          productData={previewProductData}
+          formData={previewProductData}
           onClose={onClose}
         />
       )}

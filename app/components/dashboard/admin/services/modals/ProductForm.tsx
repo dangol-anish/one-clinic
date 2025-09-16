@@ -1,14 +1,27 @@
-import React, { useState } from "react";
-import { useForm } from "react-hook-form";
+import React, { useState, useEffect } from "react";
+import { useForm, Controller } from "react-hook-form";
 import styled from "@emotion/styled";
 import { AiOutlineCheck, AiOutlinePlus, AiOutlineSearch } from "react-icons/ai";
 import { IoIosAdd } from "react-icons/io";
 import Image from "next/image";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/app/store/store";
+import { addProduct, editProduct } from "@/app/store/slices/serviceSlice";
+import { base64ToDataUrl } from "@/app/utils/base64ToUrl";
 import ProcedureFive from "@/public/dashboard/services/form/ProcedureFive.svg";
 import ProcedureFour from "@/public/dashboard/services/form/ProcedureFour.svg";
 import ProcedureOne from "@/public/dashboard/services/form/ProcedureOne.svg";
 import ProcedureThree from "@/public/dashboard/services/form/ProcedureThree.svg";
 import ProcedureTwo from "@/public/dashboard/services/form/ProcedureTwo.svg";
+
+// Helper to convert file to base64
+const toBase64 = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = (error) => reject(error);
+  });
 
 // Reuse all styled components from ProcedureForm (copy them as-is)
 // (DoctorsList, DoctorCard, StepHeader, Form, etc. — keep identical)
@@ -393,17 +406,36 @@ const PricingRow = styled.div`
 `;
 
 interface ProductFormProps {
-  currentStep: number;
-  onNext: (data: any) => void;
-  onSubmit: (data: any) => void;
-  setCurrentStep: (step: number) => void;
-  onShowProductPreview: (data: any) => void; // New prop to handle showing preview
+  onClose: () => void;
+  onShowPreview: (data: ProductFormData) => void;
+  initialData?: ProductFormData;
+  isEditing?: boolean;
+  productId?: string;
 }
+
+type ProductFormData = {
+  productName: string;
+  description: string;
+  department: string[];
+  productStatus: boolean;
+  cost: number;
+  availableStock: number;
+  prescription: boolean;
+  unitType: string;
+  vat: number;
+  vatIncluded: boolean;
+  images: string[];
+  features: string[];
+  keyIngredients: string[];
+  guidelines: string[];
+  preProcedure: string[];
+  postProcedure: string[];
+};
 
 const steps = [
   { title: "Basic Info" },
-  { title: "Pricing and Duration" },
-  { title: "Product Description" },
+  { title: "Pricing & Stock" },
+  { title: "Product Details" },
 ];
 
 // Example supplier list (like availableDoctors)
@@ -414,95 +446,275 @@ const suppliers = [
 ];
 
 const ProductForm: React.FC<ProductFormProps> = ({
-  currentStep,
-  onNext,
-  onSubmit,
-  setCurrentStep,
-  onShowProductPreview,
+  onClose,
+  onShowPreview,
+  initialData,
+  isEditing,
+  productId,
 }) => {
-  const { register, handleSubmit } = useForm();
-  const [categories, setCategories] = useState<string[]>([
-    "Electronics",
-    "Clothing",
-  ]);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
-  const [search, setSearch] = useState("");
-  const [showModal, setShowModal] = useState(false);
-  const [newCategory, setNewCategory] = useState("");
-  const [activeToggle, setActiveToggle] = useState(false);
-  const [formData, setFormData] = useState<any>({});
-  const [guidelines, setGuidelines] = useState([
-    "Sterilization",
-    "Patient Prep",
-    "Post-care",
-    "Anesthesia",
-    "Equipment Check",
-    "Follow-up",
-    "Hygiene",
-    "Documentation",
-    "Safety",
-    "Consent Form",
-  ]);
-  const [selectedGuidelines, setSelectedGuidelines] = useState<string[]>([]);
+  const {
+    register,
+    handleSubmit,
+    control,
+    watch,
+    setValue,
+    getValues,
+    reset,
+    formState: { errors },
+  } = useForm<ProductFormData>({
+    defaultValues: initialData || {
+      productName: "",
+      description: "",
+      department: [],
+      productStatus: true,
+      cost: 0,
+      availableStock: 0,
+      prescription: false,
+      unitType: "",
+      vat: 0,
+      vatIncluded: false,
+      images: [],
+      features: [],
+      keyIngredients: [],
+      guidelines: [],
+      preProcedure: [],
+      postProcedure: [],
+    },
+  });
 
-  const toggleGuideline = (guideline: string) => {
-    if (selectedGuidelines.includes(guideline)) {
-      setSelectedGuidelines(selectedGuidelines.filter((g) => g !== guideline));
+  const dispatch: AppDispatch = useDispatch();
+  const clinicId = useSelector(
+    (state: RootState) => state.clinic.clinic?.data.id
+  );
+  const { status, error } = useSelector((state: RootState) => state.service);
+
+  const [currentStep, setCurrentStep] = useState(0);
+  const [categoryInput, setCategoryInput] = useState("");
+  const [whatWeOfferInput, setWhatWeOfferInput] = useState("");
+  const [suppliesUsedInput, setSuppliesUsedInput] = useState("");
+  const [beforeCareInput, setBeforeCareInput] = useState("");
+  const [afterCareInput, setAfterCareInput] = useState("");
+
+  useEffect(() => {
+    if (initialData) {
+      reset({
+        ...initialData,
+        productStatus: initialData.productStatus ?? true,
+        prescription: initialData.prescription ?? false,
+        vatIncluded: initialData.vatIncluded ?? false,
+      });
+    }
+  }, [initialData, reset]);
+
+  const selectedCategories = watch("department") || [];
+  const selectedGuidelines = watch("guidelines") || [];
+  const uploadedImages = watch("images") || [];
+  const selectedFeatures = watch("features") || [];
+  const selectedKeyIngredients = watch("keyIngredients") || [];
+  const selectedPreProcedure = watch("preProcedure") || [];
+  const selectedPostProcedure = watch("postProcedure") || [];
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const files = Array.from(e.target.files);
+      const base64Promises = files.map((file) => toBase64(file));
+      const newBase64Images = await Promise.all(base64Promises);
+      const currentImages = watch("images") || [];
+      setValue("images", [...currentImages, ...newBase64Images]);
+    }
+  };
+
+  const handleRemoveImage = (index: number) => {
+    const currentImages = watch("images") || [];
+    const newImages = currentImages.filter((_, i) => i !== index);
+    setValue("images", newImages);
+  };
+
+  const toggleSelection = (field: "guidelines", value: string) => {
+    const currentValues = (watch(field) as string[]) || [];
+    const newValues = currentValues.includes(value)
+      ? currentValues.filter((v) => v !== value)
+      : [...currentValues, value];
+    setValue(field, newValues as any);
+  };
+
+  const handleCategoryAdd = () => {
+    if (
+      categoryInput.trim() &&
+      !selectedCategories.includes(categoryInput.trim())
+    ) {
+      setValue("department", [...selectedCategories, categoryInput.trim()]);
+      setCategoryInput("");
+    }
+  };
+
+  const handleCategoryKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleCategoryAdd();
+    }
+  };
+
+  const removeCategory = (categoryToRemove: string) => {
+    setValue(
+      "department",
+      selectedCategories.filter((cat) => cat !== categoryToRemove)
+    );
+  };
+
+  const handleFeaturesAdd = () => {
+    if (
+      whatWeOfferInput.trim() &&
+      !selectedFeatures.includes(whatWeOfferInput.trim())
+    ) {
+      setValue("features", [
+        ...selectedFeatures,
+        whatWeOfferInput.trim(),
+      ]);
+      setWhatWeOfferInput("");
+    }
+  };
+
+  const handleFeaturesKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleFeaturesAdd();
+    }
+  };
+
+  const removeFeature = (itemToRemove: string) => {
+    setValue(
+      "features",
+      selectedFeatures.filter((item) => item !== itemToRemove)
+    );
+  };
+
+  const handleKeyIngredientsAdd = () => {
+    if (
+      suppliesUsedInput.trim() &&
+      !selectedKeyIngredients.includes(suppliesUsedInput.trim())
+    ) {
+      setValue("keyIngredients", [
+        ...selectedKeyIngredients,
+        suppliesUsedInput.trim(),
+      ]);
+      setSuppliesUsedInput("");
+    }
+  };
+
+  const handleKeyIngredientsKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleKeyIngredientsAdd();
+    }
+  };
+
+  const removeKeyIngredient = (itemToRemove: string) => {
+    setValue(
+      "keyIngredients",
+      selectedKeyIngredients.filter((item) => item !== itemToRemove)
+    );
+  };
+
+  const handlePreProcedureAdd = () => {
+    if (
+      beforeCareInput.trim() &&
+      !selectedPreProcedure.includes(beforeCareInput.trim())
+    ) {
+      setValue("preProcedure", [
+        ...selectedPreProcedure,
+        beforeCareInput.trim(),
+      ]);
+      setBeforeCareInput("");
+    }
+  };
+
+  const handlePreProcedureKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handlePreProcedureAdd();
+    }
+  };
+
+  const removePreProcedure = (itemToRemove: string) => {
+    setValue(
+      "preProcedure",
+      selectedPreProcedure.filter((item) => item !== itemToRemove)
+    );
+  };
+
+  const handlePostProcedureAdd = () => {
+    if (
+      afterCareInput.trim() &&
+      !selectedPostProcedure.includes(afterCareInput.trim())
+    ) {
+      setValue("postProcedure", [
+        ...selectedPostProcedure,
+        afterCareInput.trim(),
+      ]);
+      setAfterCareInput("");
+    }
+  };
+
+  const handlePostProcedureKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handlePostProcedureAdd();
+    }
+  };
+
+  const removePostProcedure = (itemToRemove: string) => {
+    setValue(
+      "postProcedure",
+      selectedPostProcedure.filter((item) => item !== itemToRemove)
+    );
+  };
+
+  const handleFinalSubmit = async (data: ProductFormData) => {
+    console.log("Clinic ID from Redux store:", clinicId, "Type:", typeof clinicId);
+    if (!clinicId) {
+      alert("Clinic ID is not available. Cannot submit.");
+      return;
+    }
+
+    const payload = {
+      productName: data.productName,
+      description: data.description || "",
+      department: data.department || [],
+      productStatus: data.productStatus,
+      cost: Number(data.cost) || 0,
+      availableStock: Number(data.availableStock) || 0,
+      prescription: data.prescription,
+      unitType: data.unitType,
+      vat: Number(data.vat) || 0,
+      vatIncluded: data.vatIncluded,
+      clinicId: Number(clinicId),
+      images: data.images || [],
+      features: data.features || [],
+      keyIngredients: data.keyIngredients || [],
+      guidelines: (data.guidelines || []).map((g: string) => ({ category: g })),
+      preProcedure: data.preProcedure || [],
+      postProcedure: data.postProcedure || [],
+    };
+    console.log("Payload to send:", payload);
+    console.log("Payload JSON stringified:", JSON.stringify(payload, null, 2));
+
+    if (isEditing && productId) {
+      await dispatch(
+        editProduct({ clinicId, id: productId, data: payload })
+      );
     } else {
-      setSelectedGuidelines([...selectedGuidelines, guideline]);
+      await dispatch(addProduct(payload));
     }
+    onClose();
   };
 
-  const handleAddCategory = () => {
-    if (newCategory && !categories.includes(newCategory)) {
-      setCategories([...categories, newCategory]);
-    }
-    setShowModal(false);
-    setNewCategory("");
-  };
-
-  const handleSelectCategory = (value: string) => {
-    if (!selectedCategories.includes(value)) {
-      setSelectedCategories([...selectedCategories, value]);
-    }
-    setSearch("");
-  };
-
-  const handleNextStep = (data: any) => {
-    const stepData = {
-      ...data,
-      categories: selectedCategories,
-      active: activeToggle,
-    };
-    setFormData((prev: any) => ({ ...prev, ...stepData }));
-    onNext(stepData); // just go to next step
-  };
-
-  const handleFinalSubmit = (data: any) => {
-    const finalData = {
-      ...formData,
-      ...data,
-      categories: selectedCategories,
-      active: activeToggle,
-    };
-    setFormData(finalData);
-    // <-- this is correct
+  const handlePreviewClick = () => {
+    const currentFormData = getValues();
+    onShowPreview(currentFormData);
   };
 
   const isLastStep = currentStep === steps.length - 1;
-
-  const handleFinalSubmitAndPreview = (data: any) => {
-    const finalData = {
-      ...formData,
-      ...data,
-      categories: selectedCategories,
-      active: activeToggle,
-      features: selectedGuidelines, // same as lab test features
-    };
-
-    setFormData(finalData);
-    onShowProductPreview(finalData); // trigger DashboardModal preview
-  };
 
   return (
     <Container>
@@ -529,7 +741,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
         ))}
       </StepHeader>
 
-      <Form>
+      <Form onSubmit={handleSubmit(handleFinalSubmit)}>
         {currentStep === 0 && (
           <FormContent>
             <FormGroup>
@@ -539,68 +751,112 @@ const ProductForm: React.FC<ProductFormProps> = ({
                 placeholder="Enter product name"
               />
             </FormGroup>
-
             <FormGroup>
+              <Label>Category</Label>
               <TopRow>
-                <Label>Category</Label>
-                <Label>Status</Label>
-              </TopRow>
-              <SearchRow>
-                <SearchInputWrapper>
-                  <SearchIcon size={16} />
+                <SearchInputWrapper style={{ width: "100%" }}>
+                  <SearchIcon />
                   <SearchInput
-                    placeholder="Search or select category"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    list="categories"
+                    placeholder="Enter category and press Enter"
+                    value={categoryInput}
+                    onChange={(e) => setCategoryInput(e.target.value)}
+                    onKeyDown={handleCategoryKeyDown}
                   />
-                  <PlusIcon size={18} onClick={() => setShowModal(true)} />
-                  <datalist id="categories">
-                    {categories
-                      .filter((c) =>
-                        c.toLowerCase().includes(search.toLowerCase())
-                      )
-                      .map((cat) => (
-                        <option key={cat} value={cat} />
-                      ))}
-                  </datalist>
+                  <PlusIcon onClick={handleCategoryAdd} />
                 </SearchInputWrapper>
-                <ToggleWrapper>
-                  <ToggleCheckbox
-                    type="checkbox"
-                    checked={activeToggle}
-                    onChange={() => setActiveToggle(!activeToggle)}
-                  />
-                  <Slider />
-                </ToggleWrapper>
-              </SearchRow>
+                <Controller
+                  name="productStatus"
+                  control={control}
+                  render={({ field }) => (
+                    <ToggleContainer>
+                      <ToggleWrapper>
+                        <ToggleCheckbox
+                          type="checkbox"
+                          checked={field.value}
+                          onChange={field.onChange}
+                        />
+                        <Slider />
+                      </ToggleWrapper>
+                    </ToggleContainer>
+                  )}
+                />
+              </TopRow>
+
               <BadgeContainer>
-                {selectedCategories.map((cat) => (
-                  <Badge key={cat}>{cat}</Badge>
+                {selectedCategories.map((cat: string) => (
+                  <Badge key={cat}>
+                    {cat}
+                    <button
+                      type="button"
+                      onClick={() => removeCategory(cat)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "white",
+                        marginLeft: "5px",
+                        cursor: "pointer",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      &times;
+                    </button>
+                  </Badge>
                 ))}
               </BadgeContainer>
             </FormGroup>
-
             <FormGroup>
               <Label>Upload Images</Label>
               <UploadBox htmlFor="upload-photo">
                 <UploadLabel>
-                  <IoIosAdd size={24} />
-                  Upload Image
+                  <IoIosAdd size={24} /> Upload Image
                 </UploadLabel>
                 <input
                   id="upload-photo"
                   type="file"
+                  multiple
                   style={{ display: "none" }}
+                  onChange={handleImageUpload}
                 />
               </UploadBox>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "10px" }}>
+                {uploadedImages.map((image, index) => (
+                  <div key={index} style={{ position: "relative", width: "100px", height: "100px" }}>
+                    <Image
+                      src={image}
+                      alt={`preview ${index}`}
+                      fill
+                      style={{ borderRadius: "8px", objectFit: "cover" }}
+                    />
+                    <button
+                      onClick={() => handleRemoveImage(index)}
+                      style={{
+                        position: "absolute",
+                        top: "2px",
+                        right: "2px",
+                        background: "rgba(0, 0, 0, 0.5)",
+                        color: "white",
+                        border: "none",
+                        borderRadius: "50%",
+                        width: "20px",
+                        height: "20px",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: "12px",
+                      }}
+                    >
+                      &times;
+                    </button>
+                  </div>
+                ))}
+              </div>
             </FormGroup>
-
             <FormGroup>
               <Label>What is it for?</Label>
               <TextArea
                 {...register("description", { required: true })}
-                placeholder="Describe the product"
+                placeholder="Describe the purpose of the product"
               />
             </FormGroup>
           </FormContent>
@@ -608,89 +864,120 @@ const ProductForm: React.FC<ProductFormProps> = ({
 
         {currentStep === 1 && (
           <FormContent>
-            <FormGroup>
-              <TopRow>
+            <FormRow>
+              <FormGroup>
                 <Label>Product Cost</Label>
+                <FormField
+                  type="number"
+                  {...register("cost", {
+                    required: true,
+                    valueAsNumber: true,
+                  })}
+                  placeholder="Enter cost"
+                />
+              </FormGroup>
+              <FormGroup>
                 <Label>Available Stock</Label>
-                <Label>Prescription?</Label>
-              </TopRow>
-
-              <SearchRow>
-                <SearchInputWrapper>
-                  <FormField
-                    id={`step${currentStep}`}
-                    {...register(`supplies`, { required: true })}
-                    placeholder={`Enter info for supplies`}
-                  />
-                </SearchInputWrapper>
-                <MiddleWrapper>
-                  <FormField
-                    type="number"
-                    placeholder="Stock"
-                    {...register("stock", { required: true })}
-                  />
-                </MiddleWrapper>
-
-                <ToggleWrapper>
-                  <ToggleCheckbox
-                    type="checkbox"
-                    checked={activeToggle}
-                    onChange={() => setActiveToggle(!activeToggle)}
-                  />
-                  <Slider />
-                </ToggleWrapper>
-              </SearchRow>
-              <BadgeContainer>
-                {selectedCategories.map((cat) => (
-                  <Badge key={cat}>{cat}</Badge>
-                ))}
-              </BadgeContainer>
-            </FormGroup>
-            <FormGroup>
-              <TopRow>
+                <FormField
+                  type="number"
+                  {...register("availableStock", {
+                    required: true,
+                    valueAsNumber: true,
+                  })}
+                  placeholder="Enter stock quantity"
+                />
+              </FormGroup>
+            </FormRow>
+            <FormRow>
+              <FormGroup>
                 <Label>Unit Type</Label>
-                <Label>VAT Amt</Label>
-                <Label>VAT Included?</Label>
-              </TopRow>
-
-              <SearchRow>
-                <SearchInputWrapper>
-                  <FormField
-                    id={`step${currentStep}`}
-                    {...register(`supplies`, { required: true })}
-                    placeholder={`Enter info for supplies`}
-                  />
-                </SearchInputWrapper>
-                <MiddleWrapper>
-                  <FormField
-                    type="number"
-                    placeholder="Stock"
-                    {...register("stock", { required: true })}
-                  />
-                </MiddleWrapper>
-
-                <ToggleWrapper>
-                  <ToggleCheckbox
-                    type="checkbox"
-                    checked={activeToggle}
-                    onChange={() => setActiveToggle(!activeToggle)}
-                  />
-                  <Slider />
-                </ToggleWrapper>
-              </SearchRow>
+                <FormField
+                  {...register("unitType", { required: true })}
+                  placeholder="e.g., pieces, bottles, boxes"
+                />
+              </FormGroup>
+              <FormGroup>
+                <Label>VAT Amount</Label>
+                <FormField
+                  type="number"
+                  {...register("vat", {
+                    required: true,
+                    valueAsNumber: true,
+                  })}
+                  placeholder="Enter VAT amount"
+                />
+              </FormGroup>
+            </FormRow>
+            <FormGroup>
+              <Label>What we offer?</Label>
+              <SearchInputWrapper style={{ width: "100%" }}>
+                <SearchIcon />
+                <SearchInput
+                  placeholder="Enter item and press Enter"
+                  value={whatWeOfferInput}
+                  onChange={(e) => setWhatWeOfferInput(e.target.value)}
+                  onKeyDown={handleFeaturesKeyDown}
+                />
+                <PlusIcon onClick={handleFeaturesAdd} />
+              </SearchInputWrapper>
               <BadgeContainer>
-                {selectedCategories.map((cat) => (
-                  <Badge key={cat}>{cat}</Badge>
+                {selectedFeatures.map((item: string) => (
+                  <Badge key={item}>
+                    {item}
+                    <button
+                      type="button"
+                      onClick={() => removeFeature(item)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "white",
+                        marginLeft: "5px",
+                        cursor: "pointer",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      &times;
+                    </button>
+                  </Badge>
                 ))}
               </BadgeContainer>
             </FormGroup>
-
             <FormGroup>
-              <Label htmlFor="afterCare">What we offer?</Label>
-              <TextArea
-                id="afterCare"
-                {...register("afterCare", { required: true })}
-                placeholder="Describe post-procedure care instructions"
+              <Controller
+                name="prescription"
+                control={control}
+                render={({ field }) => (
+                  <ToggleContainer>
+                    <Label>Requires prescription?</Label>
+                    <ToggleWrapper>
+                      <ToggleCheckbox
+                        type="checkbox"
+                        checked={field.value}
+                        onChange={field.onChange}
+                      />
+                      <Slider />
+                    </ToggleWrapper>
+                  </ToggleContainer>
+                )}
+              />
+            </FormGroup>
+            <FormGroup>
+              <Controller
+                name="vatIncluded"
+                control={control}
+                render={({ field }) => (
+                  <ToggleContainer>
+                    <Label>VAT included in price?</Label>
+                    <ToggleWrapper>
+                      <ToggleCheckbox
+                        type="checkbox"
+                        checked={field.value}
+                        onChange={field.onChange}
+                      />
+                      <Slider />
+                    </ToggleWrapper>
+                  </ToggleContainer>
+                )}
               />
             </FormGroup>
           </FormContent>
@@ -699,21 +986,52 @@ const ProductForm: React.FC<ProductFormProps> = ({
         {currentStep === 2 && (
           <FormContent>
             <FormGroup>
-              <Label htmlFor={`step${currentStep}`}>Supplies Used</Label>
-              <FormField
-                id={`step${currentStep}`}
-                {...register(`supplies`, { required: true })}
-                placeholder={`Enter info for supplies`}
-              />
+              <Label>Key Ingredients</Label>
+              <SearchInputWrapper style={{ width: "100%" }}>
+                <SearchIcon />
+                <SearchInput
+                  placeholder="Enter ingredient and press Enter"
+                  value={suppliesUsedInput}
+                  onChange={(e) => setSuppliesUsedInput(e.target.value)}
+                  onKeyDown={handleKeyIngredientsKeyDown}
+                />
+                <PlusIcon onClick={handleKeyIngredientsAdd} />
+              </SearchInputWrapper>
+              <BadgeContainer>
+                {selectedKeyIngredients.map((item: string) => (
+                  <Badge key={item}>
+                    {item}
+                    <button
+                      type="button"
+                      onClick={() => removeKeyIngredient(item)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "white",
+                        marginLeft: "5px",
+                        cursor: "pointer",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      &times;
+                    </button>
+                  </Badge>
+                ))}
+              </BadgeContainer>
             </FormGroup>
             <FormGroup>
               <Label>Guidelines</Label>
               <ScrollableBadgeContainer>
-                {guidelines.map((guideline) => (
+                {[
+                  "Pre and Post Care",
+                  "Post Procedure",
+                  "How to Use",
+                  "Dos and Donts",
+                ].map((guideline) => (
                   <SelectableBadge
                     key={guideline}
                     selected={selectedGuidelines.includes(guideline)}
-                    onClick={() => toggleGuideline(guideline)}
+                    onClick={() => toggleSelection("guidelines", guideline)}
                   >
                     {guideline}
                   </SelectableBadge>
@@ -721,20 +1039,72 @@ const ProductForm: React.FC<ProductFormProps> = ({
               </ScrollableBadgeContainer>
             </FormGroup>
             <FormGroup>
-              <Label htmlFor="beforeCare">Before Care Instructions</Label>
-              <TextArea
-                id="beforeCare"
-                {...register("beforeCare", { required: true })}
-                placeholder="Describe pre-procedure care instructions"
-              />
+              <Label>Pre-Procedure Instructions</Label>
+              <SearchInputWrapper style={{ width: "100%" }}>
+                <SearchIcon />
+                <SearchInput
+                  placeholder="Enter instruction and press Enter"
+                  value={beforeCareInput}
+                  onChange={(e) => setBeforeCareInput(e.target.value)}
+                  onKeyDown={handlePreProcedureKeyDown}
+                />
+                <PlusIcon onClick={handlePreProcedureAdd} />
+              </SearchInputWrapper>
+              <BadgeContainer>
+                {selectedPreProcedure.map((item: string) => (
+                  <Badge key={item}>
+                    {item}
+                    <button
+                      type="button"
+                      onClick={() => removePreProcedure(item)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "white",
+                        marginLeft: "5px",
+                        cursor: "pointer",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      &times;
+                    </button>
+                  </Badge>
+                ))}
+              </BadgeContainer>
             </FormGroup>
             <FormGroup>
-              <Label htmlFor="afterCare">After Care Instructions</Label>
-              <TextArea
-                id="afterCare"
-                {...register("afterCare", { required: true })}
-                placeholder="Describe post-procedure care instructions"
-              />
+              <Label>Post-Procedure Instructions</Label>
+              <SearchInputWrapper style={{ width: "100%" }}>
+                <SearchIcon />
+                <SearchInput
+                  placeholder="Enter instruction and press Enter"
+                  value={afterCareInput}
+                  onChange={(e) => setAfterCareInput(e.target.value)}
+                  onKeyDown={handlePostProcedureKeyDown}
+                />
+                <PlusIcon onClick={handlePostProcedureAdd} />
+              </SearchInputWrapper>
+              <BadgeContainer>
+                {selectedPostProcedure.map((item: string) => (
+                  <Badge key={item}>
+                    {item}
+                    <button
+                      type="button"
+                      onClick={() => removePostProcedure(item)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "white",
+                        marginLeft: "5px",
+                        cursor: "pointer",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      &times;
+                    </button>
+                  </Badge>
+                ))}
+              </BadgeContainer>
             </FormGroup>
           </FormContent>
         )}
@@ -750,34 +1120,31 @@ const ProductForm: React.FC<ProductFormProps> = ({
             Back
           </Button>
         )}
+        {isLastStep && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handlePreviewClick}
+          >
+            Preview
+          </Button>
+        )}
         <Button
           type="button"
           variant="primary"
           onClick={() =>
-            handleSubmit(
-              isLastStep ? handleFinalSubmitAndPreview : handleNextStep
-            )()
+            isLastStep
+              ? handleSubmit(handleFinalSubmit)()
+              : setCurrentStep(currentStep + 1)
           }
         >
-          {isLastStep ? "Submit" : "Next"}
+          {isLastStep
+            ? status === "loading"
+              ? "Submitting..."
+              : "Submit"
+            : "Next"}
         </Button>
       </ButtonGroup>
-
-      {showModal && (
-        <ModalOverlay>
-          <ModalContent>
-            <Label>Add Custom Category</Label>
-            <FormField
-              placeholder="Enter category"
-              value={newCategory}
-              onChange={(e) => setNewCategory(e.target.value)}
-            />
-            <Button variant="primary" type="button" onClick={handleAddCategory}>
-              Add
-            </Button>
-          </ModalContent>
-        </ModalOverlay>
-      )}
     </Container>
   );
 };
