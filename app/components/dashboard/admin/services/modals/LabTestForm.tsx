@@ -8,7 +8,7 @@ import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
-import { addLabTest, editLabTest } from "@/app/store/slices/serviceSlice";
+import { addLabTest } from "@/app/store/slices/serviceSlice";
 import { useForm } from "react-hook-form";
 import { AiOutlineCheck, AiOutlinePlus, AiOutlineSearch } from "react-icons/ai";
 import { IoIosAdd } from "react-icons/io";
@@ -26,7 +26,6 @@ interface LabTestFormProps {
   onShowLabTestPreview: (data: any) => void; // New prop to handle showing preview
   initialData?: LabTestFormData;
   isEditing?: boolean;
-  labTestId?: string;
 }
 
 type LabTestFormData = {
@@ -190,6 +189,15 @@ const FormField = styled.input`
   border-radius: 12px;
   font-size: 14px;
   width: 100%;
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--stroke);
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
 `;
 
 const SearchRow = styled.div`
@@ -244,6 +252,15 @@ const SearchInput = styled.input`
   border-radius: 12px;
   font-size: 14px;
   width: 100%;
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--stroke);
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
 `;
 
 const PlusIcon = styled(AiOutlinePlus)`
@@ -276,6 +293,15 @@ const TextArea = styled.textarea`
   font-size: 14px;
   resize: vertical;
   min-height: 120px;
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--stroke);
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
 `;
 
 const ToggleCheckbox = styled.input`
@@ -459,6 +485,11 @@ const AddContainer = styled.div`
 const FormContent = styled.div`
   max-height: 400px;
   overflow-y: auto;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+  }
   padding-right: 8px;
   display: flex;
   flex-direction: column;
@@ -536,7 +567,6 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
   onShowLabTestPreview, // New prop
   initialData,
   isEditing,
-  labTestId,
 }) => {
   const { register, handleSubmit, getValues, setValue, watch, reset } = useForm<LabTestFormData>({
     defaultValues: {
@@ -599,7 +629,6 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
     if (initialData) {
       reset({
         ...initialData,
-        images: [],
       });
       setSelectedCategories(initialData.department || []);
       setServiceToggle(initialData.testStatus ?? true);
@@ -614,11 +643,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
         );
         setSelectedHealthProblems(ids);
       }
-      if (Array.isArray(initialData.features) && initialData.features.length > 0) {
-        setValue("afterCare", initialData.features.join("\n"));
-      }
-      // Do not carry images into edit prefill
-      setFormData({ ...initialData, images: [] });
+      setFormData(initialData);
     }
   }, [initialData, reset]);
 
@@ -898,6 +923,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
       availability: selectedLocation,
       vat: Number(data.vat) || 0,
       vatIncluded: vatIncludedToggle,
+      clinicId: Number(clinicId),
       images: (watch("images") || []) as string[],
       features:
         ((watch("features") || []) as string[]).length
@@ -909,14 +935,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
       guidelines: selectedGuidelines.map((g) => ({ category: g })),
     } as const;
 
-    if (isEditing && labTestId) {
-      console.log("[LabTestForm] Editing Lab Test ID:", labTestId, "Clinic ID:", clinicId);
-      await dispatch(
-        editLabTest({ clinicId, id: labTestId, data: payload }) as any
-      );
-    } else {
-      await dispatch(addLabTest(payload) as any);
-    }
+    await dispatch(addLabTest(payload) as any);
     onSubmit?.(payload);
   };
 
@@ -1176,12 +1195,12 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
               <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "10px" }}>
                 {(watch("images") || []).map((image, index) => (
                   <div key={index} style={{ position: "relative", width: "100px", height: "100px" }}>
-                    {/* <Image
-                      src={}
-                      alt=""
-                 
+                    <Image
+                      src={image}
+                      alt={`preview ${index}`}
+                      fill
                       style={{ borderRadius: "8px", objectFit: "cover" }}
-                    /> */}
+                    />
                     <button
                       onClick={() => {
                         const currentImages = watch("images") || [];

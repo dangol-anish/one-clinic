@@ -11,6 +11,13 @@ const Wrapper = styled.span`
 
     flex-direction: column;
     align-items: center;
+
+    /* Hide both horizontal and vertical scrollbars, keep scroll functional */
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+    &::-webkit-scrollbar { /* Chrome, Safari, Opera */
+      display: none;
+    }
   }
 `;
 
@@ -21,6 +28,13 @@ const Container = styled.span`
     width: 90%;
     display: flex;
     flex-direction: column;
+
+    /* Hide scrollbars inside container as well */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 `;
 

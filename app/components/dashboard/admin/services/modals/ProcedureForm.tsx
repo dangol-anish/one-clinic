@@ -38,6 +38,7 @@ interface ProcedureFormProps {
 }
 
 type ProcedureFormData = {
+  clinicId: string;
   procedureName: string;
   description: string;
   department: string[];
@@ -181,6 +182,14 @@ const FormField = styled.input`
   border: 1px solid var(--stroke);
   border-radius: 12px;
   font-size: 14px;
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--stroke);
+  }
+  &:focus-visible {
+    outline: none;
+  }
 `;
 
 const SearchRow = styled.div`
@@ -209,6 +218,14 @@ const SearchInput = styled.input`
   border-radius: 12px;
   font-size: 14px;
   width: 100%;
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--stroke);
+  }
+  &:focus-visible {
+    outline: none;
+  }
 `;
 
 const PlusIcon = styled(AiOutlinePlus)`
@@ -238,6 +255,14 @@ const TextArea = styled.textarea`
   font-size: 14px;
   resize: vertical;
   min-height: 120px;
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--stroke);
+  }
+  &:focus-visible {
+    outline: none;
+  }
 `;
 
 const ToggleCheckbox = styled.input`
@@ -721,6 +746,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
       preProcedure: data.preProcedure,
       postProcedure: data.postProcedure,
       guidelines: data.guidelines.map((g: string) => ({ category: g })),
+      clinicId: clinicId,
     };
     console.log("Payload to send:", payload);
 
@@ -1097,43 +1123,43 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
             </FormGroup>
           </FormContent>
         )}
+      </Form>
 
-        <ButtonGroup>
-          {currentStep > 0 && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setCurrentStep(currentStep - 1)}
-            >
-              Back
-            </Button>
-          )}
-          {isLastStep && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handlePreviewClick}
-            >
-              Preview
-            </Button>
-          )}
+      <ButtonGroup>
+        {currentStep > 0 && (
           <Button
             type="button"
-            variant="primary"
-            onClick={() =>
-              isLastStep
-                ? handleSubmit(handleFinalSubmit)()
-                : setCurrentStep(currentStep + 1)
-            }
+            variant="outline"
+            onClick={() => setCurrentStep(currentStep - 1)}
           >
-            {isLastStep
-              ? status === "loading"
-                ? "Submitting..."
-                : "Submit"
-              : "Next"}
+            Back
           </Button>
-        </ButtonGroup>
-      </Form>
+        )}
+        {isLastStep && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handlePreviewClick}
+          >
+            Preview
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant="primary"
+          onClick={() =>
+            isLastStep
+              ? handleSubmit(handleFinalSubmit)()
+              : setCurrentStep(currentStep + 1)
+          }
+        >
+          {isLastStep
+            ? status === "loading"
+              ? "Submitting..."
+              : "Submit"
+            : "Next"}
+        </Button>
+      </ButtonGroup>
     </Container>
   );
 };

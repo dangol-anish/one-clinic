@@ -176,6 +176,12 @@ const ItemTable = styled.div`
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
+  /* Hide scrollbar but keep scroll functionality */
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+  &::-webkit-scrollbar { /* Chrome, Safari, Opera */
+    display: none;
+  }
 `;
 
 const Table = styled.table`

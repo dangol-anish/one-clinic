@@ -160,6 +160,14 @@ const FormField = styled.input`
   font-size: 14px;
 
   min-width: 200px;
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--stroke);
+  }
+  &:focus-visible {
+    outline: none;
+  }
 `;
 
 const SearchRow = styled.div`
@@ -187,6 +195,14 @@ const SearchInput = styled.input`
   border-radius: 12px;
   font-size: 14px;
   width: 100%;
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--stroke);
+  }
+  &:focus-visible {
+    outline: none;
+  }
 `;
 
 const PlusIcon = styled(AiOutlinePlus)`
@@ -223,6 +239,14 @@ const TextArea = styled.textarea`
   font-size: 14px;
   resize: vertical;
   min-height: 120px;
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--stroke);
+  }
+  &:focus-visible {
+    outline: none;
+  }
 `;
 
 const ToggleCheckbox = styled.input`
@@ -392,6 +416,11 @@ const AddContainer = styled.div`
 const FormContent = styled.div`
   max-height: 400px;
   overflow-y: auto;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+  }
   padding-right: 8px;
   display: flex;
   flex-direction: column;
@@ -430,6 +459,7 @@ type ProductFormData = {
   guidelines: string[];
   preProcedure: string[];
   postProcedure: string[];
+  clinicId: string;
 };
 
 const steps = [
@@ -479,6 +509,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
       guidelines: [],
       preProcedure: [],
       postProcedure: [],
+    
     },
   });
 
@@ -694,6 +725,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
       guidelines: (data.guidelines || []).map((g: string) => ({ category: g })),
       preProcedure: data.preProcedure || [],
       postProcedure: data.postProcedure || [],
+      clinicId: clinicId,
     };
     console.log("Payload to send:", payload);
     console.log("Payload JSON stringified:", JSON.stringify(payload, null, 2));
