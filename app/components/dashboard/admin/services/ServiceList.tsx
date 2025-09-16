@@ -581,9 +581,7 @@ const ServiceList = () => {
       availability: original.availability === "Clinic" ? "Clinic" : "Home",
       vat: Number(original.vat) || 0,
       vatIncluded: original.vatIncluded ?? false,
-      images: (imageArr as any[])
-        .map((img: any) => img?.imageUrl || img?.url || img)
-        .filter(Boolean),
+      images: [],
       features: (featuresArr as any[])
         .map((f: any) => (typeof f === "string" ? f : f?.feature || f?.offer))
         .filter(Boolean),

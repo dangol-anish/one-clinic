@@ -8,7 +8,7 @@ import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
-import { addLabTest } from "@/app/store/slices/serviceSlice";
+import { addLabTest, editLabTest } from "@/app/store/slices/serviceSlice";
 import { useForm } from "react-hook-form";
 import { AiOutlineCheck, AiOutlinePlus, AiOutlineSearch } from "react-icons/ai";
 import { IoIosAdd } from "react-icons/io";
@@ -26,6 +26,7 @@ interface LabTestFormProps {
   onShowLabTestPreview: (data: any) => void; // New prop to handle showing preview
   initialData?: LabTestFormData;
   isEditing?: boolean;
+  labTestId?: string;
 }
 
 type LabTestFormData = {
@@ -567,6 +568,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
   onShowLabTestPreview, // New prop
   initialData,
   isEditing,
+  labTestId,
 }) => {
   const { register, handleSubmit, getValues, setValue, watch, reset } = useForm<LabTestFormData>({
     defaultValues: {
@@ -627,9 +629,8 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
   // Prefill when editing
   useEffect(() => {
     if (initialData) {
-      reset({
-        ...initialData,
-      });
+      reset(initialData);
+
       setSelectedCategories(initialData.department || []);
       setServiceToggle(initialData.testStatus ?? true);
       setSelectedGuidelines(initialData.guidelines || []);
@@ -643,9 +644,18 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
         );
         setSelectedHealthProblems(ids);
       }
-      setFormData(initialData);
+
+      if (initialData.features && initialData.features.length > 0) {
+        setValue("afterCare", initialData.features.join('\n'));
+      }
+      if (initialData.preProcedure) {
+        setValue("preProcedure", initialData.preProcedure);
+      }
+      if (initialData.postProcedure) {
+        setValue("postProcedure", initialData.postProcedure);
+      }
     }
-  }, [initialData, reset]);
+  }, [initialData, reset, setValue]);
 
   // Images handling (base64), matching ProductForm behavior but without visual change
   const toBase64 = (file: File): Promise<string> =>
@@ -935,7 +945,13 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
       guidelines: selectedGuidelines.map((g) => ({ category: g })),
     } as const;
 
-    await dispatch(addLabTest(payload) as any);
+    if (isEditing && labTestId) {
+      await dispatch(
+        editLabTest({ clinicId: String(clinicId), id: labTestId, data: payload as any })
+      );
+    } else {
+      await dispatch(addLabTest(payload) as any);
+    }
     onSubmit?.(payload);
   };
 

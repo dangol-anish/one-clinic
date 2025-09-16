@@ -574,11 +574,31 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
     field: "doctors" | "guidelines",
     value: string | number
   ) => {
-    const currentValues = (watch(field) as (string | number)[]) || [];
-    const newValues = currentValues.includes(value)
-      ? currentValues.filter((v) => v !== value)
-      : [...currentValues, value];
-    setValue(field, newValues as any);
+    const currentValues = (watch(field) as any[]) || [];
+
+    if (field === 'doctors') {
+      // Normalize the array to always work with numbers (IDs), handling objects like {id: 1} or {doctorId: 1}
+      const getDoctorId = (v: any) => {
+        if (typeof v === 'object' && v !== null) {
+          return v.id || v.doctorId;
+        }
+        return v;
+      };
+
+      const currentIds = currentValues.map(getDoctorId).filter(id => typeof id === 'number');
+
+      const newIds = currentIds.includes(value as number)
+        ? currentIds.filter((id) => id !== value)
+        : [...currentIds, value as number];
+
+      setValue(field, newIds as any);
+    } else {
+      // Original logic for other fields like guidelines
+      const newValues = currentValues.includes(value)
+        ? currentValues.filter((v) => v !== value)
+        : [...currentValues, value];
+      setValue(field, newValues as any);
+    }
   };
 
   const handleDepartmentAdd = () => {
