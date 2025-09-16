@@ -142,7 +142,7 @@ const FormRow = styled.div`
 
 const TopRow = styled.div`
   display: flex;
-  justify-content: space-between;
+  gap: 1em;
 `;
 
 const Label = styled.label`
@@ -227,7 +227,6 @@ const ToggleContainer = styled.label`
   display: flex;
   gap: 1em;
   align-items: center;
-  padding-top: 1em;
 `;
 
 const ToggleText = styled.label``;
@@ -309,8 +308,8 @@ const ScrollableBadgeContainer = styled.div`
 `;
 
 const Badge = styled.span`
-  background: var(--color-primary);
-  color: white;
+  background: var(--foundation);
+  color: var(--color-primary);
   padding: 4px 8px;
   border-radius: 12px;
   font-size: 12px;
@@ -509,7 +508,6 @@ const ProductForm: React.FC<ProductFormProps> = ({
       guidelines: [],
       preProcedure: [],
       postProcedure: [],
-    
     },
   });
 
@@ -598,10 +596,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
       whatWeOfferInput.trim() &&
       !selectedFeatures.includes(whatWeOfferInput.trim())
     ) {
-      setValue("features", [
-        ...selectedFeatures,
-        whatWeOfferInput.trim(),
-      ]);
+      setValue("features", [...selectedFeatures, whatWeOfferInput.trim()]);
       setWhatWeOfferInput("");
     }
   };
@@ -633,7 +628,9 @@ const ProductForm: React.FC<ProductFormProps> = ({
     }
   };
 
-  const handleKeyIngredientsKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyIngredientsKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
     if (e.key === "Enter") {
       e.preventDefault();
       handleKeyIngredientsAdd();
@@ -660,7 +657,9 @@ const ProductForm: React.FC<ProductFormProps> = ({
     }
   };
 
-  const handlePreProcedureKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handlePreProcedureKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
     if (e.key === "Enter") {
       e.preventDefault();
       handlePreProcedureAdd();
@@ -687,7 +686,9 @@ const ProductForm: React.FC<ProductFormProps> = ({
     }
   };
 
-  const handlePostProcedureKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handlePostProcedureKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
     if (e.key === "Enter") {
       e.preventDefault();
       handlePostProcedureAdd();
@@ -702,7 +703,12 @@ const ProductForm: React.FC<ProductFormProps> = ({
   };
 
   const handleFinalSubmit = async (data: ProductFormData) => {
-    console.log("Clinic ID from Redux store:", clinicId, "Type:", typeof clinicId);
+    console.log(
+      "Clinic ID from Redux store:",
+      clinicId,
+      "Type:",
+      typeof clinicId
+    );
     if (!clinicId) {
       alert("Clinic ID is not available. Cannot submit.");
       return;
@@ -731,10 +737,13 @@ const ProductForm: React.FC<ProductFormProps> = ({
     console.log("Payload JSON stringified:", JSON.stringify(payload, null, 2));
 
     if (isEditing && productId) {
-      console.log("[ProductForm] Editing Product ID:", productId, "Clinic ID:", clinicId);
-      await dispatch(
-        editProduct({ clinicId, id: productId, data: payload })
+      console.log(
+        "[ProductForm] Editing Product ID:",
+        productId,
+        "Clinic ID:",
+        clinicId
       );
+      await dispatch(editProduct({ clinicId, id: productId, data: payload }));
     } else {
       await dispatch(addProduct(payload));
     }
@@ -824,7 +833,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
                       style={{
                         background: "none",
                         border: "none",
-                        color: "white",
+                        color: "var(--color-primary)",
                         marginLeft: "5px",
                         cursor: "pointer",
                         fontWeight: "bold",
@@ -850,9 +859,23 @@ const ProductForm: React.FC<ProductFormProps> = ({
                   onChange={handleImageUpload}
                 />
               </UploadBox>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "10px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "10px",
+                  marginTop: "10px",
+                }}
+              >
                 {uploadedImages.map((image, index) => (
-                  <div key={index} style={{ position: "relative", width: "100px", height: "100px" }}>
+                  <div
+                    key={index}
+                    style={{
+                      position: "relative",
+                      width: "100px",
+                      height: "100px",
+                    }}
+                  >
                     <Image
                       src={image}
                       alt={`preview ${index}`}
@@ -962,7 +985,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
                       style={{
                         background: "none",
                         border: "none",
-                        color: "white",
+                        color: "var(--color-primary)",
                         marginLeft: "5px",
                         cursor: "pointer",
                         fontWeight: "bold",
@@ -1039,7 +1062,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
                       style={{
                         background: "none",
                         border: "none",
-                        color: "white",
+                        color: "var(--color-primary)",
                         marginLeft: "5px",
                         cursor: "pointer",
                         fontWeight: "bold",
@@ -1092,7 +1115,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
                       style={{
                         background: "none",
                         border: "none",
-                        color: "white",
+                        color: "var(--color-primary)",
                         marginLeft: "5px",
                         cursor: "pointer",
                         fontWeight: "bold",
@@ -1126,7 +1149,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
                       style={{
                         background: "none",
                         border: "none",
-                        color: "white",
+                        color: "var(--color-primary)",
                         marginLeft: "5px",
                         cursor: "pointer",
                         fontWeight: "bold",
@@ -1153,11 +1176,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
           </Button>
         )}
         {isLastStep && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handlePreviewClick}
-          >
+          <Button type="button" variant="outline" onClick={handlePreviewClick}>
             Preview
           </Button>
         )}
