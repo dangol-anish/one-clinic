@@ -347,7 +347,6 @@ const BadgeContainer = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  
 `;
 
 const ScrollableBadgeContainer = styled.div`
@@ -374,8 +373,8 @@ const ScrollableBadgeContainer = styled.div`
 `;
 
 const Badge = styled.span`
-  background: var(--color-primary);
-  color: white;
+  background: var(--foundation);
+  color: var(--color-primary);
   padding: 4px 8px;
   border-radius: 12px;
   font-size: 12px;
@@ -570,30 +569,33 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
   isEditing,
   labTestId,
 }) => {
-  const { register, handleSubmit, getValues, setValue, watch, reset } = useForm<LabTestFormData>({
-    defaultValues: {
-      testName: "",
-      description: "",
-      department: [],
-      testStatus: true,
-      sampleType: [],
-      healthProblems: [],
-      testCost: 0,
-      resultEstimate: 0,
-      prescription: false,
-      availability: "Home",
-      vat: 0,
-      vatIncluded: false,
-      images: [],
-      guidelines: [],
-      features: [],
-      parameters: [],
-      preProcedure: [],
-      postProcedure: [],
-    },
-  });
+  const { register, handleSubmit, getValues, setValue, watch, reset } =
+    useForm<LabTestFormData>({
+      defaultValues: {
+        testName: "",
+        description: "",
+        department: [],
+        testStatus: true,
+        sampleType: [],
+        healthProblems: [],
+        testCost: 0,
+        resultEstimate: 0,
+        prescription: false,
+        availability: "Home",
+        vat: 0,
+        vatIncluded: false,
+        images: [],
+        guidelines: [],
+        features: [],
+        parameters: [],
+        preProcedure: [],
+        postProcedure: [],
+      },
+    });
   const dispatch: AppDispatch = useDispatch();
-  const clinicId = useSelector((state: RootState) => state.clinic.clinic?.data.id);
+  const clinicId = useSelector(
+    (state: RootState) => state.clinic.clinic?.data.id
+  );
   const [categories, setCategories] = useState<string[]>([
     "Cardiology",
     "Neurology",
@@ -613,7 +615,9 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
   >([]);
   const [prescriptionToggle, setPrescriptionToggle] = useState<boolean>(false);
   const [vatIncludedToggle, setVatIncludedToggle] = useState<boolean>(false);
-  const [selectedLocation, setSelectedLocation] = useState<"Home" | "Clinic">("Home");
+  const [selectedLocation, setSelectedLocation] = useState<"Home" | "Clinic">(
+    "Home"
+  );
 
   // State to store all form data
   const [formData, setFormData] = useState<any>({});
@@ -646,7 +650,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
       }
 
       if (initialData.features && initialData.features.length > 0) {
-        setValue("afterCare", initialData.features.join('\n'));
+        setValue("afterCare", initialData.features.join("\n"));
       }
       if (initialData.preProcedure) {
         setValue("preProcedure", initialData.preProcedure);
@@ -674,8 +678,8 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
       const currentImages = watch("images") || [];
       setValue("images", [...currentImages, ...newBase64Images]);
     }
-  }
-    const handleAddCategory = () => {
+  };
+  const handleAddCategory = () => {
     if (newCategory && !categories.includes(newCategory)) {
       setCategories([...categories, newCategory]);
     }
@@ -722,7 +726,9 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
   };
 
   const removeCategory = (categoryToRemove: string) => {
-    setSelectedCategories(selectedCategories.filter((cat) => cat !== categoryToRemove));
+    setSelectedCategories(
+      selectedCategories.filter((cat) => cat !== categoryToRemove)
+    );
   };
 
   const handleDepartmentAdd = () => {
@@ -735,7 +741,9 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
     }
   };
 
-  const handleDepartmentKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleDepartmentKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
     if (e.key === "Enter") {
       e.preventDefault();
       handleDepartmentAdd();
@@ -750,7 +758,9 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
     }
   };
 
-  const handleSampleTypeKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleSampleTypeKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
     if (e.key === "Enter") {
       e.preventDefault();
       handleSampleTypeAdd();
@@ -759,7 +769,10 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
 
   const removeSampleType = (value: string) => {
     const current = (watch("sampleType") || []) as string[];
-    setValue("sampleType", current.filter((v) => v !== value));
+    setValue(
+      "sampleType",
+      current.filter((v) => v !== value)
+    );
   };
 
   const handleParametersAdd = () => {
@@ -770,7 +783,9 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
     }
   };
 
-  const handleParametersKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleParametersKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
     if (e.key === "Enter") {
       e.preventDefault();
       handleParametersAdd();
@@ -779,18 +794,26 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
 
   const removeParameter = (value: string) => {
     const current = (watch("parameters") || []) as string[];
-    setValue("parameters", current.filter((v) => v !== value));
+    setValue(
+      "parameters",
+      current.filter((v) => v !== value)
+    );
   };
 
   const handlePreProcedureAdd = () => {
     const current = (watch("preProcedure") || []) as string[];
-    if (preProcedureInput.trim() && !current.includes(preProcedureInput.trim())) {
+    if (
+      preProcedureInput.trim() &&
+      !current.includes(preProcedureInput.trim())
+    ) {
       setValue("preProcedure", [...current, preProcedureInput.trim()]);
       setPreProcedureInput("");
     }
   };
 
-  const handlePreProcedureKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handlePreProcedureKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
     if (e.key === "Enter") {
       e.preventDefault();
       handlePreProcedureAdd();
@@ -799,18 +822,26 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
 
   const removePreProcedure = (value: string) => {
     const current = (watch("preProcedure") || []) as string[];
-    setValue("preProcedure", current.filter((v) => v !== value));
+    setValue(
+      "preProcedure",
+      current.filter((v) => v !== value)
+    );
   };
 
   const handlePostProcedureAdd = () => {
     const current = (watch("postProcedure") || []) as string[];
-    if (postProcedureInput.trim() && !current.includes(postProcedureInput.trim())) {
+    if (
+      postProcedureInput.trim() &&
+      !current.includes(postProcedureInput.trim())
+    ) {
       setValue("postProcedure", [...current, postProcedureInput.trim()]);
       setPostProcedureInput("");
     }
   };
 
-  const handlePostProcedureKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handlePostProcedureKeyDown = (
+    e: React.KeyboardEvent<HTMLInputElement>
+  ) => {
     if (e.key === "Enter") {
       e.preventDefault();
       handlePostProcedureAdd();
@@ -819,7 +850,10 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
 
   const removePostProcedure = (value: string) => {
     const current = (watch("postProcedure") || []) as string[];
-    setValue("postProcedure", current.filter((v) => v !== value));
+    setValue(
+      "postProcedure",
+      current.filter((v) => v !== value)
+    );
   };
 
   const handleNextStep = (data: any) => {
@@ -858,12 +892,14 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
     const postProcedure = ((watch("postProcedure") || []) as string[]).slice();
 
     // Optionally map features from multi-line After Care textarea
-    const featuresFromAfterCare = (data.afterCare
-      ? (data.afterCare as string)
-          .split("\n")
-          .map((s: string) => s.trim())
-          .filter(Boolean)
-      : []) as string[];
+    const featuresFromAfterCare = (
+      data.afterCare
+        ? (data.afterCare as string)
+            .split("\n")
+            .map((s: string) => s.trim())
+            .filter(Boolean)
+        : []
+    ) as string[];
 
     const finalData: LabTestFormData = {
       ...(formData as LabTestFormData),
@@ -878,10 +914,9 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
       postProcedure,
       images: watch("images") || [],
       sampleType: (watch("sampleType") || []) as any,
-      features:
-        ((watch("features") || []) as string[]).length
-          ? ((watch("features") || []) as any)
-          : (featuresFromAfterCare as any),
+      features: ((watch("features") || []) as string[]).length
+        ? ((watch("features") || []) as any)
+        : (featuresFromAfterCare as any),
       parameters: (watch("parameters") || []) as any,
       healthProblems: selectedHealthProblems,
     };
@@ -904,12 +939,14 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
     const preProcedure = ((watch("preProcedure") || []) as string[]).slice();
     const postProcedure = ((watch("postProcedure") || []) as string[]).slice();
 
-    const featuresFromAfterCare = (data.afterCare
-      ? (data.afterCare as string)
-          .split("\n")
-          .map((s: string) => s.trim())
-          .filter(Boolean)
-      : []) as string[];
+    const featuresFromAfterCare = (
+      data.afterCare
+        ? (data.afterCare as string)
+            .split("\n")
+            .map((s: string) => s.trim())
+            .filter(Boolean)
+        : []
+    ) as string[];
 
     const healthProblemIdToLabel: Record<string, string> = {
       fever: "Fever",
@@ -935,10 +972,9 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
       vatIncluded: vatIncludedToggle,
       clinicId: Number(clinicId),
       images: (watch("images") || []) as string[],
-      features:
-        ((watch("features") || []) as string[]).length
-          ? ((watch("features") || []) as string[])
-          : featuresFromAfterCare,
+      features: ((watch("features") || []) as string[]).length
+        ? ((watch("features") || []) as string[])
+        : featuresFromAfterCare,
       parameters: (watch("parameters") || []) as string[],
       preProcedure,
       postProcedure,
@@ -947,7 +983,11 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
 
     if (isEditing && labTestId) {
       await dispatch(
-        editLabTest({ clinicId: String(clinicId), id: labTestId, data: payload as any })
+        editLabTest({
+          clinicId: String(clinicId),
+          id: labTestId,
+          data: payload as any,
+        })
       );
     } else {
       await dispatch(addLabTest(payload) as any);
@@ -1040,15 +1080,16 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                 </ToggleSpaceWrapper>
               </SearchRowNew>
 
-              {departmentSearch && filteredCategories.includes(departmentSearch) && (
-                <Button
-                  variant="outline"
-                  type="button"
-                  onClick={handleDepartmentAdd}
-                >
-                  Add
-                </Button>
-              )}
+              {departmentSearch &&
+                filteredCategories.includes(departmentSearch) && (
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={handleDepartmentAdd}
+                  >
+                    Add
+                  </Button>
+                )}
 
               <BadgeContainer>
                 {selectedCategories.map((cat) => (
@@ -1060,7 +1101,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                       style={{
                         background: "none",
                         border: "none",
-                        color: "white",
+                        color: "var(--color-primary)",
                         marginLeft: "5px",
                         cursor: "pointer",
                         fontWeight: "bold",
@@ -1107,7 +1148,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                       style={{
                         background: "none",
                         border: "none",
-                        color: "white",
+                        color: "var(--color-primary)",
                         marginLeft: "5px",
                         cursor: "pointer",
                         fontWeight: "bold",
@@ -1119,15 +1160,16 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                 ))}
               </BadgeContainer>
 
-              {sampleTypeInput && filteredSampleTypes.includes(sampleTypeInput) && (
-                <Button
-                  variant="outline"
-                  type="button"
-                  onClick={handleSampleTypeAdd}
-                >
-                  Add
-                </Button>
-              )}
+              {sampleTypeInput &&
+                filteredSampleTypes.includes(sampleTypeInput) && (
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={handleSampleTypeAdd}
+                  >
+                    Add
+                  </Button>
+                )}
 
               <HealthProblemRow>
                 <Label>Health Problems</Label>
@@ -1163,15 +1205,16 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                 </HealthProblemRowInner>
               </HealthProblemRow>
 
-              {departmentSearch && filteredCategories.includes(departmentSearch) && (
-                <Button
-                  variant="outline"
-                  type="button"
-                  onClick={() => handleSelectCategory(departmentSearch)}
-                >
-                  Add
-                </Button>
-              )}
+              {departmentSearch &&
+                filteredCategories.includes(departmentSearch) && (
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={() => handleSelectCategory(departmentSearch)}
+                  >
+                    Add
+                  </Button>
+                )}
 
               {/* <BadgeContainer>
                 {selectedCategories.map((cat) => (
@@ -1208,9 +1251,23 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                   onChange={handleImageUpload}
                 />
               </UploadBox>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "10px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "10px",
+                  marginTop: "10px",
+                }}
+              >
                 {(watch("images") || []).map((image, index) => (
-                  <div key={index} style={{ position: "relative", width: "100px", height: "100px" }}>
+                  <div
+                    key={index}
+                    style={{
+                      position: "relative",
+                      width: "100px",
+                      height: "100px",
+                    }}
+                  >
                     <Image
                       src={image}
                       alt={`preview ${index}`}
@@ -1220,7 +1277,9 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                     <button
                       onClick={() => {
                         const currentImages = watch("images") || [];
-                        const newImages = currentImages.filter((_: string, i: number) => i !== index);
+                        const newImages = currentImages.filter(
+                          (_: string, i: number) => i !== index
+                        );
                         setValue("images", newImages);
                       }}
                       style={{
@@ -1271,7 +1330,10 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                   <FormField
                     id={`step${currentStep}`}
                     type="number"
-                    {...register("testCost", { required: true, valueAsNumber: true })}
+                    {...register("testCost", {
+                      required: true,
+                      valueAsNumber: true,
+                    })}
                     placeholder={`Enter test cost`}
                   />
                 </SearchInputWrapper>
@@ -1279,7 +1341,10 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                   <FormField
                     placeholder="e.g., 4 Hr"
                     type="number"
-                    {...register("resultEstimate", { required: true, valueAsNumber: true })}
+                    {...register("resultEstimate", {
+                      required: true,
+                      valueAsNumber: true,
+                    })}
                   />
                 </MiddleWrapper>
                 <ToggleSpaceWrapper>
@@ -1287,13 +1352,14 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                     <ToggleCheckbox
                       type="checkbox"
                       checked={prescriptionToggle}
-                      onChange={() => setPrescriptionToggle(!prescriptionToggle)}
+                      onChange={() =>
+                        setPrescriptionToggle(!prescriptionToggle)
+                      }
                     />
                     <Slider />
                   </ToggleWrapper>
                 </ToggleSpaceWrapper>
               </SearchRow>
-           
             </FormGroup>
             <FormGroup>
               <TopRow>
@@ -1319,7 +1385,10 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                   <FormField
                     type="number"
                     placeholder="12%"
-                    {...register("vat", { required: true, valueAsNumber: true })}
+                    {...register("vat", {
+                      required: true,
+                      valueAsNumber: true,
+                    })}
                   />
                 </MiddleWrapper>
                 <ToggleSpaceWrapper>
@@ -1333,7 +1402,6 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                   </ToggleWrapper>
                 </ToggleSpaceWrapper>
               </SearchRow>
-  
             </FormGroup>
 
             <FormGroup>
@@ -1372,7 +1440,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                         style={{
                           background: "none",
                           border: "none",
-                          color: "white",
+                          color: "var(--color-primary)",
                           marginLeft: "5px",
                           cursor: "pointer",
                           fontWeight: "bold",
@@ -1424,7 +1492,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                       style={{
                         background: "none",
                         border: "none",
-                        color: "white",
+                        color: "var(--color-primary)",
                         marginLeft: "5px",
                         cursor: "pointer",
                         fontWeight: "bold",
@@ -1458,7 +1526,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                       style={{
                         background: "none",
                         border: "none",
-                        color: "white",
+                        color: "var(--color-primary)",
                         marginLeft: "5px",
                         cursor: "pointer",
                         fontWeight: "bold",
