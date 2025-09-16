@@ -4,8 +4,10 @@ import { AiOutlineSearch } from "react-icons/ai";
 import { useRouter } from "next/navigation";
 
 import { useDispatch } from "react-redux";
-import { setSelectedPatient, PatientFormData } from "@/app/store/slices/patientSlice";
-
+import {
+  setSelectedPatient,
+  PatientFormData,
+} from "@/app/store/slices/patientSlice";
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -296,7 +298,7 @@ const AppointmentList = () => {
       mobileNumber: patient.patientPhoneNumber,
       email: "", // Not available in Patient type
       gender: patient.patientGender,
-      age: patient.patientAge.toString(),
+      age: patient.patientAge,
       remarks: "", // Not available in Patient type
       bloodGroup: "", // Not available in Patient type
       healthProblems: [], // Not available in Patient type
