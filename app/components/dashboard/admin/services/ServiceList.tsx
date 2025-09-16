@@ -15,6 +15,8 @@ import { AppDispatch, RootState } from "@/app/store/store";
 import { fetchMarketplaceItems } from "@/app/store/slices/serviceSlice";
 import DeleteServiceModal from "./modals/DeleteModal";
 import ProcedureForm from "./modals/ProcedureForm";
+import ProductForm from "./modals/ProductForm";
+import LabTestForm from "./modals/LabTestForm";
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -414,6 +416,12 @@ const ServiceList = () => {
   const [procedureToEdit, setProcedureToEdit] = useState<ProcedureItem | null>(
     null
   );
+  const [showProductEditModal, setShowProductEditModal] = useState(false);
+  const [productToEdit, setProductToEdit] = useState<any | null>(null);
+  const [showLabTestEditModal, setShowLabTestEditModal] = useState(false);
+  const [labTestToEdit, setLabTestToEdit] = useState<any | null>(null);
+
+  const [labTestEditStep, setLabTestEditStep] = useState(0);
 
   const handleDeleteClick = (item: any) => {
     let formattedType: ServiceType;
@@ -434,8 +442,8 @@ const ServiceList = () => {
     }
 
     const serviceForDeletion: Service = {
-      id: item.id,
-      clinicId: clinicId,
+      id: String(item.id),
+      clinicId: String(clinicId),
       name: item.name,
       type: formattedType,
     };
@@ -443,13 +451,20 @@ const ServiceList = () => {
     setServiceToDelete(serviceForDeletion);
     setShowDeleteModal(true);
   };
-  const handleEditClick = (item: ProcedureItem) => {
+  const handleEditClick = (item: any) => {
     if (item.type === "Procedure") {
-      console.log("Raw item data:", item); // Add this line
-      const formData = convertToFormData(item);
-      console.log("Converted form data:", formData); // Add this line
+      const formData = convertToProcedureFormData(item);
       setProcedureToEdit(item);
       setShowEditModal(true);
+    } else if (item.type === "Product") {
+      const formData = convertToProductFormData(item);
+      setProductToEdit({ id: String(item.id), formData });
+      setShowProductEditModal(true);
+    } else if (item.type === "Lab Test") {
+      const formData = convertToLabTestFormData(item);
+      setLabTestToEdit({ id: String(item.id), formData });
+      setLabTestEditStep(0);
+      setShowLabTestEditModal(true);
     }
   };
 
@@ -470,8 +485,8 @@ const ServiceList = () => {
     return colors[index % colors.length];
   };
 
-  const convertToFormData = (item: ProcedureItem) => {
-    const original = item.originalItem;
+  const convertToProcedureFormData = (item: any) => {
+    const original: any = item.originalItem || {};
     return {
       procedureName: original.procedureName || "",
       description: original.description || "",
@@ -482,13 +497,102 @@ const ServiceList = () => {
       estimatedDuration: original.estimatedDuration || "",
       downtime: original.downtime || 0,
       painLevel: original.painLevel || "",
-      doctors: original.doctors?.map((d) => d.doctorId) || [],
+      doctors: (original.doctors?.map((d: any) => d.doctorId) || []),
       images: [],
-      whatWeOffer: original.offers?.map((o) => o.offer) || [],
-      suppliesUsed: original.supplies?.map((s) => s.supply) || [],
-      preProcedure: original.preSteps?.map((p) => p.step) || [],
-      postProcedure: original.postSteps?.map((p) => p.step) || [],
-      guidelines: original.guidelines?.map((g) => g.category) || [],
+      whatWeOffer: (original.offers?.map((o: any) => o.offer) || []),
+      suppliesUsed: (original.supplies?.map((s: any) => s.supply) || []),
+      preProcedure: (original.preSteps?.map((p: any) => p.step) || []),
+      postProcedure: (original.postSteps?.map((p: any) => p.step) || []),
+      guidelines: (original.guidelines?.map((g: any) => g.category) || []),
+    };
+  };
+
+  const convertToProductFormData = (item: any) => {
+    const original = item.originalItem || {};
+    const featuresArr =
+      original.features ||
+      original.offers ||
+      original.whatWeOffer ||
+      [];
+    const keyIngrArr = original.keyIngredients || original.ingredients || [];
+    const preArr = original.preProcedure || original.preSteps || [];
+    const postArr = original.postProcedure || original.postSteps || [];
+    const guideArr = original.guidelines || [];
+    return {
+      productName: original.productName || "",
+      description: original.description || "",
+      department: original.department || [],
+      productStatus: original.productStatus ?? true,
+      cost: Number(original.cost) || 0,
+      availableStock: Number(original.availableStock) || 0,
+      prescription: original.prescription ?? false,
+      unitType: original.unitType || "",
+      vat: Number(original.vat) || 0,
+      vatIncluded: original.vatIncluded ?? false,
+      images: [],
+      features: (featuresArr as any[])
+        .map((f: any) => (typeof f === "string" ? f : f?.feature || f?.offer))
+        .filter(Boolean),
+      keyIngredients: (keyIngrArr as any[])
+        .map((k: any) => (typeof k === "string" ? k : k?.ingredient || k?.keyIngredient))
+        .filter(Boolean),
+      guidelines: (guideArr as any[])
+        .map((g: any) => g?.category || g)
+        .filter(Boolean),
+      preProcedure: (preArr as any[])
+        .map((p: any) => p?.step || p)
+        .filter(Boolean),
+      postProcedure: (postArr as any[])
+        .map((p: any) => p?.step || p)
+        .filter(Boolean),
+    };
+  };
+
+  const convertToLabTestFormData = (item: any) => {
+    const original = item.originalItem || {};
+    const sampleArr = original.sampleType || original.samples || original.sampleTypes || [];
+    const featuresArr = original.features || original.whatWeOffer || [];
+    const paramArr = original.parameters || original.parametersUsed || original.parameterUsed || [];
+    const preArr = original.preProcedure || original.preSteps || [];
+    const postArr = original.postProcedure || original.postSteps || [];
+    const guideArr = original.guidelines || [];
+    const imageArr = original.images || [];
+    return {
+      testName: original.testName || "",
+      description: original.description || "",
+      department: original.department || [],
+      testStatus: original.testStatus ?? true,
+      sampleType: (sampleArr as any[])
+        .map((s: any) => (typeof s === "string" ? s : s?.sample || s?.name))
+        .filter(Boolean),
+      healthProblems:
+        (original.healthProblems?.map((h: any) =>
+          typeof h === "string" ? h : h
+        ) || []).filter(Boolean),
+      testCost: Number(original.testCost) || 0,
+      resultEstimate: Number(original.resultEstimate) || 0,
+      prescription: original.prescription ?? false,
+      availability: original.availability === "Clinic" ? "Clinic" : "Home",
+      vat: Number(original.vat) || 0,
+      vatIncluded: original.vatIncluded ?? false,
+      images: (imageArr as any[])
+        .map((img: any) => img?.imageUrl || img?.url || img)
+        .filter(Boolean),
+      features: (featuresArr as any[])
+        .map((f: any) => (typeof f === "string" ? f : f?.feature || f?.offer))
+        .filter(Boolean),
+      parameters: (paramArr as any[])
+        .map((p: any) => (typeof p === "string" ? p : p?.name || p?.parameter))
+        .filter(Boolean),
+      preProcedure: (preArr as any[])
+        .map((p: any) => p?.step || p)
+        .filter(Boolean),
+      postProcedure: (postArr as any[])
+        .map((p: any) => p?.step || p)
+        .filter(Boolean),
+      guidelines: (guideArr as any[])
+        .map((g: any) => g?.category || g)
+        .filter(Boolean),
     };
   };
 
@@ -647,9 +751,77 @@ const ServiceList = () => {
                   onShowPreview={(data, doctors) => {
                     // Handle preview if needed
                   }}
-                  initialData={convertToFormData(procedureToEdit)}
+                  initialData={convertToProcedureFormData(procedureToEdit)}
                   isEditing={true}
                   procedureId={procedureToEdit.id}
+                />
+              </ModalBody>
+            </ModalWrapper>
+          </ModalContainer>
+        </ModalOverlay>
+      )}
+
+      {showProductEditModal && productToEdit && (
+        <ModalOverlay>
+          <ModalContainer>
+            <CloseButton
+              onClick={() => {
+                setShowProductEditModal(false);
+                setProductToEdit(null);
+              }}
+            >
+              <AiOutlineClose />
+            </CloseButton>
+            <ModalWrapper>
+              <ModalTitle>Edit Product</ModalTitle>
+              <ModalTabs>
+                <TabButton active={true}>Product</TabButton>
+              </ModalTabs>
+              <ModalBody>
+                <ProductForm
+                  onClose={() => {
+                    setShowProductEditModal(false);
+                    setProductToEdit(null);
+                  }}
+                  onShowPreview={() => {}}
+                  initialData={productToEdit.formData}
+                  isEditing={true}
+                  productId={productToEdit.id}
+                />
+              </ModalBody>
+            </ModalWrapper>
+          </ModalContainer>
+        </ModalOverlay>
+      )}
+
+      {showLabTestEditModal && labTestToEdit && (
+        <ModalOverlay>
+          <ModalContainer>
+            <CloseButton
+              onClick={() => {
+                setShowLabTestEditModal(false);
+                setLabTestToEdit(null);
+              }}
+            >
+              <AiOutlineClose />
+            </CloseButton>
+            <ModalWrapper>
+              <ModalTitle>Edit Lab Test</ModalTitle>
+              <ModalTabs>
+                <TabButton active={true}>Lab Test</TabButton>
+              </ModalTabs>
+              <ModalBody>
+                <LabTestForm
+                  setCurrentStep={setLabTestEditStep}
+                  currentStep={labTestEditStep}
+                  onNext={() => setLabTestEditStep((s) => s + 1)}
+                  onSubmit={() => {
+                    setShowLabTestEditModal(false);
+                    setLabTestToEdit(null);
+                  }}
+                  onShowLabTestPreview={() => {}}
+                  initialData={labTestToEdit.formData}
+                  isEditing={true}
                 />
               </ModalBody>
             </ModalWrapper>

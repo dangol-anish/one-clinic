@@ -611,6 +611,9 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
         );
         setSelectedHealthProblems(ids);
       }
+      if (Array.isArray(initialData.features) && initialData.features.length > 0) {
+        setValue("afterCare", initialData.features.join("\n"));
+      }
       setFormData(initialData);
     }
   }, [initialData, reset]);
@@ -1163,12 +1166,12 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
               <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginTop: "10px" }}>
                 {(watch("images") || []).map((image, index) => (
                   <div key={index} style={{ position: "relative", width: "100px", height: "100px" }}>
-                    <Image
-                      src={image}
-                      alt={`preview ${index}`}
-                      fill
+                    {/* <Image
+                      src={}
+                      alt=""
+                 
                       style={{ borderRadius: "8px", objectFit: "cover" }}
-                    />
+                    /> */}
                     <button
                       onClick={() => {
                         const currentImages = watch("images") || [];

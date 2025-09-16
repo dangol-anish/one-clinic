@@ -405,37 +405,9 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
   onClose,
   formData,
 }) => {
-  const imageList = [PreviewOne, PreviewTwo, PreviewThree];
-
   const dispatch: AppDispatch = useDispatch();
   const clinicId = useSelector((state: RootState) => state.clinic.clinic?.data.id);
-
-  const featureList = [
-    "Avoid alcohol for 24 hours before the procedure.",
-    "Inform the doctor about any medications or supplements you're taking",
-    "Wash your face thoroughly before the appointment.",
-    "Come without makeup if possible.",
-    "Eat a light meal before the procedure",
-  ];
-
-  const [guidelines, setGuidelines] = useState([
-    "Sterilization",
-    "Patient Prep",
-    "Post-care",
-    "Anesthesia",
-    "Equipment Check",
-    "Follow-up",
-    "Hygiene",
-    "Documentation",
-    "Safety",
-    "Consent Form",
-  ]);
-  const ingredientsList = [
-    "Ingredients",
-    "Ingredients",
-    "Ingredients",
-    "Ingredients",
-  ];
+  
 
   
   const [selectedGuidelines, setSelectedGuidelines] = useState<string[]>([]);
@@ -550,26 +522,17 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
                   {formData?.description || ""}
                 </ModalDescription>
                 <ImageContainer>
-                  {formData?.images?.length > 0
-                    ? formData.images.slice(0, 3).map((image: string, index: number) => (
-                        <Image
-                          key={index}
-                          src={image}
-                          width={170}
-                          height={100}
-                          alt={`Preview ${index + 1}`}
-                          style={{ objectFit: "cover", borderRadius: "8px" }}
-                        />
-                      ))
-                    : imageList.map((image, index) => (
-                        <Image
-                          key={index}
-                          src={image}
-                          width={170}
-                          height={100}
-                          alt={`Preview ${index + 1}`}
-                        />
-                      ))}
+                  {Array.isArray(formData?.images) && formData.images.length > 0 &&
+                    formData.images.slice(0, 3).map((image: string, index: number) => (
+                      <Image
+                        key={index}
+                        src={image}
+                        width={170}
+                        height={100}
+                        alt={`Preview ${index + 1}`}
+                        style={{ objectFit: "cover", borderRadius: "8px" }}
+                      />
+                    ))}
                 </ImageContainer>
               </RowTwo>
             </ModalBlocks>
@@ -639,27 +602,29 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
                   </ToggleWrapper>
                 </RightContainer>
               </PricingBlock>
-              <FeatureBlock>
-                <ModalHeader>What we offer</ModalHeader>
-                <FeatureContainer as="div">
-                  <ul
-                    style={{
-                      paddingLeft: "1.2em",
-                      margin: 0,
-                      listStyleType: "disc", // ensures bullets show
-                    }}
-                  >
-                    {(formData?.features || featureList).map((feature: string, idx: number) => (
-                      <li
-                        key={idx}
-                        style={{ fontSize: "14px", marginBottom: "0.5em" }}
-                      >
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                </FeatureContainer>
-              </FeatureBlock>
+              {Array.isArray(formData?.features) && formData.features.length > 0 && (
+                <FeatureBlock>
+                  <ModalHeader>What we offer</ModalHeader>
+                  <FeatureContainer as="div">
+                    <ul
+                      style={{
+                        paddingLeft: "1.2em",
+                        margin: 0,
+                        listStyleType: "disc",
+                      }}
+                    >
+                      {formData.features.map((feature: string, idx: number) => (
+                        <li
+                          key={idx}
+                          style={{ fontSize: "14px", marginBottom: "0.5em" }}
+                        >
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  </FeatureContainer>
+                </FeatureBlock>
+              )}
             </ModalBlocks>
 
             <ModalBlocks>
@@ -710,16 +675,18 @@ const LabTestModal: React.FC<LabTestModalProps> = ({
                   </ul>
                 </FeatureContainer>
               )}
-              <ScrollableBadgeContainer>
-                {(formData?.guidelines || guidelines).map((guideline: any) => {
-                  const text = typeof guideline === "string" ? guideline : guideline?.category;
-                  return (
-                    <SelectableBadge key={text} selected>
-                      {text}
-                    </SelectableBadge>
-                  );
-                })}
-              </ScrollableBadgeContainer>
+              {Array.isArray(formData?.guidelines) && formData.guidelines.length > 0 && (
+                <ScrollableBadgeContainer>
+                  {formData.guidelines.map((guideline: any) => {
+                    const text = typeof guideline === "string" ? guideline : guideline?.category;
+                    return (
+                      <SelectableBadge key={text} selected>
+                        {text}
+                      </SelectableBadge>
+                    );
+                  })}
+                </ScrollableBadgeContainer>
+              )}
             </ModalBlocks>
             <ModalBlocks>
               <ModalHeader>Product Description</ModalHeader>
