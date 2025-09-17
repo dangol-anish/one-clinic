@@ -96,7 +96,7 @@ export const updateMedicalStaff = async (
 export const deleteMedicalStaff = async (clinicId: string, staffId: string) => {
   try {
     const response = await axios.delete(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/medical-staff/${clinicId}/${staffId}`,
+      `${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/${clinicId}/member/${staffId}`,
       { headers: getAuthHeaders() }
     );
     return response.data;

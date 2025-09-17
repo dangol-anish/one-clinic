@@ -6,6 +6,7 @@ import {
   getMedicalStaff,
   deleteMedicalStaff,
 } from "@/app/services/medicalStaffService";
+import NotFoundLogo from "@/public/dashboard/appointment/modal/NotFound.svg";
 
 import { useDispatch, useSelector } from "react-redux";
 import { setSelectedPatient } from "@/app/store/slices/patientSlice";
@@ -193,6 +194,11 @@ const TableData = styled.td`
   padding: 16px 0;
   vertical-align: middle;
   padding-left: 1em;
+`;
+
+const Centered = styled.div`
+  display: flex;
+  justify-content: center;
 `;
 
 const PatientInfo = styled.div`
@@ -439,7 +445,9 @@ const TeamList = () => {
   const router = useRouter();
 
   const dispatch = useDispatch();
-  const medicalStaffState = useSelector((state: RootState) => state.medicalStaff);
+  const medicalStaffState = useSelector(
+    (state: RootState) => state.medicalStaff
+  );
 
   const [medicalStaffList, setMedicalStaffList] = useState<MedicalStaff[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -463,7 +471,10 @@ const TeamList = () => {
       dispatch(setEditMode({ enable: true, id: staffId }));
       console.log("🔍 TeamList: Set edit mode to true, staffId:", staffId);
       // Log Redux state immediately after dispatch
-      console.log("🔍 TeamList: Redux medicalStaffState after setEditMode:", medicalStaffState);
+      console.log(
+        "🔍 TeamList: Redux medicalStaffState after setEditMode:",
+        medicalStaffState
+      );
 
       console.log(
         "TeamList: Dispatching fetchMedicalStaffForEdit for clinicId:",
@@ -658,7 +669,14 @@ const TeamList = () => {
             ) : filteredMedicalStaff.length === 0 ? (
               <tr>
                 <TableData colSpan={7} style={{ textAlign: "center" }}>
-                  No medical staff found.
+                  <Centered>
+                    <Image
+                      src={NotFoundLogo}
+                      alt="No Data"
+                      height={200}
+                      width={200}
+                    />
+                  </Centered>
                 </TableData>
               </tr>
             ) : (
@@ -728,7 +746,7 @@ const TeamList = () => {
                       display: "flex",
                       justifyContent: "center",
                       alignItems: "center",
-                      height: "75px",
+                      height: "120px",
                     }}
                   >
                     <ActionButton

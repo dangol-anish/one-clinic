@@ -737,7 +737,7 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const reduxData = useSelector((state: RootState) => state.clinicOnboarding);
+  const reduxData = useSelector((state: RootState) => state.clinicOnboard);
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const clinicState = useSelector((state: RootState) => state.clinic);
