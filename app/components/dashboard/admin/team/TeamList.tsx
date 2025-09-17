@@ -2,7 +2,10 @@ import styled from "@emotion/styled";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AiOutlineSearch } from "react-icons/ai";
-import { getMedicalStaff, deleteMedicalStaff } from "@/app/services/medicalStaffService";
+import {
+  getMedicalStaff,
+  deleteMedicalStaff,
+} from "@/app/services/medicalStaffService";
 
 import { useDispatch, useSelector } from "react-redux";
 import { setSelectedPatient } from "@/app/store/slices/patientSlice";
@@ -14,7 +17,10 @@ import { RootState } from "@/app/store/store";
 import StaffModal, {
   StaffModalType,
 } from "@/app/components/dashboard/admin/team/modals/StaffModal";
-import { setEditMode, fetchMedicalStaffForEdit } from "@/app/store/slices/medicalStaffSlice";
+import {
+  setEditMode,
+  fetchMedicalStaffForEdit,
+} from "@/app/store/slices/medicalStaffSlice";
 import { toast } from "react-toastify";
 
 const SearchBarContainer = styled.div`
@@ -144,8 +150,19 @@ const Filter = styled.div<FilterProps>`
 
 const PatientTable = styled.div`
   flex: 1;
-  overflow-y: auto;
+  overflow-y: auto; /* Keep content scrollable */
   overflow-x: hidden;
+
+  /* Hide scrollbar for Webkit browsers */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hide scrollbar for Firefox */
+  scrollbar-width: none;
+
+  /* Hide scrollbar for IE and Edge */
+  -ms-overflow-style: none;
 `;
 
 const Table = styled.table`
@@ -422,6 +439,7 @@ const TeamList = () => {
   const router = useRouter();
 
   const dispatch = useDispatch();
+  const medicalStaffState = useSelector((state: RootState) => state.medicalStaff);
 
   const [medicalStaffList, setMedicalStaffList] = useState<MedicalStaff[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -441,9 +459,23 @@ const TeamList = () => {
 
   const handleEditStaff = (staffId: string) => {
     if (typeof clinicId === "number") {
+      // Make sure to set edit mode FIRST
       dispatch(setEditMode({ enable: true, id: staffId }));
-      console.log("TeamList: Dispatching fetchMedicalStaffForEdit for clinicId:", clinicId, "staffId:", staffId);
-      dispatch(fetchMedicalStaffForEdit({ clinicId: clinicId, staffId: staffId }));
+      console.log("🔍 TeamList: Set edit mode to true, staffId:", staffId);
+      // Log Redux state immediately after dispatch
+      console.log("🔍 TeamList: Redux medicalStaffState after setEditMode:", medicalStaffState);
+
+      console.log(
+        "TeamList: Dispatching fetchMedicalStaffForEdit for clinicId:",
+        clinicId,
+        "staffId:",
+        staffId
+      );
+      dispatch(
+        fetchMedicalStaffForEdit({ clinicId: clinicId, staffId: staffId })
+      );
+
+      // Open the modal
       setShowStaffModal(true);
     } else {
       console.error("Clinic ID not available for editing staff.");
@@ -539,10 +571,7 @@ const TeamList = () => {
     setError(null);
 
     try {
-      await medicalStaffService.deleteMedicalStaff(
-        clinicId.toString(),
-        staffToDelete.id
-      );
+      await deleteMedicalStaff(clinicId.toString(), staffToDelete.id);
       await fetchMedicalStaffData(); // Re-fetch the list after successful deletion
       setShowDeleteModal(false);
       setStaffToDelete(null);

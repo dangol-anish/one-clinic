@@ -48,7 +48,7 @@ const MultiSelectInput = ({
           if (e.key === "Enter") {
             e.preventDefault();
             const value = (e.target as HTMLInputElement).value.trim();
-            if (value && !field.value?.includes(value)) {
+            if (value && !(field.value || []).includes(value)) {
               field.onChange([...(field.value || []), value]);
               (e.target as HTMLInputElement).value = "";
             }
@@ -57,13 +57,16 @@ const MultiSelectInput = ({
       />
     </SearchBarContainer>
     <BadgeContainer>
-      {field.value?.map((item: string) => (
+      {/* Handle case where field.value might be undefined/null */}
+      {(field.value || []).map((item: string) => (
         <Badge key={item}>
           {item}
           <BadgeCloseButton
             type="button"
             onClick={() =>
-              field.onChange(field.value.filter((v: string) => v !== item))
+              field.onChange(
+                (field.value || []).filter((v: string) => v !== item)
+              )
             }
           >
             &times;
@@ -73,7 +76,6 @@ const MultiSelectInput = ({
     </BadgeContainer>
   </>
 );
-
 export const QualificationsStep: React.FC<Props> = ({
   register,
   errors,
@@ -104,7 +106,7 @@ export const QualificationsStep: React.FC<Props> = ({
         <Controller
           name="qualifications.degrees"
           control={control}
-          defaultValue={[]}
+          // REMOVE defaultValue={[]} - let form handle defaults
           render={({ field }) => (
             <MultiSelectInput
               field={field}
@@ -119,7 +121,7 @@ export const QualificationsStep: React.FC<Props> = ({
         <Controller
           name="qualifications.specializations"
           control={control}
-          defaultValue={[]}
+          // REMOVE defaultValue={[]} - let form handle defaults
           render={({ field }) => (
             <MultiSelectInput
               field={field}
@@ -188,6 +190,7 @@ export const QualificationsStep: React.FC<Props> = ({
         <Controller
           name="qualifications.documents"
           control={control}
+          // REMOVE any defaultValue - let form handle defaults
           render={({ field: { onChange, value } }) => (
             <UploadBox>
               <IoIosAdd size={32} style={{ color: "var(--color-highlight)" }} />

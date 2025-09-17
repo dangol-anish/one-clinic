@@ -73,6 +73,8 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
   const getDefaultValues = (
     initialData?: MedicalStaffDto
   ): MedicalStaffFormData => {
+    console.log("🔍 getDefaultValues called with:", initialData);
+
     const daysOfWeek = [
       "Sunday",
       "Monday",
@@ -82,7 +84,6 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
       "Friday",
       "Saturday",
     ];
-
     const defaultAvailability = daysOfWeek.map((day) => ({
       day,
       enabled: false,
@@ -103,8 +104,70 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
         .toString()
         .padStart(2, "0")} ${ampm}`;
     };
+    // // Helper to map backend workingDays to form's availability structure
+    // const mapBackendWorkingDaysToForm = (
+    //   backendWorkingDays?: MedicalStaffDto["workingDays"]
+    // ) => {
+    //   const mappedAvailability = [...defaultAvailability];
 
-    // Helper to map backend workingDays to form's availability structure
+    //   backendWorkingDays?.forEach((backendDay) => {
+    //     const formDayIndex = mappedAvailability.findIndex(
+    //       (d) => d.day.toLowerCase() === backendDay.dayOfWeek.toLowerCase()
+    //     );
+    //     if (formDayIndex !== -1) {
+    //       mappedAvailability[formDayIndex] = {
+    //         day: mappedAvailability[formDayIndex].day,
+    //         enabled: backendDay.isActive,
+    //         slots: {
+    //           morning:
+    //             backendDay.timeSlots
+    //               ?.filter((slot) => {
+    //                 const hour = parseInt(slot.startTime.split(":")[0], 10);
+    //                 return hour >= 6 && hour < 12;
+    //               })
+    //               .map((slot) => ({
+    //                 startTime: formatBackendTimeToForm(slot.startTime),
+    //                 endTime: formatBackendTimeToForm(slot.endTime),
+    //                 maxPatients: slot.maxPatients,
+    //                 time: `${formatBackendTimeToForm(
+    //                   slot.startTime
+    //                 )} - ${formatBackendTimeToForm(slot.endTime)}`,
+    //               })) || [],
+    //           afternoon:
+    //             backendDay.timeSlots
+    //               ?.filter((slot) => {
+    //                 const hour = parseInt(slot.startTime.split(":")[0], 10);
+    //                 return hour >= 12 && hour < 18;
+    //               })
+    //               .map((slot) => ({
+    //                 startTime: formatBackendTimeToForm(slot.startTime),
+    //                 endTime: formatBackendTimeToForm(slot.endTime),
+    //                 maxPatients: slot.maxPatients,
+    //                 time: `${formatBackendTimeToForm(
+    //                   slot.startTime
+    //                 )} - ${formatBackendTimeToForm(slot.endTime)}`,
+    //               })) || [],
+    //           evening:
+    //             backendDay.timeSlots
+    //               ?.filter((slot) => {
+    //                 const hour = parseInt(slot.startTime.split(":")[0], 10);
+    //                 return hour >= 18 || hour < 6;
+    //               })
+    //               .map((slot) => ({
+    //                 startTime: formatBackendTimeToForm(slot.startTime),
+    //                 endTime: formatBackendTimeToForm(slot.endTime),
+    //                 maxPatients: slot.maxPatients,
+    //                 time: `${formatBackendTimeToForm(
+    //                   slot.startTime
+    //                 )} - ${formatBackendTimeToForm(slot.endTime)}`,
+    //               })) || [],
+    //         },
+    //       };
+    //     }
+    //   });
+    //   return mappedAvailability;
+    // };
+
     const mapBackendWorkingDaysToForm = (
       backendWorkingDays?: MedicalStaffDto["workingDays"]
     ) => {
@@ -168,7 +231,45 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
       return mappedAvailability;
     };
 
-    // Helper to convert base64 string to File object for profilePhoto
+    // // Helper to convert base64 string to File object for profilePhoto
+    // const base64ToFile = (
+    //   base64String: string,
+    //   filename: string,
+    //   mimeType: string
+    // ): File => {
+    //   const byteCharacters = atob(base64String);
+    //   const byteNumbers = new Array(byteCharacters.length);
+    //   for (let i = 0; i < byteCharacters.length; i++) {
+    //     byteNumbers[i] = byteCharacters.charCodeAt(i);
+    //   }
+    //   const byteArray = new Uint8Array(byteNumbers);
+    //   const blob = new Blob([byteArray], { type: mimeType });
+    //   return new File([blob], filename, { type: mimeType });
+    // };
+
+    // // Determine profile photo and documents
+    // let profilePhotoFile: File | null = null;
+    // if (initialData?.images && initialData.images.length > 0) {
+    //   const base64Image = initialData.images[0];
+    //   const mimeType = base64Image.startsWith("/9j/")
+    //     ? "image/jpeg"
+    //     : "image/png";
+    //   profilePhotoFile = base64ToFile(base64Image, "profile.jpg", mimeType);
+    // }
+
+    // let documentFiles: { file: File; base64: string }[] = [];
+    // if (initialData?.documents && initialData.documents.length > 0) {
+    //   documentFiles = initialData.documents.map((docBase64) => {
+    //     const mimeType = docBase64.startsWith("/9j/")
+    //       ? "image/jpeg"
+    //       : "image/png";
+    //     return {
+    //       file: base64ToFile(docBase64, "document.jpg", mimeType),
+    //       base64: docBase64,
+    //     };
+    //   });
+    // }
+
     const base64ToFile = (
       base64String: string,
       filename: string,
@@ -206,13 +307,13 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
         };
       });
     }
-
-    return {
+    const fullName = initialData?.fullName || "";
+    const formData = {
       basicInfo: {
-        firstName: initialData?.fullName?.split(" ")[0] || "",
-        lastName: initialData?.fullName?.split(" ").slice(1).join(" ") || "",
-        role: initialData?.category as any,
-        gender: initialData?.gender as any,
+        firstName: fullName, // Use full name instead of splitting
+        lastName: "", // Leave empty since we're using fullName in firstName
+        role: (initialData?.category as any) || "",
+        gender: (initialData?.gender as any) || "",
         age: initialData?.age?.toString() || "",
         phone: initialData?.phoneNumber || "",
         email: initialData?.email || "",
@@ -241,6 +342,44 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
         followUpFee: initialData?.followUpFee?.toString() || "",
       },
     };
+
+    console.log("🔍 getDefaultValues result:", formData);
+    return formData;
+
+    // return {
+    //   basicInfo: {
+    //     firstName: initialData?.fullName?.split(" ")[0] || "",
+    //     lastName: initialData?.fullName?.split(" ").slice(1).join(" ") || "",
+    //     role: initialData?.category as any,
+    //     gender: initialData?.gender as any,
+    //     age: initialData?.age?.toString() || "",
+    //     phone: initialData?.phoneNumber || "",
+    //     email: initialData?.email || "",
+    //     departments: initialData?.department ? [initialData.department] : [],
+    //     address: initialData?.address || "",
+    //     profilePhoto: profilePhotoFile
+    //       ? { file: profilePhotoFile, base64: initialData.images?.[0] || "" }
+    //       : null,
+    //     purpose: "",
+    //   },
+    //   qualifications: {
+    //     degrees: initialData?.degrees?.split(", ").filter(Boolean) || [],
+    //     specializations: initialData?.specializations
+    //       ? [initialData.specializations]
+    //       : [],
+    //     nmc: initialData?.nmcNumber || "",
+    //     experience: initialData?.experience?.toString() || "",
+    //     patientsServed: initialData?.patientsServed?.toString() || "",
+    //     department: initialData?.department || "",
+    //     documents: documentFiles,
+    //   },
+    //   availability: {
+    //     isActive: initialData?.doctorStatus ?? true,
+    //     availability: mapBackendWorkingDaysToForm(initialData?.workingDays),
+    //     consultationFee: initialData?.consultationFee?.toString() || "",
+    //     followUpFee: initialData?.followUpFee?.toString() || "",
+    //   },
+    // };
   };
 
   const form = useForm<MedicalStaffFormData>({
@@ -292,6 +431,21 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
     }
   }, [setValue, getValues]);
 
+  useEffect(() => {
+    if (initialFormData) {
+      console.log("🔍 Resetting form with initialFormData:", initialFormData);
+      const defaultVals = getDefaultValues(initialFormData);
+      reset(defaultVals);
+      console.log("🔍 Form reset complete. New values:", getValues());
+    }
+  }, [initialFormData, reset, getValues]);
+
+  useEffect(() => {
+    const currentValues = getValues();
+    console.log("🔍 Current form values:", currentValues);
+    console.log("🔍 Basic info values:", currentValues.basicInfo);
+  }, [getValues, initialFormData]);
+
   const displayErrors = (errorNode: any, path: string = "") => {
     if (!errorNode) return;
 
@@ -307,6 +461,23 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
       });
     }
   };
+
+  useEffect(() => {
+    if (initialFormData) {
+      console.log("🔍 Resetting form with initialFormData:", initialFormData);
+      const defaultVals = getDefaultValues(initialFormData);
+      console.log("🔍 Calculated defaultVals:", defaultVals);
+      reset(defaultVals);
+      console.log("🔍 Form reset complete. New values:", getValues());
+    }
+  }, [initialFormData, reset, getValues]);
+
+  // Effect to monitor form values (keep this for debugging)
+  useEffect(() => {
+    const currentValues = getValues();
+    console.log("🔍 Current form values:", currentValues);
+    console.log("🔍 Basic info values:", currentValues.basicInfo);
+  }, [getValues, initialFormData]);
 
   const handleNext = async () => {
     const stepKey = steps[currentStep].key as keyof MedicalStaffFormData;
@@ -334,6 +505,75 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
       }
     }
   };
+
+  useEffect(() => {
+    if (initialFormData) {
+      console.log("🔍 Resetting form with initialFormData:", initialFormData);
+      const defaultVals = getDefaultValues(initialFormData);
+      console.log("🔍 Calculated defaultVals:", defaultVals);
+
+      // Reset the entire form
+      reset(defaultVals);
+
+      // Manually set controller fields that might not reset properly
+      setTimeout(() => {
+        console.log("🔍 Manually setting controller values...");
+
+        // Set qualifications fields
+        if (defaultVals.qualifications.degrees) {
+          setValue(
+            "qualifications.degrees",
+            defaultVals.qualifications.degrees
+          );
+        }
+        if (defaultVals.qualifications.specializations) {
+          setValue(
+            "qualifications.specializations",
+            defaultVals.qualifications.specializations
+          );
+        }
+        if (defaultVals.qualifications.documents) {
+          setValue(
+            "qualifications.documents",
+            defaultVals.qualifications.documents
+          );
+        }
+
+        // Set availability fields
+        if (defaultVals.availability.isActive !== undefined) {
+          setValue("availability.isActive", defaultVals.availability.isActive);
+        }
+        if (defaultVals.availability.availability) {
+          setValue(
+            "availability.availability",
+            defaultVals.availability.availability
+          );
+        }
+
+        console.log("🔍 Manual field setting complete");
+
+        // Check final values
+        const finalValues = getValues();
+        console.log("🔍 Final form values after manual setting:");
+        console.log(
+          "  - qualifications.degrees:",
+          finalValues.qualifications?.degrees
+        );
+        console.log(
+          "  - qualifications.specializations:",
+          finalValues.qualifications?.specializations
+        );
+        console.log(
+          "  - availability.isActive:",
+          finalValues.availability?.isActive
+        );
+        console.log(
+          "  - availability.availability:",
+          finalValues.availability?.availability
+        );
+      }, 50); // Small delay to ensure reset completes first
+    }
+  }, [initialFormData, reset, setValue, getValues]);
 
   const handleBack = () => {
     setCurrentStep(currentStep - 1);
@@ -392,6 +632,10 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
         return null;
     }
   };
+
+  console.log("🔍 AddMedicalStaffForm - initialFormData:", initialFormData);
+  console.log("🔍 AddMedicalStaffForm - editData:", editData);
+  console.log("🔍 AddMedicalStaffForm - isEditing:", isEditing);
 
   return (
     <Container>

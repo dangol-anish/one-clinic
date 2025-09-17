@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Control, Controller, UseFormRegister } from "react-hook-form";
 import Image from "next/image";
 import NepalFlag from "@/public/dashboard/admin/team/Nepal.svg";
@@ -59,12 +59,15 @@ export const BasicInfoStep: React.FC<Props> = ({
   departments,
   errors,
 }) => {
+  const [hasUserUploadedPhoto, setHasUserUploadedPhoto] = useState(false);
+
   const handleProfilePhotoChange = async (
     file: File | null,
     onChange: (value: FileWithBase64 | null) => void
   ) => {
     if (!file) {
       onChange(null);
+      setHasUserUploadedPhoto(false);
       return;
     }
 
@@ -72,11 +75,13 @@ export const BasicInfoStep: React.FC<Props> = ({
       toast.info("Converting image to base64...", { autoClose: 1000 });
       const base64File = await convertFileToBase64Object(file);
       onChange(base64File);
+      setHasUserUploadedPhoto(true);
       toast.success("Profile photo uploaded successfully!");
     } catch (error) {
       console.error("Error converting file to base64:", error);
       toast.error("Failed to process the image. Please try again.");
       onChange(null);
+      setHasUserUploadedPhoto(false);
     }
   };
 
@@ -244,14 +249,17 @@ export const BasicInfoStep: React.FC<Props> = ({
                 }}
                 style={{ display: "none" }}
               />
-              {value && (
+              {value && hasUserUploadedPhoto && (
                 <div style={{ marginTop: "10px" }}>
                   <p style={{ fontSize: "0.9em", color: "#666" }}>
                     ✅ {value.name} ({(value.size / 1024).toFixed(1)} KB)
                   </p>
                   <button
                     type="button"
-                    onClick={() => onChange(null)}
+                    onClick={() => {
+                      onChange(null);
+                      setHasUserUploadedPhoto(false);
+                    }}
                     style={{
                       background: "#ff4444",
                       color: "white",

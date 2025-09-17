@@ -78,7 +78,6 @@ const daysOfWeek = [
   "Friday",
   "Saturday",
 ];
-
 export const AvailabilityStep: React.FC<Props> = ({
   register,
   errors,
@@ -128,7 +127,7 @@ export const AvailabilityStep: React.FC<Props> = ({
         <Controller
           name="availability.isActive"
           control={control}
-          defaultValue={true}
+          // REMOVE defaultValue={true} - let form handle defaults
           render={({ field }) => (
             <ToggleWrapper>
               <ToggleCheckbox
@@ -152,7 +151,7 @@ export const AvailabilityStep: React.FC<Props> = ({
               <Controller
                 name={`availability.availability.${dayIndex}.enabled`}
                 control={control}
-                defaultValue={false}
+                // REMOVE defaultValue={false} - let form handle defaults
                 render={({ field }) => (
                   <ToggleWrapper>
                     <ToggleCheckbox
@@ -174,7 +173,7 @@ export const AvailabilityStep: React.FC<Props> = ({
                     key={period}
                     name={`availability.availability.${dayIndex}.slots.${period}`}
                     control={control}
-                    defaultValue={[]}
+                    // REMOVE defaultValue={[]} - let form handle defaults
                     render={({ field }) => (
                       <>
                         <PeriodLabel>

@@ -79,7 +79,7 @@ export const updateMedicalStaff = async (
 ) => {
   try {
     const response = await axios.put(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/${clinicId}/${staffId}`,
+      `${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/onboard/${clinicId}/member/${staffId}`,
       payload,
       { headers: getAuthHeaders() }
     );
