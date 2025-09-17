@@ -17,6 +17,7 @@ import { AiOutlinePlus } from "react-icons/ai";
 import AddAppointmentModal from "../appointment/AddAppointmentModal";
 import NewProcedureModal from "./modals/ProcedureForm";
 import DashboardModal, { ModalType } from "./modals/DashboardModal";
+import IndependentBoxSection from "../../shared/DashboardStatsMain";
 
 const Wrapper = styled.div`
   display: flex;
@@ -514,7 +515,7 @@ const ServiceDashboardStats = () => {
     <Wrapper>
       <BottomRow>
         <LeftSection>
-          <BoxSection>
+          {/* <BoxSection>
             {servicesList.map((service, index) => (
               <Box key={index}>
                 <BoxWrapper>
@@ -536,7 +537,9 @@ const ServiceDashboardStats = () => {
                 </BoxRowThree>
               </Box>
             ))}
-          </BoxSection>
+          </BoxSection> */}
+
+          <IndependentBoxSection width="70%" />
 
           <BannerSection>
             <BannerHeadingText>

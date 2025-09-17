@@ -18,6 +18,7 @@ import AddAppointmentModal from "../appointment/AddAppointmentModal";
 
 // Import StaffModal instead of DashboardModal
 import StaffModal, { StaffModalType } from "./modals/StaffModal";
+import IndependentBoxSection from "../../shared/DashboardStatsMain";
 
 const Wrapper = styled.div`
   display: flex;
@@ -450,29 +451,7 @@ const TeamDashboardStats = () => {
     <Wrapper>
       <BottomRow>
         <LeftSection>
-          <BoxSection>
-            {servicesList.map((service, index) => (
-              <Box key={index}>
-                <BoxWrapper>
-                  <BoxRowOne>
-                    <IconWrapper>
-                      <Image
-                        src={service.icon}
-                        height={24}
-                        width={24}
-                        alt="Doctor Banner"
-                      />
-                    </IconWrapper>
-                    <AvailabilityText>{service.number}</AvailabilityText>
-                  </BoxRowOne>
-                  <BoxRowTwo>{service.serviceName}</BoxRowTwo>
-                </BoxWrapper>
-                <BoxRowThree>
-                  <SeeMoreText>See More</SeeMoreText>
-                </BoxRowThree>
-              </Box>
-            ))}
-          </BoxSection>
+          <IndependentBoxSection width="70%" />
 
           <BannerSection>
             <BannerHeadingText>Create Staff Profiles</BannerHeadingText>

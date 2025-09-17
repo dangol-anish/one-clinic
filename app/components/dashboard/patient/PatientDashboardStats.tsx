@@ -19,6 +19,8 @@ import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal"
 import AddAppointmentModal from "../admin/appointment/AddAppointmentModal";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/store/store";
+import ReusableBoxSection from "../shared/DashboardStatsMain";
+import IndependentBoxSection from "../shared/DashboardStatsMain";
 
 interface PatientDashboardStatsProps {
   totalPatients: number;
@@ -537,31 +539,7 @@ const PatientDashboardStats = ({
     <Wrapper>
       <BottomRow>
         <LeftSection>
-          <BoxSection>
-            {updatedServicesList.map((service, index) => (
-              <Box>
-                <BoxWrapper>
-                  <BoxRowOne>
-                    <IconWrapper>
-                      <Image
-                        src={service.icon}
-                        height={24}
-                        width={24}
-                        alt="Doctor Banner"
-                      />
-                    </IconWrapper>
-
-                    <AvailabilityText>{service.number}</AvailabilityText>
-                  </BoxRowOne>
-                  <BoxRowTwo>{service.serviceName}</BoxRowTwo>
-                </BoxWrapper>
-                <BoxRowThree>
-                  <SeeMoreText>See More</SeeMoreText>
-                </BoxRowThree>
-              </Box>
-            ))}
-          </BoxSection>
-
+          <IndependentBoxSection width="70%" />
           <BannerSection>
             <BannerHeadingText>Complete Your Clinic Profile</BannerHeadingText>
             <BannerText>

@@ -14,6 +14,7 @@ import ServiceThree from "@/public/dashboard/admin/service/ServiceThree.svg";
 import ServiceFour from "@/public/dashboard/admin/service/ServiceFour.svg";
 import ServiceFive from "@/public/dashboard/admin/service/ServiceFive.svg";
 import ServiceSix from "@/public/dashboard/admin/service/ServiceSix.svg";
+import IndependentBoxSection from "../shared/DashboardStatsMain";
 
 const Wrapper = styled.div`
   display: flex;
@@ -468,7 +469,7 @@ const DashboardStats = () => {
       </TopRow>
       <BottomRow>
         <LeftSection>
-          <BoxSection>
+          {/* <BoxSection>
             {servicesList.map((service, index) => (
               <Box>
                 <BoxWrapper>
@@ -491,7 +492,8 @@ const DashboardStats = () => {
                 </BoxRowThree>
               </Box>
             ))}
-          </BoxSection>
+          </BoxSection> */}
+          <IndependentBoxSection width="100%" />
 
           <BannerSection>
             <BannerText>
