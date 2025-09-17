@@ -101,6 +101,14 @@ export const FormField = styled.input`
   &::placeholder {
     color: #9ca3af;
   }
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--stroke);
+  }
+  &:focus-visible {
+    outline: none;
+  }
 `;
 
 export const SelectField = styled.select`
@@ -110,6 +118,14 @@ export const SelectField = styled.select`
   font-size: 14px;
   width: 100%;
   background-color: white;
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--stroke);
+  }
+  &:focus-visible {
+    outline: none;
+  }
 `;
 
 export const TextArea = styled.textarea`
@@ -120,6 +136,14 @@ export const TextArea = styled.textarea`
   resize: vertical;
   min-height: 100px;
   width: 100%;
+  &:focus {
+    outline: none;
+    box-shadow: none;
+    border-color: var(--stroke);
+  }
+  &:focus-visible {
+    outline: none;
+  }
 `;
 
 export const ButtonGroup = styled.div`
@@ -244,6 +268,7 @@ export const SearchInput = styled.input`
   font-size: 14px;
   background: transparent;
   height: 45px;
+  box-shadow: none;
 `;
 
 export const SearchButton = styled.button`

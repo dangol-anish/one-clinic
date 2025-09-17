@@ -17,6 +17,8 @@ import HealthTwo from "@/public/dashboard/patient/patient-details/HealthTwo.svg"
 import HealthThree from "@/public/dashboard/patient/patient-details/HealthThree.svg";
 import HealthFour from "@/public/dashboard/patient/patient-details/HealthFour.svg";
 import ProfileIcon from "@/public/dashboard/patient/patient-details/ProfileIcon.svg";
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 interface LabTestFormProps {
   currentStep: number;
@@ -569,7 +571,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
   isEditing,
   labTestId,
 }) => {
-  const { register, handleSubmit, getValues, setValue, watch, reset } =
+  const { register, handleSubmit, getValues, setValue, watch, reset, trigger, setError, clearErrors, formState: { errors } } =
     useForm<LabTestFormData>({
       defaultValues: {
         testName: "",
@@ -592,6 +594,14 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
         postProcedure: [],
       },
     });
+
+  const onError = (errors: any) => {
+    for (const key in errors) {
+      if (errors[key]?.message) {
+        toast.error(errors[key].message);
+      }
+    }
+  };
   const dispatch: AppDispatch = useDispatch();
   const clinicId = useSelector(
     (state: RootState) => state.clinic.clinic?.data.id
@@ -1040,7 +1050,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
               <Label htmlFor={`step${currentStep}`}>Test Name</Label>
               <FormField
                 id={`step${currentStep}`}
-                {...register("testName", { required: true })}
+                {...register("testName", { required: "Test Name is required" })}
                 placeholder={`Enter info for ${steps[currentStep].title}`}
               />
             </FormGroup>
@@ -1309,7 +1319,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
               <Label htmlFor="description">What is it for?</Label>
               <TextArea
                 id="description"
-                {...register("description", { required: true })}
+                {...register("description", { required: "Description is required" })}
                 placeholder="Describe the purpose of the procedure"
               />
             </FormGroup>
@@ -1331,7 +1341,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                     id={`step${currentStep}`}
                     type="number"
                     {...register("testCost", {
-                      required: true,
+                      required: "Test Cost is required",
                       valueAsNumber: true,
                     })}
                     placeholder={`Enter test cost`}
@@ -1342,7 +1352,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                     placeholder="e.g., 4 Hr"
                     type="number"
                     {...register("resultEstimate", {
-                      required: true,
+                      required: "Result Estimate is required",
                       valueAsNumber: true,
                     })}
                   />
@@ -1386,8 +1396,12 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                     type="number"
                     placeholder="12%"
                     {...register("vat", {
-                      required: true,
+                      required: "VAT is required",
                       valueAsNumber: true,
+                      max: {
+                        value: 100,
+                        message: "VAT amount cannot exceed 100%",
+                      },
                     })}
                   />
                 </MiddleWrapper>
@@ -1408,7 +1422,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
               <Label htmlFor="afterCare">What we offer?</Label>
               <TextArea
                 id="afterCare"
-                {...register("afterCare", { required: true })}
+                {...register("afterCare", { required: "What we offer is required" })}
                 placeholder="Describe post-procedure care instructions"
               />
             </FormGroup>
@@ -1568,13 +1582,85 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
         <Button
           type="button"
           variant="primary"
-          onClick={() => {
-            handleSubmit(
-              isLastStep ? handleDirectSubmit : handleNextStep,
-              (errors) => {
-                console.log("Form validation errors:", errors);
+          onClick={async () => {
+            let isValid = false;
+            let fieldsToValidate: (keyof LabTestFormData)[] = [];
+            let hasArrayErrors = false;
+
+            if (currentStep === 0) {
+              fieldsToValidate = ["testName", "description"];
+              if (selectedCategories.length === 0) {
+                setError("department", { type: "required", message: "At least one department/category is required" });
+                hasArrayErrors = true;
+              } else {
+                if (errors.department) clearErrors("department");
               }
-            )();
+              if ((watch("sampleType") || []).length === 0) {
+                setError("sampleType", { type: "required", message: "At least one sample type is required" });
+                hasArrayErrors = true;
+              } else {
+                if (errors.sampleType) clearErrors("sampleType");
+              }
+              if (selectedHealthProblems.length === 0) {
+                setError("healthProblems", { type: "required", message: "At least one health problem is required" });
+                hasArrayErrors = true;
+              } else {
+                if (errors.healthProblems) clearErrors("healthProblems");
+              }
+              if ((watch("images") || []).length === 0) {
+                setError("images", { type: "required", message: "At least one image is required" });
+                hasArrayErrors = true;
+              } else {
+                if (errors.images) clearErrors("images");
+              }
+            } else if (currentStep === 1) {
+              fieldsToValidate = ["testCost", "resultEstimate", "vat", "afterCare"];
+              // No array fields to validate directly in step 1 that are not already handled by register
+            } else if (currentStep === 2) {
+              fieldsToValidate = []; // No direct input fields to trigger for step 2, handled by array checks
+              if ((watch("parameters") || []).length === 0) {
+                setError("parameters", { type: "required", message: "At least one parameter is required" });
+                hasArrayErrors = true;
+              } else {
+                if (errors.parameters) clearErrors("parameters");
+              }
+              if (selectedGuidelines.length === 0) {
+                setError("guidelines", { type: "required", message: "At least one guideline is required" });
+                hasArrayErrors = true;
+              } else {
+                if (errors.guidelines) clearErrors("guidelines");
+              }
+              if ((watch("preProcedure") || []).length === 0) {
+                setError("preProcedure", { type: "required", message: "At least one pre-procedure instruction is required" });
+                hasArrayErrors = true;
+              } else {
+                if (errors.preProcedure) clearErrors("preProcedure");
+              }
+              if ((watch("postProcedure") || []).length === 0) {
+                setError("postProcedure", { type: "required", message: "At least one post-procedure instruction is required" });
+                hasArrayErrors = true;
+              } else {
+                if (errors.postProcedure) clearErrors("postProcedure");
+              }
+            }
+
+            isValid = await trigger(fieldsToValidate);
+
+            if (!isValid || hasArrayErrors) {
+              isValid = false;
+              console.log("Validation errors:", errors);
+              for (const key in errors) {
+                if (errors[key]?.message) {
+                  toast.error(errors[key].message);
+                }
+              }
+            }
+
+            if (isValid) {
+              isLastStep
+                ? handleSubmit(handleDirectSubmit, onError)()
+                : setCurrentStep(currentStep + 1);
+            }
           }}
         >
           {isLastStep ? "Submit" : "Next"}
@@ -1597,6 +1683,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
           </ModalContent>
         </ModalOverlay>
       )}
+    <ToastContainer />
     </Container>
   );
 };

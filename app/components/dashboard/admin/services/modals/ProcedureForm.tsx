@@ -20,6 +20,18 @@ import {
 import DoctorPlaceholder from "@/public/dashboard/patient/patient-details/ProfileIcon.svg";
 import { base64ToDataUrl } from "@/app/utils/base64ToUrl";
 
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import {
+  procedureSchema,
+  procedureStep1Schema,
+  procedureStep2Schema,
+  procedureStep3Schema,
+  procedureStep4Schema,
+  ProcedureFormData,
+} from "@/app/form/procedureValidators";
+
 // Helper to convert file to base64
 const toBase64 = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
@@ -32,30 +44,10 @@ const toBase64 = (file: File): Promise<string> =>
 interface ProcedureFormProps {
   onClose: () => void;
   onShowPreview: (data: ProcedureFormData, doctors: any[]) => void;
-  initialData?: ProcedureFormData;
+  initialData?: Partial<ProcedureFormData>;
   isEditing?: boolean;
   procedureId?: string;
 }
-
-type ProcedureFormData = {
-  clinicId: string;
-  procedureName: string;
-  description: string;
-  department: string[];
-  serviceStatus: boolean;
-  preConsultation: boolean;
-  procedureCost: number;
-  estimatedDuration: string;
-  downtime: number;
-  painLevel: string;
-  doctors: number[];
-  images: string[];
-  whatWeOffer: string[];
-  suppliesUsed: string[];
-  preProcedure: string[];
-  postProcedure: string[];
-  guidelines: string[];
-};
 
 const steps = [
   { title: "Basic Info" },
@@ -488,8 +480,9 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
     setValue,
     getValues,
     reset,
-    formState: { errors },
+    trigger,
   } = useForm<ProcedureFormData>({
+    resolver: zodResolver(procedureSchema),
     defaultValues: initialData || {
       procedureName: "",
       description: "",
@@ -531,11 +524,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
 
   useEffect(() => {
     if (initialData) {
-      reset({
-        ...initialData,
-        serviceStatus: initialData.serviceStatus ?? true,
-        preConsultation: initialData.preConsultation ?? false,
-      });
+      reset(initialData);
     }
   }, [initialData, reset]);
 
@@ -544,6 +533,33 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
       dispatch(fetchDoctorsByClinic(clinicId));
     }
   }, [clinicId, lastFetchedClinicId, dispatch]);
+
+  const handleNext = async () => {
+    let schema;
+    switch (currentStep) {
+      case 0:
+        schema = procedureStep1Schema;
+        break;
+      case 1:
+        schema = procedureStep2Schema;
+        break;
+      case 2:
+        schema = procedureStep3Schema;
+        break;
+      default:
+        return;
+    }
+
+    const result = schema.safeParse(getValues());
+
+    if (!result.success) {
+      result.error.issues.forEach((err) => {
+        toast.error(err.message);
+      });
+    } else {
+      setCurrentStep(currentStep + 1);
+    }
+  };
 
   const selectedDepartments = watch("department") || [];
   const selectedDoctors = watch("doctors") || [];
@@ -556,11 +572,16 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
-      const files = Array.from(e.target.files);
-      const base64Promises = files.map((file) => toBase64(file));
-      const newBase64Images = await Promise.all(base64Promises);
-      const currentImages = watch("images") || [];
-      setValue("images", [...currentImages, ...newBase64Images]);
+      try {
+        const files = Array.from(e.target.files);
+        const base64Promises = files.map((file) => toBase64(file));
+        const newBase64Images = await Promise.all(base64Promises);
+        const currentImages = watch("images") || [];
+        setValue("images", [...currentImages, ...newBase64Images]);
+        toast.success("Image(s) uploaded successfully!");
+      } catch (error) {
+        toast.error("Failed to upload image(s).");
+      }
     }
   };
 
@@ -745,39 +766,44 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
 
   const handleFinalSubmit = async (data: ProcedureFormData) => {
     if (!clinicId) {
-      alert("Clinic ID is not available. Cannot submit.");
+      toast.error("Clinic ID is not available. Cannot submit.");
+      return;
+    }
+
+    const result = procedureSchema.safeParse(data);
+
+    if (!result.success) {
+      result.error.issues.forEach((err) => {
+        toast.error(err.message);
+      });
       return;
     }
 
     const payload = {
-      procedureName: data.procedureName,
-      description: data.description,
-      department: data.department,
-      serviceStatus: data.serviceStatus,
-      preConsultation: data.preConsultation,
-      procedureCost: Number(data.procedureCost),
-      estimatedDuration: data.estimatedDuration,
-      downtime: Number(data.downtime),
-      painLevel: data.painLevel,
-      doctors: data.doctors,
-      images: data.images,
-      whatWeOffer: data.whatWeOffer,
-      suppliesUsed: data.suppliesUsed,
-      preProcedure: data.preProcedure,
-      postProcedure: data.postProcedure,
-      guidelines: data.guidelines.map((g: string) => ({ category: g })),
+      ...result.data,
+      procedureCost: Number(result.data.procedureCost),
+      downtime: Number(result.data.downtime),
+      guidelines: result.data.guidelines.map((g: string) => ({ category: g })),
       clinicId: clinicId,
     };
-    console.log("Payload to send:", payload);
 
-    if (isEditing && procedureId) {
-      await dispatch(
-        editProcedure({ clinicId, id: procedureId, data: payload })
-      );
-    } else {
-      await dispatch(addProcedure(payload));
+    console.log("Payload to send (object):", payload);
+    console.log("Payload to send:", JSON.stringify(payload, null, 2));
+
+    try {
+      if (isEditing && procedureId) {
+        await dispatch(
+          editProcedure({ clinicId, id: procedureId, data: payload })
+        ).unwrap();
+        toast.success("Procedure updated successfully!");
+      } else {
+        await dispatch(addProcedure(payload)).unwrap();
+        toast.success("Procedure added successfully!");
+      }
+      onClose();
+    } catch (err: any) {
+      toast.error(err.message || "An error occurred during submission.");
     }
-    onClose();
   };
 
   const handlePreviewClick = () => {
@@ -817,7 +843,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
             <FormGroup>
               <Label>Procedure Name</Label>
               <FormField
-                {...register("procedureName", { required: true })}
+                {...register("procedureName")}
                 placeholder="Enter procedure name"
               />
             </FormGroup>
@@ -900,7 +926,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
             <FormGroup>
               <Label>What is it for?</Label>
               <TextArea
-                {...register("description", { required: true })}
+                {...register("description")}
                 placeholder="Describe the purpose of the procedure"
               />
             </FormGroup>
@@ -966,10 +992,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
                 <Label>Procedure Cost</Label>
                 <FormField
                   type="number"
-                  {...register("procedureCost", {
-                    required: true,
-                    valueAsNumber: true,
-                  })}
+                  {...register("procedureCost", { valueAsNumber: true })}
                   placeholder="Enter cost"
                 />
               </FormGroup>
@@ -977,7 +1000,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
                 <Label>Procedure Duration</Label>
                 <FormField
                   as="select"
-                  {...register("estimatedDuration", { required: true })}
+                  {...register("estimatedDuration")}
                 >
                   <option value="">Select duration</option>
                   <option value="15 minutes">15 minutes</option>
@@ -1024,10 +1047,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
                 <Label>Downtime (days)</Label>
                 <FormField
                   type="number"
-                  {...register("downtime", {
-                    required: true,
-                    valueAsNumber: true,
-                  })}
+                  {...register("downtime", { valueAsNumber: true })}
                   placeholder="e.g. 7"
                 />
               </FormGroup>
@@ -1035,7 +1055,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
                 <Label>Pain Level</Label>
                 <FormField
                   as="select"
-                  {...register("painLevel", { required: true })}
+                  {...register("painLevel")}
                 >
                   <option value="">Select pain level</option>
                   <option value="Low">Low</option>
@@ -1168,9 +1188,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
           type="button"
           variant="primary"
           onClick={() =>
-            isLastStep
-              ? handleSubmit(handleFinalSubmit)()
-              : setCurrentStep(currentStep + 1)
+            isLastStep ? handleSubmit(handleFinalSubmit)() : handleNext()
           }
         >
           {isLastStep

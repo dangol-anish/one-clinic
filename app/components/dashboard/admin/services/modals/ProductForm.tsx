@@ -13,6 +13,8 @@ import ProcedureFour from "@/public/dashboard/services/form/ProcedureFour.svg";
 import ProcedureOne from "@/public/dashboard/services/form/ProcedureOne.svg";
 import ProcedureThree from "@/public/dashboard/services/form/ProcedureThree.svg";
 import ProcedureTwo from "@/public/dashboard/services/form/ProcedureTwo.svg";
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 // Helper to convert file to base64
 const toBase64 = (file: File): Promise<string> =>
@@ -489,6 +491,9 @@ const ProductForm: React.FC<ProductFormProps> = ({
     setValue,
     getValues,
     reset,
+    trigger,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm<ProductFormData>({
     defaultValues: initialData || {
@@ -702,6 +707,14 @@ const ProductForm: React.FC<ProductFormProps> = ({
     );
   };
 
+  const onError = (errors: any) => {
+    for (const key in errors) {
+      if (errors[key]?.message) {
+        toast.error(errors[key].message);
+      }
+    }
+  };
+
   const handleFinalSubmit = async (data: ProductFormData) => {
     console.log(
       "Clinic ID from Redux store:",
@@ -782,13 +795,13 @@ const ProductForm: React.FC<ProductFormProps> = ({
         ))}
       </StepHeader>
 
-      <Form onSubmit={handleSubmit(handleFinalSubmit)}>
+      <Form onSubmit={handleSubmit(handleFinalSubmit, onError)}>
         {currentStep === 0 && (
           <FormContent>
             <FormGroup>
               <Label>Product Name</Label>
               <FormField
-                {...register("productName", { required: true })}
+                {...register("productName", { required: "Product Name is required" })}
                 placeholder="Enter product name"
               />
             </FormGroup>
@@ -910,7 +923,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
             <FormGroup>
               <Label>What is it for?</Label>
               <TextArea
-                {...register("description", { required: true })}
+                {...register("description", { required: "Description is required" })}
                 placeholder="Describe the purpose of the product"
               />
             </FormGroup>
@@ -925,7 +938,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
                 <FormField
                   type="number"
                   {...register("cost", {
-                    required: true,
+                    required: "Product Cost is required",
                     valueAsNumber: true,
                   })}
                   placeholder="Enter cost"
@@ -936,7 +949,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
                 <FormField
                   type="number"
                   {...register("availableStock", {
-                    required: true,
+                    required: "Available Stock is required",
                     valueAsNumber: true,
                   })}
                   placeholder="Enter stock quantity"
@@ -947,7 +960,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
               <FormGroup>
                 <Label>Unit Type</Label>
                 <FormField
-                  {...register("unitType", { required: true })}
+                  {...register("unitType", { required: "Unit Type is required" })}
                   placeholder="e.g., pieces, bottles, boxes"
                 />
               </FormGroup>
@@ -956,8 +969,12 @@ const ProductForm: React.FC<ProductFormProps> = ({
                 <FormField
                   type="number"
                   {...register("vat", {
-                    required: true,
+                    required: "VAT Amount is required",
                     valueAsNumber: true,
+                    max: {
+                      value: 100,
+                      message: "VAT amount cannot exceed 100%",
+                    },
                   })}
                   placeholder="Enter VAT amount"
                 />
@@ -966,14 +983,14 @@ const ProductForm: React.FC<ProductFormProps> = ({
             <FormGroup>
               <Label>What we offer?</Label>
               <SearchInputWrapper style={{ width: "100%" }}>
-                <SearchIcon />
-                <SearchInput
-                  placeholder="Enter item and press Enter"
-                  value={whatWeOfferInput}
-                  onChange={(e) => setWhatWeOfferInput(e.target.value)}
-                  onKeyDown={handleFeaturesKeyDown}
-                />
-                <PlusIcon onClick={handleFeaturesAdd} />
+                  <SearchIcon />
+                  <SearchInput
+                    placeholder="Enter item and press Enter"
+                    value={whatWeOfferInput}
+                    onChange={(e) => setWhatWeOfferInput(e.target.value)}
+                    onKeyDown={handleFeaturesKeyDown}
+                  />
+                  <PlusIcon onClick={handleFeaturesAdd} />
               </SearchInputWrapper>
               <BadgeContainer>
                 {selectedFeatures.map((item: string) => (
@@ -1043,14 +1060,14 @@ const ProductForm: React.FC<ProductFormProps> = ({
             <FormGroup>
               <Label>Key Ingredients</Label>
               <SearchInputWrapper style={{ width: "100%" }}>
-                <SearchIcon />
-                <SearchInput
-                  placeholder="Enter ingredient and press Enter"
-                  value={suppliesUsedInput}
-                  onChange={(e) => setSuppliesUsedInput(e.target.value)}
-                  onKeyDown={handleKeyIngredientsKeyDown}
-                />
-                <PlusIcon onClick={handleKeyIngredientsAdd} />
+                  <SearchIcon />
+                  <SearchInput
+                    placeholder="Enter ingredient and press Enter"
+                    value={suppliesUsedInput}
+                    onChange={(e) => setSuppliesUsedInput(e.target.value)}
+                    onKeyDown={handleKeyIngredientsKeyDown}
+                  />
+                  <PlusIcon onClick={handleKeyIngredientsAdd} />
               </SearchInputWrapper>
               <BadgeContainer>
                 {selectedKeyIngredients.map((item: string) => (
@@ -1096,14 +1113,14 @@ const ProductForm: React.FC<ProductFormProps> = ({
             <FormGroup>
               <Label>Pre-Procedure Instructions</Label>
               <SearchInputWrapper style={{ width: "100%" }}>
-                <SearchIcon />
-                <SearchInput
-                  placeholder="Enter instruction and press Enter"
-                  value={beforeCareInput}
-                  onChange={(e) => setBeforeCareInput(e.target.value)}
-                  onKeyDown={handlePreProcedureKeyDown}
-                />
-                <PlusIcon onClick={handlePreProcedureAdd} />
+                  <SearchIcon />
+                  <SearchInput
+                    placeholder="Enter instruction and press Enter"
+                    value={beforeCareInput}
+                    onChange={(e) => setBeforeCareInput(e.target.value)}
+                    onKeyDown={handlePreProcedureKeyDown}
+                  />
+                  <PlusIcon onClick={handlePreProcedureAdd} />
               </SearchInputWrapper>
               <BadgeContainer>
                 {selectedPreProcedure.map((item: string) => (
@@ -1130,14 +1147,14 @@ const ProductForm: React.FC<ProductFormProps> = ({
             <FormGroup>
               <Label>Post-Procedure Instructions</Label>
               <SearchInputWrapper style={{ width: "100%" }}>
-                <SearchIcon />
-                <SearchInput
-                  placeholder="Enter instruction and press Enter"
-                  value={afterCareInput}
-                  onChange={(e) => setAfterCareInput(e.target.value)}
-                  onKeyDown={handlePostProcedureKeyDown}
-                />
-                <PlusIcon onClick={handlePostProcedureAdd} />
+                  <SearchIcon />
+                  <SearchInput
+                    placeholder="Enter instruction and press Enter"
+                    value={afterCareInput}
+                    onChange={(e) => setAfterCareInput(e.target.value)}
+                    onKeyDown={handlePostProcedureKeyDown}
+                  />
+                  <PlusIcon onClick={handlePostProcedureAdd} />
               </SearchInputWrapper>
               <BadgeContainer>
                 {selectedPostProcedure.map((item: string) => (
@@ -1183,11 +1200,81 @@ const ProductForm: React.FC<ProductFormProps> = ({
         <Button
           type="button"
           variant="primary"
-          onClick={() =>
-            isLastStep
-              ? handleSubmit(handleFinalSubmit)()
-              : setCurrentStep(currentStep + 1)
-          }
+          onClick={async () => {
+            let isValid = false;
+            let fieldsToValidate: (keyof ProductFormData)[] = [];
+            let hasArrayErrors = false; // Flag to track if any array errors were set
+
+            if (currentStep === 0) {
+              fieldsToValidate = ["productName", "description", "productStatus"];
+              if (selectedCategories.length === 0) {
+                setError("department", { type: "required", message: "At least one category is required" });
+                hasArrayErrors = true;
+              } else {
+                // Clear error if it was previously set and now valid
+                if (errors.department) clearErrors("department");
+              }
+              if (uploadedImages.length === 0) {
+                setError("images", { type: "required", message: "At least one image is required" });
+                hasArrayErrors = true;
+              } else {
+                if (errors.images) clearErrors("images");
+              }
+            } else if (currentStep === 1) {
+              fieldsToValidate = ["cost", "availableStock", "unitType", "vat", "prescription", "vatIncluded"];
+              if (selectedFeatures.length === 0) {
+                setError("features", { type: "required", message: "At least one feature is required" });
+                hasArrayErrors = true;
+              } else {
+                if (errors.features) clearErrors("features");
+              }
+            } else if (currentStep === 2) {
+              fieldsToValidate = []; // No direct input fields to trigger for step 2, handled by array checks
+              if (selectedKeyIngredients.length === 0) {
+                setError("keyIngredients", { type: "required", message: "At least one key ingredient is required" });
+                hasArrayErrors = true;
+              } else {
+                if (errors.keyIngredients) clearErrors("keyIngredients");
+              }
+              if (selectedGuidelines.length === 0) {
+                setError("guidelines", { type: "required", message: "At least one guideline is required" });
+                hasArrayErrors = true;
+              } else {
+                if (errors.guidelines) clearErrors("guidelines");
+              }
+              if (selectedPreProcedure.length === 0) {
+                setError("preProcedure", { type: "required", message: "At least one pre-procedure instruction is required" });
+                hasArrayErrors = true;
+              } else {
+                if (errors.preProcedure) clearErrors("preProcedure");
+              }
+              if (selectedPostProcedure.length === 0) {
+                setError("postProcedure", { type: "required", message: "At least one post-procedure instruction is required" });
+                hasArrayErrors = true;
+              } else {
+                if (errors.postProcedure) clearErrors("postProcedure");
+              }
+            }
+
+            isValid = await trigger(fieldsToValidate);
+
+            // Combine validation results: if trigger() found errors OR if we manually set array errors
+            if (!isValid || hasArrayErrors) {
+              isValid = false; // Ensure isValid is false if any errors exist
+              console.log("Validation errors:", errors);
+              for (const key in errors) {
+                if (errors[key]?.message) {
+                  toast.error(errors[key].message);
+                }
+              }
+            }
+
+            if (isValid) {
+              isLastStep
+                ? handleSubmit(handleFinalSubmit, onError)()
+                : setCurrentStep(currentStep + 1);
+            }
+          }}
         >
           {isLastStep
             ? status === "loading"
@@ -1196,6 +1283,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
             : "Next"}
         </Button>
       </ButtonGroup>
+      <ToastContainer />
     </Container>
   );
 };

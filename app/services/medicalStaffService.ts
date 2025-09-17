@@ -23,14 +23,16 @@ const getAuthHeaders = () => {
 export const onboardMedicalStaff = async (payload: MedicalStaffPayload) => {
   try {
     const response = await axios.post(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/medical-team`,
+      `${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/onboard`,
       payload,
       { headers: getAuthHeaders() }
     );
     return response.data;
   } catch (err: any) {
     throw new Error(
-      err.response?.data?.message || err.message || "Failed to onboard medical staff"
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to onboard medical staff"
     );
   }
 };
@@ -44,12 +46,17 @@ export const getMedicalStaff = async (clinicId: string) => {
     return response.data;
   } catch (err: any) {
     throw new Error(
-      err.response?.data?.message || err.message || "Failed to fetch medical staff"
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch medical staff"
     );
   }
 };
 
-export const getMedicalStaffById = async (clinicId: string, staffId: string) => {
+export const getMedicalStaffById = async (
+  clinicId: string,
+  staffId: string
+) => {
   try {
     const response = await axios.get(
       `${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/${clinicId}/${staffId}`,
@@ -58,7 +65,9 @@ export const getMedicalStaffById = async (clinicId: string, staffId: string) => 
     return response.data;
   } catch (err: any) {
     throw new Error(
-      err.response?.data?.message || err.message || `Failed to fetch medical staff with ID ${staffId}`
+      err.response?.data?.message ||
+        err.message ||
+        `Failed to fetch medical staff with ID ${staffId}`
     );
   }
 };
@@ -77,7 +86,9 @@ export const updateMedicalStaff = async (
     return response.data;
   } catch (err: any) {
     throw new Error(
-      err.response?.data?.message || err.message || `Failed to update medical staff with ID ${staffId}`
+      err.response?.data?.message ||
+        err.message ||
+        `Failed to update medical staff with ID ${staffId}`
     );
   }
 };
@@ -91,7 +102,9 @@ export const deleteMedicalStaff = async (clinicId: string, staffId: string) => {
     return response.data;
   } catch (err: any) {
     throw new Error(
-      err.response?.data?.message || err.message || `Failed to delete medical staff with ID ${staffId}`
+      err.response?.data?.message ||
+        err.message ||
+        `Failed to delete medical staff with ID ${staffId}`
     );
   }
 };
