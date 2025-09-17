@@ -1,14 +1,47 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { getMedicalStaff, getMedicalStaffById, MedicalStaffPayload } from "@/app/services/medicalStaffService";
 
-interface Doctor {
-  id: number;
+interface TimeSlot {
+  startTime: string;
+  endTime: string;
+  maxPatients: number;
+}
+
+interface WorkingDay {
+  dayOfWeek: string;
+  isActive: boolean;
+  timeSlots: TimeSlot[];
+}
+
+export interface MedicalStaffDto {
+  id: string;
   fullName: string;
-  profilePicture: string | null;
+  profilePicture?: string | null;
   specialization?: string;
   email?: string;
   phone?: string;
   isActive?: boolean;
+  images?: string[];
+  category: string;
+  department: string;
+  status: string;
+  gender?: string;
+  age?: number;
+  phoneNumber?: string;
+  address?: string;
+  documents?: string[];
+  degrees?: string;
+  nmcNumber?: string;
+  experience?: number;
+  patientsServed?: number;
+  doctorStatus?: boolean;
+  workingDays?: WorkingDay[];
+  consultationFee?: number;
+  followUpFee?: number;
+}
+
+interface Doctor extends MedicalStaffDto {
+  // Doctor specific fields if any, otherwise it's just MedicalStaffDto
 }
 
 interface MedicalStaffState {
@@ -16,10 +49,10 @@ interface MedicalStaffState {
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null | undefined;
   lastFetchedClinicId: number | null;
-  formData: Partial<MedicalStaffPayload>; // For form data
+  formData: Partial<MedicalStaffDto>; // For form data
   editMode: boolean; // To indicate if we are in edit mode
-  currentMedicalStaffId: number | null; // ID of the staff being edited
-  selectedMedicalStaff: Doctor | null; // To store the medical staff data when in edit mode
+  currentMedicalStaffId: string | null; // ID of the staff being edited
+  selectedMedicalStaff: MedicalStaffDto | null; // To store the medical staff data when in edit mode
 }
 
 const initialState: MedicalStaffState = {
@@ -63,7 +96,7 @@ export const fetchDoctorsByClinic = createAsyncThunk(
 
 export const fetchMedicalStaffForEdit = createAsyncThunk(
   "medicalStaff/fetchForEdit",
-  async ({ clinicId, staffId }: { clinicId: number; staffId: number }, { rejectWithValue }) => {
+  async ({ clinicId, staffId }: { clinicId: number; staffId: string }, { rejectWithValue }) => {
     try {
       const response = await getMedicalStaffById(clinicId.toString(), staffId.toString());
       return response.data;
@@ -128,9 +161,10 @@ const medicalStaffSlice = createSlice({
     updateFormData: (state, action: PayloadAction<Partial<MedicalStaffPayload>>) => {
       state.formData = { ...state.formData, ...action.payload };
     },
-    setEditMode: (state, action: PayloadAction<{ enable: boolean; id?: number }>) => {
+        setEditMode: (state, action: PayloadAction<{ enable: boolean; id?: string }>) => {
       state.editMode = action.payload.enable;
       state.currentMedicalStaffId = action.payload.id || null;
+      console.log("medicalStaffSlice: setEditMode payload:", action.payload);
       if (!action.payload.enable) {
         state.formData = {};
         state.selectedMedicalStaff = null;
@@ -181,14 +215,16 @@ const medicalStaffSlice = createSlice({
         state.doctors = []; // Clear doctors on error
         console.error("Failed to fetch doctors:", action.payload);
       })
-      .addCase(fetchMedicalStaffForEdit.pending, (state) => {
+      .addCase(fetchMedicalStaffForEdit.pending, (state, action) => {
         state.status = "loading";
         state.error = null;
+        console.log("medicalStaffSlice: fetchMedicalStaffForEdit.pending for clinicId:", action.meta.arg.clinicId, "staffId:", action.meta.arg.staffId);
       })
       .addCase(fetchMedicalStaffForEdit.fulfilled, (state, action) => {
         state.status = "succeeded";
-        state.selectedMedicalStaff = action.payload;
-        state.formData = action.payload; // Populate form with fetched data
+        state.selectedMedicalStaff = action.payload.data;
+        state.formData = action.payload.data; // Populate form with fetched data
+        console.log("Fetched medical staff data for edit:", action.payload.data);
       })
       .addCase(fetchMedicalStaffForEdit.rejected, (state, action) => {
         state.status = "failed";

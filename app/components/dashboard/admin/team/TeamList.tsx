@@ -14,7 +14,8 @@ import { RootState } from "@/app/store/store";
 import StaffModal, {
   StaffModalType,
 } from "@/app/components/dashboard/admin/team/modals/StaffModal";
-import { setEditMode } from "@/app/store/slices/medicalStaffSlice";
+import { setEditMode, fetchMedicalStaffForEdit } from "@/app/store/slices/medicalStaffSlice";
+import { toast } from "react-toastify";
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -440,10 +441,11 @@ const TeamList = () => {
 
   const handleEditStaff = (staffId: string) => {
     if (typeof clinicId === "number") {
-      dispatch(setEditMode({ id: staffId, isEdit: true }));
+      dispatch(setEditMode({ enable: true, id: staffId }));
+      console.log("TeamList: Dispatching fetchMedicalStaffForEdit for clinicId:", clinicId, "staffId:", staffId);
+      dispatch(fetchMedicalStaffForEdit({ clinicId: clinicId, staffId: staffId }));
       setShowStaffModal(true);
     } else {
-      // Handle case where clinicId is not available
       console.error("Clinic ID not available for editing staff.");
       toast.error("Clinic information not loaded. Cannot edit staff.");
     }

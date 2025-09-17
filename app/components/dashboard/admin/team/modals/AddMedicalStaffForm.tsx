@@ -12,7 +12,11 @@ import {
   qualificationsSchema,
   availabilitySchema,
 } from "@/app/form/medicalStaffValidators";
-import { setCurrentStep } from "@/app/store/slices/medicalStaffSlice";
+import {
+  setCurrentStep,
+  MedicalStaffDto,
+  MedicalStaffState,
+} from "@/app/store/slices/medicalStaffSlice";
 import { RootState } from "@/app/store/store";
 
 import { BasicInfoStep } from "./steps/BasicInfoStep";
@@ -47,7 +51,9 @@ interface AddMedicalStaffFormProps {
   onSubmit: (data: any) => void;
   setCurrentStep: (step: number) => void;
   onShowMedicalStaffPreview: (data: any) => void;
-  initialFormData?: Partial<MedicalStaffFormData>;
+  initialFormData?: MedicalStaffDto;
+  editData?: MedicalStaffFormData; // New prop for edit data
+  isEditing?: boolean; // New prop to indicate edit mode
 }
 
 const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
@@ -57,13 +63,15 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
   setCurrentStep,
   onShowMedicalStaffPreview,
   initialFormData,
+  editData, // New prop
+  isEditing = false, // New prop
 }) => {
   const { departments } = useSelector((state: RootState) => state.medicalStaff);
   const [isPreviewing, setIsPreviewing] = useState(false);
 
   // Create default values
   const getDefaultValues = (
-    initialData?: MedicalStaffDto // Change type to MedicalStaffDto
+    initialData?: MedicalStaffDto
   ): MedicalStaffFormData => {
     const daysOfWeek = [
       "Sunday",
@@ -86,54 +94,74 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
     }));
 
     // Helper to convert backend time format (HH:MM) to form's time format (e.g., "09:00 AM")
-    // This is a simplification; actual conversion might need more logic for AM/PM
     const formatBackendTimeToForm = (time: string) => {
       if (!time) return "";
-      const [hours, minutes] = time.split(':').map(Number);
-      const ampm = hours >= 12 ? 'PM' : 'AM';
-      const formattedHours = hours % 12 || 12; // Convert 0 to 12 for 12 AM/PM
-      return `${formattedHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')} ${ampm}`;
+      const [hours, minutes] = time.split(":").map(Number);
+      const ampm = hours >= 12 ? "PM" : "AM";
+      const formattedHours = hours % 12 || 12;
+      return `${formattedHours.toString().padStart(2, "0")}:${minutes
+        .toString()
+        .padStart(2, "0")} ${ampm}`;
     };
 
     // Helper to map backend workingDays to form's availability structure
-    const mapBackendWorkingDaysToForm = (backendWorkingDays?: MedicalStaffDto['workingDays']) => {
-      const mappedAvailability = [...defaultAvailability]; // Start with defaults
+    const mapBackendWorkingDaysToForm = (
+      backendWorkingDays?: MedicalStaffDto["workingDays"]
+    ) => {
+      const mappedAvailability = [...defaultAvailability];
 
-      backendWorkingDays?.forEach(backendDay => {
-        const formDayIndex = mappedAvailability.findIndex(d => d.day.toLowerCase() === backendDay.dayOfWeek.toLowerCase());
+      backendWorkingDays?.forEach((backendDay) => {
+        const formDayIndex = mappedAvailability.findIndex(
+          (d) => d.day.toLowerCase() === backendDay.dayOfWeek.toLowerCase()
+        );
         if (formDayIndex !== -1) {
           mappedAvailability[formDayIndex] = {
-            day: mappedAvailability[formDayIndex].day, // Keep original day name casing
+            day: mappedAvailability[formDayIndex].day,
             enabled: backendDay.isActive,
             slots: {
-              morning: backendDay.timeSlots?.filter(slot => {
-                const hour = parseInt(slot.startTime.split(':')[0], 10);
-                return hour >= 6 && hour < 12; // Example: 6 AM to 11:59 AM
-              }).map(slot => ({
-                startTime: formatBackendTimeToForm(slot.startTime),
-                endTime: formatBackendTimeToForm(slot.endTime),
-                maxPatients: slot.maxPatients,
-                time: `${formatBackendTimeToForm(slot.startTime)} - ${formatBackendTimeToForm(slot.endTime)}` // For display in chips
-              })) || [],
-              afternoon: backendDay.timeSlots?.filter(slot => {
-                const hour = parseInt(slot.startTime.split(':')[0], 10);
-                return hour >= 12 && hour < 18; // Example: 12 PM to 5:59 PM
-              }).map(slot => ({
-                startTime: formatBackendTimeToForm(slot.startTime),
-                endTime: formatBackendTimeToForm(slot.endTime),
-                maxPatients: slot.maxPatients,
-                time: `${formatBackendTimeToForm(slot.startTime)} - ${formatBackendTimeToForm(slot.endTime)}`
-              })) || [],
-              evening: backendDay.timeSlots?.filter(slot => {
-                const hour = parseInt(slot.startTime.split(':')[0], 10);
-                return hour >= 18 || hour < 6; // Example: 6 PM to 5:59 AM (next day)
-              }).map(slot => ({
-                startTime: formatBackendTimeToForm(slot.startTime),
-                endTime: formatBackendTimeToForm(slot.endTime),
-                maxPatients: slot.maxPatients,
-                time: `${formatBackendTimeToForm(slot.startTime)} - ${formatBackendTimeToForm(slot.endTime)}`
-              })) || [],
-            }
+              morning:
+                backendDay.timeSlots
+                  ?.filter((slot) => {
+                    const hour = parseInt(slot.startTime.split(":")[0], 10);
+                    return hour >= 6 && hour < 12;
+                  })
+                  .map((slot) => ({
+                    startTime: formatBackendTimeToForm(slot.startTime),
+                    endTime: formatBackendTimeToForm(slot.endTime),
+                    maxPatients: slot.maxPatients,
+                    time: `${formatBackendTimeToForm(
+                      slot.startTime
+                    )} - ${formatBackendTimeToForm(slot.endTime)}`,
+                  })) || [],
+              afternoon:
+                backendDay.timeSlots
+                  ?.filter((slot) => {
+                    const hour = parseInt(slot.startTime.split(":")[0], 10);
+                    return hour >= 12 && hour < 18;
+                  })
+                  .map((slot) => ({
+                    startTime: formatBackendTimeToForm(slot.startTime),
+                    endTime: formatBackendTimeToForm(slot.endTime),
+                    maxPatients: slot.maxPatients,
+                    time: `${formatBackendTimeToForm(
+                      slot.startTime
+                    )} - ${formatBackendTimeToForm(slot.endTime)}`,
+                  })) || [],
+              evening:
+                backendDay.timeSlots
+                  ?.filter((slot) => {
+                    const hour = parseInt(slot.startTime.split(":")[0], 10);
+                    return hour >= 18 || hour < 6;
+                  })
+                  .map((slot) => ({
+                    startTime: formatBackendTimeToForm(slot.startTime),
+                    endTime: formatBackendTimeToForm(slot.endTime),
+                    maxPatients: slot.maxPatients,
+                    time: `${formatBackendTimeToForm(
+                      slot.startTime
+                    )} - ${formatBackendTimeToForm(slot.endTime)}`,
+                  })) || [],
+            },
           };
         }
       });
@@ -141,7 +169,11 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
     };
 
     // Helper to convert base64 string to File object for profilePhoto
-    const base64ToFile = (base64String: string, filename: string, mimeType: string): File => {
+    const base64ToFile = (
+      base64String: string,
+      filename: string,
+      mimeType: string
+    ): File => {
       const byteCharacters = atob(base64String);
       const byteNumbers = new Array(byteCharacters.length);
       for (let i = 0; i < byteCharacters.length; i++) {
@@ -155,43 +187,47 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
     // Determine profile photo and documents
     let profilePhotoFile: File | null = null;
     if (initialData?.images && initialData.images.length > 0) {
-      // Assuming the first image is the profile photo and it's a base64 string
       const base64Image = initialData.images[0];
-      // You might need to infer mime type or pass it from backend
-      // For simplicity, assuming JPEG or PNG based on common usage
-      const mimeType = base64Image.startsWith('/9j/') ? 'image/jpeg' : 'image/png'; // Very basic inference
-      profilePhotoFile = base64ToFile(base64Image, 'profile.jpg', mimeType);
+      const mimeType = base64Image.startsWith("/9j/")
+        ? "image/jpeg"
+        : "image/png";
+      profilePhotoFile = base64ToFile(base64Image, "profile.jpg", mimeType);
     }
 
     let documentFiles: { file: File; base64: string }[] = [];
     if (initialData?.documents && initialData.documents.length > 0) {
-      documentFiles = initialData.documents.map(docBase64 => {
-        const mimeType = docBase64.startsWith('/9j/') ? 'image/jpeg' : 'image/png'; // Basic inference
+      documentFiles = initialData.documents.map((docBase64) => {
+        const mimeType = docBase64.startsWith("/9j/")
+          ? "image/jpeg"
+          : "image/png";
         return {
-          file: base64ToFile(docBase64, 'document.jpg', mimeType),
-          base64: docBase64 // Keep base64 for preview/submission
+          file: base64ToFile(docBase64, "document.jpg", mimeType),
+          base64: docBase64,
         };
       });
     }
 
-
     return {
       basicInfo: {
-        firstName: initialData?.fullName?.split(' ')[0] || "",
-        lastName: initialData?.fullName?.split(' ').slice(1).join(' ') || "",
-        role: initialData?.category as any, // Cast as appropriate
+        firstName: initialData?.fullName?.split(" ")[0] || "",
+        lastName: initialData?.fullName?.split(" ").slice(1).join(" ") || "",
+        role: initialData?.category as any,
         gender: initialData?.gender as any,
         age: initialData?.age?.toString() || "",
         phone: initialData?.phoneNumber || "",
         email: initialData?.email || "",
         departments: initialData?.department ? [initialData.department] : [],
         address: initialData?.address || "",
-        profilePhoto: profilePhotoFile ? { file: profilePhotoFile, base64: initialData.images?.[0] || '' } : null,
-        purpose: "", // Assuming purpose is not in backend DTO or needs default
+        profilePhoto: profilePhotoFile
+          ? { file: profilePhotoFile, base64: initialData.images?.[0] || "" }
+          : null,
+        purpose: "",
       },
       qualifications: {
-        degrees: initialData?.degrees?.split(', ').filter(Boolean) || [],
-        specializations: initialData?.specializations ? [initialData.specializations] : [],
+        degrees: initialData?.degrees?.split(", ").filter(Boolean) || [],
+        specializations: initialData?.specializations
+          ? [initialData.specializations]
+          : [],
         nmc: initialData?.nmcNumber || "",
         experience: initialData?.experience?.toString() || "",
         patientsServed: initialData?.patientsServed?.toString() || "",
@@ -199,7 +235,7 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
         documents: documentFiles,
       },
       availability: {
-        isActive: initialData?.doctorStatus ?? true, // Use doctorStatus from backend
+        isActive: initialData?.doctorStatus ?? true,
         availability: mapBackendWorkingDaysToForm(initialData?.workingDays),
         consultationFee: initialData?.consultationFee?.toString() || "",
         followUpFee: initialData?.followUpFee?.toString() || "",
@@ -217,22 +253,16 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
     form;
   const { errors } = formState;
 
-  // Reset form when initialFormData changes (this is key for the Edit functionality)
+  // Handle edit mode - populate form with edit data and go to first step
   useEffect(() => {
-    if (initialFormData) {
-      console.log("AddMedicalStaffForm: initialFormData received:", initialFormData); // Added log
-      const newDefaultValues = getDefaultValues(initialFormData);
-      reset(newDefaultValues);
-
-      // Ensure availability is properly set if it exists in initialFormData
-      if (initialFormData.availability?.availability) {
-        setValue(
-          "availability.availability",
-          initialFormData.availability.availability
-        );
-      }
+    if (isEditing && editData) {
+      // Reset form with edit data
+      reset(editData);
+      // Go to first step
+      setCurrentStep(0);
+      toast.info("Edit mode activated. Form populated with current data.");
     }
-  }, [initialFormData, reset, setValue]);
+  }, [isEditing, editData, reset, setCurrentStep]);
 
   // Initialize availability array on mount if not already set
   useEffect(() => {
@@ -312,7 +342,6 @@ const AddMedicalStaffForm: React.FC<AddMedicalStaffFormProps> = ({
   const handlePreview = async () => {
     setIsPreviewing(true);
     try {
-      // Validate entire form
       const isValid = await trigger();
 
       if (!isValid) {

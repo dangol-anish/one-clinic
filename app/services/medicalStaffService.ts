@@ -59,7 +59,7 @@ export const getMedicalStaffById = async (
 ) => {
   try {
     const response = await axios.get(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/${clinicId}/${staffId}`,
+      `${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/${clinicId}/member/${staffId}`,
       { headers: getAuthHeaders() }
     );
     return response.data;
