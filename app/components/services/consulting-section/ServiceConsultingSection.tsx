@@ -15,7 +15,6 @@ import Homeo from "@/public/auth/onboard/multi-option/homeo.svg";
 import Ortho from "@/public/auth/onboard/multi-option/ortho.svg";
 import Other from "@/public/auth/onboard/multi-option/other.svg";
 
-
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
@@ -40,7 +39,6 @@ const Content = styled.div`
 `;
 
 const GridContainer = styled.div`
-  
   display: grid;
   gap: 1em;
 
@@ -129,11 +127,10 @@ const GridTitle = styled.div`
   font-weight: var(--font-small-text-weight);
   text-align: center;
 
-   @media (min-width: 768px) {
+  @media (min-width: 768px) {
     font-size: 20px;
   }
 `;
-
 
 const specialitiesArray = [
   { icon: Brain, name: "Neurology" },
@@ -152,7 +149,6 @@ const specialitiesArray = [
   { icon: Homeo, name: "Homeopathy" },
   { icon: Ortho, name: "Orthopedics" },
   { icon: Other, name: "Other Specialities" },
-
 ];
 
 const ServiceConsultingSection = () => {
@@ -176,10 +172,14 @@ const ServiceConsultingSection = () => {
           {specialitiesArray.map((speciality, i) => (
             <GridBox key={i}>
               <GridIcon>
-                <Image src={speciality.icon} alt={speciality.name} width={24} height={24} />
+                <Image
+                  src={speciality.icon}
+                  alt={speciality.name}
+                  width={24}
+                  height={24}
+                />
               </GridIcon>
               <GridTitle>{speciality.name}</GridTitle>
-            
             </GridBox>
           ))}
         </GridContainer>

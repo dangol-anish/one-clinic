@@ -3,6 +3,8 @@ import {
   getPatientsByClinic,
   getMarketplaceServices,
   getDoctorsByProcedure,
+  getAvailableTimeSlots,
+  createAppointment,
 } from "@/app/services/appointmentService";
 import { RootState } from "../store";
 
@@ -29,7 +31,24 @@ export interface Service {
   name: string;
   serviceType: ServiceType;
   price: number;
-  // Add other service properties as per API response if needed
+  // Additional fields from backend procedure object
+  clinicId?: number;
+  createdAt?: string;
+  department?: string[];
+  description?: string;
+  doctors?: any[]; // Assuming doctors is an array of objects
+  downtime?: number;
+  estimatedDuration?: string;
+  guidelines?: any[];
+  images?: any[];
+  offers?: any[];
+  painLevel?: string;
+  postSteps?: any[];
+  preConsultation?: boolean;
+  preSteps?: any[];
+  serviceStatus?: boolean;
+  supplies?: any[];
+  updatedAt?: string;
 }
 
 export interface SelectedService {
@@ -37,15 +56,79 @@ export interface SelectedService {
   name: string;
   serviceType: ServiceType;
   price: number;
+  // Additional fields from backend procedure object
+  clinicId?: number;
+  createdAt?: string;
+  department?: string[];
+  description?: string;
+  doctors?: any[];
+  downtime?: number;
+  estimatedDuration?: string;
+  guidelines?: any[];
+  images?: any[];
+  offers?: any[];
+  painLevel?: string;
+  postSteps?: any[];
+  preConsultation?: boolean;
+  preSteps?: any[];
+  serviceStatus?: boolean;
+  supplies?: any[];
+  updatedAt?: string;
 }
 
 export interface Doctor {
   id: number;
   fullName: string;
-  specialization: string;
-  yoe: number; // Years of experience
-  servedPatients: number;
-  // Add other doctor properties as per API response if needed
+  specialization?: string | null;
+  yoe?: number; // Years of experience
+  servedPatients?: number;
+  // Add other doctor properties as per API response
+  address?: string | null;
+  age?: number;
+  category?: string;
+  clinicId?: number;
+  createdAt?: string;
+  department?: string | null;
+  email?: string | null;
+  gender?: string | null;
+  images?: any[];
+  phoneNumber?: string | null;
+  professionalInfo: {
+    id: number;
+    medicalTeamId: number;
+    degrees: string | null;
+    documents: any[];
+    experience: number;
+    nmcNumber: string | null;
+    patientsServed: number;
+    specialization: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+  status?: string;
+  updatedAt?: string;
+}
+
+export interface TimeSlot {
+  scheduleId: number;
+  dayOfWeek: string;
+  date: string; // YYYY-MM-DD
+  startTime: string; // HH:MM
+  endTime: string; // HH:MM
+  maxPatients: number;
+  // Add other properties as per API response if needed
+}
+
+interface AppointmentData {
+  patientId: number;
+  serviceId: number;
+  serviceType: string;
+  medicalTeamId: number;
+  appointmentDate: string;
+  timeSlotId: number;
+  appointmentType: "NEW" | "FOLLOW_UP" | "EMERGENCY";
+  remarks: string;
+  paymentMethod: "CASH" | "PAY_AT_CLINIC" | "ONLINE";
 }
 
 export interface AppointmentBookingState {
@@ -66,6 +149,18 @@ export interface AppointmentBookingState {
   selectedDoctor: Doctor | null;
   doctorsStatus: "idle" | "loading" | "succeeded" | "failed";
   doctorsError: string | null;
+
+  availableTimeSlots: TimeSlot[];
+  timeSlotsStatus: "idle" | "loading" | "succeeded" | "failed";
+  timeSlotsError: string | null;
+
+  appointmentDate: string | null;
+  appointmentTime: string | null;
+  appointmentType: "New" | "Follow-up" | "Emergency" | null;
+  reason: string | null;
+
+  bookingStatus: "idle" | "loading" | "succeeded" | "failed";
+  bookingError: string | null;
 }
 
 const initialState: AppointmentBookingState = {
@@ -86,6 +181,18 @@ const initialState: AppointmentBookingState = {
   selectedDoctor: null,
   doctorsStatus: "idle",
   doctorsError: null,
+
+  availableTimeSlots: [],
+  timeSlotsStatus: "idle",
+  timeSlotsError: null,
+
+  appointmentDate: null,
+  appointmentTime: null,
+  appointmentType: null,
+  reason: null,
+
+  bookingStatus: "idle",
+  bookingError: null,
 };
 
 // Async thunk for fetching patients
@@ -144,6 +251,41 @@ export const fetchDoctorsForProcedure = createAsyncThunk(
   }
 );
 
+// Async thunk for fetching available time slots
+export const fetchAvailableTimeSlots = createAsyncThunk(
+  "appointmentBooking/fetchAvailableTimeSlots",
+  async (medicalTeamId: number, { rejectWithValue }) => {
+    try {
+      const response = await getAvailableTimeSlots(medicalTeamId);
+
+      console.log(response.data.data);
+      return response.data.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to fetch available time slots"
+      );
+    }
+  }
+);
+
+export const bookAppointment = createAsyncThunk(
+  "appointmentBooking/bookAppointment",
+  async (appointmentData: AppointmentData, { rejectWithValue }) => {
+    try {
+      const response = await createAppointment(appointmentData);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to book appointment"
+      );
+    }
+  }
+);
+
 const appointmentBookingSlice = createSlice({
   name: "appointmentBooking",
   initialState,
@@ -164,6 +306,20 @@ const appointmentBookingSlice = createSlice({
     },
     setClinicId: (state, action: PayloadAction<number | null>) => {
       state.clinicId = action.payload;
+    },
+    setAppointmentDetails: (
+      state,
+      action: PayloadAction<{
+        appointmentDate: string;
+        appointmentTime: string;
+        appointmentType: "New" | "Follow-up" | "Emergency";
+        reason: string;
+      }>
+    ) => {
+      state.appointmentDate = action.payload.appointmentDate;
+      state.appointmentTime = action.payload.appointmentTime;
+      state.appointmentType = action.payload.appointmentType;
+      state.reason = action.payload.reason;
     },
     resetAppointmentBookingState: (state) => {
       Object.assign(state, initialState);
@@ -208,6 +364,30 @@ const appointmentBookingSlice = createSlice({
       .addCase(fetchDoctorsForProcedure.rejected, (state, action) => {
         state.doctorsStatus = "failed";
         state.doctorsError = action.payload as string;
+      })
+      .addCase(fetchAvailableTimeSlots.pending, (state) => {
+        state.timeSlotsStatus = "loading";
+        state.timeSlotsError = null;
+      })
+      .addCase(fetchAvailableTimeSlots.fulfilled, (state, action) => {
+        state.timeSlotsStatus = "succeeded";
+        state.availableTimeSlots = action.payload;
+      })
+      .addCase(fetchAvailableTimeSlots.rejected, (state, action) => {
+        state.timeSlotsStatus = "failed";
+        state.timeSlotsError = action.payload as string;
+      })
+      .addCase(bookAppointment.pending, (state) => {
+        state.bookingStatus = "loading";
+        state.bookingError = null;
+      })
+      .addCase(bookAppointment.fulfilled, (state, action) => {
+        state.bookingStatus = "succeeded";
+        // Optionally do something with the returned appointment data
+      })
+      .addCase(bookAppointment.rejected, (state, action) => {
+        state.bookingStatus = "failed";
+        state.bookingError = action.payload as string;
       });
   },
 });
@@ -217,6 +397,7 @@ export const {
   setSelectedService,
   setSelectedDoctor,
   setClinicId,
+  setAppointmentDetails,
   resetAppointmentBookingState,
 } = appointmentBookingSlice.actions;
 export default appointmentBookingSlice.reducer;

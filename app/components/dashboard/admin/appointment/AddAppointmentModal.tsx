@@ -13,6 +13,7 @@ import Doctor from "@/public/dashboard/appointment/category/Doctor.svg";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import Profile from "@/public/dashboard/appointment/profile/Profile.svg";
+import { format } from "date-fns";
 import { GiSandsOfTime } from "react-icons/gi";
 import { MdOutlineDateRange } from "react-icons/md";
 import { IoMdTime } from "react-icons/io";
@@ -25,17 +26,95 @@ import {
   fetchDoctorsForProcedure,
   setSelectedService,
   setSelectedDoctor,
+  setAppointmentDetails,
   Service as ReduxService,
   Doctor as ReduxDoctor,
   ServiceType,
+  fetchAvailableTimeSlots,
+  bookAppointment,
 } from "@/app/store/slices/appointmentBookingSlice";
 import { toast } from "react-toastify";
+import { transformAppointmentDataForAPI } from "@/app/utils/transformAppointmentData";
 interface AddAppointmentModalProps {
   isOpen: boolean;
   onClose: () => void;
   patientId?: string;
   patientName?: string;
 }
+
+const DatePickerStyles = `
+  .react-datepicker__day--highlighted {
+    background-color: var(--color-primary) !important;
+    color: white !important;
+    border-radius: 4px;
+  }
+  
+  .react-datepicker__day--highlighted:hover {
+    background-color: var(--color-primary) !important;
+    opacity: 0.8;
+  }
+  
+  .has-availability {
+    background-color: var(--color-primary) !important;
+    color: white !important;
+    border-radius: 4px;
+  }
+  
+  .has-availability:hover {
+    background-color: var(--color-primary) !important;
+    opacity: 0.8;
+  }
+`;
+
+// Alternative: Add this above your component or in your styled components
+const DatePickerWrapper = styled.div`
+  margin-top: 1em;
+
+  .react-datepicker {
+    border: none;
+  }
+
+  .react-datepicker__header {
+    background-color: var(--foundation);
+    border-bottom: none;
+    border-radius: 10px;
+  }
+
+  .react-datepicker__day--highlighted {
+    background-color: var(--foundation) !important;
+    border: 1px solid var(--color-primary);
+    color: var(--color-primary) !important;
+    border-radius: 4px;
+  }
+
+  .react-datepicker__day--highlighted:hover {
+    background-color: var(--color-primary) !important;
+    color: white !important;
+    opacity: 0.8;
+  }
+
+  .react-datepicker__day--selected {
+    background-color: var(--color-primary) !important;
+    color: white !important;
+    border-radius: 4px;
+  }
+
+  .react-datepicker__day--selected:hover {
+    background-color: var(--color-primary) !important;
+    opacity: 0.9;
+  }
+
+  .has-availability {
+    background-color: var(--color-primary) !important;
+    color: white !important;
+    border-radius: 4px;
+  }
+
+  .has-availability:hover {
+    background-color: var(--color-primary) !important;
+    opacity: 0.8;
+  }
+`;
 
 const serviceCategories = Object.values(ServiceType);
 
@@ -212,6 +291,20 @@ const Input = styled.input`
   }
 `;
 
+const TextArea = styled.textarea`
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+  resize: vertical;
+  min-height: 80px;
+  &:focus {
+    border-color: var(--color-primary);
+  }
+`;
+
 const Select = styled.select`
   width: 100%;
   padding: 8px 10px;
@@ -260,6 +353,19 @@ const CategoryBox = styled.div<{ selected?: boolean }>`
   border-radius: 12px;
   padding: 8px 4px;
   height: 120px;
+  cursor: pointer;
+  transition: all 0.2s;
+`;
+
+const CategoryBoxSmall = styled.div<{ selected?: boolean }>`
+  background: ${({ selected }) => (selected ? "var(--stroke)" : "#fff")};
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  padding: 8px 4px;
+  height: 50px;
   cursor: pointer;
   transition: all 0.2s;
 `;
@@ -456,6 +562,25 @@ const ActiveTab = styled.div`
   padding: 0.4em;
   gap: 1em;
 `;
+const ActiveTabSmall = styled.div`
+  display: flex;
+
+  gap: 0.5em;
+`;
+
+// If using styled-components, you can add this as a global style
+const GlobalDatePickerStyles = styled.div`
+  .react-datepicker__day--highlighted {
+    background-color: var(--color-primary) !important;
+    color: white !important;
+    border-radius: 4px;
+  }
+
+  .react-datepicker__day--highlighted:hover {
+    background-color: var(--color-primary) !important;
+    opacity: 0.8;
+  }
+`;
 
 const TabButton = styled.button<{ active?: boolean }>`
   flex: 1; /* equal width */
@@ -467,8 +592,22 @@ const TabButton = styled.button<{ active?: boolean }>`
   font-weight: 600;
   transition: all 0.2s;
   position: relative;
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 0.5em 0;
+`;
+
+const TabButtonSmall = styled.button<{ active?: boolean }>`
+  border: 1px solid
+    ${({ active }) => (active ? "var(--color-primary)" : "var(--foundation)")};
+  color: ${({ active }) => (active ? "white" : "var(--color-primary)")};
+  background: ${({ active }) => (active ? "var(--color-primary)" : "white")};
+  cursor: pointer;
+  font-weight: 400;
+  transition: all 0.2s;
+  position: relative;
+  border-radius: 8px;
+  padding: 0.1em 0.5em;
+  font-size: 14px;
 `;
 
 const Divider = styled.div`
@@ -498,6 +637,26 @@ const PatientGender = styled.div`
 `;
 const PatientBloodGroup = styled.div`
   font-size: 12px;
+`;
+
+const TimeSlotGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+`;
+
+const TimeSlotSubHeading = styled.h4`
+  color: var(--Highlight, #f59080);
+
+  /* Caption */
+  font-family: Urbanist;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 140%; /* 16.8px */
+  grid-column: 1 / -1;
+  text-align: left;
 `;
 
 const steps = [
@@ -569,6 +728,7 @@ interface AppointmentForm {
   time: string;
   doctor: string;
   reason: string;
+  appointmentType: "New" | "Follow-up" | "Emergency";
 }
 
 const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
@@ -579,19 +739,19 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
 }) => {
   const dispatch = useDispatch<AppDispatch>();
   const {
-    patients,
     selectedPatient,
     labTests,
     procedures,
     products,
     selectedService,
-    servicesStatus,
-    servicesError,
     doctors,
     selectedDoctor,
-    doctorsStatus,
-    doctorsError,
-    clinicId: reduxClinicId, // Alias to avoid conflict with local clinicId
+    availableTimeSlots,
+    clinicId: reduxClinicId,
+    appointmentDate,
+    appointmentTime,
+    appointmentType,
+    reason,
   } = useSelector((state: RootState) => state.appointmentBooking);
   const clinic = useSelector((state: RootState) => state.clinic.clinic);
   const clinicId = clinic?.data?.id;
@@ -606,6 +766,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
         time: "",
         doctor: "",
         reason: "",
+        appointmentType: "New",
       },
     });
 
@@ -616,12 +777,6 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
   }, [isOpen, clinicId, dispatch]);
 
   useEffect(() => {
-    console.log(
-      "useEffect for doctors triggered. selectedService:",
-      selectedService,
-      "clinicId:",
-      clinicId
-    );
     if (selectedService?.serviceType === ServiceType.PROCEDURE && clinicId) {
       dispatch(
         fetchDoctorsForProcedure({ clinicId, procedureId: selectedService.id })
@@ -629,7 +784,35 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
     }
   }, [selectedService, clinicId, dispatch]);
 
+  useEffect(() => {
+    if (selectedDoctor) {
+      dispatch(fetchAvailableTimeSlots(selectedDoctor.id));
+    }
+  }, [selectedDoctor, dispatch]);
+
   const formValues = watch();
+
+  const uniqueDates = Array.from(
+    new Set(availableTimeSlots.map((slot: any) => slot.date))
+  );
+  const highlightedDates = uniqueDates.map((dateString: string) => {
+    // Use Date constructor with ISO string to avoid timezone issues
+    // Append 'T00:00:00' to ensure it's treated as local date
+    const date = new Date(dateString + "T00:00:00");
+    return date;
+  });
+
+  useEffect(() => {}, [availableTimeSlots, uniqueDates]);
+
+  useEffect(() => {
+    console.log("Redux state updated:", {
+      appointmentDate,
+      appointmentTime,
+      appointmentType,
+      reason,
+    });
+  }, [appointmentDate, appointmentTime, appointmentType, reason]);
+
   const [activeTab, setActiveTab] = useState<ServiceType>(ServiceType.LAB_TEST);
   const onSubmit = (data: AppointmentForm) => {
     // This onSubmit is for the form's final submission, not step navigation.
@@ -638,7 +821,16 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
     setStep((s) => Math.min(s + 1, steps.length - 1));
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
+    const currentFormData = {
+      selectedPatient,
+      selectedService,
+      selectedDoctor,
+      clinicId: reduxClinicId, // Use the aliased clinicId from Redux
+      appointmentDate: formValues.date,
+      appointmentTime: formValues.time,
+    };
+
     if (step === 0) {
       if (!selectedService) {
         toast.error("Please select a service to continue.");
@@ -651,18 +843,16 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
         toast.info("Implementation for this service type is not yet done.");
         return;
       }
-      // Advance to the next step (Doctor selection)
+      console.log("Step 0 (Select Service) Data:", currentFormData);
       setStep((s) => s + 1);
     } else if (step === 1) {
-      // New logic for Doctor selection step
       if (!selectedDoctor) {
         toast.error("Please select a doctor to continue.");
         return;
       }
-      // Advance to the next step (Date & Time selection)
+      console.log("Step 1 (Select Doctor) Data:", currentFormData);
       setStep((s) => s + 1);
     } else if (step === 2) {
-      // Original step 1, now step 2 (Date & Time selection)
       if (!formValues.date) {
         toast.error("Please select a date to continue.");
         return;
@@ -671,19 +861,55 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
         toast.error("Please select a time slot to continue.");
         return;
       }
+      dispatch(
+        setAppointmentDetails({
+          appointmentDate: formValues.date,
+          appointmentTime: formValues.time,
+          appointmentType: formValues.appointmentType,
+          reason: formValues.reason,
+        })
+      );
+      console.log("Step 2 (Select Date & Time) Data:", currentFormData);
+      console.log("Selected Date:", formValues.date);
+      console.log("Selected Time:", formValues.time);
       setStep((s) => s + 1);
+    } else if (step === 3) {
+      if (!paymentMethod) {
+        toast.error("Please select a payment method.");
+        return;
+      }
+
+      const finalAppointmentData = {
+        selectedPatient,
+        selectedService,
+        selectedDoctor,
+        appointmentDate,
+        appointmentTime,
+        appointmentType,
+        reason,
+        paymentMethod,
+        availableTimeSlots,
+      };
+
+      const transformedData =
+        transformAppointmentDataForAPI(finalAppointmentData);
+
+      if (transformedData) {
+        try {
+          await dispatch(bookAppointment(transformedData)).unwrap();
+          toast.success("Appointment booked successfully!");
+          setStep((s) => s + 1);
+        } catch (error: any) {
+          toast.error(error || "Failed to book appointment.");
+        }
+      } else {
+        toast.error("Could not create appointment. Please check the details.");
+      }
     } else {
       // For other steps, advance normally
+      console.log(`Step ${step} Data:`, currentFormData);
       setStep((s) => Math.min(s + 1, steps.length - 1));
     }
-    console.log("Current Step Data:", {
-      step,
-      activeTab,
-      selectedService,
-      selectedDoctor,
-      selectedDate: formValues.date,
-      selectedTime: formValues.time,
-    });
   };
 
   const handleBack = () => setStep((s) => Math.max(s - 1, 0));
@@ -693,6 +919,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
     switch (activeTab) {
       case ServiceType.LAB_TEST:
         return labTests.map((test) => ({
+          ...test,
           id: test.id,
           name: test.testName,
           serviceType: ServiceType.LAB_TEST,
@@ -704,6 +931,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
         }));
       case ServiceType.PROCEDURE:
         return procedures.map((procedure) => ({
+          ...procedure,
           id: procedure.id,
           name: procedure.procedureName,
           serviceType: ServiceType.PROCEDURE,
@@ -715,6 +943,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
         }));
       case ServiceType.PRODUCT:
         return products.map((product) => ({
+          ...product,
           id: product.id,
           name: product.productName,
           serviceType: ServiceType.PRODUCT,
@@ -932,7 +1161,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                       <ImageWrapper>
                         <Image
                           src={Doctor} // You might want to use doctor.imageUrl if available
-                          alt={doctor.name}
+                          alt={doctor.fullName}
                           width={40}
                           height={40}
                         />
@@ -965,77 +1194,181 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
             </FormGroup>
           )}
 
-          {step === 2 && (
-            <FormGroup>
-              <DateAndTimeContainer style={{ display: "flex", gap: "8px" }}>
-                {/* Left: Date Picker */}
-                <DateContainer style={{ flex: 1 }}>
-                  <LabelTime>Select Date</LabelTime>
-                  <DatePicker
-                    selected={
-                      formValues.date ? new Date(formValues.date) : null
-                    }
-                    onChange={(date) =>
-                      setValue("date", date?.toISOString().split("T")[0] || "")
-                    }
-                    minDate={new Date()}
-                    inline
-                  />
-                </DateContainer>
-                <TimeContainer
-                  style={{
-                    flex: 1,
-                    maxHeight: "310px", // fixed height
-                    overflowY: "auto", // scrollable
-                    padding: "8px",
-                  }}
-                >
-                  <LabelTime>Available Time Slots</LabelTime>
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(3, 1fr)",
-                      gap: "8px",
-                      marginTop: "8px",
-                    }}
-                  >
-                    {[
-                      "09:00 AM",
-                      "09:30 AM",
-                      "10:00 AM",
-                      "10:30 AM",
-                      "11:00 AM",
-                      "11:30 AM",
-                      "12:00 PM",
-                      "12:30 PM",
-                      "01:00 PM",
-                      "01:30 PM",
-                      "02:00 PM",
-                      "02:30 PM",
-                      "03:00 PM",
-                    ].map((time) => (
-                      <CategoryBox
-                        key={time}
-                        selected={formValues.time === time}
-                        onClick={() => setValue("time", time)}
-                        style={{
-                          cursor: "pointer",
-                          textAlign: "center",
-                          borderRadius: "12px",
-                          fontSize: 12,
-                          background:
-                            formValues.time === time ? "#000" : "#fff", // black if selected
-                          color: formValues.time === time ? "#fff" : "#000", // white text if black background
-                        }}
+          {step === 2 &&
+            (() => {
+              const timeSlotsForSelectedDate = formValues.date
+                ? availableTimeSlots.filter(
+                    (timeSlot: any) => timeSlot.date === formValues.date
+                  )
+                : [];
+
+              const groupTimeSlots = (slots: any[]) => {
+                const morning: any[] = [];
+                const afternoon: any[] = [];
+                const evening: any[] = [];
+
+                slots.forEach((slot) => {
+                  const hour = new Date(
+                    `2000-01-01T${slot.startTime}`
+                  ).getHours();
+                  if (hour < 12) {
+                    morning.push(slot);
+                  } else if (hour < 17) {
+                    afternoon.push(slot);
+                  } else {
+                    evening.push(slot);
+                  }
+                });
+
+                return { morning, afternoon, evening };
+              };
+
+              const { morning, afternoon, evening } = groupTimeSlots(
+                timeSlotsForSelectedDate
+              );
+
+              const renderTimeSlots = (timeSlots: any[]) => {
+                return timeSlots.map((timeSlot: any) => {
+                  const displayTime = `${format(
+                    new Date(`2000-01-01T${timeSlot.startTime}`),
+                    "hh:mm a"
+                  )} - ${format(
+                    new Date(`2000-01-01T${timeSlot.endTime}`),
+                    "hh:mm a"
+                  )}`;
+                  return (
+                    <CategoryBoxSmall
+                      key={timeSlot.scheduleId}
+                      selected={formValues.time === displayTime}
+                      onClick={() => setValue("time", displayTime)}
+                      style={{
+                        cursor: "pointer",
+                        textAlign: "center",
+                        borderRadius: "12px",
+                        fontSize: 12,
+                        background:
+                          formValues.time === displayTime
+                            ? "var(--foundation)"
+                            : "#fff",
+                        color:
+                          formValues.time === displayTime
+                            ? "var(--color-primary)"
+                            : "#000",
+                        border:
+                          formValues.time === displayTime
+                            ? "1px solid var(--color-primary)"
+                            : "1px solid var(--stroke)",
+                      }}
+                    >
+                      {displayTime}
+                    </CategoryBoxSmall>
+                  );
+                });
+              };
+
+              return (
+                <FormGroup>
+                  <DateAndTimeContainer style={{ display: "flex", gap: "8px" }}>
+                    <DateContainer style={{ flex: 1 }}>
+                      <LabelTime>Select Date</LabelTime>
+                      <DatePickerWrapper>
+                        <DatePicker
+                          minDate={new Date()}
+                          selected={
+                            formValues.date ? new Date(formValues.date) : null
+                          }
+                          onChange={(date) =>
+                            setValue(
+                              "date",
+                              date?.toISOString().split("T")[0] || ""
+                            )
+                          }
+                          includeDates={highlightedDates}
+                          dayClassName={(date) => {
+                            const year = date.getFullYear();
+                            const month = String(date.getMonth() + 1).padStart(
+                              2,
+                              "0"
+                            );
+                            const day = String(date.getDate()).padStart(2, "0");
+                            const dateString = `${year}-${month}-${day}`;
+
+                            return uniqueDates.includes(dateString)
+                              ? "react-datepicker__day--highlighted"
+                              : "";
+                          }}
+                          inline
+                        />
+                      </DatePickerWrapper>
+                    </DateContainer>
+                    <TimeContainer
+                      style={{
+                        flex: 1,
+                        maxHeight: "310px",
+                        overflowY: "auto",
+                        padding: "8px",
+                      }}
+                    >
+                      <LabelTime>Available Time Slots</LabelTime>
+                      <TimeSlotGrid>
+                        {morning.length > 0 && (
+                          <TimeSlotSubHeading>Morning Slots</TimeSlotSubHeading>
+                        )}
+                        {renderTimeSlots(morning)}
+
+                        {afternoon.length > 0 && (
+                          <TimeSlotSubHeading>
+                            Afternoon Slots
+                          </TimeSlotSubHeading>
+                        )}
+                        {renderTimeSlots(afternoon)}
+
+                        {evening.length > 0 && (
+                          <TimeSlotSubHeading>Evening Slots</TimeSlotSubHeading>
+                        )}
+                        {renderTimeSlots(evening)}
+                      </TimeSlotGrid>
+                    </TimeContainer>
+                  </DateAndTimeContainer>
+                  <div style={{ marginTop: "1em" }}>
+                    <Label>Appointment Type</Label>
+                    <ActiveTabSmall
+                      style={{ marginTop: "0.5em", marginBottom: 0 }}
+                    >
+                      <TabButtonSmall
+                        type="button"
+                        active={formValues.appointmentType === "New"}
+                        onClick={() => setValue("appointmentType", "New")}
                       >
-                        {time}
-                      </CategoryBox>
-                    ))}
+                        New
+                      </TabButtonSmall>
+                      <TabButtonSmall
+                        type="button"
+                        active={formValues.appointmentType === "Follow-up"}
+                        onClick={() => setValue("appointmentType", "Follow-up")}
+                      >
+                        Follow-up
+                      </TabButtonSmall>
+                      <TabButtonSmall
+                        type="button"
+                        active={formValues.appointmentType === "Emergency"}
+                        onClick={() => setValue("appointmentType", "Emergency")}
+                      >
+                        Emergency
+                      </TabButtonSmall>
+                    </ActiveTabSmall>
                   </div>
-                </TimeContainer>
-              </DateAndTimeContainer>
-            </FormGroup>
-          )}
+                  <div style={{ marginTop: "0.5em" }}>
+                    <Label>Remarks</Label>
+                    <TextArea
+                      style={{ marginTop: "0.5em" }}
+                      {...register("reason")}
+                      placeholder="Enter any remarks here..."
+                    />
+                  </div>
+                </FormGroup>
+              );
+            })()}
 
           {step == 3 && (
             <FormGroup>
@@ -1046,9 +1379,10 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                     <InnerFirstRow>
                       <Image src={Treatment} alt="" height={40} width={40} />
                       <FirstRowText>
-                        <TreatmentName>Botox</TreatmentName>
+                        <TreatmentName>{selectedService?.name}</TreatmentName>
                         <TreatmentTime>
-                          <GiSandsOfTime /> 4-8 Hrs
+                          <GiSandsOfTime />
+                          {selectedService?.estimatedDuration}
                         </TreatmentTime>
                       </FirstRowText>
                     </InnerFirstRow>
@@ -1056,11 +1390,12 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                       <SecText>Scheduled On</SecText>
                       <InnerSecondRowBox>
                         <DateText>
-                          <MdOutlineDateRange /> Mon, Feb 3rd
+                          <MdOutlineDateRange />
+                          {formValues?.date}
                         </DateText>
                         <TimeText>
                           <IoMdTime />
-                          12:00 - 1:30pm
+                          {formValues?.time}
                         </TimeText>
                       </InnerSecondRowBox>
                     </InnerSecondRow>
@@ -1076,10 +1411,10 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                     </AppointmentLeft>
                     <AppointmentRight>
                       <AppointmentDoctorName>
-                        Dr. Jenny Shrestha
+                        {selectedDoctor?.fullName}
                       </AppointmentDoctorName>
                       <AppointmentDoctorSpecialty>
-                        Specialization
+                        {selectedDoctor?.department}
                       </AppointmentDoctorSpecialty>
                       <AppointmentDoctorDetails>
                         <AppointmentDoctorTime>
@@ -1089,7 +1424,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                               verticalAlign: "middle",
                             }}
                           />
-                          6 yrs
+                          {selectedDoctor?.professionalInfo?.experience} yrs
                         </AppointmentDoctorTime>
                         <AppointmentDoctorServed>
                           <AiOutlineUser
@@ -1098,7 +1433,8 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                               verticalAlign: "middle",
                             }}
                           />
-                          500 served
+                          {selectedDoctor?.professionalInfo?.patientsServed}{" "}
+                          served
                         </AppointmentDoctorServed>
                       </AppointmentDoctorDetails>
                     </AppointmentRight>
@@ -1113,19 +1449,21 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                       />
                     </PatientPhoto>
                     <PatientDetails>
-                      <PatientName>Cameron Williamson</PatientName>
-                      <PatientEmail>john@gmail.com</PatientEmail>
+                      <PatientName>{selectedPatient?.fullName}</PatientName>
+                      <PatientEmail>{selectedPatient?.email}</PatientEmail>
                       <PatientDetailsInner>
-                        <PatientAge>34</PatientAge>
-                        <PatientGender>Female</PatientGender>
-                        <PatientBloodGroup>A+</PatientBloodGroup>
+                        <PatientAge>{selectedPatient?.age}</PatientAge>
+                        <PatientGender>{selectedPatient?.gender}</PatientGender>
+                        <PatientBloodGroup>
+                          {selectedPatient?.bloodGroup}
+                        </PatientBloodGroup>
                       </PatientDetailsInner>
                     </PatientDetails>
                   </PatientContainer>
                   <Divider></Divider>
                   <PriceSection>
                     <PriceLeft>Total Price</PriceLeft>
-                    <PriceRight>1500/-</PriceRight>
+                    <PriceRight>{selectedService.price}/-</PriceRight>
                   </PriceSection>
                 </LeftContainer>
                 <RightContainer>
@@ -1138,7 +1476,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                       marginTop: "8px",
                     }}
                   >
-                    {["Cash", "Card", "Online"].map((method) => (
+                    {["Cash", "Pay At Clinic", "Online"].map((method) => (
                       <label
                         key={method}
                         style={{
@@ -1189,7 +1527,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
             </FormGroup>
           )}
 
-          {step == 3 && (
+          {step == 4 && (
             <SuccessContainer>
               <Image
                 src={SuccessIcon}
@@ -1220,7 +1558,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
 
             {step === steps.length - 2 && (
               <Button type="button" onClick={handleNext}>
-                Next
+                Confirm
               </Button>
             )}
 

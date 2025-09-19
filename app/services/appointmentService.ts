@@ -62,3 +62,50 @@ export const getDoctorsByProcedure = async (
     );
   }
 };
+
+export const getAvailableTimeSlots = async (medicalTeamId: number) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/doctor-schedule/available-slots/${medicalTeamId}`,
+      { headers: getAuthHeaders() }
+    );
+
+    console.log("TimeSlot", response.data);
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch available time slots"
+    );
+  }
+};
+
+interface AppointmentData {
+  patientId: number;
+  serviceId: number;
+  serviceType: string;
+  medicalTeamId: number;
+  appointmentDate: string;
+  timeSlotId: number;
+  appointmentType: "NEW" | "FOLLOW_UP" | "EMERGENCY";
+  remarks: string;
+  paymentMethod: "CASH" | "CARD" | "ONLINE";
+}
+
+export const createAppointment = async (appointmentData: AppointmentData) => {
+  try {
+    const response = await axios.post(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/appointments`,
+      appointmentData,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to create appointment"
+    );
+  }
+};
