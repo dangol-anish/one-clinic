@@ -1,7 +1,9 @@
 import { z } from "zod";
 
 export const procedureStep1Schema = z.object({
-  procedureName: z.string().min(3, "Procedure name must be at least 3 characters"),
+  procedureName: z
+    .string()
+    .min(3, "Procedure name must be at least 3 characters"),
   department: z.array(z.string()).min(1, "At least one department is required"),
   description: z.string().min(10, "Description must be at least 10 characters"),
   images: z.array(z.string()).optional(),
@@ -9,7 +11,7 @@ export const procedureStep1Schema = z.object({
 
 export const procedureStep2Schema = z.object({
   doctors: z.array(z.number()).min(1, "At least one doctor must be selected"),
-  preConsultation: z.boolean(),
+  preConsultation: z.boolean().default(false),
 });
 
 export const procedureStep3Schema = z.object({
@@ -27,6 +29,9 @@ export const procedureStep4Schema = z.object({
   guidelines: z.array(z.string()).optional(),
 });
 
-export const procedureSchema = procedureStep1Schema.merge(procedureStep2Schema).merge(procedureStep3Schema).merge(procedureStep4Schema);
+export const procedureSchema = procedureStep1Schema
+  .merge(procedureStep2Schema)
+  .merge(procedureStep3Schema)
+  .merge(procedureStep4Schema);
 
 export type ProcedureFormData = z.infer<typeof procedureSchema>;

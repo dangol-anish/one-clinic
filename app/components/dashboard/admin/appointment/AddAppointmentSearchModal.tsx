@@ -1,19 +1,19 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styled from "@emotion/styled";
 import { IoSearch, IoClose, IoPersonOutline } from "react-icons/io5";
 import { AiOutlineSearch } from "react-icons/ai";
 import { IoMale, IoFemale, IoAdd } from "react-icons/io5";
 import NotFoundImage from "@/public/dashboard/appointment/modal/NotFound.svg";
 import Image from "next/image";
-
-interface Patient {
-  id: number;
-  name: string;
-  code: string;
-  age: number;
-  gender: "F" | "M";
-  bloodGroup: string;
-}
+import { useDispatch, useSelector } from "react-redux";
+import { RootState, AppDispatch } from "@/app/store/store";
+import {
+  fetchPatientsForAppointment,
+  setSelectedPatient,
+  setClinicId,
+  Patient as ReduxPatient,
+} from "@/app/store/slices/appointmentBookingSlice";
+import { toast } from "react-toastify";
 
 interface AddAppointmentSearchModalProps {
   onClose: () => void;
@@ -349,77 +349,49 @@ const AddAppointmentSearchModal: React.FC<AddAppointmentSearchModalProps> = ({
   onOpenAddPatient,
   onOpenAddAppointment,
 }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { patients, selectedPatient, status, error } = useSelector(
+    (state: RootState) => state.appointmentBooking
+  );
+  const clinic = useSelector((state: RootState) => state.clinic.clinic);
+  const clinicId = clinic?.data?.id;
+
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
-  const [isAddAppointmentOpen, setIsAddAppointmentOpen] =
-    useState<boolean>(false);
+
+  useEffect(() => {
+    if (onClose && clinicId) {
+      dispatch(fetchPatientsForAppointment(clinicId));
+      dispatch(setClinicId(clinicId)); // Store clinicId in appointmentBooking slice
+    }
+  }, [onClose, clinicId, dispatch]);
+
+  useEffect(() => {
+    if (status === "failed" && error) {
+      toast.error(error);
+    }
+  }, [status, error]);
 
   const handleContinue = (): void => {
-    if (selectedPatient) {
-      onOpenAddAppointment(); // call the parent callback
+    if (!selectedPatient) {
+      toast.error("Please select a patient to continue.");
+      return;
     }
+    console.log("Selected Patient for Appointment:", selectedPatient);
+    onOpenAddAppointment(); // call the parent callback
   };
 
   const handleAddNewPatient = (): void => {
     onOpenAddPatient(); // call the parent callback
   };
 
-  const patients: Patient[] = [
-    {
-      id: 1,
-      name: "Nikita Shrestha",
-      code: "P001",
-      age: 34,
-      gender: "F",
-      bloodGroup: "B",
-    },
-    {
-      id: 2,
-      name: "John Doe",
-      code: "P002",
-      age: 12,
-      gender: "M",
-      bloodGroup: "A+",
-    },
-    {
-      id: 3,
-      name: "Jane Smith",
-      code: "P003",
-      age: 23,
-      gender: "F",
-      bloodGroup: "A",
-    },
-    {
-      id: 4,
-      name: "Bob Johnson",
-      code: "P004",
-      age: 38,
-      gender: "M",
-      bloodGroup: "A+",
-    },
-    {
-      id: 5,
-      name: "Alice Brown",
-      code: "P005",
-      age: 34,
-      gender: "F",
-      bloodGroup: "O+",
-    },
-  ];
-
-  const filteredPatients: Patient[] = patients.filter(
+  const filteredPatients: ReduxPatient[] = patients.filter(
     (patient) =>
-      patient.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      patient.code.toLowerCase().includes(searchQuery.toLowerCase())
+      patient.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      patient.id.toString().includes(searchQuery.toLowerCase()) // Assuming patient ID can be searched
   );
 
-  const handlePatientSelect = (patient: Patient): void => {
-    setSelectedPatient(patient);
-  };
-
-  const handleOpenAddAppointment = (): void => {
-    onClose(); // close this modal
-    setIsAddAppointmentOpen(true); // open the other modal
+  const handlePatientSelect = (patient: ReduxPatient): void => {
+    dispatch(setSelectedPatient(patient));
   };
 
   const handleSearchInputChange = (
@@ -427,11 +399,11 @@ const AddAppointmentSearchModal: React.FC<AddAppointmentSearchModalProps> = ({
   ): void => {
     setSearchQuery(e.target.value);
     // Reset selected patient when search changes
-    setSelectedPatient(null);
+    dispatch(setSelectedPatient(null));
   };
 
   const showNotFound =
-    searchQuery.trim() !== "" && filteredPatients.length === 0;
+    searchQuery.trim() !== "" && filteredPatients.length === 0 && status !== "loading";
 
   return (
     <Overlay>
@@ -456,7 +428,11 @@ const AddAppointmentSearchModal: React.FC<AddAppointmentSearchModalProps> = ({
         </SearchBarContainer>
 
         <PatientList>
-          {showNotFound ? (
+          {status === "loading" ? (
+            <NotFoundContainer>
+              <NotFoundText>Loading patients...</NotFoundText>
+            </NotFoundContainer>
+          ) : showNotFound ? (
             <NotFoundContainer>
               <NotFoundImageWrapper>
                 <Image src={NotFoundImage} alt="No patients found" />
@@ -468,7 +444,7 @@ const AddAppointmentSearchModal: React.FC<AddAppointmentSearchModalProps> = ({
               </AddNewPatientButton>
             </NotFoundContainer>
           ) : (
-            filteredPatients.map((patient: Patient) => (
+            filteredPatients.map((patient: ReduxPatient) => (
               <PatientItem
                 key={patient.id}
                 isSelected={selectedPatient?.id === patient.id}
@@ -481,15 +457,15 @@ const AddAppointmentSearchModal: React.FC<AddAppointmentSearchModalProps> = ({
                 <PatientInfo>
                   <PatientHeader>
                     <PatientDetails>
-                      <PatientName>{patient.name}</PatientName>
-                      <PatientCode>{patient.code}</PatientCode>
+                      <PatientName>{patient.fullName}</PatientName>
+                      <PatientCode>ID: {patient.id}</PatientCode>
                     </PatientDetails>
 
                     <PatientMeta>
                       <AgeContainer>
                         <Age>{patient.age}</Age>
                         <GenderIndicator>
-                          {patient.gender === "F" ? (
+                          {patient.gender === "female" ? (
                             <IoFemale size={14} color="#f472b6" />
                           ) : (
                             <IoMale size={14} color="#60a5fa" />

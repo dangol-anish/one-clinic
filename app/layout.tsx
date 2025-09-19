@@ -28,24 +28,32 @@ const urbanist = Urbanist({
 
 function AppInitializer({ children }: { children: React.ReactNode }) {
   const dispatch = useDispatch<AppDispatch>();
-  const { clinic, status: clinicStatus } = useSelector((state: RootState) => state.clinic);
-  const { data: dashboardData, status: dashboardStatus } = useSelector((state: RootState) => state.dashboard);
+  const { clinic, status: clinicStatus } = useSelector(
+    (state: RootState) => state.clinic
+  );
+  const { data: dashboardData, status: dashboardStatus } = useSelector(
+    (state: RootState) => state.dashboard
+  );
 
   useEffect(() => {
-    if (clinicStatus === 'idle') {
+    if (clinicStatus === "idle") {
       dispatch(fetchMyClinic());
     }
   }, [dispatch, clinicStatus]);
 
   useEffect(() => {
-    if (clinicStatus === 'succeeded' && clinic?.data?.id && dashboardStatus === 'idle') {
+    if (
+      clinicStatus === "succeeded" &&
+      clinic?.data?.id &&
+      dashboardStatus === "idle"
+    ) {
       dispatch(fetchDashboardData(clinic.data.id.toString()));
     }
   }, [dispatch, clinicStatus, clinic, dashboardStatus]);
 
   useEffect(() => {
-    if (dashboardStatus === 'succeeded' && dashboardData) {
-      console.log('Dashboard Data:', dashboardData);
+    if (dashboardStatus === "succeeded" && dashboardData) {
+      console.log("Dashboard Data:", dashboardData);
     }
   }, [dashboardData, dashboardStatus]);
 

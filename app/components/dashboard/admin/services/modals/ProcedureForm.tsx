@@ -483,23 +483,28 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
     trigger,
   } = useForm<ProcedureFormData>({
     resolver: zodResolver(procedureSchema),
-    defaultValues: initialData || {
-      procedureName: "",
-      description: "",
-      department: [],
-      serviceStatus: true,
-      preConsultation: false,
-      procedureCost: 0,
-      estimatedDuration: "",
-      downtime: 0,
-      painLevel: "",
-      doctors: [],
-      images: [],
-      whatWeOffer: [],
-      suppliesUsed: [],
-      preProcedure: [],
-      postProcedure: [],
-      guidelines: [],
+    defaultValues: {
+      ...{
+        procedureName: "",
+        description: "",
+        department: [],
+        serviceStatus: true,
+        preConsultation: false,
+        procedureCost: 0,
+        estimatedDuration: "",
+        downtime: 0,
+        painLevel: "",
+        doctors: [],
+        images: [],
+        whatWeOffer: [],
+        suppliesUsed: [],
+        preProcedure: [],
+        postProcedure: [],
+        guidelines: [],
+      },
+      ...(initialData || {}),
+      // Ensure boolean fields are never undefined
+      preConsultation: initialData?.preConsultation ?? false,
     },
   });
 
@@ -597,16 +602,18 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
   ) => {
     const currentValues = (watch(field) as any[]) || [];
 
-    if (field === 'doctors') {
+    if (field === "doctors") {
       // Normalize the array to always work with numbers (IDs), handling objects like {id: 1} or {doctorId: 1}
       const getDoctorId = (v: any) => {
-        if (typeof v === 'object' && v !== null) {
+        if (typeof v === "object" && v !== null) {
           return v.id || v.doctorId;
         }
         return v;
       };
 
-      const currentIds = currentValues.map(getDoctorId).filter(id => typeof id === 'number');
+      const currentIds = currentValues
+        .map(getDoctorId)
+        .filter((id) => typeof id === "number");
 
       const newIds = currentIds.includes(value as number)
         ? currentIds.filter((id) => id !== value)
@@ -860,6 +867,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
                   />
                   <PlusIcon onClick={handleDepartmentAdd} />
                 </SearchInputWrapper>
+
                 <Controller
                   name="serviceStatus"
                   control={control}
@@ -998,10 +1006,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
               </FormGroup>
               <FormGroup>
                 <Label>Procedure Duration</Label>
-                <FormField
-                  as="select"
-                  {...register("estimatedDuration")}
-                >
+                <FormField as="select" {...register("estimatedDuration")}>
                   <option value="">Select duration</option>
                   <option value="15 minutes">15 minutes</option>
                   <option value="30 minutes">30 minutes</option>
@@ -1053,10 +1058,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
               </FormGroup>
               <FormGroup>
                 <Label>Pain Level</Label>
-                <FormField
-                  as="select"
-                  {...register("painLevel")}
-                >
+                <FormField as="select" {...register("painLevel")}>
                   <option value="">Select pain level</option>
                   <option value="Low">Low</option>
                   <option value="Mild">Mild</option>
@@ -1176,11 +1178,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
           </Button>
         )}
         {isLastStep && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handlePreviewClick}
-          >
+          <Button type="button" variant="outline" onClick={handlePreviewClick}>
             Preview
           </Button>
         )}

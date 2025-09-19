@@ -18,12 +18,26 @@ import { MdOutlineDateRange } from "react-icons/md";
 import { IoMdTime } from "react-icons/io";
 import QRLogo from "@/public/dashboard/appointment/category/QR.svg";
 import SuccessIcon from "@/public/dashboard/appointment/category/Success.svg";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState, AppDispatch } from "@/app/store/store";
+import {
+  fetchServicesForAppointment,
+  fetchDoctorsForProcedure,
+  setSelectedService,
+  setSelectedDoctor,
+  Service as ReduxService,
+  Doctor as ReduxDoctor,
+  ServiceType,
+} from "@/app/store/slices/appointmentBookingSlice";
+import { toast } from "react-toastify";
 interface AddAppointmentModalProps {
   isOpen: boolean;
   onClose: () => void;
   patientId?: string;
   patientName?: string;
 }
+
+const serviceCategories = Object.values(ServiceType);
 
 const ModalOverlay = styled.div<{ isOpen: boolean }>`
   position: fixed;
@@ -219,6 +233,11 @@ const CategoryGrid = styled.div`
   height: 400px;
   overflow-y: auto;
   padding: 8px;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera*/
+  }
 `;
 
 const SuccessContainer = styled.div`
@@ -240,12 +259,9 @@ const CategoryBox = styled.div<{ selected?: boolean }>`
   justify-content: center;
   border-radius: 12px;
   padding: 8px 4px;
-
+  height: 120px;
   cursor: pointer;
   transition: all 0.2s;
-  &:hover {
-    transform: scale(1.05);
-  }
 `;
 
 const CategoryText = styled.div`
@@ -485,8 +501,8 @@ const PatientBloodGroup = styled.div`
 `;
 
 const steps = [
-  "Select Service ",
-
+  "Select Service",
+  "Select Doctor",
   "Select Date & Time",
   "Payment",
   "Booking Confirmed",
@@ -561,6 +577,25 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
   patientId = "",
   patientName = "",
 }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const {
+    patients,
+    selectedPatient,
+    labTests,
+    procedures,
+    products,
+    selectedService,
+    servicesStatus,
+    servicesError,
+    doctors,
+    selectedDoctor,
+    doctorsStatus,
+    doctorsError,
+    clinicId: reduxClinicId, // Alias to avoid conflict with local clinicId
+  } = useSelector((state: RootState) => state.appointmentBooking);
+  const clinic = useSelector((state: RootState) => state.clinic.clinic);
+  const clinicId = clinic?.data?.id;
+
   const [step, setStep] = useState(0);
   const { register, handleSubmit, watch, reset, setValue } =
     useForm<AppointmentForm>({
@@ -574,66 +609,129 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
       },
     });
 
-  const [selectedOption, setSelectedOption] = useState("");
-  const formValues = watch();
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"service" | "doctor">("service");
-  const handleClose = () => {
-    // Reset states
-    setStep(0);
-    setSelectedCategory(null);
-    setActiveTab("service");
-    setPaymentMethod("");
-    // Also reset react-hook-form
-    reset({
-      patientName,
-      patientId,
-      date: "",
-      time: "",
-      doctor: "",
-      reason: "",
-    });
+  useEffect(() => {
+    if (isOpen && clinicId) {
+      dispatch(fetchServicesForAppointment(clinicId));
+    }
+  }, [isOpen, clinicId, dispatch]);
 
-    onClose();
+  useEffect(() => {
+    console.log(
+      "useEffect for doctors triggered. selectedService:",
+      selectedService,
+      "clinicId:",
+      clinicId
+    );
+    if (selectedService?.serviceType === ServiceType.PROCEDURE && clinicId) {
+      dispatch(
+        fetchDoctorsForProcedure({ clinicId, procedureId: selectedService.id })
+      );
+    }
+  }, [selectedService, clinicId, dispatch]);
+
+  const formValues = watch();
+  const [activeTab, setActiveTab] = useState<ServiceType>(ServiceType.LAB_TEST);
+  const onSubmit = (data: AppointmentForm) => {
+    // This onSubmit is for the form's final submission, not step navigation.
+    // Step navigation is handled by handleNext/handleBack.
+    console.log("Form final submission data:", data);
+    setStep((s) => Math.min(s + 1, steps.length - 1));
+  };
+
+  const handleNext = () => {
+    if (step === 0) {
+      if (!selectedService) {
+        toast.error("Please select a service to continue.");
+        return;
+      }
+      if (
+        selectedService.serviceType === ServiceType.LAB_TEST ||
+        selectedService.serviceType === ServiceType.PRODUCT
+      ) {
+        toast.info("Implementation for this service type is not yet done.");
+        return;
+      }
+      // Advance to the next step (Doctor selection)
+      setStep((s) => s + 1);
+    } else if (step === 1) {
+      // New logic for Doctor selection step
+      if (!selectedDoctor) {
+        toast.error("Please select a doctor to continue.");
+        return;
+      }
+      // Advance to the next step (Date & Time selection)
+      setStep((s) => s + 1);
+    } else if (step === 2) {
+      // Original step 1, now step 2 (Date & Time selection)
+      if (!formValues.date) {
+        toast.error("Please select a date to continue.");
+        return;
+      }
+      if (!formValues.time) {
+        toast.error("Please select a time slot to continue.");
+        return;
+      }
+      setStep((s) => s + 1);
+    } else {
+      // For other steps, advance normally
+      setStep((s) => Math.min(s + 1, steps.length - 1));
+    }
+    console.log("Current Step Data:", {
+      step,
+      activeTab,
+      selectedService,
+      selectedDoctor,
+      selectedDate: formValues.date,
+      selectedTime: formValues.time,
+    });
+  };
+
+  const handleBack = () => setStep((s) => Math.max(s - 1, 0));
+  const [paymentMethod, setPaymentMethod] = useState<string>("");
+
+  const getFilteredServices = (): ReduxService[] => {
+    switch (activeTab) {
+      case ServiceType.LAB_TEST:
+        return labTests.map((test) => ({
+          id: test.id,
+          name: test.testName,
+          serviceType: ServiceType.LAB_TEST,
+          price: parseFloat(test.testCost),
+          imageUrl:
+            test.images && test.images.length > 0
+              ? test.images[0].imageUrl
+              : Treatment.src,
+        }));
+      case ServiceType.PROCEDURE:
+        return procedures.map((procedure) => ({
+          id: procedure.id,
+          name: procedure.procedureName,
+          serviceType: ServiceType.PROCEDURE,
+          price: parseFloat(procedure.procedureCost),
+          imageUrl:
+            procedure.images && procedure.images.length > 0
+              ? procedure.images[0].imageUrl
+              : Treatment.src,
+        }));
+      case ServiceType.PRODUCT:
+        return products.map((product) => ({
+          id: product.id,
+          name: product.productName,
+          serviceType: ServiceType.PRODUCT,
+          price: parseFloat(product.productCost),
+          imageUrl:
+            product.images && product.images.length > 0
+              ? product.images[0].imageUrl
+              : Treatment.src,
+        }));
+      default:
+        return [];
+    }
   };
 
   useEffect(() => {
-    if (isOpen) {
-      setStep(0);
-      setSelectedCategory(null);
-      setActiveTab("service");
-      setPaymentMethod("");
-      reset({
-        patientName,
-        patientId,
-        date: "",
-        time: "",
-        doctor: "",
-        reason: "",
-      });
-    }
-  }, [isOpen, patientId, patientName, reset]);
-
-  const serviceCategories = [
-    "General Consultation",
-    "Dental Checkup",
-    "Pediatric Care",
-    "Cardiology",
-    "Dermatology",
-    "Orthopedics",
-    "Neurology",
-    "Gynecology",
-    "Psychiatry",
-  ];
-
-  const onSubmit = (data: AppointmentForm) => {
-    setStep((s) => Math.min(s + 1, steps.length - 1));
-    console.log("Form submitted:", data);
-  };
-
-  const handleNext = () => setStep((s) => Math.min(s + 1, steps.length - 1));
-  const handleBack = () => setStep((s) => Math.max(s - 1, 0));
-  const [paymentMethod, setPaymentMethod] = useState<string>("");
+    console.log("Current step after render:", step);
+  }, [step]);
 
   return (
     <ModalOverlay isOpen={isOpen}>
@@ -664,102 +762,94 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
               <ActiveTab>
                 <TabButton
                   type="button"
-                  active={activeTab === "service"} // <-- pass active prop
-                  onClick={() => setActiveTab("service")}
+                  active={activeTab === ServiceType.LAB_TEST}
+                  onClick={() => setActiveTab(ServiceType.LAB_TEST)}
                 >
-                  Service
+                  Lab Test
                 </TabButton>
                 <TabButton
                   type="button"
-                  active={activeTab === "doctor"} // <-- pass active prop
-                  onClick={() => setActiveTab("doctor")}
+                  active={activeTab === ServiceType.PRODUCT}
+                  onClick={() => setActiveTab(ServiceType.PRODUCT)}
                 >
-                  Doctor
+                  Product
+                </TabButton>
+                <TabButton
+                  type="button"
+                  active={activeTab === ServiceType.PROCEDURE}
+                  onClick={() => setActiveTab(ServiceType.PROCEDURE)}
+                >
+                  Procedure
                 </TabButton>
               </ActiveTab>
 
               {/* Tab Content */}
-              {activeTab === "service" && (
+              {activeTab === ServiceType.LAB_TEST && (
                 <FormContainer>
-                  <FilterCategory>
-                    {serviceCategories.map((category) => (
-                      <FilterOptions
-                        key={category}
-                        selected={selectedCategory === category}
-                        onClick={() => setSelectedCategory(category)}
-                      >
-                        {category}
-                      </FilterOptions>
-                    ))}
-                  </FilterCategory>
                   <CategoryGrid>
-                    {categoryItems.map((item, index) => (
+                    {getFilteredServices().map((service) => (
                       <CategoryBox
-                        key={index}
-                        selected={selectedCategory === item.title}
-                        onClick={() => setSelectedCategory(item.title)}
+                        key={service.id}
+                        selected={selectedService?.id === service.id}
+                        onClick={() => dispatch(setSelectedService(service))}
                       >
                         <ImageWrapper>
                           <Image
-                            src={item.img}
-                            alt={item.title}
+                            src={Treatment} // Placeholder image, replace with actual service image if available
+                            alt={service.name}
                             width={50}
                             height={50}
                           />
                         </ImageWrapper>
-                        <CategoryText>{item.title}</CategoryText>
+                        <CategoryText>{service.name}</CategoryText>
                       </CategoryBox>
                     ))}
                   </CategoryGrid>
                 </FormContainer>
               )}
 
-              {activeTab === "doctor" && (
+              {activeTab === ServiceType.PRODUCT && (
                 <FormContainer>
-                  <CategoryGrid
-                    style={{
-                      gridTemplateColumns: "repeat(2, 1fr)",
-                      height: "400px",
-                      overflowY: "auto",
-                    }}
-                  >
-                    {doctorList.map((doctor, index) => (
+                  <CategoryGrid>
+                    {getFilteredServices().map((service) => (
                       <CategoryBox
-                        key={index}
-                        selected={formValues.doctor === doctor.name}
-                        onClick={() => {
-                          setValue("doctor", doctor.name);
-                        }}
+                        key={service.id}
+                        selected={selectedService?.id === service.id}
+                        onClick={() => dispatch(setSelectedService(service))}
                       >
                         <ImageWrapper>
                           <Image
-                            src={doctor.img}
-                            alt={doctor.name}
-                            width={40}
-                            height={40}
+                            src={Treatment} // Placeholder image, replace with actual service image if available
+                            alt={service.name}
+                            width={50}
+                            height={50}
                           />
                         </ImageWrapper>
-                        <DoctorName>{doctor.name}</DoctorName>
-                        <AppointmentDoctorDetails>
-                          <AppointmentDoctorTime>
-                            <AiOutlineClockCircle
-                              style={{
-                                marginRight: 4,
-                                verticalAlign: "middle",
-                              }}
-                            />
-                            {doctor.yoe} yrs
-                          </AppointmentDoctorTime>
-                          <AppointmentDoctorServed>
-                            <AiOutlineUser
-                              style={{
-                                marginRight: 4,
-                                verticalAlign: "middle",
-                              }}
-                            />
-                            {doctor.served} served
-                          </AppointmentDoctorServed>
-                        </AppointmentDoctorDetails>
+                        <CategoryText>{service.name}</CategoryText>
+                      </CategoryBox>
+                    ))}
+                  </CategoryGrid>
+                </FormContainer>
+              )}
+
+              {activeTab === ServiceType.PROCEDURE && (
+                <FormContainer>
+                  <CategoryGrid>
+                    {getFilteredServices().map((service) => (
+                      <CategoryBox
+                        key={service.id}
+                        selected={selectedService?.id === service.id}
+                        onClick={() => dispatch(setSelectedService(service))}
+                      >
+                        <ImageWrapper>
+                          <Image
+                            src={Treatment} // Placeholder image, replace with actual service image if available
+                            alt={service.name}
+                            width={50}
+                            height={50}
+                          />
+                        </ImageWrapper>
+                        <CategoryText>{service.name}</CategoryText>
                       </CategoryBox>
                     ))}
                   </CategoryGrid>
@@ -825,6 +915,58 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
 
           {step === 1 && (
             <FormGroup>
+              <FormContainer>
+                <CategoryGrid
+                  style={{
+                    gridTemplateColumns: "repeat(2, 1fr)",
+                    height: "400px",
+                    overflowY: "auto",
+                  }}
+                >
+                  {doctors.map((doctor) => (
+                    <CategoryBox
+                      key={doctor.id}
+                      selected={selectedDoctor?.id === doctor.id}
+                      onClick={() => dispatch(setSelectedDoctor(doctor))}
+                    >
+                      <ImageWrapper>
+                        <Image
+                          src={Doctor} // You might want to use doctor.imageUrl if available
+                          alt={doctor.name}
+                          width={40}
+                          height={40}
+                        />
+                      </ImageWrapper>
+                      <DoctorName>{doctor.fullName}</DoctorName>
+                      <AppointmentDoctorDetails>
+                        <AppointmentDoctorTime>
+                          <AiOutlineClockCircle
+                            style={{
+                              marginRight: 4,
+                              verticalAlign: "middle",
+                            }}
+                          />
+                          {doctor.professionalInfo.experience || "N/A"} yrs
+                        </AppointmentDoctorTime>
+                        <AppointmentDoctorServed>
+                          <AiOutlineUser
+                            style={{
+                              marginRight: 4,
+                              verticalAlign: "middle",
+                            }}
+                          />
+                          {doctor.professionalInfo.patientsServed || 0} served
+                        </AppointmentDoctorServed>
+                      </AppointmentDoctorDetails>
+                    </CategoryBox>
+                  ))}
+                </CategoryGrid>
+              </FormContainer>
+            </FormGroup>
+          )}
+
+          {step === 2 && (
+            <FormGroup>
               <DateAndTimeContainer style={{ display: "flex", gap: "8px" }}>
                 {/* Left: Date Picker */}
                 <DateContainer style={{ flex: 1 }}>
@@ -834,8 +976,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                       formValues.date ? new Date(formValues.date) : null
                     }
                     onChange={(date) =>
-                      (formValues.date =
-                        date?.toISOString().split("T")[0] || "")
+                      setValue("date", date?.toISOString().split("T")[0] || "")
                     }
                     minDate={new Date()}
                     inline
@@ -876,7 +1017,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                       <CategoryBox
                         key={time}
                         selected={formValues.time === time}
-                        onClick={() => (formValues.time = time)}
+                        onClick={() => setValue("time", time)}
                         style={{
                           cursor: "pointer",
                           textAlign: "center",
@@ -896,7 +1037,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
             </FormGroup>
           )}
 
-          {step == 2 && (
+          {step == 3 && (
             <FormGroup>
               <SeparatorContainer>
                 <LeftContainer>
