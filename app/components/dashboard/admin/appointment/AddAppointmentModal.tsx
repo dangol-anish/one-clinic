@@ -835,11 +835,13 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
         toast.error("Please select a service to continue.");
         return;
       }
-      if (
-        selectedService.serviceType === ServiceType.LAB_TEST ||
-        selectedService.serviceType === ServiceType.PRODUCT
-      ) {
-        toast.info("Implementation for this service type is not yet done.");
+      if (selectedService.serviceType === ServiceType.LAB_TEST) {
+        toast.info("Implementation for Lab Test service type is not yet done.");
+        return;
+      }
+      if (selectedService.serviceType === ServiceType.PRODUCT) {
+        console.log("Step 0 (Select Product) Data:", currentFormData);
+        setStep(3); // Skip to Payment step for products
         return;
       }
       console.log("Step 0 (Select Service) Data:", currentFormData);
@@ -884,7 +886,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
         selectedDoctor,
         appointmentDate,
         appointmentTime,
-        appointmentType,
+        appointmentType: formValues.appointmentType,
         reason,
         paymentMethod,
         availableTimeSlots,
@@ -892,6 +894,10 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
 
       const transformedData =
         transformAppointmentDataForAPI(finalAppointmentData);
+
+      if (selectedService?.serviceType === ServiceType.PRODUCT) {
+        console.log("Transformed Product Data:", transformedData);
+      }
 
       if (transformedData) {
         try {
@@ -911,7 +917,13 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
     }
   };
 
-  const handleBack = () => setStep((s) => Math.max(s - 1, 0));
+  const handleBack = () => {
+    if (step === 3 && selectedService?.serviceType === ServiceType.PRODUCT) {
+      setStep(0); // Go back to Select Service for products
+    } else {
+      setStep((s) => Math.max(s - 1, 0));
+    }
+  };
   const [paymentMethod, setPaymentMethod] = useState<string>("");
 
   const getFilteredServices = (): ReduxService[] => {
@@ -946,7 +958,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
           id: product.id,
           name: product.productName,
           serviceType: ServiceType.PRODUCT,
-          price: parseFloat(product.productCost),
+          price: parseFloat(product.cost), // Corrected from product.productCost
           imageUrl:
             product.images && product.images.length > 0
               ? product.images[0].imageUrl
@@ -1379,65 +1391,71 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                       <Image src={Treatment} alt="" height={40} width={40} />
                       <FirstRowText>
                         <TreatmentName>{selectedService?.name}</TreatmentName>
-                        <TreatmentTime>
-                          <GiSandsOfTime />
-                          {selectedService?.estimatedDuration}
-                        </TreatmentTime>
+                        {selectedService?.estimatedDuration && (
+                          <TreatmentTime>
+                            <GiSandsOfTime />
+                            {selectedService?.estimatedDuration}
+                          </TreatmentTime>
+                        )}
                       </FirstRowText>
                     </InnerFirstRow>
-                    <InnerSecondRow>
-                      <SecText>Scheduled On</SecText>
-                      <InnerSecondRowBox>
-                        <DateText>
-                          <MdOutlineDateRange />
-                          {formValues?.date}
-                        </DateText>
-                        <TimeText>
-                          <IoMdTime />
-                          {formValues?.time}
-                        </TimeText>
-                      </InnerSecondRowBox>
-                    </InnerSecondRow>
+                    {formValues?.date && (
+                      <InnerSecondRow>
+                        <SecText>Scheduled On</SecText>
+                        <InnerSecondRowBox>
+                          <DateText>
+                            <MdOutlineDateRange />
+                            {formValues?.date}
+                          </DateText>
+                          <TimeText>
+                            <IoMdTime />
+                            {formValues?.time}
+                          </TimeText>
+                        </InnerSecondRowBox>
+                      </InnerSecondRow>
+                    )}
                   </AppointmentFirstRow>
-                  <AppointmentCardDoctor>
-                    <AppointmentLeft>
-                      <Image
-                        src={Doctor}
-                        height={60}
-                        width={60}
-                        alt="Doctor Banner"
-                      />
-                    </AppointmentLeft>
-                    <AppointmentRight>
-                      <AppointmentDoctorName>
-                        {selectedDoctor?.fullName}
-                      </AppointmentDoctorName>
-                      <AppointmentDoctorSpecialty>
-                        {selectedDoctor?.department}
-                      </AppointmentDoctorSpecialty>
-                      <AppointmentDoctorDetails>
-                        <AppointmentDoctorTime>
-                          <AiOutlineClockCircle
-                            style={{
-                              marginRight: 4,
-                              verticalAlign: "middle",
-                            }}
-                          />
-                          {selectedDoctor?.professionalInfo?.experience} yrs
-                        </AppointmentDoctorTime>
-                        <AppointmentDoctorServed>
-                          <AiOutlineUser
-                            style={{
-                              marginRight: 4,
-                              verticalAlign: "middle",
-                            }}
-                          />
-                          {selectedDoctor?.professionalInfo?.patientsServed}{" "}
-                          served
-                        </AppointmentDoctorServed>
-                      </AppointmentDoctorDetails>
-                    </AppointmentRight>
-                  </AppointmentCardDoctor>
+                  {selectedDoctor && (
+                    <AppointmentCardDoctor>
+                      <AppointmentLeft>
+                        <Image
+                          src={Doctor}
+                          height={60}
+                          width={60}
+                          alt="Doctor Banner"
+                        />
+                      </AppointmentLeft>
+                      <AppointmentRight>
+                        <AppointmentDoctorName>
+                          {selectedDoctor?.fullName}
+                        </AppointmentDoctorName>
+                        <AppointmentDoctorSpecialty>
+                          {selectedDoctor?.department}
+                        </AppointmentDoctorSpecialty>
+                        <AppointmentDoctorDetails>
+                          <AppointmentDoctorTime>
+                            <AiOutlineClockCircle
+                              style={{
+                                marginRight: 4,
+                                verticalAlign: "middle",
+                              }}
+                            />
+                            {selectedDoctor?.professionalInfo?.experience} yrs
+                          </AppointmentDoctorTime>
+                          <AppointmentDoctorServed>
+                            <AiOutlineUser
+                              style={{
+                                marginRight: 4,
+                                verticalAlign: "middle",
+                              }}
+                            />
+                            {selectedDoctor?.professionalInfo?.patientsServed}{" "}
+                            served
+                          </AppointmentDoctorServed>
+                        </AppointmentDoctorDetails>
+                      </AppointmentRight>
+                    </AppointmentCardDoctor>
+                  )}
                   <PatientContainer>
                     <PatientPhoto>
                       <Image

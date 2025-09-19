@@ -348,6 +348,7 @@ const appointmentBookingSlice = createSlice({
         state.labTests = action.payload.labTests || [];
         state.procedures = action.payload.procedures || [];
         state.products = action.payload.products || [];
+        console.log("Raw Product Data from Backend:", action.payload.products);
       })
       .addCase(fetchServicesForAppointment.rejected, (state, action) => {
         state.servicesStatus = "failed";

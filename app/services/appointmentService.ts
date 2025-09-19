@@ -21,7 +21,7 @@ export const getPatientsByClinic = async (clinicId: number) => {
     throw new Error(
       err.response?.data?.message ||
         err.message ||
-        "Failed to fetch patients by clinic"
+        "Failed to fetch patients"
     );
   }
 };
@@ -85,12 +85,12 @@ interface AppointmentData {
   patientId: number;
   serviceId: number;
   serviceType: string;
-  medicalTeamId: number;
-  appointmentDate: string;
-  timeSlotId: number;
+  medicalTeamId?: number; // Made optional
+  appointmentDate?: string; // Made optional
+  timeSlotId?: number; // Made optional
   appointmentType: "NEW" | "FOLLOW_UP" | "EMERGENCY";
   remarks: string;
-  paymentMethod: "CASH" | "CARD" | "ONLINE";
+  paymentMethod: "CASH" | "PAY_AT_CLINIC" | "ONLINE"; // Changed 'CARD' to 'PAY_AT_CLINIC'
 }
 
 export const createAppointment = async (appointmentData: AppointmentData) => {

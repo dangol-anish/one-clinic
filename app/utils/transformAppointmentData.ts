@@ -12,9 +12,9 @@ interface AppointmentData {
   patientId: number;
   serviceId: number;
   serviceType: string;
-  medicalTeamId: number;
-  appointmentDate: string;
-  timeSlotId: number;
+  medicalTeamId?: number; // Made optional for product type
+  appointmentDate?: string; // Made optional for product type
+  timeSlotId?: number; // Made optional for product type
   appointmentType: "NEW" | "FOLLOW_UP" | "EMERGENCY";
   remarks: string;
   paymentMethod: "CASH" | "PAY_AT_CLINIC" | "ONLINE";
@@ -49,39 +49,53 @@ export const transformAppointmentDataForAPI = (
     availableTimeSlots,
   } = args;
 
-  if (
-    !selectedPatient ||
-    !selectedService ||
-    !selectedDoctor ||
-    !appointmentDate ||
-    !appointmentTime ||
-    !appointmentType
-  ) {
-    // Or handle this error more gracefully
-    console.error("Missing required appointment data");
+  if (!selectedPatient || !selectedService || !appointmentType) {
+    console.error("Missing required appointment data: patient, service, or appointment type.");
     return null;
   }
 
-  // The time in the form is stored as "hh:mm a - hh:mm a"
-  // We need to find the corresponding time slot to get its ID
-  const timeSlot = availableTimeSlots.find((slot) => {
-    const displayTime = `${format(
-      new Date(`1970-01-01T${slot.startTime}`),
-      "hh:mm a"
-    )} - ${format(new Date(`1970-01-01T${slot.endTime}`), "hh:mm a")}`;
-    return displayTime === appointmentTime && slot.date === appointmentDate;
-  });
+  let timeSlotId: number | undefined;
+  let apiAppointmentDate: string | undefined;
+  let apiMedicalTeamId: number | undefined;
 
-  if (!timeSlot) {
-    console.error("Could not find a matching time slot for the selected time.");
-    return null;
+  if (selectedService.serviceType !== ServiceType.PRODUCT) {
+    if (!selectedDoctor || !appointmentDate || !appointmentTime) {
+      console.error("Missing required appointment data for non-product service: doctor, date, or time.");
+      return null;
+    }
+
+    // The time in the form is stored as "hh:mm a - hh:mm a"
+    // We need to find the corresponding time slot to get its ID
+    const foundTimeSlot = availableTimeSlots.find((slot) => {
+      const displayTime = `${format(
+        new Date(`1970-01-01T${slot.startTime}`),
+        "hh:mm a"
+      )} - ${format(new Date(`1970-01-01T${slot.endTime}`), "hh:mm a")}`;
+      return displayTime === appointmentTime && slot.date === appointmentDate;
+    });
+
+    if (!foundTimeSlot) {
+      console.error("Could not find a matching time slot for the selected time.");
+      return null;
+    }
+    timeSlotId = foundTimeSlot.scheduleId;
+    apiAppointmentDate = appointmentDate;
+    apiMedicalTeamId = selectedDoctor.id;
   }
 
   // The API expects uppercase values for enums
-  const apiAppointmentType = appointmentType.toUpperCase() as
-    | "NEW"
-    | "FOLLOW_UP"
-    | "EMERGENCY";
+  let apiAppointmentType: "NEW" | "FOLLOW_UP" | "EMERGENCY";
+
+  if (appointmentType === "Follow-up") {
+    apiAppointmentType = "FOLLOW_UP";
+  } else if (appointmentType === "New") {
+    apiAppointmentType = "NEW";
+  } else if (appointmentType === "Emergency") {
+    apiAppointmentType = "EMERGENCY";
+  } else {
+    console.error("Unexpected appointment type:", appointmentType);
+    return null;
+  }
 
   // The API expects specific uppercase values for payment method
   const apiPaymentMethod = (
@@ -94,13 +108,20 @@ export const transformAppointmentDataForAPI = (
     patientId: selectedPatient.id,
     serviceId: selectedService.id,
     serviceType: selectedService.serviceType,
-    medicalTeamId: selectedDoctor.id,
-    appointmentDate: appointmentDate,
-    timeSlotId: timeSlot.scheduleId,
     appointmentType: apiAppointmentType,
     remarks: reason || "",
     paymentMethod: apiPaymentMethod,
   };
+
+  if (apiMedicalTeamId !== undefined) {
+    transformedData.medicalTeamId = apiMedicalTeamId;
+  }
+  if (apiAppointmentDate !== undefined) {
+    transformedData.appointmentDate = apiAppointmentDate;
+  }
+  if (timeSlotId !== undefined) {
+    transformedData.timeSlotId = timeSlotId;
+  }
 
   return transformedData;
 };
