@@ -141,7 +141,6 @@ const ModalContainer = styled.div`
   background: linear-gradient(245deg, #fff 0%, #fff8f1 97.81%);
   position: relative;
   padding: 24px 20px 20px 20px;
-  min-height: 80vh;
 `;
 
 const ModalHeader = styled.div`
