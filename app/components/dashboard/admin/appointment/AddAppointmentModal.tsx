@@ -32,6 +32,8 @@ import {
   ServiceType,
   fetchAvailableTimeSlots,
   bookAppointment,
+  fetchLabTimeSlots,
+  bookLabTestAppointment,
 } from "@/app/store/slices/appointmentBookingSlice";
 import { toast } from "react-toastify";
 import { transformAppointmentDataForAPI } from "@/app/utils/transformAppointmentData";
@@ -747,6 +749,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
     doctors,
     selectedDoctor,
     availableTimeSlots,
+    labTimeSlots,
     clinicId: reduxClinicId,
     appointmentDate,
     appointmentTime,
@@ -755,6 +758,8 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
   } = useSelector((state: RootState) => state.appointmentBooking);
   const clinic = useSelector((state: RootState) => state.clinic.clinic);
   const clinicId = clinic?.data?.id;
+
+  const [activeTab, setActiveTab] = useState<ServiceType>(ServiceType.LAB_TEST);
 
   const [step, setStep] = useState(0);
   const { register, handleSubmit, watch, reset, setValue } =
@@ -774,7 +779,10 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
     if (isOpen && clinicId) {
       dispatch(fetchServicesForAppointment(clinicId));
     }
-  }, [isOpen, clinicId, dispatch]);
+    if (isOpen && activeTab === ServiceType.LAB_TEST) {
+      dispatch(fetchLabTimeSlots());
+    }
+  }, [isOpen, clinicId, dispatch, activeTab]);
 
   useEffect(() => {
     if (selectedService?.serviceType === ServiceType.PROCEDURE && clinicId) {
@@ -813,7 +821,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
     });
   }, [appointmentDate, appointmentTime, appointmentType, reason]);
 
-  const [activeTab, setActiveTab] = useState<ServiceType>(ServiceType.LAB_TEST);
+  // const [activeTab, setActiveTab] = useState<ServiceType>(ServiceType.LAB_TEST);
   const onSubmit = (data: AppointmentForm) => {
     // This onSubmit is for the form's final submission, not step navigation.
     // Step navigation is handled by handleNext/handleBack.
@@ -882,35 +890,60 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
         return;
       }
 
-      const finalAppointmentData = {
-        selectedPatient,
-        selectedService,
-        selectedDoctor,
-        appointmentDate,
-        appointmentTime,
-        appointmentType: formValues.appointmentType,
-        reason,
-        paymentMethod,
-        availableTimeSlots,
-      };
+      if (selectedService?.serviceType === ServiceType.LAB_TEST) {
+        const formatForAPI = (text: string) => {
+          return text.toUpperCase().replace(/[-\s]/g, "_");
+        };
 
-      const transformedData =
-        transformAppointmentDataForAPI(finalAppointmentData);
-
-      if (selectedService?.serviceType === ServiceType.PRODUCT) {
-        console.log("Transformed Product Data:", transformedData);
-      }
-
-      if (transformedData) {
+        const labTestAppointmentData = {
+          patientId: selectedPatient.id,
+          serviceId: selectedService.id,
+          serviceType: ServiceType.LAB_TEST,
+          appointmentDate: formValues.date,
+          timeSlotId: formValues.timeSlotId,
+          appointmentType: formatForAPI(formValues.appointmentType),
+          paymentMethod: formatForAPI(paymentMethod),
+          remarks: formValues.reason,
+        };
+        console.log("Sending Lab Test Appointment Data:", labTestAppointmentData);
         try {
-          await dispatch(bookAppointment(transformedData)).unwrap();
-          toast.success("Appointment booked successfully!");
+          await dispatch(
+            bookLabTestAppointment(labTestAppointmentData)
+          ).unwrap();
+          toast.success("Lab test appointment booked successfully!");
           setStep((s) => s + 1);
         } catch (error: any) {
-          toast.error(error || "Failed to book appointment.");
+          toast.error(error || "Failed to book lab test appointment.");
         }
       } else {
-        toast.error("Could not create appointment. Please check the details.");
+        const finalAppointmentData = {
+          selectedPatient,
+          selectedService,
+          selectedDoctor,
+          appointmentDate,
+          appointmentTime,
+          appointmentType: formValues.appointmentType,
+          reason,
+          paymentMethod,
+          availableTimeSlots,
+        };
+
+        const transformedData =
+          transformAppointmentDataForAPI(finalAppointmentData);
+
+        if (transformedData) {
+          try {
+            await dispatch(bookAppointment(transformedData)).unwrap();
+            toast.success("Appointment booked successfully!");
+            setStep((s) => s + 1);
+          } catch (error: any) {
+            toast.error(error || "Failed to book appointment.");
+          }
+        } else {
+          toast.error(
+            "Could not create appointment. Please check the details."
+          );
+        }
       }
     } else {
       // For other steps, advance normally
@@ -1238,23 +1271,15 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                           onChange={(date) =>
                             setValue(
                               "date",
-                              date?.toISOString().split("T")[0] || ""
+                              date ? format(date, "yyyy-MM-dd") : ""
                             )
                           }
-                          includeDates={highlightedDates}
-                          dayClassName={(date) => {
-                            const year = date.getFullYear();
-                            const month = String(date.getMonth() + 1).padStart(
-                              2,
-                              "0"
-                            );
-                            const day = String(date.getDate()).padStart(2, "0");
-                            const dateString = `${year}-${month}-${day}`;
-
-                            return uniqueDates.includes(dateString)
-                              ? "react-datepicker__day--highlighted"
-                              : "";
-                          }}
+                          includeDates={
+                            selectedService?.serviceType ===
+                            ServiceType.PROCEDURE
+                              ? highlightedDates
+                              : undefined
+                          }
                           inline
                         />
                       </DatePickerWrapper>
@@ -1269,22 +1294,62 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                     >
                       <LabelTime>Available Time Slots</LabelTime>
                       <TimeSlotGrid>
-                        {morning.length > 0 && (
-                          <TimeSlotSubHeading>Morning Slots</TimeSlotSubHeading>
-                        )}
-                        {renderTimeSlots(morning)}
+                        {selectedService?.serviceType ===
+                        ServiceType.LAB_TEST ? (
+                          labTimeSlots.map((timeSlot: any) => (
+                            <CategoryBoxSmall
+                              key={timeSlot.id}
+                              selected={formValues.timeSlotId === timeSlot.id}
+                              onClick={() => {
+                                setValue("time", timeSlot.slotName);
+                                setValue("timeSlotId", timeSlot.id);
+                              }}
+                              style={{
+                                cursor: "pointer",
+                                textAlign: "center",
+                                borderRadius: "12px",
+                                fontSize: 12,
+                                background:
+                                  formValues.timeSlotId === timeSlot.id
+                                    ? "var(--foundation)"
+                                    : "#fff",
+                                color:
+                                  formValues.timeSlotId === timeSlot.id
+                                    ? "var(--color-primary)"
+                                    : "#000",
+                                border:
+                                  formValues.timeSlotId === timeSlot.id
+                                    ? "1px solid var(--color-primary)"
+                                    : "1px solid var(--stroke)",
+                              }}
+                            >
+                              {timeSlot.slotName}
+                            </CategoryBoxSmall>
+                          ))
+                        ) : (
+                          <>
+                            {morning.length > 0 && (
+                              <TimeSlotSubHeading>
+                                Morning Slots
+                              </TimeSlotSubHeading>
+                            )}
+                            {renderTimeSlots(morning)}
 
-                        {afternoon.length > 0 && (
-                          <TimeSlotSubHeading>
-                            Afternoon Slots
-                          </TimeSlotSubHeading>
-                        )}
-                        {renderTimeSlots(afternoon)}
+                            {afternoon.length > 0 && (
+                              <TimeSlotSubHeading>
+                                Afternoon Slots
+                              </TimeSlotSubHeading>
+                            )}
+                            {renderTimeSlots(afternoon)}
 
-                        {evening.length > 0 && (
-                          <TimeSlotSubHeading>Evening Slots</TimeSlotSubHeading>
+                            {evening.length > 0 && (
+                              <TimeSlotSubHeading>
+                                Evening Slots
+                              </TimeSlotSubHeading>
+                            )}
+                            {renderTimeSlots(evening)}
+                          </>
                         )}
-                        {renderTimeSlots(evening)}
                       </TimeSlotGrid>
                     </TimeContainer>
                   </DateAndTimeContainer>

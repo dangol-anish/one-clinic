@@ -5,8 +5,9 @@ import {
   getDoctorsByProcedure,
   getAvailableTimeSlots,
   getClinicAvailableTimeSlots,
-  getLabTimeSlots, // New import
+  getLabTimeSlots,
   createAppointment,
+  createLabTestAppointment,
 } from "@/app/services/appointmentService";
 import { RootState } from "../store";
 
@@ -122,6 +123,12 @@ export interface TimeSlot {
   // Add other properties as per API response if needed
 }
 
+export interface LabTimeSlot {
+  id: number;
+  slotName: string;
+  capacity: number;
+}
+
 interface AppointmentData {
   patientId: number;
   serviceId: number;
@@ -132,6 +139,17 @@ interface AppointmentData {
   appointmentType: "NEW" | "FOLLOW_UP" | "EMERGENCY";
   remarks: string;
   paymentMethod: "CASH" | "PAY_AT_CLINIC" | "ONLINE";
+}
+
+interface LabTestAppointmentData {
+  patientId: number;
+  serviceId: number;
+  serviceType: "LAB_TEST";
+  appointmentDate: string;
+  timeSlotId: number;
+  appointmentType: "NEW" | "FOLLOW_UP" | "EMERGENCY";
+  paymentMethod: "CASH" | "PAY_AT_CLINIC" | "ONLINE";
+  remarks?: string;
 }
 
 export interface AppointmentBookingState {
@@ -154,7 +172,7 @@ export interface AppointmentBookingState {
   doctorsError: string | null;
 
   availableTimeSlots: TimeSlot[];
-  labTimeSlots: TimeSlot[]; // New state for generic lab time slots
+  labTimeSlots: LabTimeSlot[]; // New state for generic lab time slots
   timeSlotsStatus: "idle" | "loading" | "succeeded" | "failed";
   timeSlotsError: string | null;
 
@@ -299,11 +317,10 @@ export const fetchClinicTimeSlots = createAsyncThunk(
 // Async thunk for fetching generic lab time slots
 export const fetchLabTimeSlots = createAsyncThunk(
   "appointmentBooking/fetchLabTimeSlots",
-  async (clinicId: number, { rejectWithValue }) => {
+  async (_, { rejectWithValue }) => {
     try {
-      const response = await getLabTimeSlots(clinicId); // Assuming getLabTimeSlots takes clinicId
-      console.log("Lab TimeSlot Data", response.data.data);
-      return response.data.data;
+      const response = await getLabTimeSlots();
+      return response.data;
     } catch (error: any) {
       return rejectWithValue(
         error.response?.data?.message ||
@@ -325,6 +342,22 @@ export const bookAppointment = createAsyncThunk(
         error.response?.data?.message ||
           error.message ||
           "Failed to book appointment"
+      );
+    }
+  }
+);
+
+export const bookLabTestAppointment = createAsyncThunk(
+  "appointmentBooking/bookLabTestAppointment",
+  async (appointmentData: LabTestAppointmentData, { rejectWithValue }) => {
+    try {
+      const response = await createLabTestAppointment(appointmentData);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to book lab test appointment"
       );
     }
   }
@@ -440,7 +473,7 @@ const appointmentBookingSlice = createSlice({
       })
       .addCase(fetchLabTimeSlots.fulfilled, (state, action) => {
         state.timeSlotsStatus = "succeeded";
-        state.labTimeSlots = action.payload; // Populate labTimeSlots
+        state.labTimeSlots = action.payload.data; // Populate labTimeSlots with the data array
       })
       .addCase(fetchLabTimeSlots.rejected, (state, action) => {
         state.timeSlotsStatus = "failed";
@@ -455,6 +488,18 @@ const appointmentBookingSlice = createSlice({
         // Optionally do something with the returned appointment data
       })
       .addCase(bookAppointment.rejected, (state, action) => {
+        state.bookingStatus = "failed";
+        state.bookingError = action.payload as string;
+      })
+      .addCase(bookLabTestAppointment.pending, (state) => {
+        state.bookingStatus = "loading";
+        state.bookingError = null;
+      })
+      .addCase(bookLabTestAppointment.fulfilled, (state, action) => {
+        state.bookingStatus = "succeeded";
+        // Optionally do something with the returned appointment data
+      })
+      .addCase(bookLabTestAppointment.rejected, (state, action) => {
         state.bookingStatus = "failed";
         state.bookingError = action.payload as string;
       });

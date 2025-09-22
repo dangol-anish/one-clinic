@@ -100,10 +100,10 @@ export const getClinicAvailableTimeSlots = async (
   }
 };
 
-export const getLabTimeSlots = async (clinicId: number) => {
+export const getLabTimeSlots = async () => {
   try {
     const response = await axios.get(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/lab-schedule/available-slots/${clinicId}`,
+      `${process.env.NEXT_PUBLIC_BASE_URL}/lab-time-slots`,
       { headers: getAuthHeaders() }
     );
     return response.data;
@@ -141,6 +141,34 @@ export const createAppointment = async (appointmentData: AppointmentData) => {
       err.response?.data?.message ||
         err.message ||
         "Failed to create appointment"
+    );
+  }
+};
+
+interface LabTestAppointmentData {
+  patientId: number;
+  serviceId: number;
+  serviceType: "LAB_TEST";
+  appointmentDate: string;
+  timeSlotId: number;
+  appointmentType: "NEW" | "FOLLOW_UP" | "EMERGENCY";
+  paymentMethod: "CASH" | "PAY_AT_CLINIC" | "ONLINE";
+  remarks?: string;
+}
+
+export const createLabTestAppointment = async (appointmentData: LabTestAppointmentData) => {
+  try {
+    const response = await axios.post(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/appointments/lab-test-with-datetime`,
+      appointmentData,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to create lab test appointment"
     );
   }
 };
