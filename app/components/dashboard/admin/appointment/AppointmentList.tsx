@@ -14,6 +14,22 @@ import {
   selectAppointmentsError,
 } from "@/app/store/slices/appointmentSlice";
 import { AppDispatch, RootState } from "@/app/store/store";
+import { useAuthToken } from "@/app/hooks/useAuthToken";
+import { toast } from "react-toastify";
+import axios from "axios";
+
+const APPOINTMENT_STATUSES = [
+  "SCHEDULED",
+  "CONFIRMED",
+  "CANCELLED",
+  "RESCHEDULED",
+  "COMPLETED",
+  "NO_SHOW",
+  "IN_PROGRESS",
+  "PAYMENT_PENDING",
+  "FOLLOW_UP_REQUIRED",
+  "TEST_IN_PROGRESS",
+];
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -236,32 +252,37 @@ const DoctorDesignation = styled.div`
   color: #7e7e7e;
 `;
 
-interface StatusBadgeProps {
+interface StatusSelectProps {
   status: string;
 }
 
-const StatusBadge = styled.span<StatusBadgeProps>`
+const StatusSelect = styled.select<StatusSelectProps>`
   padding: 4px 12px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 500;
+  border: 1px solid transparent;
   background: ${(props) => {
     switch (props.status) {
-      case "Active":
-        return "#e8f5e8";
-      case "Inactive":
-        return "#ffeaea";
-      case "Recovered":
+      case "SCHEDULED":
         return "#e8f2ff";
-      case "Under Treatment":
+      case "CONFIRMED":
+        return "#e8f5e8";
+      case "CANCELLED":
+        return "#ffeaea";
+      case "RESCHEDULED":
+        return "#fff3e0";
+      case "COMPLETED":
+        return "#e8f5e8";
+      case "NO_SHOW":
         return "#f3e8ff";
-      case "Scheduled":
-        return "#e8f2ff";
-      case "Completed":
-        return "#e8f5e8";
-      case "Canceled":
+      case "IN_PROGRESS":
+        return "#fff3e0";
+      case "PAYMENT_PENDING":
         return "#ffeaea";
-      case "No Show":
+      case "FOLLOW_UP_REQUIRED":
+        return "#e8f2ff";
+      case "TEST_IN_PROGRESS":
         return "#f3e8ff";
       default:
         return "#f0f0f0";
@@ -269,26 +290,39 @@ const StatusBadge = styled.span<StatusBadgeProps>`
   }};
   color: ${(props) => {
     switch (props.status) {
-      case "Active":
-        return "#2d5a2d";
-      case "Inactive":
-        return "#d32f2f";
-      case "Recovered":
+      case "SCHEDULED":
         return "#1976d2";
-      case "Under Treatment":
+      case "CONFIRMED":
+        return "#2d5a2d";
+      case "CANCELLED":
+        return "#d32f2f";
+      case "RESCHEDULED":
+        return "#e65100";
+      case "COMPLETED":
+        return "#2d5a2d";
+      case "NO_SHOW":
         return "#7b1fa2";
-      case "Scheduled":
-        return "#1976d2";
-      case "Completed":
-        return "#2d5a2d";
-      case "Canceled":
+      case "IN_PROGRESS":
+        return "#e65100";
+      case "PAYMENT_PENDING":
         return "#d32f2f";
-      case "No Show":
+      case "FOLLOW_UP_REQUIRED":
+        return "#1976d2";
+      case "TEST_IN_PROGRESS":
         return "#7b1fa2";
       default:
         return "#666";
     }
   }};
+  cursor: pointer;
+  appearance: none; /* Remove default select arrow */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  text-align: center;
+  &:focus {
+    outline: none;
+    border-color: var(--primary-color);
+  }
 `;
 
 interface Patient {
@@ -308,10 +342,10 @@ interface Patient {
 const AppointmentList = () => {
   const filters: string[] = [
     "All",
-    "Scheduled",
-    "Completed",
-    "Canceled",
-    "No Show",
+    "SCHEDULED",
+    "COMPLETED",
+    "CANCELLED",
+    "NO_SHOW",
   ];
   const [activeFilter, setActiveFilter] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -322,6 +356,7 @@ const AppointmentList = () => {
   );
   const status = useSelector(selectAppointmentsStatus);
   const error = useSelector(selectAppointmentsError);
+  const token = useAuthToken(); // Call useAuthToken at the top level
 
   useEffect(() => {
     const clinicId = "1"; // Replace with actual clinicId
@@ -365,7 +400,7 @@ const AppointmentList = () => {
   const patientData: Patient[] =
     appointments && Array.isArray(appointments)
       ? appointments.map((appointment: any) => ({
-          patientId: appointment.id || "",
+          patientId: String(appointment.id) || "",
           patientFullName: appointment.patientName || "N/A",
           patientPhoneNumber: appointment.patientPhoneNumber || "N/A",
           patientAge: appointment.patientAge || 0,
@@ -415,6 +450,89 @@ const AppointmentList = () => {
     return colors[index % colors.length];
   };
 
+  const formatStatusForDisplay = (status: string) => {
+    if (status === "All") return "All";
+    return status
+      .replace(/_/g, " ")
+      .toLowerCase()
+      .split(" ")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  };
+
+  const handleStatusChange = async (
+    e: React.ChangeEvent<HTMLSelectElement>,
+    appointmentId: string
+  ) => {
+    e.stopPropagation();
+    const newStatus = e.target.value;
+
+    if (!token) {
+      toast.error("Authentication token not found. Please log in.");
+      console.error("Authentication token not found.");
+      return;
+    }
+
+    const NEXT_PUBLIC_BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+    const NEXT_PUBLIC_API_KEY = process.env.NEXT_PUBLIC_API_KEY;
+
+    if (!NEXT_PUBLIC_BASE_URL) {
+      toast.error("API Base URL is not configured.");
+      console.error("API Base URL (NEXT_PUBLIC_BASE_URL) is not defined.");
+      return;
+    }
+
+    if (!NEXT_PUBLIC_API_KEY) {
+      toast.error("API Key is not configured.");
+      console.error("API Key (NEXT_PUBLIC_API_KEY) is not defined.");
+      return;
+    }
+
+    const apiUrl = `${NEXT_PUBLIC_BASE_URL}/appointments/${appointmentId}/status`;
+    const payload = { status: newStatus };
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      "Api-Key": NEXT_PUBLIC_API_KEY,
+    };
+
+    console.log("Attempting to update appointment status...");
+    console.log("API URL:", apiUrl);
+    console.log("Request Payload:", payload);
+    console.log("Request Headers:", headers);
+
+    try {
+      const response = await axios.patch(apiUrl, payload, { headers });
+      console.log("API Success Response:", response.data);
+      toast.success("Appointment status updated successfully!");
+      const clinicId = "1"; // Replace with actual clinicId
+      dispatch(fetchAppointmentsByClinic(clinicId)); // Refresh the list
+    } catch (error: any) {
+      console.error("Error updating appointment status:");
+      if (error.response) {
+        // The request was made and the server responded with a status code
+        // that falls out of the range of 2xx
+        console.error("Error Response Data:", error.response.data);
+        console.error("Error Response Status:", error.response.status);
+        console.error("Error Response Headers:", error.response.headers);
+        toast.error(
+          error.response.data.message || "Failed to update appointment status."
+        );
+      } else if (error.request) {
+        // The request was made but no response was received
+        // `error.request` is an instance of XMLHttpRequest in the browser and an instance of
+        // http.ClientRequest in node.js
+        console.error("Error Request:", error.request);
+        toast.error("No response received from server. Please try again.");
+      } else {
+        // Something happened in setting up the request that triggered an Error
+        console.error("Error Message:", error.message);
+        toast.error("An unexpected error occurred. Please try again.");
+      }
+      console.error("Error Config:", error.config);
+    }
+  };
+
   return (
     <Wrapper>
       <TopRow>
@@ -430,7 +548,7 @@ const AppointmentList = () => {
               active={activeFilter === filter}
               onClick={() => setActiveFilter(filter)}
             >
-              {filter}
+              {formatStatusForDisplay(filter)}
             </Filter>
           ))}
         </FiltersContainer>
@@ -443,7 +561,6 @@ const AppointmentList = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-          <SearchButton onClick={handleSearch}>Search</SearchButton>
         </SearchBarContainer>
       </FilterRow>
 
@@ -543,9 +660,17 @@ const AppointmentList = () => {
                   </TableData>
 
                   <TableData>
-                    <StatusBadge status={patient.patientStatus}>
-                      {patient.patientStatus}
-                    </StatusBadge>
+                    <StatusSelect
+                      status={patient.patientStatus}
+                      value={patient.patientStatus}
+                      onChange={(e) => handleStatusChange(e, patient.patientId)}
+                    >
+                      {APPOINTMENT_STATUSES.map((statusOption) => (
+                        <option key={statusOption} value={statusOption}>
+                          {formatStatusForDisplay(statusOption)}
+                        </option>
+                      ))}
+                    </StatusSelect>
                   </TableData>
                 </TableRow>
               ))
