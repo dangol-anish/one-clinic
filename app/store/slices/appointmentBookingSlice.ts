@@ -4,6 +4,8 @@ import {
   getMarketplaceServices,
   getDoctorsByProcedure,
   getAvailableTimeSlots,
+  getClinicAvailableTimeSlots,
+  getLabTimeSlots, // New import
   createAppointment,
 } from "@/app/services/appointmentService";
 import { RootState } from "../store";
@@ -111,6 +113,7 @@ export interface Doctor {
 
 export interface TimeSlot {
   scheduleId: number;
+  id: number;
   dayOfWeek: string;
   date: string; // YYYY-MM-DD
   startTime: string; // HH:MM
@@ -123,7 +126,7 @@ interface AppointmentData {
   patientId: number;
   serviceId: number;
   serviceType: string;
-  medicalTeamId: number;
+  medicalTeamId?: number;
   appointmentDate: string;
   timeSlotId: number;
   appointmentType: "NEW" | "FOLLOW_UP" | "EMERGENCY";
@@ -151,6 +154,7 @@ export interface AppointmentBookingState {
   doctorsError: string | null;
 
   availableTimeSlots: TimeSlot[];
+  labTimeSlots: TimeSlot[]; // New state for generic lab time slots
   timeSlotsStatus: "idle" | "loading" | "succeeded" | "failed";
   timeSlotsError: string | null;
 
@@ -183,6 +187,7 @@ const initialState: AppointmentBookingState = {
   doctorsError: null,
 
   availableTimeSlots: [],
+  labTimeSlots: [], // Initialize new state
   timeSlotsStatus: "idle",
   timeSlotsError: null,
 
@@ -251,7 +256,7 @@ export const fetchDoctorsForProcedure = createAsyncThunk(
   }
 );
 
-// Async thunk for fetching available time slots
+// Async thunk for fetching available time slots for a specific medical team
 export const fetchAvailableTimeSlots = createAsyncThunk(
   "appointmentBooking/fetchAvailableTimeSlots",
   async (medicalTeamId: number, { rejectWithValue }) => {
@@ -265,6 +270,45 @@ export const fetchAvailableTimeSlots = createAsyncThunk(
         error.response?.data?.message ||
           error.message ||
           "Failed to fetch available time slots"
+      );
+    }
+  }
+);
+
+// Async thunk for fetching available time slots for a clinic and service (for Lab Tests)
+export const fetchClinicTimeSlots = createAsyncThunk(
+  "appointmentBooking/fetchClinicTimeSlots",
+  async (
+    { clinicId, serviceId }: { clinicId: number; serviceId: number },
+    { rejectWithValue }
+  ) => {
+    try {
+      const response = await getClinicAvailableTimeSlots(clinicId, serviceId);
+      console.log("Clinic TimeSlot Data", response.data.data);
+      return response.data.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to fetch clinic available time slots"
+      );
+    }
+  }
+);
+
+// Async thunk for fetching generic lab time slots
+export const fetchLabTimeSlots = createAsyncThunk(
+  "appointmentBooking/fetchLabTimeSlots",
+  async (clinicId: number, { rejectWithValue }) => {
+    try {
+      const response = await getLabTimeSlots(clinicId); // Assuming getLabTimeSlots takes clinicId
+      console.log("Lab TimeSlot Data", response.data.data);
+      return response.data.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message ||
+          error.message ||
+          "Failed to fetch lab time slots"
       );
     }
   }
@@ -375,6 +419,30 @@ const appointmentBookingSlice = createSlice({
         state.availableTimeSlots = action.payload;
       })
       .addCase(fetchAvailableTimeSlots.rejected, (state, action) => {
+        state.timeSlotsStatus = "failed";
+        state.timeSlotsError = action.payload as string;
+      })
+      .addCase(fetchClinicTimeSlots.pending, (state) => {
+        state.timeSlotsStatus = "loading";
+        state.timeSlotsError = null;
+      })
+      .addCase(fetchClinicTimeSlots.fulfilled, (state, action) => {
+        state.timeSlotsStatus = "succeeded";
+        state.availableTimeSlots = action.payload;
+      })
+      .addCase(fetchClinicTimeSlots.rejected, (state, action) => {
+        state.timeSlotsStatus = "failed";
+        state.timeSlotsError = action.payload as string;
+      })
+      .addCase(fetchLabTimeSlots.pending, (state) => {
+        state.timeSlotsStatus = "loading";
+        state.timeSlotsError = null;
+      })
+      .addCase(fetchLabTimeSlots.fulfilled, (state, action) => {
+        state.timeSlotsStatus = "succeeded";
+        state.labTimeSlots = action.payload; // Populate labTimeSlots
+      })
+      .addCase(fetchLabTimeSlots.rejected, (state, action) => {
         state.timeSlotsStatus = "failed";
         state.timeSlotsError = action.payload as string;
       })

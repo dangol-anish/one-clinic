@@ -50,7 +50,9 @@ export const transformAppointmentDataForAPI = (
   } = args;
 
   if (!selectedPatient || !selectedService || !appointmentType) {
-    console.error("Missing required appointment data: patient, service, or appointment type.");
+    console.error(
+      "Missing required appointment data: patient, service, or appointment type."
+    );
     return null;
   }
 
@@ -58,14 +60,14 @@ export const transformAppointmentDataForAPI = (
   let apiAppointmentDate: string | undefined;
   let apiMedicalTeamId: number | undefined;
 
-  if (selectedService.serviceType !== ServiceType.PRODUCT) {
+  if (selectedService.serviceType === ServiceType.PROCEDURE) {
     if (!selectedDoctor || !appointmentDate || !appointmentTime) {
-      console.error("Missing required appointment data for non-product service: doctor, date, or time.");
+      console.error(
+        "Missing required appointment data for procedure: doctor, date, or time."
+      );
       return null;
     }
 
-    // The time in the form is stored as "hh:mm a - hh:mm a"
-    // We need to find the corresponding time slot to get its ID
     const foundTimeSlot = availableTimeSlots.find((slot) => {
       const displayTime = `${format(
         new Date(`1970-01-01T${slot.startTime}`),
@@ -75,12 +77,39 @@ export const transformAppointmentDataForAPI = (
     });
 
     if (!foundTimeSlot) {
-      console.error("Could not find a matching time slot for the selected time.");
+      console.error(
+        "Could not find a matching time slot for the selected time."
+      );
       return null;
     }
-    timeSlotId = foundTimeSlot.scheduleId;
+    timeSlotId = foundTimeSlot.id;
     apiAppointmentDate = appointmentDate;
     apiMedicalTeamId = selectedDoctor.id;
+  } else if (selectedService.serviceType === ServiceType.LAB_TEST) {
+    if (!appointmentDate || !appointmentTime) {
+      console.error(
+        "Missing required appointment data for lab test: date or time."
+      );
+      return null;
+    }
+
+    const foundTimeSlot = availableTimeSlots.find((slot) => {
+      const displayTime = `${format(
+        new Date(`1970-01-01T${slot.startTime}`),
+        "hh:mm a"
+      )} - ${format(new Date(`1970-01-01T${slot.endTime}`), "hh:mm a")}`;
+      return displayTime === appointmentTime && slot.date === appointmentDate;
+    });
+
+    if (!foundTimeSlot) {
+      console.error(
+        "Could not find a matching time slot for the selected time."
+      );
+      return null;
+    }
+    timeSlotId = foundTimeSlot.id;
+    apiAppointmentDate = appointmentDate;
+    // medicalTeamId remains undefined for LAB_TEST
   }
 
   // The API expects uppercase values for enums

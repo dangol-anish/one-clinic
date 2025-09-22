@@ -21,7 +21,7 @@ export const getPatientsByClinic = async (clinicId: number) => {
     throw new Error(
       err.response?.data?.message ||
         err.message ||
-        "Failed to fetch patients"
+        "Failed to fetch patients by clinic"
     );
   }
 };
@@ -81,16 +81,51 @@ export const getAvailableTimeSlots = async (medicalTeamId: number) => {
   }
 };
 
+export const getClinicAvailableTimeSlots = async (
+  clinicId: number,
+  serviceId: number
+) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/clinic-schedule/available-slots/${clinicId}?serviceId=${serviceId}`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch clinic available time slots"
+    );
+  }
+};
+
+export const getLabTimeSlots = async (clinicId: number) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/lab-schedule/available-slots/${clinicId}`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch lab time slots"
+    );
+  }
+};
+
 interface AppointmentData {
   patientId: number;
   serviceId: number;
   serviceType: string;
-  medicalTeamId?: number; // Made optional
-  appointmentDate?: string; // Made optional
-  timeSlotId?: number; // Made optional
+  medicalTeamId: number;
+  appointmentDate: string;
+  timeSlotId: number;
   appointmentType: "NEW" | "FOLLOW_UP" | "EMERGENCY";
   remarks: string;
-  paymentMethod: "CASH" | "PAY_AT_CLINIC" | "ONLINE"; // Changed 'CARD' to 'PAY_AT_CLINIC'
+  paymentMethod: "CASH" | "PAY_AT_CLINIC" | "ONLINE";
 }
 
 export const createAppointment = async (appointmentData: AppointmentData) => {

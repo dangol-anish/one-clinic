@@ -255,8 +255,9 @@ These endpoints are part of the `appointments` module for managing appointments 
 - **Auth:** Required (`admin` role)
 - **Description:** Soft deletes an appointment by setting the `deletedAt` timestamp.
 - \*\*Request Example (cURL):
-  ```bash
+  ````bash
   curl -X DELETE "http://localhost:3000/api/appointments/YOUR_APPOINTMENT_ID" \
        -H "Api-Key: YOUR_API_KEY" \
        -H "Authorization: Bearer YOUR_ADMIN_AUTH_TOKEN"
-  ```
+  ```n
+  ````

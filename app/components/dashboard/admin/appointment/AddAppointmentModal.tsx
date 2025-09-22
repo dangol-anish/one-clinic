@@ -725,6 +725,7 @@ interface AppointmentForm {
   patientId: string;
   date: string;
   time: string;
+  timeSlotId: number; // New field for lab test time slot ID
   doctor: string;
   reason: string;
   appointmentType: "New" | "Follow-up" | "Emergency";
@@ -836,7 +837,8 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
         return;
       }
       if (selectedService.serviceType === ServiceType.LAB_TEST) {
-        toast.info("Implementation for Lab Test service type is not yet done.");
+        console.log("Step 0 (Select Lab Test) Data:", currentFormData);
+        setStep(2); // Skip to Select Date & Time step for lab tests
         return;
       }
       if (selectedService.serviceType === ServiceType.PRODUCT) {
@@ -1097,61 +1099,6 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
               )}
             </FormGroup>
           )}
-
-          {/* {step === 1 && (
-            <FormGroup>
-              <FormContainer>
-                <CategoryGrid
-                  style={{
-                    gridTemplateColumns: "repeat(2, 1fr)",
-                    height: "400px",
-                    overflowY: "auto",
-                  }}
-                >
-                  {doctorList.map((doctor, index) => (
-                    <CategoryBox
-                      key={index}
-                      selected={formValues.doctor === doctor.name}
-                      onClick={() => {
-                        // Set selected doctor in form
-                        formValues.doctor = doctor.name;
-                      }}
-                    >
-                      <ImageWrapper>
-                        <Image
-                          src={doctor.img}
-                          alt={doctor.name}
-                          width={40}
-                          height={40}
-                        />
-                      </ImageWrapper>
-                      <DoctorName>{doctor.name}</DoctorName>
-                      <AppointmentDoctorDetails>
-                        <AppointmentDoctorTime>
-                          <AiOutlineClockCircle
-                            style={{
-                              marginRight: 4,
-                              verticalAlign: "middle",
-                            }}
-                          />
-                          6 yrs
-                        </AppointmentDoctorTime>
-                        <AppointmentDoctorServed>
-                          <AiOutlineUser
-                            style={{
-                              marginRight: 4,
-                              verticalAlign: "middle",
-                            }}
-                          />
-                          500 served
-                        </AppointmentDoctorServed>
-                      </AppointmentDoctorDetails>
-                    </CategoryBox>
-                  ))}
-                </CategoryGrid>
-              </FormContainer>
-            </FormGroup>
-          )} */}
 
           {step === 1 && (
             <FormGroup>
