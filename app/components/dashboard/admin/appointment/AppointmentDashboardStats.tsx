@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from "react";
 import styled from "@emotion/styled";
 import {
   AiOutlinePlus,
@@ -5,30 +6,21 @@ import {
   AiOutlineClockCircle,
   AiOutlineUser,
 } from "react-icons/ai";
-import DoctorOne from "@/public/dashboard/admin/doctor-list/DoctorOne.svg";
-import DoctorTwo from "@/public/dashboard/admin/doctor-list/DoctorTwo.svg";
-import DoctorThree from "@/public/dashboard/admin/doctor-list/DoctorThree.svg";
-import DoctorFour from "@/public/dashboard/admin/doctor-list/DoctorFour.svg";
-import PatientBanner from "@/public/dashboard/patient/patient-banner/PatientBanner.svg";
 import Image from "next/image";
-import ServiceOne from "@/public/dashboard/admin/service/ServiceOne.svg";
-import ServiceTwo from "@/public/dashboard/admin/service/ServiceTwo.svg";
-import ServiceThree from "@/public/dashboard/admin/service/ServiceThree.svg";
-import ServiceFour from "@/public/dashboard/admin/service/ServiceFour.svg";
-import ServiceFive from "@/public/dashboard/admin/service/ServiceFive.svg";
-import ServiceSix from "@/public/dashboard/admin/service/ServiceSix.svg";
-import React, { useState } from "react";
-import AppointmentBanner from "@/public/dashboard/appointment/Banner.svg";
-import Profile from "@/public/dashboard/appointment/profile/Profile.svg";
-import Doctor from "@/public/dashboard/appointment/profile/Doctor.svg";
 import { useRouter } from "next/navigation";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  fetchNextUpcomingAppointment,
+  selectNextUpcomingAppointment,
+  selectDashboardStatus,
+} from "@/app/store/slices/dashboardSlice";
+import { AppDispatch } from "@/app/store/store";
 import AddAppointmentSearchModal from "./AddAppointmentSearchModal";
 import AddAppointmentModal from "./AddAppointmentModal";
 import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal";
-import IndependentBoxSectionSmall from "../../shared/IndependentBoxSectionTop";
 import IndependentBoxSectionTop from "../../shared/IndependentBoxSectionTop";
+import AppointmentBanner from "@/public/dashboard/appointment/Banner.svg";
 
-/* --- ALL STYLED COMPONENTS (same as before) --- */
 const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
@@ -85,6 +77,12 @@ const SectionBreaker = styled.div`
   flex-direction: column;
 `;
 const AppointmentLeft = styled.div``;
+const DoctorImageWrapper = styled.div`
+  border-radius: 50%;
+  overflow: hidden;
+  width: 50px;
+  height: 50px;
+`;
 const AppointmentRight = styled.div`
   display: flex;
   flex-direction: column;
@@ -443,20 +441,28 @@ const AddPatientButton = styled.div`
   }
 `;
 
-/* --- SAMPLE DATA --- */
-const servicesList = [
-  { icon: ServiceOne, number: 10, serviceName: "Total Appointment", href: "" },
-  { icon: ServiceTwo, number: 10, serviceName: "Total Doctors", href: "#" },
-  { icon: ServiceThree, number: 10, serviceName: "Total Patients", href: "#" },
-];
-
-/* --- MAIN COMPONENT --- */
 const AppointmentDashboardStats = () => {
   const router = useRouter();
+  const dispatch = useDispatch<AppDispatch>();
   const [activeModal, setActiveModal] = useState<
     "search" | "addPatient" | "addAppointment" | null
   >(null);
   const [selectedPatient, setSelectedPatient] = useState<any>(null);
+
+  const nextAppointment = useSelector(selectNextUpcomingAppointment);
+  const status = useSelector(selectDashboardStatus);
+
+  useEffect(() => {
+    // Assuming clinicId is available, e.g., from a parent component or Redux store
+    const clinicId = "1"; // Replace with actual clinicId
+    dispatch(fetchNextUpcomingAppointment(clinicId));
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (nextAppointment) {
+      console.log("Next upcoming appointment data:", nextAppointment);
+    }
+  }, [nextAppointment]);
 
   const handleSubmitPatient = (patientData: any) => {
     console.log("New Patient Data:", patientData);
@@ -469,6 +475,106 @@ const AppointmentDashboardStats = () => {
     }
   };
 
+  const renderAppointmentCard = () => {
+    if (status === "loading") {
+      return <div>Loading...</div>;
+    }
+
+    if (
+      !nextAppointment ||
+      !nextAppointment.patient ||
+      !nextAppointment.doctor
+    ) {
+      return <div>No upcoming appointments.</div>;
+    }
+
+    const { patient, doctor, appointmentDate, timeSlot, timeRemaining } =
+      nextAppointment;
+
+    return (
+      <AppointmentCard>
+        <AppointmentDetails>
+          <ImageSection>
+            <Image
+              src={
+                patient.image
+                  ? `data:image/jpeg;base64,${patient.image}`
+                  : "/dashboard/appointment/profile/Profile.svg"
+              }
+              height={50}
+              width={50}
+              alt="Patient Image"
+            />
+          </ImageSection>
+          <SectionBreaker>
+            <AppointmentName>{patient.name}</AppointmentName>
+            <PersonDetails>
+              <PersonAge>{patient.age}</PersonAge>
+              <PersonGender gender={patient.gender.toLowerCase()}>
+                <span style={{ fontSize: 18 }}>
+                  {patient.gender === "MALE" ? "♂" : "♀"}
+                </span>
+              </PersonGender>
+              <PersonBloodGroup>{patient.bloodGroup}</PersonBloodGroup>
+            </PersonDetails>
+          </SectionBreaker>
+        </AppointmentDetails>
+        <AppointmentBadge>
+          <AppointmentDate>
+            <AiOutlineCalendar
+              style={{ marginRight: 6, verticalAlign: "middle" }}
+            />
+            {appointmentDate}
+          </AppointmentDate>
+          <AppointmentTime>
+            <AiOutlineClockCircle
+              style={{ marginRight: 6, verticalAlign: "middle" }}
+            />
+            {timeSlot}
+          </AppointmentTime>
+        </AppointmentBadge>
+        <AppointmentCardDoctor>
+          <AppointmentLeft>
+            <DoctorImageWrapper>
+              <Image
+                src={
+                  doctor.image && doctor.image.length > 0
+                    ? `data:image/jpeg;base64,${doctor.image[0]}`
+                    : "/dashboard/appointment/profile/Doctor.svg"
+                }
+                height={50}
+                width={50}
+                alt="Doctor Image"
+                objectFit="cover"
+              />
+            </DoctorImageWrapper>
+          </AppointmentLeft>
+          <AppointmentRight>
+            <AppointmentDoctorName>{doctor.name}</AppointmentDoctorName>
+            <AppointmentDoctorSpecialty>
+              {doctor.specialization}
+            </AppointmentDoctorSpecialty>
+            <AppointmentDoctorDetails>
+              <AppointmentDoctorTime>
+                <AiOutlineClockCircle
+                  style={{ marginRight: 4, verticalAlign: "middle" }}
+                />
+                {doctor.experience} yrs
+              </AppointmentDoctorTime>
+              <AppointmentDoctorServed>
+                <AiOutlineUser
+                  style={{ marginRight: 4, verticalAlign: "middle" }}
+                />
+                {doctor.patientsServed} served
+              </AppointmentDoctorServed>
+            </AppointmentDoctorDetails>
+          </AppointmentRight>
+        </AppointmentCardDoctor>
+        <AppointmentButton>View</AppointmentButton>
+      </AppointmentCard>
+    );
+  };
+
   return (
     <Wrapper>
       <BottomRow>
@@ -477,77 +583,12 @@ const AppointmentDashboardStats = () => {
             <IndependentBoxSectionTop width="100%" />
             <AppointmentSchedule>
               <AppointmentTitle>
-                Next Appointment in: <HighlightText>4hr 32min</HighlightText>
+                Next Appointment in:{" "}
+                <HighlightText>
+                  {nextAppointment?.timeRemaining || "N/A"}
+                </HighlightText>
               </AppointmentTitle>
-              <AppointmentCard>
-                <AppointmentDetails>
-                  <ImageSection>
-                    <Image
-                      src={Profile}
-                      height={50}
-                      width={50}
-                      alt="Doctor Banner"
-                    />
-                  </ImageSection>
-                  <SectionBreaker>
-                    <AppointmentName>Cameron Williamson</AppointmentName>
-                    <PersonDetails>
-                      <PersonAge>34</PersonAge>
-                      <PersonGender gender="male">
-                        <span style={{ fontSize: 18 }}>♂</span>
-                      </PersonGender>
-                      <PersonBloodGroup>A+</PersonBloodGroup>
-                    </PersonDetails>
-                  </SectionBreaker>
-                </AppointmentDetails>
-                <AppointmentBadge>
-                  <AppointmentDate>
-                    <AiOutlineCalendar
-                      style={{ marginRight: 6, verticalAlign: "middle" }}
-                    />
-                    Mon, Feb 3rd
-                  </AppointmentDate>
-                  <AppointmentTime>
-                    <AiOutlineClockCircle
-                      style={{ marginRight: 6, verticalAlign: "middle" }}
-                    />
-                    12:00 - 1:30pm
-                  </AppointmentTime>
-                </AppointmentBadge>
-                <AppointmentCardDoctor>
-                  <AppointmentLeft>
-                    <Image
-                      src={Doctor}
-                      height={60}
-                      width={60}
-                      alt="Doctor Banner"
-                    />
-                  </AppointmentLeft>
-                  <AppointmentRight>
-                    <AppointmentDoctorName>
-                      Dr. Jenny Shrestha
-                    </AppointmentDoctorName>
-                    <AppointmentDoctorSpecialty>
-                      Specialization
-                    </AppointmentDoctorSpecialty>
-                    <AppointmentDoctorDetails>
-                      <AppointmentDoctorTime>
-                        <AiOutlineClockCircle
-                          style={{ marginRight: 4, verticalAlign: "middle" }}
-                        />
-                        6 yrs
-                      </AppointmentDoctorTime>
-                      <AppointmentDoctorServed>
-                        <AiOutlineUser
-                          style={{ marginRight: 4, verticalAlign: "middle" }}
-                        />
-                        500 served
-                      </AppointmentDoctorServed>
-                    </AppointmentDoctorDetails>
-                  </AppointmentRight>
-                </AppointmentCardDoctor>
-                <AppointmentButton>View</AppointmentButton>
-              </AppointmentCard>
+              {renderAppointmentCard()}
             </AppointmentSchedule>
           </LeftPart>
           <BannerSection>

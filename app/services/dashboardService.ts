@@ -40,3 +40,19 @@ export const getDashboardData = async (
     );
   }
 };
+
+export const getNextUpcomingAppointment = async (clinicId: string) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard/${clinicId}/next-appointment`,
+      { headers: getHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch next upcoming appointment"
+    );
+  }
+};
