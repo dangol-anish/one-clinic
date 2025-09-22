@@ -10,6 +10,7 @@ import clinicReducer from "./slices/clinicSlice";
 import logoutReducer from "./slices/logoutSlice";
 import dashboardReducer from "./slices/dashboardSlice";
 import appointmentBookingReducer from "./slices/appointmentBookingSlice";
+import appointmentReducer from "./slices/appointmentSlice";
 
 export const store = configureStore({
   reducer: {
@@ -24,6 +25,7 @@ export const store = configureStore({
     logout: logoutReducer,
     dashboard: dashboardReducer,
     appointmentBooking: appointmentBookingReducer,
+    appointments: appointmentReducer,
   },
 });
 

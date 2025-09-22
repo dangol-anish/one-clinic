@@ -1,21 +1,25 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styled from "@emotion/styled";
 import { AiOutlineSearch } from "react-icons/ai";
 import { useRouter } from "next/navigation";
-
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import {
   setSelectedPatient,
   PatientFormData,
 } from "@/app/store/slices/patientSlice";
+import {
+  fetchAppointmentsByClinic,
+  selectAppointments,
+  selectAppointmentsStatus,
+  selectAppointmentsError,
+} from "@/app/store/slices/appointmentSlice";
+import { AppDispatch, RootState } from "@/app/store/store";
 
 const SearchBarContainer = styled.div`
   display: flex;
   align-items: center;
-
   border: 1px solid var(--stroke);
   border-radius: 12px;
-
   width: 100%;
   max-width: 400px;
 `;
@@ -24,10 +28,10 @@ const SearchInput = styled.input`
   flex: 1;
   border: none;
   outline: none;
-
   font-size: 14px;
   border-radius: 12px 0 0 12px;
   background: transparent;
+  padding: 8px 12px;
 `;
 
 const SearchButton = styled.button`
@@ -118,6 +122,11 @@ const PatientTable = styled.div`
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+  &::-webkit-scrollbar {
+    display: none;
+  }
 `;
 
 const Table = styled.table`
@@ -246,6 +255,14 @@ const StatusBadge = styled.span<StatusBadgeProps>`
         return "#e8f2ff";
       case "Under Treatment":
         return "#f3e8ff";
+      case "Scheduled":
+        return "#e8f2ff";
+      case "Completed":
+        return "#e8f5e8";
+      case "Canceled":
+        return "#ffeaea";
+      case "No Show":
+        return "#f3e8ff";
       default:
         return "#f0f0f0";
     }
@@ -259,6 +276,14 @@ const StatusBadge = styled.span<StatusBadgeProps>`
       case "Recovered":
         return "#1976d2";
       case "Under Treatment":
+        return "#7b1fa2";
+      case "Scheduled":
+        return "#1976d2";
+      case "Completed":
+        return "#2d5a2d";
+      case "Canceled":
+        return "#d32f2f";
+      case "No Show":
         return "#7b1fa2";
       default:
         return "#666";
@@ -277,6 +302,7 @@ interface Patient {
   patientNextAppointmentDate: string;
   patientDoctorName: string;
   patientDoctorDesignation: string;
+  patientAppointmentStatus?: string;
 }
 
 const AppointmentList = () => {
@@ -288,9 +314,31 @@ const AppointmentList = () => {
     "No Show",
   ];
   const [activeFilter, setActiveFilter] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const router = useRouter();
+  const dispatch = useDispatch<AppDispatch>();
+  const appointments = useSelector(
+    (state: RootState) => state.appointments.appointments
+  );
+  const status = useSelector(selectAppointmentsStatus);
+  const error = useSelector(selectAppointmentsError);
 
-  const dispatch = useDispatch();
+  useEffect(() => {
+    const clinicId = "1"; // Replace with actual clinicId
+    dispatch(fetchAppointmentsByClinic(clinicId));
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (appointments) {
+      console.log("Full appointments object:", appointments);
+    }
+  }, [appointments]);
+
+  useEffect(() => {
+    if (appointments) {
+      console.log("Full appointments object:", appointments);
+    }
+  }, [appointments]);
 
   const handleRowClick = (patient: Patient) => {
     const patientFormData: PatientFormData = {
@@ -305,169 +353,47 @@ const AppointmentList = () => {
       accountPin: "", // Not available in Patient type
       familyMembers: [], // Not available in Patient type
     };
-    dispatch(setSelectedPatient(patientFormData)); // store full patient
+    dispatch(setSelectedPatient(patientFormData));
     router.push(`/dashboard/admin/appointments/details/${patient.patientId}`);
   };
 
-  const patientData: Patient[] = [
-    {
-      patientId: "P001",
-      patientFullName: "Nikita Shrestha",
-      patientPhoneNumber: "9812345678",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Active",
-    },
+  const handleSearch = () => {
+    // Implement search functionality here
+    console.log("Searching for:", searchQuery);
+  };
 
-    {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Amir Maharjan",
-      patientPhoneNumber: "9840476543",
-      patientAge: 34,
-      patientGender: "Male",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Recovered",
-    },
-    {
-      patientId: "P001",
-      patientFullName: "Urushaa Rajkarnikar",
-      patientPhoneNumber: "9808876543",
-      patientAge: 34,
-      patientGender: "Female",
-      patientDOB: "1996/03/06",
-      patientNextAppointmentDate: "2025/06/09",
-      patientDoctorName: "Nikita Shrestha",
-      patientDoctorDesignation: "Designation",
-      patientStatus: "Under Treatment",
-    },
-  ];
+  const patientData: Patient[] =
+    appointments && Array.isArray(appointments)
+      ? appointments.map((appointment: any) => ({
+          patientId: appointment.id || "",
+          patientFullName: appointment.patientName || "N/A",
+          patientPhoneNumber: appointment.patientPhoneNumber || "N/A",
+          patientAge: appointment.patientAge || 0,
+          patientGender: appointment.patientGender || "",
+          patientDOB: appointment.patientDOB || "",
+          patientNextAppointmentDate: appointment.appointmentDate || "N/A",
+          patientDoctorName: appointment.doctorName || "N/A",
+          patientDoctorDesignation: appointment.doctorDesignation || "",
+          patientStatus: appointment.status || "N/A",
+          patientAppointmentStatus: appointment.appointmentType || "N/A",
+        }))
+      : [];
+
+  // Filter appointments based on active filter
+  const filteredPatientData = patientData.filter((patient) => {
+    if (activeFilter === "All") return true;
+    return patient.patientStatus === activeFilter;
+  });
+
+  // Filter by search query
+  const searchFilteredData = filteredPatientData.filter(
+    (patient) =>
+      patient.patientFullName
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase()) ||
+      patient.patientPhoneNumber.includes(searchQuery) ||
+      patient.patientId.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const getInitials = (name: string) => {
     return name
@@ -512,8 +438,12 @@ const AppointmentList = () => {
           <SearchIconWrapper>
             <AiOutlineSearch size={18} />
           </SearchIconWrapper>
-          <SearchInput placeholder="Search for anything" />
-          <SearchButton>Search</SearchButton>
+          <SearchInput
+            placeholder="Search for anything"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          <SearchButton onClick={handleSearch}>Search</SearchButton>
         </SearchBarContainer>
       </FilterRow>
 
@@ -521,93 +451,114 @@ const AppointmentList = () => {
         <Table>
           <thead>
             <tr>
-              <TableHeader>Patient ID/MRN</TableHeader>
-              <TableHeader>Full name</TableHeader>
-              <TableHeader>Age/DOB</TableHeader>
-              <TableHeader>Next Appointment</TableHeader>
+              <TableHeader>Appointment ID</TableHeader>
+              <TableHeader>Patient Name</TableHeader>
               <TableHeader>Doctor Assigned</TableHeader>
+              <TableHeader>Appointment Type</TableHeader>
+              <TableHeader>Appointment Date</TableHeader>
               <TableHeader>Status</TableHeader>
             </tr>
           </thead>
           <tbody>
-            {patientData.map((patient, index) => (
-              <TableRow
-                key={index}
-                onClick={() => handleRowClick(patient)}
-                style={{ cursor: "pointer" }}
-              >
-                <TableData>
-                  <span
-                    style={{
-                      fontSize: "14px",
-                      fontWeight: "500",
-                      color: "#333",
-                    }}
-                  >
-                    {patient.patientId}
-                  </span>
-                </TableData>
-
-                <TableData>
-                  <PatientInfo>
-                    <Avatar bgColor={getAvatarColor(index)}>
-                      {getInitials(patient.patientFullName)}
-                    </Avatar>
-                    <PatientDetails>
-                      <PatientName>{patient.patientFullName}</PatientName>
-                      <PatientPhone>{patient.patientPhoneNumber}</PatientPhone>
-                    </PatientDetails>
-                  </PatientInfo>
-                </TableData>
-
-                <TableData>
-                  <AgeContainer>
-                    <Age>{patient.patientAge}</Age>
-                    <GenderIcon
-                      style={{
-                        color:
-                          patient.patientGender === "Male"
-                            ? "#3b82f6"
-                            : "#ec4899",
-                      }}
-                    >
-                      {patient.patientGender === "Male" ? "♂" : "♀"}
-                    </GenderIcon>
-                  </AgeContainer>
-                  <DOB>{patient.patientDOB}</DOB>
-                </TableData>
-
-                <TableData>
-                  {patient.patientNextAppointmentDate && (
-                    <span style={{ fontSize: "14px", color: "#333" }}>
-                      {patient.patientNextAppointmentDate}
-                    </span>
-                  )}
-                </TableData>
-
-                <TableData>
-                  {patient.patientDoctorName && (
-                    <PatientInfo>
-                      <DoctorAvatar bgColor={getAvatarColor(index + 1)}>
-                        {getInitials(patient.patientDoctorName)}
-                      </DoctorAvatar>
-                      <PatientDetails>
-                        <DoctorName>{patient.patientDoctorName}</DoctorName>
-                        <DoctorDesignation>
-                          {patient.patientDoctorDesignation}
-                        </DoctorDesignation>
-                      </PatientDetails>
-                    </PatientInfo>
-                  )}
-                </TableData>
-
-                <TableData>
-                  <StatusBadge status={patient.patientStatus}>
-                    {patient.patientStatus}
-                  </StatusBadge>
+            {status === "loading" ? (
+              <TableRow>
+                <TableData
+                  colSpan={6}
+                  style={{ textAlign: "center", padding: "20px" }}
+                >
+                  Loading appointments...
                 </TableData>
               </TableRow>
-            ))}
+            ) : status === "failed" ? (
+              <TableRow>
+                <TableData
+                  colSpan={6}
+                  style={{ textAlign: "center", padding: "20px" }}
+                >
+                  Error loading appointments: {error}
+                </TableData>
+              </TableRow>
+            ) : searchFilteredData.length > 0 ? (
+              searchFilteredData.map((patient, index) => (
+                <TableRow
+                  key={patient.patientId || index}
+                  onClick={() => handleRowClick(patient)}
+                  style={{ cursor: "pointer" }}
+                >
+                  <TableData>
+                    <span
+                      style={{
+                        fontSize: "14px",
+                        fontWeight: "500",
+                        color: "#333",
+                      }}
+                    >
+                      {patient.patientId}
+                    </span>
+                  </TableData>
+
+                  <TableData>
+                    <PatientInfo>
+                      <Avatar bgColor={getAvatarColor(index)}>
+                        {getInitials(patient.patientFullName)}
+                      </Avatar>
+                      <PatientDetails>
+                        <PatientName>{patient.patientFullName}</PatientName>
+                        <PatientPhone>
+                          {patient.patientPhoneNumber}
+                        </PatientPhone>
+                      </PatientDetails>
+                    </PatientInfo>
+                  </TableData>
+                  <TableData>
+                    {patient.patientDoctorName && (
+                      <PatientInfo>
+                        <DoctorAvatar bgColor={getAvatarColor(index + 1)}>
+                          {getInitials(patient.patientDoctorName)}
+                        </DoctorAvatar>
+                        <PatientDetails>
+                          <DoctorName>{patient.patientDoctorName}</DoctorName>
+                          <DoctorDesignation>
+                            {patient.patientDoctorDesignation}
+                          </DoctorDesignation>
+                        </PatientDetails>
+                      </PatientInfo>
+                    )}
+                  </TableData>
+
+                  <TableData>
+                    {patient.patientAppointmentStatus && (
+                      <span style={{ fontSize: "14px", color: "#333" }}>
+                        {patient.patientAppointmentStatus}
+                      </span>
+                    )}
+                  </TableData>
+
+                  <TableData>
+                    {patient.patientNextAppointmentDate && (
+                      <span style={{ fontSize: "14px", color: "#333" }}>
+                        {patient.patientNextAppointmentDate}
+                      </span>
+                    )}
+                  </TableData>
+
+                  <TableData>
+                    <StatusBadge status={patient.patientStatus}>
+                      {patient.patientStatus}
+                    </StatusBadge>
+                  </TableData>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableData
+                  colSpan={6}
+                  style={{ textAlign: "center", padding: "20px" }}
+                >
+                  No appointments found
+                </TableData>
+              </TableRow>
+            )}
           </tbody>
         </Table>
       </PatientTable>

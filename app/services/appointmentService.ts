@@ -172,3 +172,20 @@ export const createLabTestAppointment = async (appointmentData: LabTestAppointme
     );
   }
 };
+
+export const getAppointmentsByClinic = async (clinicId: string) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/appointments/clinic/${clinicId}`,
+      { headers: getAuthHeaders() }
+    );
+    console.log("Backend Appointment Data:", response.data);
+    return response.data.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch appointments by clinic"
+    );
+  }
+};
