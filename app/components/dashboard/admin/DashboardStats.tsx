@@ -14,7 +14,7 @@ import ServiceThree from "@/public/dashboard/admin/service/ServiceThree.svg";
 import ServiceFour from "@/public/dashboard/admin/service/ServiceFour.svg";
 import ServiceFive from "@/public/dashboard/admin/service/ServiceFive.svg";
 import ServiceSix from "@/public/dashboard/admin/service/ServiceSix.svg";
-import IndependentBoxSection from "../shared/DashboardStatsMain";
+import IndependentBoxSection from "../shared/IndependentBoxSection";
 
 const Wrapper = styled.div`
   display: flex;

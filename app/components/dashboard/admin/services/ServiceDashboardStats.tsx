@@ -17,7 +17,7 @@ import { AiOutlinePlus } from "react-icons/ai";
 import AddAppointmentModal from "../appointment/AddAppointmentModal";
 import NewProcedureModal from "./modals/ProcedureForm";
 import DashboardModal, { ModalType } from "./modals/DashboardModal";
-import IndependentBoxSection from "../../shared/DashboardStatsMain";
+import IndependentBoxSection from "../../shared/IndependentBoxSection";
 
 const Wrapper = styled.div`
   display: flex;

@@ -18,7 +18,7 @@ import AddAppointmentModal from "../appointment/AddAppointmentModal";
 
 // Import StaffModal instead of DashboardModal
 import StaffModal, { StaffModalType } from "./modals/StaffModal";
-import IndependentBoxSection from "../../shared/DashboardStatsMain";
+import IndependentBoxSection from "../../shared/IndependentBoxSection";
 
 const Wrapper = styled.div`
   display: flex;

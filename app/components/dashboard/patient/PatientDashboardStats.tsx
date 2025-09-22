@@ -19,8 +19,8 @@ import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal"
 import AddAppointmentModal from "../admin/appointment/AddAppointmentModal";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/store/store";
-import ReusableBoxSection from "../shared/DashboardStatsMain";
-import IndependentBoxSection from "../shared/DashboardStatsMain";
+import ReusableBoxSection from "../shared/IndependentBoxSection";
+import IndependentBoxSection from "../shared/IndependentBoxSection";
 
 interface PatientDashboardStatsProps {
   totalPatients: number;

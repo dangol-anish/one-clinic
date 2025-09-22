@@ -25,6 +25,8 @@ import { useRouter } from "next/navigation";
 import AddAppointmentSearchModal from "./AddAppointmentSearchModal";
 import AddAppointmentModal from "./AddAppointmentModal";
 import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal";
+import IndependentBoxSectionSmall from "../../shared/IndependentBoxSectionTop";
+import IndependentBoxSectionTop from "../../shared/IndependentBoxSectionTop";
 
 /* --- ALL STYLED COMPONENTS (same as before) --- */
 const Wrapper = styled.div`
@@ -472,29 +474,7 @@ const AppointmentDashboardStats = () => {
       <BottomRow>
         <LeftSection>
           <LeftPart>
-            <BoxSection>
-              {servicesList.map((service, index) => (
-                <Box key={index}>
-                  <BoxWrapper>
-                    <BoxRowOne>
-                      <IconWrapper>
-                        <Image
-                          src={service.icon}
-                          height={24}
-                          width={24}
-                          alt="Doctor Banner"
-                        />
-                      </IconWrapper>
-                      <AvailabilityText>{service.number}</AvailabilityText>
-                    </BoxRowOne>
-                    <BoxRowTwo>{service.serviceName}</BoxRowTwo>
-                  </BoxWrapper>
-                  <BoxRowThree>
-                    <SeeMoreText>See More</SeeMoreText>
-                  </BoxRowThree>
-                </Box>
-              ))}
-            </BoxSection>
+            <IndependentBoxSectionTop width="100%" />
             <AppointmentSchedule>
               <AppointmentTitle>
                 Next Appointment in: <HighlightText>4hr 32min</HighlightText>
