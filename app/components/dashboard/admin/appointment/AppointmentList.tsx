@@ -17,6 +17,7 @@ import { AppDispatch, RootState } from "@/app/store/store";
 import { useAuthToken } from "@/app/hooks/useAuthToken";
 import { toast } from "react-toastify";
 import axios from "axios";
+import { RiArrowDropDownLine } from "react-icons/ri";
 
 const APPOINTMENT_STATUSES = [
   "SCHEDULED",
@@ -319,10 +320,26 @@ const StatusSelect = styled.select<StatusSelectProps>`
   -webkit-appearance: none;
   -moz-appearance: none;
   text-align: center;
+  padding-right: 30px; /* Make space for the icon */
   &:focus {
     outline: none;
     border-color: var(--primary-color);
   }
+`;
+
+const StatusSelectWrapper = styled.div`
+  position: relative;
+  display: inline-block;
+`;
+
+const DropdownIcon = styled(RiArrowDropDownLine)`
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 20px;
+  color: #7e7e7e;
 `;
 
 interface Patient {
@@ -465,6 +482,7 @@ const AppointmentList = () => {
     appointmentId: string
   ) => {
     e.stopPropagation();
+  e.stopPropagation();
     const newStatus = e.target.value;
 
     if (!token) {
@@ -660,17 +678,21 @@ const AppointmentList = () => {
                   </TableData>
 
                   <TableData>
-                    <StatusSelect
-                      status={patient.patientStatus}
-                      value={patient.patientStatus}
-                      onChange={(e) => handleStatusChange(e, patient.patientId)}
-                    >
-                      {APPOINTMENT_STATUSES.map((statusOption) => (
-                        <option key={statusOption} value={statusOption}>
-                          {formatStatusForDisplay(statusOption)}
-                        </option>
-                      ))}
-                    </StatusSelect>
+                    <StatusSelectWrapper>
+                      <StatusSelect
+                        status={patient.patientStatus}
+                        value={patient.patientStatus}
+                        onChange={(e) => handleStatusChange(e, patient.patientId)}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {APPOINTMENT_STATUSES.map((statusOption) => (
+                          <option key={statusOption} value={statusOption}>
+                            {formatStatusForDisplay(statusOption)}
+                          </option>
+                        ))}
+                      </StatusSelect>
+                      <DropdownIcon />
+                    </StatusSelectWrapper>
                   </TableData>
                 </TableRow>
               ))
