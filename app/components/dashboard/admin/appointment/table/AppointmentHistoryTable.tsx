@@ -120,9 +120,7 @@ export const AppointmentHistoryItem: React.FC<AppointmentHistoryItemProps> = ({
             />{" "}
             {/* Using ProfileIcon as a placeholder */}
             <AppointmentPersonDetails>
-              <AppointmentName>
-                {item.doctor?.fullName || "N/A"}
-              </AppointmentName>
+              <AppointmentName>{item.doctorName || "N/A"}</AppointmentName>
               <SecContainer>
                 <SecText>
                   <AiOutlineCalendar style={{ marginRight: 4 }} />
@@ -130,13 +128,15 @@ export const AppointmentHistoryItem: React.FC<AppointmentHistoryItemProps> = ({
                 </SecText>
                 <SecText>
                   <AiOutlineClockCircle style={{ marginRight: 4 }} />
-                  {formatTime(item.timeSlot)}
+                  {item.appointmentTime}
                 </SecText>
               </SecContainer>
             </AppointmentPersonDetails>
           </AppointmentPersonDetailsOuter>
 
-          <StatusBadge status={item.status}>{item.status}</StatusBadge>
+          <StatusBadge status={item.status}>
+            {item.appointmentStatus}
+          </StatusBadge>
         </AppointmentCard>
       ))}
     </Table>

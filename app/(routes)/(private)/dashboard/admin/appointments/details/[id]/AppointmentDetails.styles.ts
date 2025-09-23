@@ -98,6 +98,7 @@ export const Filter = styled.div<FilterProps>`
 export const HeadingText = styled.div`
   font-size: 20px;
   padding-bottom: 4px;
+  padding-top: 0.5em;
 `;
 
 export const PatientDetails = styled.div`
@@ -183,6 +184,7 @@ export const AppointmentDetails = styled.div`
   border-radius: 12px;
   border: 1px solid var(--stroke);
   padding: 0.5em;
+  width: 270px;
 `;
 
 export const AppointmentCardDoctor = styled.div`
@@ -333,7 +335,7 @@ export const InputSmall = styled.input<{ isEditable?: boolean }>`
   padding: 8px 12px;
   border: 1px solid #ccc;
   border-radius: 8px;
-  width: 100%;
+  width: 70px;
   outline: none;
   background: ${(props) => (props.isEditable ? "white" : "#f5f5f5")};
   cursor: ${(props) => (props.isEditable ? "text" : "not-allowed")};
@@ -400,8 +402,7 @@ export const Select = styled.select<{ isEditable?: boolean }>`
   }
 `;
 
-export const SelectSmall = styled.select<{ isEditable?: boolean }>`
-  flex: 1;
+export const SelectSmall = styled.div`
   padding: 8px 12px;
   border: 1px solid #ccc;
   width: 20%;
@@ -871,4 +872,10 @@ export const BookedPerson = styled.div`
   font-style: normal;
   font-weight: 400;
   line-height: 140%;
+`;
+
+export const NoHealthProblemText = styled.div`
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin-top: 10px;
 `;

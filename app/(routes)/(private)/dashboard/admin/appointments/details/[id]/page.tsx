@@ -146,6 +146,8 @@ export default function AppointmentDetailsComponent() {
 
   // Local state variables
   const [activeFilter, setActiveFilter] = useState<string>("Patient Report");
+  const [selectedHistoryFilter, setSelectedHistoryFilter] =
+    useState<string>("All");
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [selectedHealthProblems, setSelectedHealthProblems] = useState<
     string[]
@@ -169,7 +171,7 @@ export default function AppointmentDetailsComponent() {
   ];
 
   const filters: string[] = ["Patient Report", "Patient Record"];
-  const appointment: string[] = ["Consultations", "Lab Record", "Medication"];
+  const appointment: string[] = ["All", "Procedure", "Lab Test", "Product"];
 
   const clinicId = clinic?.clinic?.data?.id;
   // Fetch appointment details on component mount
@@ -544,8 +546,8 @@ export default function AppointmentDetailsComponent() {
             {appointment.map((filter) => (
               <Filter
                 key={filter}
-                active={activeFilter === filter}
-                onClick={() => setActiveFilter(filter)}
+                active={selectedHistoryFilter === filter}
+                onClick={() => setSelectedHistoryFilter(filter)}
               >
                 {filter}
               </Filter>
@@ -553,7 +555,15 @@ export default function AppointmentDetailsComponent() {
           </FiltersContainer>
 
           {apptHistory && apptHistory.length > 0 ? (
-            <AppointmentHistoryItem appointments={apptHistory} />
+            <AppointmentHistoryItem
+              appointments={apptHistory.filter((item: any) => {
+                if (selectedHistoryFilter === "All") return true;
+                return (
+                  item.serviceType ===
+                  selectedHistoryFilter.toUpperCase().replace(/ /g, "_")
+                );
+              })}
+            />
           ) : (
             <p>No appointment history available.</p>
           )}
@@ -566,9 +576,7 @@ export default function AppointmentDetailsComponent() {
         </TopRow>
         <BadgeRow>
           <StatusBadge status={pat?.patientStatus || "Unknown"}>
-            {pat?.patientStatus
-              ? capitalizeFirst(pat.patientStatus)
-              : "Unknown"}
+            {appt?.appointmentStatus || "N/A"}
           </StatusBadge>
         </BadgeRow>
 
@@ -577,7 +585,7 @@ export default function AppointmentDetailsComponent() {
             <Label>
               Full name
               <Input
-                placeholder={pat?.fullName || "Full Name"}
+                placeholder={pat?.patientName || "Full Name"}
                 isEditable={isEditing}
                 readOnly={!isEditing}
                 {...register("fullName", { required: "Full name is required" })}
@@ -600,7 +608,7 @@ export default function AppointmentDetailsComponent() {
                   />
                 </FlagIcon>
                 <InputWithFlag
-                  placeholder={pat?.mobileNumber || "Mobile Number"}
+                  placeholder={pat?.patientPhoneNumber || "Mobile Number"}
                   isEditable={isEditing}
                   readOnly={!isEditing}
                   {...register("mobile", {
@@ -620,7 +628,7 @@ export default function AppointmentDetailsComponent() {
             <Label>
               Email
               <Input
-                placeholder={pat?.email || "Email"}
+                placeholder={pat?.patientEmail || "Email"}
                 type="email"
                 isEditable={isEditing}
                 readOnly={!isEditing}
@@ -654,7 +662,7 @@ export default function AppointmentDetailsComponent() {
                 </Select>
               ) : (
                 <Input
-                  placeholder={capitalizeFirst(pat?.gender) || "Gender"}
+                  placeholder={capitalizeFirst(pat?.patientGender) || "Gender"}
                   isEditable={isEditing}
                   readOnly={!isEditing}
                   value={capitalizeFirst(pat?.gender) || ""}
@@ -669,7 +677,9 @@ export default function AppointmentDetailsComponent() {
             <Label>
               Age
               <Input
-                placeholder={pat?.age ? pat.age.toString() : "Age"}
+                placeholder={
+                  pat?.patientAge ? pat.patientAge.toString() : "Age"
+                }
                 type="number"
                 min="0"
                 max="150"
@@ -693,7 +703,7 @@ export default function AppointmentDetailsComponent() {
             <Label>
               Remarks
               <TextArea
-                placeholder={appt?.remarks || "Add remarks..."}
+                placeholder={appt?.patientRemarks || "Add remarks..."}
                 rows={3}
                 isEditable={isEditing}
                 readOnly={!isEditing}
@@ -726,7 +736,7 @@ export default function AppointmentDetailsComponent() {
             <HealthProblemRow>
               <HealthProblemTitle>Health Problems</HealthProblemTitle>
               <HealthProblemRowInner>
-                {availableHealthProblems.map((problem) => {
+                {pat.healthProblems.map((problem) => {
                   const isSelected = selectedHealthProblems.includes(
                     problem.id
                   );
@@ -746,9 +756,11 @@ export default function AppointmentDetailsComponent() {
                         alt={problem.label}
                         width={40}
                         height={40}
+                        style={{ borderRadius: "100%" }}
                       />
+
                       <HealthIconLabel isSelected={isSelected}>
-                        {problem.label}
+                        {capitalizeFirst(problem)}
                       </HealthIconLabel>
                     </HealthIconContainer>
                   );
@@ -771,14 +783,8 @@ export default function AppointmentDetailsComponent() {
                     width={50}
                   />
                   <BoxWrapper>
-                    <BoxRowOne>{member.fullName || "N/A"}</BoxRowOne>
-                    <BoxRowTwo>{member.mobileNumber || "N/A"}</BoxRowTwo>
-                    <BoxRowThree>
-                      <Badge>{capitalizeFirst(member.relation) || "N/A"}</Badge>
-                      <Badge>{capitalizeFirst(member.gender) || "N/A"}</Badge>
-                      <Badge>{member.age || "N/A"}</Badge>
-                      <Badge>{member.bloodGroup || "N/A"}</Badge>
-                    </BoxRowThree>
+                    <BoxRowOne>{member.familyName || "N/A"}</BoxRowOne>
+                    <BoxRowTwo>{member.familyRelation || "N/A"}</BoxRowTwo>
                   </BoxWrapper>
                 </Box>
               ))
@@ -787,13 +793,6 @@ export default function AppointmentDetailsComponent() {
             )}
           </BoxSection>
         </BottomRow>
-
-        <Buttons
-          isEditing={isEditing}
-          onEdit={handleEditToggle}
-          onSave={handleSubmit(handleSave)}
-          onDelete={handleDeleteClick}
-        />
       </RightContainer>
 
       {isDeleteModalOpen && (
