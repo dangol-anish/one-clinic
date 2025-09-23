@@ -20,6 +20,7 @@ import AddAppointmentModal from "./AddAppointmentModal";
 import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal";
 import IndependentBoxSectionTop from "../../shared/IndependentBoxSectionTop";
 import AppointmentBanner from "@/public/dashboard/appointment/Banner.svg";
+import { base64ToDataUrl } from "@/app/utils/base64ToUrl";
 
 const Wrapper = styled.div`
   display: flex;
@@ -498,7 +499,7 @@ const AppointmentDashboardStats = () => {
             <Image
               src={
                 patient.image
-                  ? `data:image/jpeg;base64,${patient.image}`
+                  ? base64ToDataUrl(patient.image)
                   : "/dashboard/appointment/profile/Profile.svg"
               }
               height={50}
@@ -539,7 +540,7 @@ const AppointmentDashboardStats = () => {
               <Image
                 src={
                   doctor.image && doctor.image.length > 0
-                    ? `data:image/jpeg;base64,${doctor.image[0]}`
+                    ? base64ToDataUrl(doctor.image[0])
                     : "/dashboard/appointment/profile/Doctor.svg"
                 }
                 height={50}

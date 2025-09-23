@@ -1,130 +1,13 @@
+import { format } from "date-fns";
 import styled from "@emotion/styled";
 
 import ProfileIcon from "@/public/dashboard/patient/patient-details/ProfileIcon.svg";
 import Image from "next/image";
 import { AiOutlineCalendar, AiOutlineClockCircle } from "react-icons/ai";
 
-const appointmentHistoryItems = [
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-  {
-    image: ProfileIcon,
-    name: "Dr. Inflancer",
-    date: "Mon, Feb 3rd",
-    time: "12:00 - 1:30pm",
-    status: "Completed",
-  },
-];
+interface AppointmentHistoryItemProps {
+  appointments: any[]; // This will be the array from the API response
+}
 
 const AppointmentName = styled.div`
   font-weight: 600;
@@ -204,24 +87,50 @@ const Table = styled.div`
   overflow-y: auto; /* Enable vertical scrolling */
 `;
 
-export const AppointmentHistoryItem = () => {
+export const AppointmentHistoryItem: React.FC<AppointmentHistoryItemProps> = ({
+  appointments,
+}) => {
+  // Helper to format date
+  const formatDate = (dateString: string) => {
+    if (!dateString) return "N/A";
+    try {
+      return format(new Date(dateString), "MMM dd, yyyy");
+    } catch (e) {
+      console.error("Error formatting date:", dateString, e);
+      return dateString; // Fallback to original string if invalid
+    }
+  };
+
+  // Helper to format time (assuming timeSlot has a displayable time string)
+  const formatTime = (timeSlot: any) => {
+    if (!timeSlot || !timeSlot.slotName) return "N/A";
+    return timeSlot.slotName;
+  };
+
   return (
     <Table>
-      {appointmentHistoryItems.map((item, index) => (
-        <AppointmentCard key={index}>
+      {appointments.map((item, index) => (
+        <AppointmentCard key={item.id || index}>
           <AppointmentPersonDetailsOuter>
-            <Image src={item.image} alt={item.name} width={50} height={50} />
-
+            <Image
+              src={ProfileIcon}
+              alt={item.doctor?.fullName || "Doctor"}
+              width={50}
+              height={50}
+            />{" "}
+            {/* Using ProfileIcon as a placeholder */}
             <AppointmentPersonDetails>
-              <AppointmentName>{item.name}</AppointmentName>
+              <AppointmentName>
+                {item.doctor?.fullName || "N/A"}
+              </AppointmentName>
               <SecContainer>
                 <SecText>
                   <AiOutlineCalendar style={{ marginRight: 4 }} />
-                  {item.date}
+                  {formatDate(item.appointmentDate)}
                 </SecText>
                 <SecText>
                   <AiOutlineClockCircle style={{ marginRight: 4 }} />
-                  {item.time}
+                  {formatTime(item.timeSlot)}
                 </SecText>
               </SecContainer>
             </AppointmentPersonDetails>

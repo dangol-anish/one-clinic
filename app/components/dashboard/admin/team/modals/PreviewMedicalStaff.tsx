@@ -13,7 +13,7 @@ const createImageUrl = (image: any): string => {
     return URL.createObjectURL(image);
   }
   if (image.fileData) {
-    return image.fileData;
+    return `data:${image.type};base64,${image.fileData}`;
   }
   return "";
 };

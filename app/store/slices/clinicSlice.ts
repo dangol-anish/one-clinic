@@ -126,6 +126,8 @@ const clinicSlice = createSlice({
         (state, action: PayloadAction<ApiResponse<ClinicData>>) => {
           state.status = "succeeded";
           state.clinic = action.payload;
+          console.log("fetchMyClinic.fulfilled: action.payload:", action.payload); // DEBUG
+          console.log("fetchMyClinic.fulfilled: state.clinic after update:", state.clinic); // DEBUG
         }
       )
       .addCase(fetchMyClinic.rejected, (state, action: PayloadAction<any>) => {

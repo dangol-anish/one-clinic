@@ -392,7 +392,7 @@ const AppointmentList = () => {
     }
   }, [appointments]);
 
-  const handleRowClick = (patient: Patient) => {
+  const handleRowClick = async (patient: Patient) => {
     const patientFormData: PatientFormData = {
       fullName: patient.patientFullName,
       mobileNumber: patient.patientPhoneNumber,
@@ -406,6 +406,51 @@ const AppointmentList = () => {
       familyMembers: [], // Not available in Patient type
     };
     dispatch(setSelectedPatient(patientFormData));
+
+    // New API call to fetch appointment details
+    const NEXT_PUBLIC_BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+    const NEXT_PUBLIC_API_KEY = process.env.NEXT_PUBLIC_API_KEY;
+    // token is already available from the top-level useAuthToken() call
+
+    if (!token) {
+      toast.error("Authentication token not found. Please log in.");
+      console.error("Authentication token not found.");
+      // Do not return here, still navigate to details page if possible
+    }
+
+    if (!NEXT_PUBLIC_BASE_URL || !NEXT_PUBLIC_API_KEY) {
+      toast.error("API configuration missing.");
+      console.error("API Base URL or Key is not defined.");
+      // Do not return here, still navigate to details page if possible
+    }
+
+    const clinicId = "1"; // Using the same hardcoded clinicId as in useEffect
+    const detailsApiUrl = `${NEXT_PUBLIC_BASE_URL}/appointments/${patient.patientId}/clinic/${clinicId}/details`;
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      "Api-Key": NEXT_PUBLIC_API_KEY,
+    };
+
+    try {
+      console.log("Attempting to fetch appointment details...");
+      console.log("Details API URL:", detailsApiUrl);
+      console.log("Request Headers:", headers);
+
+      const response = await axios.get(detailsApiUrl, { headers });
+      console.log("Appointment Details API Success Response:", response.data);
+    } catch (error: any) {
+      console.error("Error fetching appointment details:");
+      if (error.response) {
+        console.error("Error Response Data:", error.response.data);
+        console.error("Error Response Status:", error.response.status);
+      } else if (error.request) {
+        console.error("Error Request:", error.request);
+      } else {
+        console.error("Error Message:", error.message);
+      }
+    }
+
     router.push(`/dashboard/admin/appointments/details/${patient.patientId}`);
   };
 
@@ -482,7 +527,7 @@ const AppointmentList = () => {
     appointmentId: string
   ) => {
     e.stopPropagation();
-  e.stopPropagation();
+    e.stopPropagation();
     const newStatus = e.target.value;
 
     if (!token) {
@@ -682,7 +727,9 @@ const AppointmentList = () => {
                       <StatusSelect
                         status={patient.patientStatus}
                         value={patient.patientStatus}
-                        onChange={(e) => handleStatusChange(e, patient.patientId)}
+                        onChange={(e) =>
+                          handleStatusChange(e, patient.patientId)
+                        }
                         onClick={(e) => e.stopPropagation()}
                       >
                         {APPOINTMENT_STATUSES.map((statusOption) => (
