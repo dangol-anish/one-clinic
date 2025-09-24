@@ -120,8 +120,15 @@ export const fetchAppointmentDetails = createAsyncThunk(
         throw new Error("API Base URL is not configured.");
       }
 
+      const numericAppointmentId = Number(appointmentId);
+      if (isNaN(numericAppointmentId)) {
+        return rejectWithValue("Invalid appointmentId provided.");
+      }
+
+      console.log("Appointment ID", appointmentId, clinicId);
+
       const response = await axios.get(
-        `${NEXT_PUBLIC_BASE_URL}/appointments/${appointmentId}/clinic/${clinicId}/details`,
+        `${NEXT_PUBLIC_BASE_URL}/appointments/${numericAppointmentId}/clinic/${clinicId}/details`,
         { headers: getAuthHeaders() }
       );
 

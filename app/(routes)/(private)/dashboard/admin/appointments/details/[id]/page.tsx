@@ -31,6 +31,7 @@ import { fileToBase64 } from "@/app/utils/fileUtils";
 // Redux imports
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch } from "@/app/store/store";
+import { getAppointmentDetails } from "@/app/services/appointmentService";
 import {
   fetchAppointmentDetails,
   updateAppointmentDocumentsThunk,
@@ -237,6 +238,25 @@ export default function AppointmentDetailsComponent() {
   // Event Handlers
   const handleEditToggle = () => {
     setIsEditing(!isEditing);
+  };
+
+  const handleHistoryItemClick = async (appointmentId: string) => {
+    const clinicId = clinic?.clinic?.data?.id;
+
+    if (!clinicId) {
+      console.error("Clinic ID not found in component state.");
+      toast.error("Could not find clinic ID to fetch details.");
+      return;
+    }
+
+    try {
+      console.log("Fetching details for:", appointmentId, "Clinic:", clinicId);
+      const details = await getAppointmentDetails(appointmentId, String(clinicId));
+      console.log("Fetched Appointment Details:", details);
+    } catch (error) {
+      console.error("Error fetching appointment details:", error);
+      toast.error("Failed to fetch appointment details.");
+    }
   };
 
   const handleSave = async (data: FormData) => {
@@ -572,6 +592,8 @@ export default function AppointmentDetailsComponent() {
 
   const serviceDetails = getServiceDetails();
   const currentFiles = getCurrentFiles();
+
+  console.log("history", apptHistory);
 
   return (
     <Container>
@@ -1012,6 +1034,7 @@ export default function AppointmentDetailsComponent() {
                   selectedHistoryFilter.toUpperCase().replace(/ /g, "_")
                 );
               })}
+              onAppointmentClick={handleHistoryItemClick}
             />
           ) : (
             <p>No appointment history available.</p>

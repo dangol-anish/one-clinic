@@ -219,3 +219,27 @@ export const getAuthenticatedFileUrl = (fileUrl: string): string => {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
   return `${baseUrl}${fileUrl}?token=${token}`;
 };
+
+export const getAppointmentDetails = async (
+  appointmentId: string,
+  clinicId: string
+) => {
+  try {
+    const numericAppointmentId = Number(appointmentId);
+    if (isNaN(numericAppointmentId)) {
+      throw new Error("Invalid appointmentId provided.");
+    }
+
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/appointments/${numericAppointmentId}/clinic/${clinicId}/details`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch appointment details"
+    );
+  }
+};

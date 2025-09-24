@@ -7,6 +7,7 @@ import { AiOutlineCalendar, AiOutlineClockCircle } from "react-icons/ai";
 
 interface AppointmentHistoryItemProps {
   appointments: any[]; // This will be the array from the API response
+  onAppointmentClick: (appointmentId: string) => void;
 }
 
 const AppointmentName = styled.div`
@@ -75,6 +76,7 @@ const AppointmentCard = styled.div`
   border: 1px solid var(--stroke);
   align-items: center;
   border-radius: 16px;
+  cursor: pointer;
 `;
 
 const Table = styled.div`
@@ -94,6 +96,7 @@ const Table = styled.div`
 
 export const AppointmentHistoryItem: React.FC<AppointmentHistoryItemProps> = ({
   appointments,
+  onAppointmentClick,
 }) => {
   // Helper to format date
   const formatDate = (dateString: string) => {
@@ -115,7 +118,7 @@ export const AppointmentHistoryItem: React.FC<AppointmentHistoryItemProps> = ({
   return (
     <Table>
       {appointments.map((item, index) => (
-        <AppointmentCard key={item.id || index}>
+        <AppointmentCard key={item.id || index} onClick={() => onAppointmentClick(item.id)}>
           <AppointmentPersonDetailsOuter>
             <Image
               src={ProfileIcon}
