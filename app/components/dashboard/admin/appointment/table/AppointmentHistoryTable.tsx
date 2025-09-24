@@ -85,6 +85,11 @@ const Table = styled.div`
 
   max-height: 400px; /* Set the height you want */
   overflow-y: auto; /* Enable vertical scrolling */
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera*/
+  }
 `;
 
 export const AppointmentHistoryItem: React.FC<AppointmentHistoryItemProps> = ({

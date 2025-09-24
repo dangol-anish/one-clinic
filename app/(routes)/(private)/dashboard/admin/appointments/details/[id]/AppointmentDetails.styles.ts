@@ -879,3 +879,11 @@ export const NoHealthProblemText = styled.div`
   font-size: 14px;
   margin-top: 10px;
 `;
+
+export const ScrollableContainer = styled.div`
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera*/
+  }
+`;
