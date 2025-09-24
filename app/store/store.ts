@@ -12,6 +12,7 @@ import dashboardReducer from "./slices/dashboardSlice";
 import appointmentBookingReducer from "./slices/appointmentBookingSlice";
 import appointmentReducer from "./slices/appointmentSlice";
 import appointmentDetailsReducer from "./slices/appointmentDetailsSlice";
+import calendarReducer from "./slices/calendarSlice";
 
 export const store = configureStore({
   reducer: {
@@ -28,6 +29,7 @@ export const store = configureStore({
     appointmentBooking: appointmentBookingReducer,
     appointments: appointmentReducer,
     appointmentDetails: appointmentDetailsReducer,
+    calendar: calendarReducer,
   },
 });
 

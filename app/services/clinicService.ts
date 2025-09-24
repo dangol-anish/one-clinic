@@ -96,6 +96,7 @@ export interface ClinicData {
 export interface ApiResponse<T> {
   success: boolean;
   data: T;
+  message: string;
 }
 
 // Helper function to get auth headers

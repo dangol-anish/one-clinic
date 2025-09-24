@@ -11,87 +11,52 @@ import {
   parseISO,
   startOfMonth,
   startOfWeek,
+  isValid,
 } from "date-fns";
 
 /* ----------------------------- Types & Mock ----------------------------- */
-type Status = "Upcoming" | "Completed" | "Canceled";
+type Status =
+  | "SCHEDULED"
+  | "CONFIRMED"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "RESCHEDULED"
+  | "IN_PROGRESS";
+type PaymentStatus = "PAID" | "UNPAID" | "PENDING";
+type ServiceType = "PROCEDURE" | "LAB_TEST" | "PRODUCT";
 
 export type Appointment = {
-  id: string;
-  service: string;
-  start: string; // ISO
+  id: number;
+  date: string | null; // YYYY-MM-DD
   status: Status;
+  paymentStatus: PaymentStatus;
+  serviceType: ServiceType;
+  patientName: string;
+  doctorName: string | null;
+  serviceName: string | null;
+  serviceImage: string | null;
+  estimatedDuration: string | number | null;
+  price: number | null;
+  timeSlot: string | null;
 };
 
-const MOCK_MONTHLY_APPOINTMENTS: Appointment[] = [
-  // Today — 2 appointments
-  {
-    id: "m1",
-    service: "Botox",
-    start: new Date().toISOString(),
-    status: "Upcoming",
-  },
-  {
-    id: "m2",
-    service: "Consult",
-    start: new Date().toISOString(),
-    status: "Completed",
-  },
-
-  // 3 days later — 12 appointments (overflow test)
-  ...Array.from({ length: 12 }).map(
-    (_, i): Appointment => ({
-      id: `multi-${i + 1}`,
-      service: `Consultation ${i + 1}`,
-      start: new Date(
-        new Date().setDate(new Date().getDate() + 3)
-      ).toISOString(),
-      status:
-        i % 3 === 0
-          ? ("Canceled" as const)
-          : i % 2 === 0
-          ? ("Upcoming" as const)
-          : ("Completed" as const),
-    })
-  ),
-
-  // 5 days later — 4 appointments
-  ...(["Filler", "Checkup", "Laser", "Skin Care"] as const).map(
-    (service, i): Appointment => ({
-      id: `group-${i + 1}`,
-      service,
-      start: new Date(
-        new Date().setDate(new Date().getDate() + 5)
-      ).toISOString(),
-      status: "Upcoming",
-    })
-  ),
-
-  // A past date with 6 appointments
-  ...Array.from({ length: 6 }).map(
-    (_, i): Appointment => ({
-      id: `past-${i + 1}`,
-      service: `Follow-up ${i + 1}`,
-      start: new Date(
-        new Date().setDate(new Date().getDate() - 4)
-      ).toISOString(),
-      status: "Completed",
-    })
-  ),
-];
-
 /* ----------------------------- Helpers ----------------------------- */
+function isValidDate(dateString: string | null): boolean {
+  if (!dateString || dateString === "1970-01-01") return false;
+  const date = parseISO(dateString);
+  return isValid(date);
+}
+
 function byDay(date: Date, list: Appointment[]) {
   return list.filter(
-    (a) =>
-      format(parseISO(a.start), "yyyy-MM-dd") === format(date, "yyyy-MM-dd")
+    (a) => isValidDate(a.date) && format(parseISO(a.date!), "yyyy-MM-dd") === format(date, "yyyy-MM-dd")
   );
 }
 
 /* -------------------------- Monthly Calendar -------------------------- */
 export default function MonthlyCalendar({
   anchor = new Date(),
-  appointments = MOCK_MONTHLY_APPOINTMENTS,
+  appointments = [],
 }: {
   anchor?: Date;
   appointments?: Appointment[];
@@ -113,8 +78,8 @@ export default function MonthlyCalendar({
             <MonthCell key={d.toISOString()} muted={muted} today={isToday(d)}>
               <CellDate>{format(d, "d")}</CellDate>
               {items.slice(0, 2).map((a) => (
-                <Small key={a.id}>
-                  {a.service} - {format(parseISO(a.start), "HH:mm")} AM
+                <Small key={`${a.id}-${a.date}-${a.timeSlot}`}>
+                  {a.serviceName || "Unknown Service"} - {a.timeSlot ? a.timeSlot.substring(0, 5) : "All day"}
                 </Small>
               ))}
               {items.length > 2 && (

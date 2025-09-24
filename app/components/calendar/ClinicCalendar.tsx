@@ -1,5 +1,8 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState, AppDispatch } from "@/app/store/store";
+import { fetchCalendarEvents } from "@/app/store/slices/calendarSlice";
 import styled from "@emotion/styled";
 import {
   addDays,
@@ -18,76 +21,42 @@ import {
   startOfDay,
   startOfMonth,
   startOfWeek,
+  isValid,
 } from "date-fns";
 import DateNavigator from "./DateNavigator";
 import { AiOutlineSearch } from "react-icons/ai";
 import { GoPlusCircle } from "react-icons/go";
-import DailyCalendar from "./DailyView";
+import DailyView from "./DailyView";
 import MonthlyCalendar from "./MonthlyView";
 import { WeeklyView } from "./WeeklyView";
-import DailyView from "./DailyView";
+import DefaultImage from "@/public/NotFound.svg";
 
-/* ----------------------------- Types & Mock ----------------------------- */
+/* ----------------------------- Updated Types ----------------------------- */
 
-type Status = "Upcoming" | "Completed" | "Canceled";
+type Status =
+  | "SCHEDULED"
+  | "CONFIRMED"
+  | "COMPLETED"
+  | "CANCELLED"
+  | "RESCHEDULED"
+  | "IN_PROGRESS";
+type PaymentStatus = "PAID" | "UNPAID" | "PENDING";
+type ServiceType = "PROCEDURE" | "LAB_TEST" | "PRODUCT";
+
 export type Appointment = {
-  id: string;
-  patient: string;
-  service: string;
-  doctor: string;
-  start: string; // ISO
-  end: string; // ISO
+  id: number;
+  date: string | null; // YYYY-MM-DD
   status: Status;
+  paymentStatus: PaymentStatus;
+  serviceType: ServiceType;
+  patientName: string;
+  doctorName: string | null;
+  serviceName: string | null;
+  serviceImage: string | null;
+  estimatedDuration: string | number | null;
+  price: number | null;
+  timeSlot: string | null;
 };
-
-const MOCK_APPOINTMENTS: Appointment[] = [
-  {
-    id: "a1",
-    patient: "Patient Name",
-    service: "Botox",
-    doctor: "Dr. Cameron Williamson",
-    start: toISO(set(new Date(), { hours: 9, minutes: 0 })),
-    end: toISO(set(new Date(), { hours: 9, minutes: 30 })),
-    status: "Upcoming",
-  },
-  {
-    id: "a2",
-    patient: "Patient Name",
-    service: "Botox",
-    doctor: "Dr. Cameron Williamson",
-    start: toISO(set(new Date(), { hours: 13, minutes: 0 })),
-    end: toISO(set(new Date(), { hours: 13, minutes: 30 })),
-    status: "Completed",
-  },
-  {
-    id: "a3",
-    patient: "Patient Name",
-    service: "Botox",
-    doctor: "Dr. Cameron Williamson",
-    start: toISO(set(new Date(), { hours: 15, minutes: 0 })),
-    end: toISO(set(new Date(), { hours: 15, minutes: 30 })),
-    status: "Upcoming",
-  },
-  // sprinkle some across the week
-  {
-    id: "a4",
-    patient: "Patient Name",
-    service: "Filler",
-    doctor: "Dr. Cameron Williamson",
-    start: toISO(addDays(set(new Date(), { hours: 10, minutes: 30 }), 2)),
-    end: toISO(addDays(set(new Date(), { hours: 11, minutes: 0 }), 2)),
-    status: "Upcoming",
-  },
-  {
-    id: "a5",
-    patient: "Patient Name",
-    service: "Consult",
-    doctor: "Dr. Cameron Williamson",
-    start: toISO(addDays(set(new Date(), { hours: 16, minutes: 0 }), 4)),
-    end: toISO(addDays(set(new Date(), { hours: 16, minutes: 30 }), 4)),
-    status: "Canceled",
-  },
-];
 
 type View = "daily" | "weekly" | "monthly";
 
@@ -111,7 +80,6 @@ const COLORS = {
 
 const Wrapper = styled.div`
   width: 80%;
-
   padding: 16px;
 `;
 
@@ -133,10 +101,8 @@ const Headline = styled.div`
 const SearchBarContainer = styled.div`
   display: flex;
   align-items: center;
-
   border: 1px solid var(--stroke);
   border-radius: 12px;
-
   width: 300px;
 `;
 
@@ -144,10 +110,10 @@ const SearchInput = styled.input`
   flex: 1;
   border: none;
   outline: none;
-
   font-size: 14px;
   border-radius: 12px 0 0 12px;
   background: transparent;
+  padding: 8px 12px;
 `;
 
 const SearchButton = styled.button`
@@ -159,10 +125,7 @@ const SearchButton = styled.button`
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
-  height: 45px
-  &:hover {
-    opacity: 0.9;
-  }
+  height: 45px;
 `;
 
 const SearchIconWrapper = styled.div`
@@ -178,48 +141,23 @@ const TopBar = styled.div`
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-
   border: 1px solid var(--stroke);
   padding: 1em;
   border-top-left-radius: 24px;
   border-top-right-radius: 24px;
 `;
 
-const LeftCluster = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-`;
-
 const TopCluster = styled.div`
   display: flex;
   align-items: center;
   gap: 10px;
-
   width: 100%;
-`;
-
-const Title = styled.h2`
-  margin: 0;
-  font-size: 18px;
-  color: ${COLORS.text};
-  font-weight: 700;
-`;
-
-const CalendarPill = styled.div`
-  padding: 6px 10px;
-  background: ${COLORS.white};
-  border: 1px solid ${COLORS.border};
-  border-radius: 10px;
-  font-size: 12px;
-  color: ${COLORS.subtext};
 `;
 
 const Controls = styled.div`
   display: flex;
   align-items: center;
   gap: 8px;
-
   width: 100%;
   justify-content: space-between;
 `;
@@ -246,7 +184,6 @@ const Btn = styled.button<{ variant?: "primary" | "ghost" }>`
   align-items: center;
   gap: 0.5em;
   font-size: 16px;
-
   font-style: normal;
   font-weight: 500;
   line-height: normal;
@@ -276,161 +213,7 @@ const SegBtn = styled.button<{ active?: boolean }>`
     p.active ? "1px solid var(--color-primary)" : "1px solid var(--stroke)"};
   padding: 4px 8px;
   border-radius: 12px;
-`;
-
-const Divider = styled.hr`
-  border: none;
-  border-top: 1px solid ${COLORS.border};
-  margin: 12px -16px 16px;
-`;
-
-/* Daily styles */
-const DayContainer = styled.div`
-  display: grid;
-  grid-template-columns: 56px 1fr;
-  gap: 16px;
-`;
-
-const DayTimeline = styled.div`
-  position: relative;
-  padding-top: 6px;
-`;
-
-const TimeTick = styled.div`
-  height: 60px;
-  position: relative;
-  &:not(:last-of-type)::after {
-    content: "";
-    position: absolute;
-    left: 22px;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: ${COLORS.border};
-  }
-`;
-
-const TimeLabel = styled.div`
-  font-size: 10px;
-  color: ${COLORS.subtext};
-  text-align: right;
-  padding-right: 10px;
-`;
-
-const DayList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-`;
-
-const Card = styled.div`
-  background: ${COLORS.white};
-  border: 1px solid ${COLORS.border};
-  border-radius: 14px;
-  padding: 12px;
-  display: grid;
-  grid-template-columns: 40px 1fr auto;
-  gap: 10px;
-  align-items: center;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-`;
-
-const Avatar = styled.div`
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  background: ${COLORS.purpleSoft};
-`;
-
-const CardMain = styled.div`
-  display: grid;
-  gap: 4px;
-`;
-
-const Small = styled.div`
-  font-size: 12px;
-  color: ${COLORS.subtext};
-`;
-
-const Strong = styled.div`
-  font-size: 14px;
-  font-weight: 700;
-  color: ${COLORS.text};
-`;
-
-const Badge = styled.span<{ status: Status }>`
-  justify-self: end;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 6px 8px;
-  border-radius: 8px;
-  background: ${(p) =>
-    p.status === "Upcoming"
-      ? COLORS.blueSoft
-      : p.status === "Completed"
-      ? COLORS.greenSoft
-      : COLORS.redSoft};
-  color: ${(p) =>
-    p.status === "Upcoming"
-      ? COLORS.blueText
-      : p.status === "Completed"
-      ? COLORS.greenText
-      : COLORS.redText};
-  border: 1px solid ${COLORS.border};
-`;
-
-/* Weekly */
-const WeekGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 10px;
-`;
-
-const DayCol = styled.div`
-  background: ${COLORS.white};
-  border: 1px solid ${COLORS.border};
-  border-radius: 12px;
-  min-height: 180px;
-  padding: 8px;
-`;
-
-const ColHeader = styled.div<{ today?: boolean }>`
-  font-weight: 700;
-  font-size: 12px;
-  margin-bottom: 8px;
-  color: ${(p) => (p.today ? COLORS.purple : COLORS.text)};
-`;
-
-const Chip = styled.div`
-  border: 1px solid ${COLORS.border};
-  border-radius: 8px;
-  padding: 6px 8px;
-  font-size: 12px;
-  margin-bottom: 6px;
-`;
-
-/* Monthly */
-const MonthGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
-`;
-
-const MonthCell = styled.div<{ muted?: boolean; today?: boolean }>`
-  height: 92px;
-  background: ${COLORS.white};
-  border: 1px solid ${COLORS.border};
-  border-radius: 10px;
-  padding: 8px;
-  position: relative;
-  color: ${(p) => (p.muted ? COLORS.subtext : COLORS.text)};
-  outline: ${(p) => (p.today ? `2px solid ${COLORS.purple}` : "none")};
-  outline-offset: -2px;
-`;
-
-const CellDate = styled.div`
-  font-size: 12px;
-  text-align: right;
+  cursor: pointer;
 `;
 
 const CurrentDayContainer = styled.div`
@@ -440,19 +223,19 @@ const CurrentDayContainer = styled.div`
   border: 1px solid var(--stroke);
   border-radius: 8px;
 `;
+
 const CurrentMonth = styled.div`
   background: #f6f6f6;
-
   color: var(--Sec-text, #8b8b8b);
   text-align: center;
   padding: 8px;
-  /* Button */
   font-family: Urbanist;
   font-size: 14px;
   font-style: normal;
   font-weight: 600;
-  line-height: 140%; /* 22.4px */
+  line-height: 140%;
 `;
+
 const CurrentDate = styled.div`
   color: #000;
   text-align: center;
@@ -461,57 +244,143 @@ const CurrentDate = styled.div`
   font-style: normal;
   font-weight: 700;
   line-height: normal;
+  padding: 8px;
 `;
+
 const MonthRight = styled.div``;
+
 const MonthContainer = styled.div`
   color: #000;
-
-  /* H3 */
   font-family: Urbanist;
   font-size: 20px;
   font-style: normal;
   font-weight: 600;
-  line-height: 140%; /* 28px */
+  line-height: 140%;
 `;
+
 const MonthRangeContainer = styled.div`
   color: var(--Sec-text, #8b8b8b);
   text-align: center;
-
-  /* Button */
   font-family: Urbanist;
   font-size: 16px;
   font-style: normal;
   font-weight: 600;
-  line-height: 140%; /* 22.4px */
+  line-height: 140%;
+`;
+
+const LoadingMessage = styled.div`
+  padding: 2rem;
+  text-align: center;
+  color: ${COLORS.subtext};
+  font-size: 16px;
+`;
+
+const ErrorMessage = styled.div`
+  padding: 2rem;
+  text-align: center;
+  color: ${COLORS.redText};
+  background: ${COLORS.redSoft};
+  border-radius: 8px;
+  margin: 1rem 0;
+`;
+
+const EmptyMessage = styled.div`
+  padding: 2rem;
+  text-align: center;
+  color: ${COLORS.subtext};
+  font-size: 16px;
 `;
 
 /* ------------------------------- Helpers -------------------------------- */
 
-function toISO(d: Date) {
-  return new Date(d).toISOString();
+function isValidDate(dateString: string): boolean {
+  if (!dateString || dateString === "1970-01-01") return false;
+  const date = parseISO(dateString);
+  return isValid(date);
 }
 
 function byDay(date: Date, list: Appointment[]) {
-  return list.filter((a) => isSameDay(parseISO(a.start), date));
+  return list.filter((a) => {
+    if (!isValidDate(a.date)) return false;
+    return isSameDay(parseISO(a.date), date);
+  });
 }
 
-function formatRange(a: Appointment) {
-  const s = parseISO(a.start);
-  const e = parseISO(a.end);
-  return `${format(s, "hh:mm a")} – ${format(e, "hh:mm a")}`;
+function formatTimeSlot(timeSlot: string | null): string {
+  if (!timeSlot) return "All day";
+
+  // Handle formats like "09:00 - 10:00" or "09:00:00 - 10:00:00"
+  const cleanTimeSlot = timeSlot.replace(/:\d{2}(?=\s|$)/g, ""); // Remove seconds
+  return cleanTimeSlot;
+}
+
+function getStatusColor(status: Status): { bg: string; text: string } {
+  switch (status) {
+    case "COMPLETED":
+      return { bg: COLORS.greenSoft, text: COLORS.greenText };
+    case "SCHEDULED":
+    case "CONFIRMED":
+      return { bg: COLORS.blueSoft, text: COLORS.blueText };
+    case "CANCELLED":
+    case "RESCHEDULED":
+      return { bg: COLORS.redSoft, text: COLORS.redText };
+    case "IN_PROGRESS":
+      return { bg: "#FEF3C7", text: "#D97706" };
+    default:
+      return { bg: "#F3F4F6", text: "#6B7280" };
+  }
+}
+
+function getPaymentStatusColor(status: PaymentStatus): {
+  bg: string;
+  text: string;
+} {
+  switch (status) {
+    case "PAID":
+      return { bg: COLORS.greenSoft, text: COLORS.greenText };
+    case "UNPAID":
+      return { bg: COLORS.redSoft, text: COLORS.redText };
+    case "PENDING":
+      return { bg: "#FEF3C7", text: "#D97706" };
+    default:
+      return { bg: "#F3F4F6", text: "#6B7280" };
+  }
 }
 
 /* ---------------------------- Main Component ---------------------------- */
 
 export default function ClinicCalendar({
   initialView = "weekly",
-  appointments = MOCK_APPOINTMENTS,
 }: {
   initialView?: View;
-  appointments?: Appointment[];
 }) {
+  const dispatch: AppDispatch = useDispatch();
+  const {
+    events: appointments,
+    status,
+    error,
+  } = useSelector((state: RootState) => state.calendar);
+  const clinic = useSelector((state: RootState) => state.clinic.clinic);
+  const clinicId = clinic?.data?.id;
+
   const [view, setView] = useState<View>(initialView);
   const [anchor, setAnchor] = useState<Date>(startOfDay(new Date()));
+  const [date, setDate] = useState(new Date());
+
+  // Fetch calendar events when component mounts or clinicId changes
+  useEffect(() => {
+    if (clinicId) {
+      console.log("Fetching calendar events for clinic:", clinicId);
+      dispatch(
+        fetchCalendarEvents({
+          clinicId,
+          // You can add date range filters here if needed
+          // startDate: format(startOfMonth(anchor), 'yyyy-MM-dd'),
+          // endDate: format(endOfMonth(anchor), 'yyyy-MM-dd')
+        })
+      );
+    }
+  }, [dispatch, clinicId]);
 
   const title = useMemo(() => {
     if (view === "daily") return format(anchor, "MMMM d, yyyy");
@@ -528,13 +397,14 @@ export default function ClinicCalendar({
     if (view === "weekly") setAnchor(addWeeks(anchor, -1));
     if (view === "monthly") setAnchor(addMonths(anchor, -1));
   };
+
   const goNext = () => {
     if (view === "daily") setAnchor(addDays(anchor, 1));
     if (view === "weekly") setAnchor(addWeeks(anchor, 1));
     if (view === "monthly") setAnchor(addMonths(anchor, 1));
   };
+
   const goToday = () => setAnchor(startOfDay(new Date()));
-  const [date, setDate] = useState(new Date());
 
   const [currentData, setCurrentData] = useState({
     currentMonth: "",
@@ -564,21 +434,26 @@ export default function ClinicCalendar({
     const currentDate = today.getDate();
     const monthYear = `${currentMonth} ${today.getFullYear()}`;
 
-    const startOfMonth = 1;
-    const endOfMonth = new Date(
+    const startOfMonthDay = 1;
+    const endOfMonthDay = new Date(
       today.getFullYear(),
       today.getMonth() + 1,
       0
     ).getDate();
-    const monthRange = `${currentMonth} ${startOfMonth} to ${currentMonth} ${endOfMonth}`;
+    const monthRange = `${currentMonth} ${startOfMonthDay} to ${currentMonth} ${endOfMonthDay}`;
 
     setCurrentData({
       currentMonth,
-      currentDate: currentDate.toString(), // convert number to string
+      currentDate: currentDate.toString(),
       monthYear,
-      monthRange: monthRange.toString(), // optional, but safe
+      monthRange,
     });
   }, []);
+
+  // Filter valid appointments (exclude those with invalid dates)
+  const validAppointments = appointments.filter((appointment) =>
+    isValidDate(appointment.date)
+  );
 
   return (
     <Wrapper>
@@ -592,6 +467,7 @@ export default function ClinicCalendar({
           <SearchButton>Search</SearchButton>
         </SearchBarContainer>
       </Row>
+
       <TopBar>
         <TopCluster>
           <Controls>
@@ -629,7 +505,6 @@ export default function ClinicCalendar({
                 </SegBtn>
               </Segmented>
               <Btn variant="primary">
-                {" "}
                 <GoPlusCircle />
                 New Appointment
               </Btn>
@@ -639,284 +514,31 @@ export default function ClinicCalendar({
         {view === "daily" && <DateNavigator anchor={date} onChange={setDate} />}
       </TopBar>
 
-      {view === "daily" && <DailyView />}
-      {view === "weekly" && <WeeklyView />}
-      {view === "monthly" && <MonthlyCalendar />}
+      {status === "loading" && (
+        <LoadingMessage>Loading appointments...</LoadingMessage>
+      )}
+
+      {status === "failed" && (
+        <ErrorMessage>Error loading appointments: {error}</ErrorMessage>
+      )}
+
+      {status === "succeeded" && validAppointments.length === 0 && (
+        <EmptyMessage>No appointments found for this period.</EmptyMessage>
+      )}
+
+      {status === "succeeded" && validAppointments.length > 0 && (
+        <>
+          {view === "daily" && (
+            <DailyView appointments={validAppointments} anchor={date} />
+          )}
+          {view === "weekly" && (
+            <WeeklyView appointments={validAppointments} anchor={anchor} />
+          )}
+          {view === "monthly" && (
+            <MonthlyCalendar appointments={validAppointments} anchor={anchor} />
+          )}
+        </>
+      )}
     </Wrapper>
   );
 }
-
-/* --------------------------------- Views -------------------------------- */
-
-function Daily({
-  anchor,
-  appointments,
-}: {
-  anchor: Date;
-  appointments: Appointment[];
-}) {
-  const todays = byDay(anchor, appointments);
-
-  return (
-    <div>
-      <DailyHeader>{format(anchor, "EEEE")}</DailyHeader>
-
-      <TimelineWrapper>
-        {todays.map((a, idx) => {
-          const startTime = format(parseISO(a.start), "hh:mm");
-          const startMeridian = format(parseISO(a.start), "a");
-
-          return (
-            <TimelineRow key={a.id}>
-              {/* Left time column */}
-              <TimeColumn>
-                <TimeValue>{startTime}</TimeValue>
-                <TimeMeridian>{startMeridian}</TimeMeridian>
-                <Dot />
-                {idx !== todays.length - 1 && <Line />}
-              </TimeColumn>
-
-              {/* Right card */}
-              <CardWrapper highlighted={idx === 0}>
-                <CardHeader>
-                  <PatientName>{a.patient}</PatientName>
-                  <Actions>
-                    <ActionLink>Reschedule</ActionLink>
-                    <ActionLink>Cancel</ActionLink>
-                    <ActionLink>Mark Complete</ActionLink>
-                  </Actions>
-                </CardHeader>
-
-                <CardBody>
-                  <AvatarImg />
-                  <CardDetails>
-                    <ServiceLine>
-                      {a.service} <Duration>⏰ 4–8 Hrs</Duration>
-                    </ServiceLine>
-                    <Doctor>{a.doctor}</Doctor>
-                  </CardDetails>
-                  <RightInfo>
-                    <StatusPill status={a.status}>{a.status}</StatusPill>
-                    <Fee>Rs.500</Fee>
-                  </RightInfo>
-                </CardBody>
-              </CardWrapper>
-            </TimelineRow>
-          );
-        })}
-      </TimelineWrapper>
-    </div>
-  );
-}
-
-function Weekly({
-  anchor,
-  appointments,
-}: {
-  anchor: Date;
-  appointments: Appointment[];
-}) {
-  const start = startOfWeek(anchor);
-  const days = Array.from({ length: 7 }).map((_, i) => addDays(start, i));
-
-  return (
-    <WeekGrid>
-      {days.map((d) => {
-        const items = byDay(d, appointments);
-        return (
-          <DayCol key={d.toISOString()}>
-            <ColHeader today={isToday(d)}>{format(d, "EEE dd")}</ColHeader>
-            {items.map((a) => (
-              <Chip key={a.id}>
-                <b>{a.service}</b> • {format(parseISO(a.start), "hh:mm a")}
-              </Chip>
-            ))}
-            {!items.length && (
-              <Small style={{ color: COLORS.subtext }}>—</Small>
-            )}
-          </DayCol>
-        );
-      })}
-    </WeekGrid>
-  );
-}
-
-/* Weekday labels for month view */
-const WeekHeader = styled.div`
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  margin-bottom: 6px;
-  padding: 0 2px;
-`;
-const WeekLabel = styled.div`
-  font-size: 11px;
-  color: ${COLORS.subtext};
-  text-align: center;
-`;
-function WeekdayHeader() {
-  const labels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  return (
-    <WeekHeader>
-      {labels.map((l) => (
-        <WeekLabel key={l}>{l}</WeekLabel>
-      ))}
-    </WeekHeader>
-  );
-}
-
-const TimelineWrapper = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-`;
-
-const DailyHeader = styled.div`
-  color: #000;
-
-  /* H2 */
-  font-family: Urbanist;
-  font-size: 28px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 140%; /* 39.2px */
-`;
-
-const TimelineRow = styled.div`
-  display: grid;
-  grid-template-columns: 80px 1fr;
-  gap: 16px;
-`;
-
-const TimeColumn = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-`;
-
-const TimeValue = styled.div`
-  font-size: 12px;
-  font-weight: 500;
-  color: #000;
-`;
-
-const TimeMeridian = styled.div`
-  font-size: 10px;
-  color: #888;
-`;
-
-const Dot = styled.div`
-  width: 10px;
-  height: 10px;
-  background: #7c3aed;
-  border-radius: 50%;
-  margin: 6px 0;
-`;
-
-const Line = styled.div`
-  flex: 1;
-  width: 2px;
-  background: #e5e7eb;
-`;
-
-const CardWrapper = styled.div<{ highlighted?: boolean }>`
-  background: ${(p) => (p.highlighted ? "#F8F6FC" : "#fff")};
-  border: 1px solid #eee;
-
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-`;
-
-const CardHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
-`;
-
-const PatientName = styled.div`
-  font-size: 16px;
-  font-weight: 600;
-`;
-
-const Actions = styled.div`
-  display: flex;
-  gap: 12px;
-  font-size: 12px;
-  color: #7c3aed;
-  cursor: pointer;
-`;
-
-const ActionLink = styled.span`
-  &:hover {
-    text-decoration: underline;
-  }
-`;
-
-const CardBody = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 12px;
-`;
-
-const AvatarImg = styled.div`
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #ddd;
-`;
-
-const CardDetails = styled.div`
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-`;
-
-const ServiceLine = styled.div`
-  font-size: 14px;
-  font-weight: 500;
-`;
-
-const Duration = styled.span`
-  font-size: 12px;
-  color: red;
-  margin-left: 6px;
-`;
-
-const Doctor = styled.div`
-  font-size: 12px;
-  color: #555;
-`;
-
-const RightInfo = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-`;
-
-const StatusPill = styled.div<{ status: Status }>`
-  font-size: 12px;
-  font-weight: 600;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: ${(p) =>
-    p.status === "Upcoming"
-      ? "#FEE2E2"
-      : p.status === "Completed"
-      ? "#DCFCE7"
-      : "#F3F4F6"};
-  color: ${(p) =>
-    p.status === "Upcoming"
-      ? "#B91C1C"
-      : p.status === "Completed"
-      ? "#166534"
-      : "#6B7280"};
-`;
-
-const Fee = styled.div`
-  font-size: 14px;
-  font-weight: 500;
-  color: #000;
-`;
