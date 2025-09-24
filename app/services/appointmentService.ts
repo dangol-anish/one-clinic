@@ -156,7 +156,9 @@ interface LabTestAppointmentData {
   remarks?: string;
 }
 
-export const createLabTestAppointment = async (appointmentData: LabTestAppointmentData) => {
+export const createLabTestAppointment = async (
+  appointmentData: LabTestAppointmentData
+) => {
   try {
     const response = await axios.post(
       `${process.env.NEXT_PUBLIC_BASE_URL}/appointments/lab-test-with-datetime`,
@@ -188,4 +190,32 @@ export const getAppointmentsByClinic = async (clinicId: string) => {
         "Failed to fetch appointments by clinic"
     );
   }
+};
+
+export const updateAppointmentDocuments = async (
+  appointmentId: string,
+  data: DocumentUpdateData
+) => {
+  try {
+    const response = await axios.patch(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/appointments/${appointmentId}/documents`,
+      data,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to update appointment documents"
+    );
+  }
+};
+
+// Helper function to create authenticated file URL
+export const getAuthenticatedFileUrl = (fileUrl: string): string => {
+  const token =
+    localStorage.getItem("token") || sessionStorage.getItem("token");
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+  return `${baseUrl}${fileUrl}?token=${token}`;
 };

@@ -26,19 +26,22 @@ import { DeleteConfirmModal } from "@/app/components/dashboard/patient/DeleteCon
 import { useForm } from "react-hook-form";
 import { capitalizeFirst } from "@/app/utils/capitalizeFirst";
 import { toast } from "react-toastify";
+import { fileToBase64 } from "@/app/utils/fileUtils";
 
 // Redux imports
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch } from "@/app/store/store";
 import {
   fetchAppointmentDetails,
-  updateAppointmentDetails,
+  updateAppointmentDocumentsThunk,
   deleteAppointment,
   selectAppointmentDetails,
   selectAppointmentDetailsStatus,
   selectAppointmentDetailsError,
+  selectDocumentsStatus,
+  selectDocumentsError,
   clearAppointmentDetails,
-} from "@/app/store/slices/appointmentDetailsSlice"; // Adjust path as needed
+} from "@/app/store/slices/appointmentDetailsSlice";
 
 import {
   Container,
@@ -122,14 +125,7 @@ import {
 } from "./AppointmentDetails.styles";
 
 interface FormData {
-  fullName: string;
-  mobile: string;
-  email: string;
-  gender: string;
-  age: number;
-  remarks: string;
-  bloodGroup: string;
-  healthProblems: string[];
+  notes: string;
 }
 
 export default function AppointmentDetailsComponent() {
@@ -141,6 +137,8 @@ export default function AppointmentDetailsComponent() {
   const appointmentDetails = useSelector(selectAppointmentDetails);
   const loading = useSelector(selectAppointmentDetailsStatus) === "loading";
   const error = useSelector(selectAppointmentDetailsError);
+  const documentsLoading = useSelector(selectDocumentsStatus) === "loading";
+  const documentsError = useSelector(selectDocumentsError);
 
   const clinic = useSelector((state: RootState) => state.clinic);
 
@@ -149,31 +147,61 @@ export default function AppointmentDetailsComponent() {
   const [selectedHistoryFilter, setSelectedHistoryFilter] =
     useState<string>("All");
   const [isEditing, setIsEditing] = useState<boolean>(false);
-  const [selectedHealthProblems, setSelectedHealthProblems] = useState<
-    string[]
-  >([]);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState<boolean>(false);
 
-  // Form setup
+  // File upload states - separate for each tab
+  const [patientReportFiles, setPatientReportFiles] = useState<File[]>([]);
+  const [patientRecordFiles, setPatientRecordFiles] = useState<File[]>([]);
+  const [notes, setNotes] = useState<string>("");
+
+  // File descriptions
+  const [reportDescriptions, setReportDescriptions] = useState<string[]>([
+    "",
+    "",
+    "",
+  ]);
+  const [recordDescriptions, setRecordDescriptions] = useState<string[]>([
+    "",
+    "",
+    "",
+  ]);
+
+  // Helper function to get clinic ID
+  const getClinicId = () => {
+    return clinic?.clinic?.data?.id;
+  };
+
+  // Helper function to safely access patient data
+  const getPatientData = () => {
+    return appointmentDetails?.patientData || appointmentDetails?.patient || {};
+  };
+
+  // Helper function to safely access appointment data
+  const getAppointmentData = () => {
+    return appointmentDetails?.appointment || {};
+  };
+
+  // Helper function to safely access doctor data
+  const getDoctorData = () => {
+    return appointmentDetails?.doctorData || appointmentDetails?.doctor || {};
+  };
+
+  // Form setup for notes only
   const {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<FormData>();
 
-  // Available health problems
-  const availableHealthProblems = [
-    { id: "fever", label: "Fever", icon: HealthOne },
-    { id: "digestion", label: "Digestion", icon: HealthTwo },
-    { id: "skin", label: "Skin", icon: HealthThree },
-    { id: "jointPain", label: "Joint Pain", icon: HealthFour },
-  ];
+  const watchedNotes = watch("notes");
 
   const filters: string[] = ["Patient Report", "Patient Record"];
   const appointment: string[] = ["All", "Procedure", "Lab Test", "Product"];
 
   const clinicId = clinic?.clinic?.data?.id;
+
   // Fetch appointment details on component mount
   useEffect(() => {
     if (clinicId) {
@@ -188,17 +216,15 @@ export default function AppointmentDetailsComponent() {
     };
   }, [appointmentId, dispatch]);
 
-  // Set form values when appointment details are loaded
+  // Set notes when appointment details are loaded
   useEffect(() => {
-    if (appointmentDetails?.patient) {
-      const patient = appointmentDetails.patient;
-      setValue("fullName", patient.fullName || "");
-      setValue("mobile", patient.mobileNumber || "");
-      setValue("email", patient.email || "");
-      setValue("gender", patient.gender || "");
-      setValue("age", patient.age || 0);
-      setValue("bloodGroup", patient.bloodGroup || "");
-      setValue("remarks", appointmentDetails.appointment?.remarks || "");
+    if (appointmentDetails?.appointment?.remarks) {
+      const remarks =
+        appointmentDetails.appointment.remarks ||
+        appointmentDetails.appointment.appointmentRemarks ||
+        "";
+      setNotes(remarks);
+      setValue("notes", remarks);
     }
   }, [appointmentDetails, setValue]);
 
@@ -214,42 +240,129 @@ export default function AppointmentDetailsComponent() {
   };
 
   const handleSave = async (data: FormData) => {
-    if (!appointmentDetails?.patient?.id) {
-      toast.error("Patient information not found");
-      return;
-    }
-
-    const updateData = {
-      fullName: data.fullName,
-      mobileNumber: data.mobile,
-      email: data.email,
-      gender: data.gender,
-      age: Number(data.age),
-      bloodGroup: data.bloodGroup,
-      remarks: data.remarks,
-      healthProblems: selectedHealthProblems,
-    };
-
     try {
-      const clinicId = getClinicId();
-      await dispatch(
-        updateAppointmentDetails({
-          appointmentId,
-          patientId: appointmentDetails.patient.id,
-          updateData,
-        })
-      ).unwrap();
+      const currentFiles = getCurrentFiles();
+      const currentDescriptions =
+        activeFilter === "Patient Report"
+          ? reportDescriptions
+          : recordDescriptions;
 
-      toast.success("Patient information updated successfully");
-      setIsEditing(false);
+      // Prepare patient records and reports arrays
+      const patientRecords: Array<{ base64: string; description?: string }> =
+        [];
+      const patientReports: Array<{ base64: string; description?: string }> =
+        [];
 
-      // Refetch the data
-      if (clinicId) {
-        dispatch(fetchAppointmentDetails({ appointmentId, clinicId }));
+      if (activeFilter === "Patient Record" && patientRecordFiles.length > 0) {
+        for (let i = 0; i < patientRecordFiles.length; i++) {
+          const file = patientRecordFiles[i];
+          if (file) {
+            try {
+              const base64Data = await fileToBase64(file);
+              const mimeType = file.type || "application/octet-stream";
+              const fullBase64 = `data:${mimeType};base64,${base64Data}`;
+
+              patientRecords.push({
+                base64: fullBase64,
+                description: recordDescriptions[i] || file.name,
+              });
+            } catch (fileError) {
+              console.error(
+                `Error converting file ${file.name} to base64:`,
+                fileError
+              );
+              toast.error(`Failed to process file: ${file.name}`);
+              return;
+            }
+          }
+        }
       }
+
+      if (activeFilter === "Patient Report" && patientReportFiles.length > 0) {
+        for (let i = 0; i < patientReportFiles.length; i++) {
+          const file = patientReportFiles[i];
+          if (file) {
+            try {
+              const base64Data = await fileToBase64(file);
+              const mimeType = file.type || "application/octet-stream";
+              const fullBase64 = `data:${mimeType};base64,${base64Data}`;
+
+              patientReports.push({
+                base64: fullBase64,
+                description: reportDescriptions[i] || file.name,
+              });
+            } catch (fileError) {
+              console.error(
+                `Error converting file ${file.name} to base64:`,
+                fileError
+              );
+              toast.error(`Failed to process file: ${file.name}`);
+              return;
+            }
+          }
+        }
+      }
+
+      const updatePayload: any = {
+        appointmentId,
+      };
+
+      // Only include notes if they've changed
+      const currentNotes = watchedNotes || data.notes;
+      if (
+        currentNotes !==
+        (appointmentDetails?.appointment?.remarks ||
+          appointmentDetails?.appointment?.appointmentRemarks ||
+          "")
+      ) {
+        updatePayload.remarks = currentNotes;
+      }
+
+      // Only include files if there are any to upload
+      if (patientRecords.length > 0) {
+        updatePayload.patientRecords = patientRecords;
+      }
+
+      if (patientReports.length > 0) {
+        updatePayload.patientReports = patientReports;
+      }
+
+      // Only make API call if there are changes to save
+      if (
+        updatePayload.remarks !== undefined ||
+        patientRecords.length > 0 ||
+        patientReports.length > 0
+      ) {
+        await dispatch(updateAppointmentDocumentsThunk(updatePayload)).unwrap();
+        toast.success("Documents and notes updated successfully");
+
+        // Clear uploaded files after successful save
+        if (activeFilter === "Patient Record") {
+          setPatientRecordFiles([]);
+          setRecordDescriptions(["", "", ""]);
+        } else {
+          setPatientReportFiles([]);
+          setReportDescriptions(["", "", ""]);
+        }
+
+        // Refetch appointment details to show new files
+        const clinicId = clinic?.clinic?.data?.id;
+        if (clinicId) {
+          dispatch(
+            fetchAppointmentDetails({
+              appointmentId,
+              clinicId: String(clinicId),
+            })
+          );
+        }
+      } else {
+        toast.info("No changes to save");
+      }
+
+      setIsEditing(false);
     } catch (error) {
-      console.error("Error updating patient:", error);
-      toast.error("Failed to update patient information");
+      console.error("Error updating files and notes:", error);
+      toast.error("Failed to update files and notes");
     }
   };
 
@@ -262,7 +375,6 @@ export default function AppointmentDetailsComponent() {
       await dispatch(deleteAppointment(appointmentId)).unwrap();
       toast.success("Appointment deleted successfully");
       setIsDeleteModalOpen(false);
-      // Redirect to appointments list or dashboard
       window.location.href = "/dashboard/appointments";
     } catch (error) {
       console.error("Error deleting appointment:", error);
@@ -270,19 +382,123 @@ export default function AppointmentDetailsComponent() {
     }
   };
 
-  const handleHealthProblemClick = (problemId: string) => {
-    if (!isEditing) return;
+  // File upload handlers
+  const handleFileUpload = (
+    event: React.ChangeEvent<HTMLInputElement>,
+    fileIndex: number
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
 
-    setSelectedHealthProblems((prev) => {
-      if (prev.includes(problemId)) {
-        return prev.filter((id) => id !== problemId);
-      } else {
-        return [...prev, problemId];
-      }
-    });
+    // Validate file type
+    const allowedTypes = [
+      "image/jpeg",
+      "image/jpg",
+      "image/png",
+      "image/gif",
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "text/plain",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      toast.error("Please upload only images, PDFs, or document files");
+      return;
+    }
+
+    // Validate file size (10MB limit)
+    const maxSize = 10 * 1024 * 1024; // 10MB
+    if (file.size > maxSize) {
+      toast.error("File size must be less than 10MB");
+      return;
+    }
+
+    if (activeFilter === "Patient Report") {
+      setPatientReportFiles((prev) => {
+        const newFiles = [...prev];
+        newFiles[fileIndex] = file;
+        return newFiles;
+      });
+    } else {
+      setPatientRecordFiles((prev) => {
+        const newFiles = [...prev];
+        newFiles[fileIndex] = file;
+        return newFiles;
+      });
+    }
   };
 
-  // Helper function to format date
+  const handleFileRemove = (fileIndex: number) => {
+    if (activeFilter === "Patient Report") {
+      setPatientReportFiles((prev) => {
+        const newFiles = [...prev];
+        delete newFiles[fileIndex];
+        return newFiles;
+      });
+      setReportDescriptions((prev) => {
+        const newDescriptions = [...prev];
+        newDescriptions[fileIndex] = "";
+        return newDescriptions;
+      });
+    } else {
+      setPatientRecordFiles((prev) => {
+        const newFiles = [...prev];
+        delete newFiles[fileIndex];
+        return newFiles;
+      });
+      setRecordDescriptions((prev) => {
+        const newDescriptions = [...prev];
+        newDescriptions[fileIndex] = "";
+        return newDescriptions;
+      });
+    }
+  };
+
+  const handleDescriptionChange = (fileIndex: number, description: string) => {
+    if (activeFilter === "Patient Report") {
+      setReportDescriptions((prev) => {
+        const newDescriptions = [...prev];
+        newDescriptions[fileIndex] = description;
+        return newDescriptions;
+      });
+    } else {
+      setRecordDescriptions((prev) => {
+        const newDescriptions = [...prev];
+        newDescriptions[fileIndex] = description;
+        return newDescriptions;
+      });
+    }
+  };
+
+  const getCurrentFiles = () => {
+    return activeFilter === "Patient Report"
+      ? patientReportFiles
+      : patientRecordFiles;
+  };
+
+  const getCurrentDescriptions = () => {
+    return activeFilter === "Patient Report"
+      ? reportDescriptions
+      : recordDescriptions;
+  };
+
+  const getExistingFiles = () => {
+    if (!appointmentDetails) return [];
+    return activeFilter === "Patient Report"
+      ? appointmentDetails.patientReports || []
+      : appointmentDetails.patientRecords || [];
+  };
+
+  // Helper function to get authenticated file URL
+  const getAuthenticatedFileUrl = (fileUrl: string): string => {
+    const token =
+      localStorage.getItem("token") || sessionStorage.getItem("token");
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+    return `${baseUrl}${fileUrl}?token=${token}`;
+  };
+
+  // Helper functions (same as before)
   const formatDate = (dateString: string) => {
     if (!dateString) return "N/A";
     try {
@@ -293,13 +509,11 @@ export default function AppointmentDetailsComponent() {
     }
   };
 
-  // Helper function to format time
   const formatTime = (timeSlot: string) => {
     if (!timeSlot) return "N/A";
     return timeSlot;
   };
 
-  // Helper function to get service details
   const getServiceDetails = () => {
     if (!appointmentDetails)
       return { name: "N/A", description: "N/A", type: "unknown" };
@@ -356,9 +570,8 @@ export default function AppointmentDetailsComponent() {
     serviceData: service,
   } = appointmentDetails;
 
-  console.log(appointmentDetails);
-
   const serviceDetails = getServiceDetails();
+  const currentFiles = getCurrentFiles();
 
   return (
     <Container>
@@ -437,12 +650,6 @@ export default function AppointmentDetailsComponent() {
                 <AppointmentDoctorName>
                   {doc?.doctorName || "N/A"}
                 </AppointmentDoctorName>
-                {/* <AppointmentDoctorSpecialty>
-                  {doc?.doc ||
-                    doc?.department ||
-                    doc?.category ||
-                    "N/A"}
-                </AppointmentDoctorSpecialty> */}
                 <AppointmentDoctorDetails>
                   <AppointmentDoctorTime>
                     <AiOutlineClockCircle
@@ -491,43 +698,285 @@ export default function AppointmentDetailsComponent() {
                 </Filter>
               ))}
             </FiltersContainer>
-
             <BottomUploadContainer>
-              {[1, 2, 3].map((item) => (
-                <UploadBox key={item}>
-                  <UploadLabel htmlFor={`upload-${item}`}>
-                    <AddContainer>
-                      <IoIosAdd
-                        size={24}
+              {[0, 1, 2].map((fileIndex) => {
+                const currentFiles = getCurrentFiles();
+                const currentDescriptions = getCurrentDescriptions();
+                const hasFile = currentFiles[fileIndex];
+
+                return (
+                  <div key={fileIndex} style={{ marginBottom: "20px" }}>
+                    <UploadBox>
+                      <UploadLabel
+                        htmlFor={`upload-${activeFilter}-${fileIndex}`}
                         style={{
-                          color: "white",
-                          backgroundColor: "var(--color-highlight)",
-                          width: "25px",
-                          height: "25px",
-                          borderRadius: "50%",
-                          display: "flex",
-                          justifyContent: "center",
-                          alignItems: "center",
+                          cursor: isEditing ? "pointer" : "default",
+                          opacity: isEditing ? 1 : 0.6,
                         }}
+                      >
+                        <AddContainer>
+                          <IoIosAdd
+                            size={24}
+                            style={{
+                              color: "white",
+                              backgroundColor: isEditing
+                                ? "var(--color-highlight)"
+                                : "#ccc",
+                              width: "25px",
+                              height: "25px",
+                              borderRadius: "50%",
+                              display: "flex",
+                              justifyContent: "center",
+                              alignItems: "center",
+                            }}
+                          />
+                        </AddContainer>
+                        {`Upload ${activeFilter} ${fileIndex + 1}`}
+                      </UploadLabel>
+                      <input
+                        id={`upload-${activeFilter}-${fileIndex}`}
+                        type="file"
+                        style={{ display: "none" }}
+                        disabled={!isEditing}
+                        onChange={(e) => handleFileUpload(e, fileIndex)}
+                        accept=".pdf,.jpg,.jpeg,.png,.gif,.doc,.docx,.txt"
                       />
-                    </AddContainer>
-                    Upload File {item}
-                  </UploadLabel>
-                  <input
-                    id={`upload-${item}`}
-                    type="file"
-                    style={{ display: "none" }}
-                  />
-                </UploadBox>
-              ))}
+                    </UploadBox>
+
+                    {/* Image preview below the upload box */}
+                    {hasFile && isEditing && (
+                      <div
+                        style={{
+                          marginTop: "12px",
+                          position: "relative",
+                          display: "inline-block",
+                        }}
+                      >
+                        {hasFile.type.startsWith("image/") ? (
+                          <div
+                            style={{
+                              position: "relative",
+                              display: "inline-block",
+                            }}
+                          >
+                            <img
+                              src={URL.createObjectURL(hasFile)}
+                              alt={hasFile.name}
+                              style={{
+                                width: "150px",
+                                height: "120px",
+                                objectFit: "cover",
+                                borderRadius: "8px",
+                                border: "2px solid #e9ecef",
+                                boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                              }}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleFileRemove(fileIndex)}
+                              style={{
+                                position: "absolute",
+                                top: "-8px",
+                                right: "-8px",
+                                background: "#dc3545",
+                                color: "white",
+                                border: "none",
+                                borderRadius: "50%",
+                                width: "24px",
+                                height: "24px",
+                                fontSize: "14px",
+                                cursor: "pointer",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                fontWeight: "bold",
+                                boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                                zIndex: 1,
+                              }}
+                            >
+                              ×
+                            </button>
+                          </div>
+                        ) : (
+                          <div
+                            style={{
+                              width: "150px",
+                              height: "120px",
+                              backgroundColor: "#f8f9fa",
+                              border: "2px solid #e9ecef",
+                              borderRadius: "8px",
+                              display: "flex",
+                              flexDirection: "column",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              position: "relative",
+                              fontSize: "14px",
+                              color: "#666",
+                              textAlign: "center",
+                              padding: "12px",
+                              boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
+                            }}
+                          >
+                            <div
+                              style={{ fontSize: "24px", marginBottom: "8px" }}
+                            >
+                              {hasFile.type.includes("pdf")
+                                ? "📄"
+                                : hasFile.type.includes("doc")
+                                ? "📝"
+                                : hasFile.type.includes("txt")
+                                ? "📋"
+                                : "📎"}
+                            </div>
+                            <div
+                              style={{
+                                wordBreak: "break-word",
+                                fontSize: "12px",
+                                fontWeight: "500",
+                              }}
+                            >
+                              {hasFile.name.length > 20
+                                ? hasFile.name.substring(0, 20) + "..."
+                                : hasFile.name}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleFileRemove(fileIndex)}
+                              style={{
+                                position: "absolute",
+                                top: "-8px",
+                                right: "-8px",
+                                background: "#dc3545",
+                                color: "white",
+                                border: "none",
+                                borderRadius: "50%",
+                                width: "24px",
+                                height: "24px",
+                                fontSize: "14px",
+                                cursor: "pointer",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                fontWeight: "bold",
+                                boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+                                zIndex: 1,
+                              }}
+                            >
+                              ×
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </BottomUploadContainer>
+
+            {/* Display existing files */}
+            {getExistingFiles().length > 0 && (
+              <div style={{ marginTop: "20px" }}>
+                <NotesLabel>Existing {activeFilter}s</NotesLabel>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "8px",
+                  }}
+                >
+                  {getExistingFiles().map((file: any, index: number) => (
+                    <div
+                      key={file.id || index}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        padding: "8px 12px",
+                        backgroundColor: "#f8f9fa",
+                        borderRadius: "4px",
+                        border: "1px solid #e9ecef",
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontWeight: "500", fontSize: "14px" }}>
+                          {file.description || `File ${index + 1}`}
+                        </div>
+                        <div style={{ fontSize: "12px", color: "#666" }}>
+                          Uploaded:{" "}
+                          {new Date(file.createdAt).toLocaleDateString()}
+                        </div>
+                      </div>
+                      <a
+                        href={getAuthenticatedFileUrl(file.fileUrl)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          padding: "4px 8px",
+                          backgroundColor: "#007bff",
+                          color: "white",
+                          textDecoration: "none",
+                          borderRadius: "4px",
+                          fontSize: "12px",
+                        }}
+                      >
+                        View
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <BottomTextContainer>
               <NotesLabel>Notes</NotesLabel>
               <NotesTextArea
-                placeholder={appt?.appointmentRemarks || "Add notes..."}
+                placeholder={
+                  appointmentDetails?.appointment?.appointmentRemarks ||
+                  appointmentDetails?.appointment?.remarks ||
+                  "Add notes..."
+                }
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                readOnly={!isEditing}
+                style={{
+                  backgroundColor: isEditing ? "white" : "#f5f5f5",
+                  cursor: isEditing ? "text" : "default",
+                  border: isEditing ? "1px solid #ddd" : "1px solid #e5e5e5",
+                }}
+                {...register("notes", {
+                  onChange: (e) => setNotes(e.target.value),
+                })}
               />
             </BottomTextContainer>
+
+            {documentsLoading && (
+              <div
+                style={{
+                  padding: "10px",
+                  textAlign: "center",
+                  backgroundColor: "#f0f8ff",
+                  borderRadius: "4px",
+                  margin: "10px 0",
+                }}
+              >
+                Uploading files and updating notes...
+              </div>
+            )}
+
+            {documentsError && (
+              <div
+                style={{
+                  padding: "10px",
+                  textAlign: "center",
+                  backgroundColor: "#ffe6e6",
+                  borderRadius: "4px",
+                  margin: "10px 0",
+                  color: "#d00",
+                }}
+              >
+                Error: {documentsError}
+              </div>
+            )}
 
             <BottomButtonContainer>
               <Buttons
@@ -572,7 +1021,7 @@ export default function AppointmentDetailsComponent() {
 
       <RightContainer>
         <TopRow>
-          <HeadingText>Patient List</HeadingText>
+          <HeadingText>Patient Information</HeadingText>
         </TopRow>
         <BadgeRow>
           <StatusBadge status={pat?.patientStatus || "Unknown"}>
@@ -580,24 +1029,19 @@ export default function AppointmentDetailsComponent() {
           </StatusBadge>
         </BadgeRow>
 
-        <Form onSubmit={handleSubmit(handleSave)}>
+        {/* Patient information display only - no longer editable */}
+        <Form>
           <FormRowOne>
             <Label>
               Full name
               <Input
-                placeholder={pat?.patientName || "Full Name"}
-                isEditable={isEditing}
-                readOnly={!isEditing}
-                {...register("fullName", { required: "Full name is required" })}
+                value={pat?.fullName || pat?.patientName || "N/A"}
+                readOnly
+                style={{ backgroundColor: "#f5f5f5", cursor: "default" }}
               />
-              {errors.fullName && (
-                <span style={{ color: "red", fontSize: "12px" }}>
-                  {errors.fullName.message}
-                </span>
-              )}
             </Label>
             <Label>
-              Enter Mobile Number
+              Mobile Number
               <InputWithFlagWrapper>
                 <FlagIcon>
                   <Image
@@ -608,19 +1052,11 @@ export default function AppointmentDetailsComponent() {
                   />
                 </FlagIcon>
                 <InputWithFlag
-                  placeholder={pat?.patientPhoneNumber || "Mobile Number"}
-                  isEditable={isEditing}
-                  readOnly={!isEditing}
-                  {...register("mobile", {
-                    required: "Mobile number is required",
-                  })}
+                  value={pat?.mobileNumber || pat?.patientPhoneNumber || "N/A"}
+                  readOnly
+                  style={{ backgroundColor: "#f5f5f5", cursor: "default" }}
                 />
               </InputWithFlagWrapper>
-              {errors.mobile && (
-                <span style={{ color: "red", fontSize: "12px" }}>
-                  {errors.mobile.message}
-                </span>
-              )}
             </Label>
           </FormRowOne>
 
@@ -628,74 +1064,30 @@ export default function AppointmentDetailsComponent() {
             <Label>
               Email
               <Input
-                placeholder={pat?.patientEmail || "Email"}
-                type="email"
-                isEditable={isEditing}
-                readOnly={!isEditing}
-                {...register("email", {
-                  required: "Email is required",
-                  pattern: {
-                    value: /^\S+@\S+$/i,
-                    message: "Invalid email address",
-                  },
-                })}
+                value={pat?.email || pat?.patientEmail || "N/A"}
+                readOnly
+                style={{ backgroundColor: "#f5f5f5", cursor: "default" }}
               />
-              {errors.email && (
-                <span style={{ color: "red", fontSize: "12px" }}>
-                  {errors.email.message}
-                </span>
-              )}
             </Label>
             <Label>
               Gender
-              {isEditing ? (
-                <Select
-                  isEditable={isEditing}
-                  {...register("gender", { required: "Gender is required" })}
-                >
-                  <option value="">Select Gender</option>
-                  {GENDER_OPTIONS.map((option) => (
-                    <option key={option} value={option}>
-                      {capitalizeFirst(option)}
-                    </option>
-                  ))}
-                </Select>
-              ) : (
-                <Input
-                  placeholder={capitalizeFirst(pat?.patientGender) || "Gender"}
-                  isEditable={isEditing}
-                  readOnly={!isEditing}
-                  value={capitalizeFirst(pat?.gender) || ""}
-                />
-              )}
-              {errors.gender && (
-                <span style={{ color: "red", fontSize: "12px" }}>
-                  {errors.gender.message}
-                </span>
-              )}
+              <Input
+                value={
+                  capitalizeFirst(pat?.gender || pat?.patientGender) || "N/A"
+                }
+                readOnly
+                style={{ backgroundColor: "#f5f5f5", cursor: "default" }}
+              />
             </Label>
             <Label>
               Age
               <Input
-                placeholder={
-                  pat?.patientAge ? pat.patientAge.toString() : "Age"
+                value={
+                  pat?.age?.toString() || pat?.patientAge?.toString() || "N/A"
                 }
-                type="number"
-                min="0"
-                max="150"
-                isEditable={isEditing}
-                readOnly={!isEditing}
-                {...register("age", {
-                  required: "Age is required",
-                  min: { value: 0, message: "Age must be positive" },
-                  max: { value: 150, message: "Age must be less than 150" },
-                })}
+                readOnly
+                style={{ backgroundColor: "#f5f5f5", cursor: "default" }}
               />
-              {errors.age && (
-                <span style={{ color: "red", fontSize: "12px" }}>
-                  {errors.age.message}
-                </span>
-              )}
             </Label>
           </FormRowTwo>
 
@@ -703,11 +1095,10 @@ export default function AppointmentDetailsComponent() {
             <Label>
               Remarks
               <TextArea
-                placeholder={appt?.patientRemarks || "Add remarks..."}
+                value={pat?.remarks || appt?.patientRemarks || "N/A"}
+                readOnly
                 rows={3}
-                isEditable={isEditing}
-                readOnly={!isEditing}
-                {...register("remarks")}
+                style={{ backgroundColor: "#f5f5f5", cursor: "default" }}
               />
             </Label>
           </FormRowThree>
@@ -715,56 +1106,40 @@ export default function AppointmentDetailsComponent() {
           <FormRowFour>
             <Label>
               Blood Group
-              {isEditing ? (
-                <SelectSmall isEditable={isEditing} {...register("bloodGroup")}>
-                  <option value="">Select Blood Group</option>
-                  {BLOOD_GROUP_OPTIONS.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </SelectSmall>
-              ) : (
-                <InputSmall
-                  placeholder={pat?.bloodGroup || "Blood Group"}
-                  isEditable={isEditing}
-                  readOnly={!isEditing}
-                  value={pat?.bloodGroup || ""}
-                />
-              )}
+              <InputSmall
+                value={pat?.bloodGroup || "N/A"}
+                readOnly
+                style={{ backgroundColor: "#f5f5f5", cursor: "default" }}
+              />
             </Label>
             <HealthProblemRow>
               <HealthProblemTitle>Health Problems</HealthProblemTitle>
               <HealthProblemRowInner>
-                {pat.healthProblems.map((problem) => {
-                  const isSelected = selectedHealthProblems.includes(
-                    problem.id
-                  );
-                  return (
+                {pat?.healthProblems && pat.healthProblems.length > 0 ? (
+                  pat.healthProblems.map((problem: any, index: number) => (
                     <HealthIconContainer
-                      key={problem.id}
-                      isSelected={isSelected}
-                      isEditable={isEditing}
-                      onClick={() => handleHealthProblemClick(problem.id)}
-                      style={{
-                        cursor: isEditing ? "pointer" : "default",
-                        opacity: isEditing ? 1 : 0.7,
-                      }}
+                      key={index}
+                      isSelected={false}
+                      isEditable={false}
+                      style={{ cursor: "default", opacity: 0.7 }}
                     >
                       <Image
-                        src={problem.icon}
-                        alt={problem.label}
+                        src={HealthOne} // You might want to map this properly based on problem type
+                        alt={problem}
                         width={40}
                         height={40}
                         style={{ borderRadius: "100%" }}
                       />
-
-                      <HealthIconLabel isSelected={isSelected}>
+                      <HealthIconLabel isSelected={false}>
                         {capitalizeFirst(problem)}
                       </HealthIconLabel>
                     </HealthIconContainer>
-                  );
-                })}
+                  ))
+                ) : (
+                  <p style={{ fontSize: "14px", color: "#666" }}>
+                    No health problems recorded
+                  </p>
+                )}
               </HealthProblemRowInner>
             </HealthProblemRow>
           </FormRowFour>
@@ -800,7 +1175,7 @@ export default function AppointmentDetailsComponent() {
           isOpen={isDeleteModalOpen}
           onClose={() => setIsDeleteModalOpen(false)}
           onConfirm={handleDelete}
-          patientName={pat?.fullName || "this appointment"}
+          patientName={pat?.fullName || pat?.patientName || "this appointment"}
         />
       )}
     </Container>

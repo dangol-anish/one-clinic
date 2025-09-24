@@ -184,7 +184,7 @@ export const AppointmentDetails = styled.div`
   border-radius: 12px;
   border: 1px solid var(--stroke);
   padding: 0.5em;
-  width: 270px;
+  width: 250px;
 `;
 
 export const AppointmentCardDoctor = styled.div`
@@ -824,7 +824,7 @@ export const UploadBox = styled.label`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 230px;
+  width: 210px;
   height: 150px;
   cursor: pointer;
 `;

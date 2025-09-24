@@ -1,9 +1,19 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import axios from "axios";
 import { RootState } from "@/app/store/store";
-import { useAuthToken } from "@/app/hooks/useAuthToken"; // This hook cannot be used in a slice
+import { updateAppointmentDocuments } from "@/app/services/appointmentService";
 
 // Define interfaces for type safety
+interface PatientFile {
+  id: number;
+  appointmentId: number;
+  fileUrl: string;
+  description?: string;
+  uploadedBy?: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface Patient {
   id: string;
   fullName: string;
@@ -14,6 +24,7 @@ interface Patient {
   bloodGroup: string;
   patientStatus: string;
   familyMembers: FamilyMember[];
+  healthProblems?: string[];
 }
 
 interface FamilyMember {
@@ -31,6 +42,8 @@ interface Doctor {
   department: string;
   category: string;
   images: string[];
+  doctorYearsOfExperience?: number;
+  doctorsNoOfPatientsServed?: number;
 }
 
 interface Appointment {
@@ -41,6 +54,13 @@ interface Appointment {
   paymentStatus: string;
   serviceName: string;
   remarks: string;
+  appointmentId?: string;
+  appointmentType?: string;
+  appointmentStatus?: string;
+  appointmentScheduleDate?: string;
+  appointmentScheduleTime?: string;
+  appointmentPaymentStatus?: string;
+  appointmentRemarks?: string;
 }
 
 interface AppointmentDetailsData {
@@ -51,25 +71,31 @@ interface AppointmentDetailsData {
   procedure?: { procedureName: string; description: string };
   labTest?: { testName: string; name: string; description: string };
   adminNameOfClinic?: string | null;
-  serviceData?: any; // Add serviceData
-  doctorData?: any; // Add doctorData
-  patientData?: any; // Add patientData
-  familyMembersData?: any[]; // Add familyMembersData
+  serviceData?: any;
+  doctorData?: any;
+  patientData?: any;
+  familyMembersData?: any[];
+  patientRecords?: PatientFile[];
+  patientReports?: PatientFile[];
 }
 
 interface AppointmentDetailsState {
   details: AppointmentDetailsData | null;
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
+  documentsStatus: "idle" | "loading" | "succeeded" | "failed";
+  documentsError: string | null;
 }
 
 const initialState: AppointmentDetailsState = {
   details: null,
   status: "idle",
   error: null,
+  documentsStatus: "idle",
+  documentsError: null,
 };
 
-// Helper to get auth headers (cannot use hook here, must be passed or retrieved directly)
+// Helper to get auth headers
 const getAuthHeaders = () => {
   const token =
     typeof window !== "undefined"
@@ -88,10 +114,6 @@ export const fetchAppointmentDetails = createAsyncThunk(
     { appointmentId, clinicId }: { appointmentId: string; clinicId: string },
     { rejectWithValue }
   ) => {
-    console.log("fetchAppointmentDetails called with:", {
-      appointmentId,
-      clinicId,
-    }); // <-- log input
     try {
       const NEXT_PUBLIC_BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
       if (!NEXT_PUBLIC_BASE_URL) {
@@ -102,8 +124,6 @@ export const fetchAppointmentDetails = createAsyncThunk(
         `${NEXT_PUBLIC_BASE_URL}/appointments/${appointmentId}/clinic/${clinicId}/details`,
         { headers: getAuthHeaders() }
       );
-
-      console.log("API response data:", response.data); // <-- log API response
 
       const apiData = response.data.data.data;
       const transformedData: AppointmentDetailsData = {
@@ -116,6 +136,8 @@ export const fetchAppointmentDetails = createAsyncThunk(
         doctorData: apiData.doctorData,
         patientData: apiData.patientData,
         familyMembersData: apiData.familyMembersData,
+        patientRecords: apiData.patientRecords || [],
+        patientReports: apiData.patientReports || [],
         procedure:
           apiData.serviceData?.serviceType === "PROCEDURE"
             ? apiData.serviceData
@@ -127,11 +149,57 @@ export const fetchAppointmentDetails = createAsyncThunk(
       };
       return transformedData;
     } catch (err: any) {
-      console.error("Error in fetchAppointmentDetails:", err); // <-- log error
       return rejectWithValue(
         err.response?.data?.message ||
           err.message ||
           "Failed to fetch appointment details"
+      );
+    }
+  }
+);
+
+// New thunk for updating appointment documents and remarks
+export const updateAppointmentDocumentsThunk = createAsyncThunk(
+  "appointmentDetails/updateDocuments",
+  async (
+    {
+      appointmentId,
+      remarks,
+      patientRecords,
+      patientReports,
+    }: {
+      appointmentId: string;
+      remarks?: string;
+      patientRecords?: Array<{ base64: string; description?: string }>;
+      patientReports?: Array<{ base64: string; description?: string }>;
+    },
+    { rejectWithValue }
+  ) => {
+    try {
+      const updateData: any = {};
+
+      if (remarks !== undefined) {
+        updateData.remarks = remarks;
+      }
+
+      if (patientRecords && patientRecords.length > 0) {
+        updateData.patientRecords = patientRecords;
+      }
+
+      if (patientReports && patientReports.length > 0) {
+        updateData.patientReports = patientReports;
+      }
+
+      const response = await updateAppointmentDocuments(
+        appointmentId,
+        updateData
+      );
+      return response.data;
+    } catch (err: any) {
+      return rejectWithValue(
+        err.response?.data?.message ||
+          err.message ||
+          "Failed to update appointment documents"
       );
     }
   }
@@ -149,11 +217,7 @@ export const updateAppointmentDetails = createAsyncThunk(
   ) => {
     try {
       const state = getState() as RootState;
-      console.log("updateAppointmentDetails: Full RootState:", state); // DEBUG
-      console.log("updateAppointmentDetails: state.clinic.clinic:", state.clinic.clinic); // DEBUG
-      console.log("updateAppointmentDetails: state.clinic.clinic?.data:", state.clinic.clinic?.data); // DEBUG
       const clinicId = state.clinic.clinic?.data.id;
-      console.log("updateAppointmentDetails: Retrieved clinicId:", clinicId); // DEBUG
 
       if (!clinicId) {
         return rejectWithValue("Clinic ID not found in state.");
@@ -168,7 +232,7 @@ export const updateAppointmentDetails = createAsyncThunk(
         updateData,
         { headers: getAuthHeaders() }
       );
-      // After successful update, refetch details to ensure state is fresh
+
       dispatch(
         fetchAppointmentDetails({
           appointmentId,
@@ -191,11 +255,7 @@ export const deleteAppointment = createAsyncThunk(
   async (appointmentId: string, { rejectWithValue, getState }) => {
     try {
       const state = getState() as RootState;
-      console.log("deleteAppointment: Full RootState:", state); // DEBUG
-      console.log("deleteAppointment: state.clinic.clinic:", state.clinic.clinic); // DEBUG
-      console.log("deleteAppointment: state.clinic.clinic?.data:", state.clinic.clinic?.data); // DEBUG
       const clinicId = state.clinic.clinic?.data.id;
-      console.log("deleteAppointment: Retrieved clinicId:", clinicId); // DEBUG
 
       if (!clinicId) {
         return rejectWithValue("Clinic ID not found in state.");
@@ -227,6 +287,8 @@ const appointmentDetailsSlice = createSlice({
       state.details = null;
       state.status = "idle";
       state.error = null;
+      state.documentsStatus = "idle";
+      state.documentsError = null;
     },
   },
   extraReducers: (builder) => {
@@ -240,7 +302,6 @@ const appointmentDetailsSlice = createSlice({
         (state, action: PayloadAction<AppointmentDetailsData>) => {
           state.status = "succeeded";
           state.details = action.payload;
-          console.log("Backend data for appointment details:", action.payload);
         }
       )
       .addCase(fetchAppointmentDetails.rejected, (state, action) => {
@@ -253,11 +314,21 @@ const appointmentDetailsSlice = createSlice({
       })
       .addCase(updateAppointmentDetails.fulfilled, (state) => {
         state.status = "succeeded";
-        // Details will be refetched by the thunk, so no direct state update here
       })
       .addCase(updateAppointmentDetails.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;
+      })
+      .addCase(updateAppointmentDocumentsThunk.pending, (state) => {
+        state.documentsStatus = "loading";
+        state.documentsError = null;
+      })
+      .addCase(updateAppointmentDocumentsThunk.fulfilled, (state) => {
+        state.documentsStatus = "succeeded";
+      })
+      .addCase(updateAppointmentDocumentsThunk.rejected, (state, action) => {
+        state.documentsStatus = "failed";
+        state.documentsError = action.payload as string;
       })
       .addCase(deleteAppointment.pending, (state) => {
         state.status = "loading";
@@ -265,7 +336,7 @@ const appointmentDetailsSlice = createSlice({
       })
       .addCase(deleteAppointment.fulfilled, (state) => {
         state.status = "succeeded";
-        state.details = null; // Clear details after successful deletion
+        state.details = null;
       })
       .addCase(deleteAppointment.rejected, (state, action) => {
         state.status = "failed";
@@ -284,3 +355,7 @@ export const selectAppointmentDetailsStatus = (state: RootState) =>
   state.appointmentDetails.status;
 export const selectAppointmentDetailsError = (state: RootState) =>
   state.appointmentDetails.error;
+export const selectDocumentsStatus = (state: RootState) =>
+  state.appointmentDetails.documentsStatus;
+export const selectDocumentsError = (state: RootState) =>
+  state.appointmentDetails.documentsError;
