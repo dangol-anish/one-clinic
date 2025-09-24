@@ -49,7 +49,9 @@ function isValidDate(dateString: string | null): boolean {
 
 function byDay(date: Date, list: Appointment[]) {
   return list.filter(
-    (a) => isValidDate(a.date) && format(parseISO(a.date!), "yyyy-MM-dd") === format(date, "yyyy-MM-dd")
+    (a) =>
+      isValidDate(a.date) &&
+      format(parseISO(a.date!), "yyyy-MM-dd") === format(date, "yyyy-MM-dd")
   );
 }
 
@@ -77,13 +79,20 @@ export default function MonthlyCalendar({
           return (
             <MonthCell key={d.toISOString()} muted={muted} today={isToday(d)}>
               <CellDate>{format(d, "d")}</CellDate>
-              {items.slice(0, 2).map((a) => (
-                <Small key={`${a.id}-${a.date}-${a.timeSlot}`}>
-                  {a.serviceName || "Unknown Service"} - {a.timeSlot ? a.timeSlot.substring(0, 5) : "All day"}
-                </Small>
-              ))}
-              {items.length > 2 && (
-                <More>+{items.length - 2} more appointments</More>
+              {items.length > 0 ? (
+                <>
+                  {items.slice(0, 2).map((a) => (
+                    <Small key={`${a.id}-${a.date}-${a.timeSlot}`}>
+                      {a.serviceName || "Unknown Service"} -{" "}
+                      {a.timeSlot ? a.timeSlot.substring(0, 5) : "All day"}
+                    </Small>
+                  ))}
+                  {items.length > 2 && (
+                    <More>+{items.length - 2} more appointments</More>
+                  )}
+                </>
+              ) : (
+                <EmptyDayMessage></EmptyDayMessage>
               )}
             </MonthCell>
           );
@@ -179,4 +188,12 @@ const More = styled.div`
   color: var(--text-secondary);
   font-style: italic;
   text-align: right;
+`;
+
+const EmptyDayMessage = styled.div`
+  font-size: 11px;
+  margin-top: 4px;
+  color: #ccc;
+  text-align: center;
+  font-style: italic;
 `;

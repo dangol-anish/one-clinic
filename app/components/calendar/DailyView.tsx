@@ -266,6 +266,17 @@ const EmptyState = styled.div`
   font-family: Urbanist;
 `;
 
+const EmptyHour = styled.div`
+  height: 80px; /* Minimized height */
+  border-bottom: 1px dashed #e0e0e0;
+  margin: 0 1em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ccc;
+  font-size: 14px;
+`;
+
 // Helper functions for styling
 function getStatusBorderColor(status: Status): string {
   switch (status) {
@@ -426,78 +437,82 @@ export default function DailyView({ appointments, anchor }: DailyViewProps) {
         {Array.from({ length: 24 }).map((_, hour) => {
           const appts = appointmentsByHour[hour] || [];
           const dynamicHeight = Math.max(80, appts.length * 120);
-
-          // Only render hours that have appointments
-          if (appts.length === 0) return null;
-
           return (
             <HourRow key={hour} dynamicHeight={dynamicHeight}>
               <TimeLabel>{formatHour(hour)}</TimeLabel>
               <Dot />
               {hour < 23 && <LineSegment />}
-              <AppointmentsWrapper>
-                {appts.map((appt) => (
-                  <AppointmentCard key={`${appt.id}-${appt.date}-${appt.timeSlot}`}>
-                    <TopRow>
-                      <LinksContainer>
-                        {links.map((link) => (
-                          <LinkButton key={link}>{link}</LinkButton>
-                        ))}
-                      </LinksContainer>
-                    </TopRow>
-                    <Details>
-                      <Row>
-                        <AppointmentTitle>{appt.patientName}</AppointmentTitle>
-                        <StatusButton status={appt.status}>
-                          {appt.status}
-                        </StatusButton>
-                      </Row>
-                      <Row>
-                        <LeftContainer>
-                          <ImageContainer>
-                          <Image
+              {appts.length > 0 ? (
+                <AppointmentsWrapper>
+                  {appts.map((appt) => (
+                    <AppointmentCard
+                      key={`${appt.id}-${appt.date}-${appt.timeSlot}`}
+                    >
+                      <TopRow>
+                        <LinksContainer>
+                          {links.map((link) => (
+                            <LinkButton key={link}>{link}</LinkButton>
+                          ))}
+                        </LinksContainer>
+                      </TopRow>
+                      <Details>
+                        <Row>
+                          <AppointmentTitle>
+                            {appt.patientName}
+                          </AppointmentTitle>
+                          <StatusButton status={appt.status}>
+                            {appt.status}
+                          </StatusButton>
+                        </Row>
+                        <Row>
+                          <LeftContainer>
+                            <ImageContainer>
+                              <Image
                                 src={DefaultImage}
                                 height={40}
                                 width={40}
                                 alt={appt.serviceName || "Service"}
                                 style={{ borderRadius: "8px" }}
                               />
-                          </ImageContainer>
-                          <TreatmentDetails>
-                            <Row>
-                              <TreatmentName>
-                                {appt.serviceName || "Unknown Service"}
-                              </TreatmentName>
-                              <TreatmentDuration>
-                                <GiSandsOfTime />
-                                {formatDuration(appt.estimatedDuration)}
-                              </TreatmentDuration>
-                            </Row>
-                            <TreatmentDoctor>
-                              {appt.doctorName || "No doctor assigned"}
-                            </TreatmentDoctor>
-                            <div
-                              style={{
-                                fontSize: "12px",
-                                color: "#666",
-                                marginTop: "4px",
-                              }}
-                            >
-                              {formatTimeSlot(appt.timeSlot)}
-                            </div>
-                          </TreatmentDetails>
-                        </LeftContainer>
-                        <RightContainer>
-                          <PaymentAmount>Rs. {appt.price || 0}</PaymentAmount>
-                          <PaymentDetails paymentStatus={appt.paymentStatus}>
-                            {appt.paymentStatus}
-                          </PaymentDetails>
-                        </RightContainer>
-                      </Row>
-                    </Details>
-                  </AppointmentCard>
-                ))}
-              </AppointmentsWrapper>
+                            </ImageContainer>
+                            <TreatmentDetails>
+                              <Row>
+                                <TreatmentName>
+                                  {appt.serviceName || "Unknown Service"}
+                                </TreatmentName>
+                                <TreatmentDuration>
+                                  <GiSandsOfTime />
+                                  {formatDuration(appt.estimatedDuration)}
+                                </TreatmentDuration>
+                              </Row>
+                              <TreatmentDoctor>
+                                {appt.doctorName || "No doctor assigned"}
+                              </TreatmentDoctor>
+                              <div
+                                style={{
+                                  fontSize: "12px",
+                                  color: "#666",
+                                  marginTop: "4px",
+                                }}
+                              >
+                                {formatTimeSlot(appt.timeSlot)}
+                              </div>
+                            </TreatmentDetails>
+                          </LeftContainer>
+                          <RightContainer>
+                            <PaymentAmount>Rs. {appt.price || 0}</PaymentAmount>
+                            <PaymentDetails paymentStatus={appt.paymentStatus}>
+                              {appt.paymentStatus}
+                            </PaymentDetails>
+                          </RightContainer>
+                        </Row>
+                      </Details>
+                    </AppointmentCard>
+                  ))}
+                </AppointmentsWrapper>
+              ) : (
+                <EmptyHour></EmptyHour>
+              )}
             </HourRow>
           );
         })}

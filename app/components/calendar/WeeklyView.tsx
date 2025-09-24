@@ -243,10 +243,10 @@ export default function Weekly({
                     <Small key={`${a.id}-${d.toISOString()}`} status={a.status}>
                       <div>
                         <div style={{ fontWeight: 600, marginBottom: 2 }}>
-                          {a.serviceName || "Unknown Service"}
+                          Service: {a.serviceName || "Unknown Service"}
                         </div>
                         <div style={{ fontSize: 10, opacity: 0.8 }}>
-                          {a.patientName}
+                          Patient: {a.patientName}
                         </div>
                         {a.timeSlot && (
                           <div style={{ fontSize: 10, marginTop: 2 }}>
