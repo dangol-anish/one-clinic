@@ -383,11 +383,6 @@ const MultiStepRegisterPage: React.FC = () => {
 
     const registrationData = { ...registration, passwordHash: data.password };
 
-    console.log(
-      "Step 3: Full registration data sent to backend:",
-      registrationData
-    );
-
     setIsSubmitting(true);
 
     try {

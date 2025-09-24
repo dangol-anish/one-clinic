@@ -67,8 +67,6 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
     setShowOnboardingModal(false);
   };
 
-  console.log("Clinic Data", clinic);
-
   if (status === "loading" && !showOnboardingModal) {
     return (
       <LoadingWrapper>

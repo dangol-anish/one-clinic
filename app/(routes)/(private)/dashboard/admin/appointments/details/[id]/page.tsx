@@ -18,7 +18,7 @@ import {
 } from "react-icons/ai";
 import Profile from "@/public/dashboard/appointment/profile/Profile.svg";
 import { AppointmentHistoryItem } from "@/app/components/dashboard/admin/appointment/table/AppointmentHistoryTable";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { format } from "date-fns";
 import NepalFlag from "@/public/dashboard/NepalFlag.svg";
 import { GENDER_OPTIONS, BLOOD_GROUP_OPTIONS } from "@/app/utils/constants";
@@ -187,6 +187,8 @@ export default function AppointmentDetailsComponent() {
     return appointmentDetails?.doctorData || appointmentDetails?.doctor || {};
   };
 
+  const router = useRouter();
+
   // Form setup for notes only
   const {
     register,
@@ -240,25 +242,31 @@ export default function AppointmentDetailsComponent() {
     setIsEditing(!isEditing);
   };
 
+  // const handleHistoryItemClick = async (appointmentId: string) => {
+  //   const clinicId = clinic?.clinic?.data?.id;
+
+  //   if (!clinicId) {
+  //     console.error("Clinic ID not found in component state.");
+  //     toast.error("Could not find clinic ID to fetch details.");
+  //     return;
+  //   }
+
+  //   try {
+  //     console.log("Fetching details for:", appointmentId, "Clinic:", clinicId);
+  //     const details = await getAppointmentDetails(
+  //       appointmentId,
+  //       String(clinicId)
+  //     );
+  //     console.log("Fetched Appointment Details:", details);
+  //   } catch (error) {
+  //     console.error("Error fetching appointment details:", error);
+  //     toast.error("Failed to fetch appointment details.");
+  //   }
+  // };
+
   const handleHistoryItemClick = async (appointmentId: string) => {
-    const clinicId = clinic?.clinic?.data?.id;
-
-    if (!clinicId) {
-      console.error("Clinic ID not found in component state.");
-      toast.error("Could not find clinic ID to fetch details.");
-      return;
-    }
-
-    try {
-      console.log("Fetching details for:", appointmentId, "Clinic:", clinicId);
-      const details = await getAppointmentDetails(appointmentId, String(clinicId));
-      console.log("Fetched Appointment Details:", details);
-    } catch (error) {
-      console.error("Error fetching appointment details:", error);
-      toast.error("Failed to fetch appointment details.");
-    }
+    router.push(`/dashboard/admin/appointments/preview/${appointmentId}`);
   };
-
   const handleSave = async (data: FormData) => {
     try {
       const currentFiles = getCurrentFiles();
