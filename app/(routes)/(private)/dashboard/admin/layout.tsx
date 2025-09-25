@@ -35,39 +35,34 @@ const LoadingWrapper = styled.div`
   font-size: 18px;
 `;
 
-  const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
-    const dispatch = useDispatch<AppDispatch>();
-    const { status, clinic } = useSelector((state: RootState) => state.clinic);
-    const [showOnboardingModal, setShowOnboardingModal] = useState(false);
+const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { status, clinic } = useSelector((state: RootState) => state.clinic);
+  const [showOnboardingModal, setShowOnboardingModal] = useState(false);
 
-    console.log("DashboardLayout Render - Status:", status, "Clinic:", clinic);
-
-    useEffect(() => {
-      console.log("DashboardLayout useEffect triggered. Current status:", status);
-      const fetchClinicStatus = async () => {
-        if (status === "idle") {
-          console.log("DashboardLayout: Dispatching fetchMyClinic...");
-          try {
-            const resultAction = await dispatch(fetchMyClinic());
-            // @ts-ignore
-            if (fetchMyClinic.fulfilled.match(resultAction)) {
-              const clinicData = resultAction.payload?.data;
-              const isOnboarded = clinicData !== null && clinicData !== undefined;
-              console.log("DashboardLayout: fetchMyClinic fulfilled. clinicData:", clinicData, "isOnboarded:", isOnboarded);
-              setShowOnboardingModal(!isOnboarded);
-            } else {
-              console.log("DashboardLayout: fetchMyClinic rejected or not fulfilled. Showing onboarding modal.");
-              setShowOnboardingModal(true);
-            }
-          } catch (error) {
-            console.error("DashboardLayout: Error during fetchMyClinic:", error);
-            setShowOnboardingModal(true);
-          }
+  useEffect(() => {
+    const fetchClinicStatus = async () => {
+      try {
+        const resultAction = await dispatch(fetchMyClinic());
+        // @ts-ignore
+        if (fetchMyClinic.fulfilled.match(resultAction)) {
+          // Check if the data field exists and is not null
+          const clinicData = resultAction.payload?.data;
+          const isOnboarded = clinicData !== null && clinicData !== undefined;
+          setShowOnboardingModal(!isOnboarded);
+        } else {
+          // If the request failed, show onboarding modal
+          setShowOnboardingModal(true);
         }
-      };
+      } catch {
+        // If there's an error, show onboarding modal
+        setShowOnboardingModal(true);
+      }
+    };
 
-      fetchClinicStatus();
-    }, [dispatch, status]);
+    fetchClinicStatus();
+  }, [dispatch]);
+
   const handleCloseModal = () => {
     setShowOnboardingModal(false);
   };

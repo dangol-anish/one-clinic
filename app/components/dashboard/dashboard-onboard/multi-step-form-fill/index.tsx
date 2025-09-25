@@ -28,48 +28,6 @@ import { useRouter } from "next/navigation";
 import { IoInformationCircleOutline } from "react-icons/io5";
 import HomeButtons from "../../../home/home-button";
 
-const ProfileImagePreviewWrapper = styled.div`
-  margin-top: 1em;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5em;
-  position: relative; /* Make this a positioning context for the button */
-  width: 100px; /* Match image width */
-  height: 100px; /* Match image height */
-`;
-
-const PreviewImage = styled.img`
-  width: 100%;
-  height: 100%;
-  border-radius: 8px; /* Rectangular with rounded corners */
-  object-fit: cover;
-  border: 2px solid var(--stroke); /* Add a border */
-`;
-
-const RemoveImageButton = styled.button`
-  position: absolute;
-  top: -10px; /* Adjust as needed */
-  right: -10px; /* Adjust as needed */
-  background: #ef4444;
-  color: white;
-  border: none;
-  border-radius: 50%; /* Keep button circular */
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-  transition: background-color 0.2s;
-
-  &:hover {
-    background-color: #dc2626;
-  }
-`;
-
 interface PlanBoxProps {
   selected: boolean;
 }
@@ -1050,7 +1008,13 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
                 name="photo"
                 control={control}
                 render={({ field }) => (
-                  <>
+                  <div
+                    style={{
+                      position: "relative",
+                      width: "clamp(100px, 20vw, 150px)",
+                      height: "clamp(100px, 20vw, 150px)",
+                    }}
+                  >
                     <div
                       style={{
                         width: "100%",
@@ -1074,7 +1038,19 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
                       tabIndex={0}
                       aria-label="Upload profile photo"
                     >
-                      {"Upload photo"}
+                      {photoPreview ? (
+                        <Image
+                          src={photoPreview}
+                          alt="Profile preview"
+                          fill
+                          style={{
+                            objectFit: "cover",
+                            borderRadius: "100%", // <-- add this
+                          }}
+                        />
+                      ) : (
+                        "Upload photo"
+                      )}
 
                       <input
                         type="file"
@@ -1110,21 +1086,7 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
                         document.getElementById("photoUploadInput")?.click()
                       }
                     />
-                    {photoPreview && (
-                      <ProfileImagePreviewWrapper>
-                        <PreviewImage src={photoPreview} alt="Profile Preview" />
-                        <RemoveImageButton
-                          type="button"
-                          onClick={() => {
-                            field.onChange(undefined);
-                            setPhotoPreview(null);
-                          }}
-                        >
-                          x
-                        </RemoveImageButton>
-                      </ProfileImagePreviewWrapper>
-                    )}
-                  </>
+                  </div>
                 )}
               />
             </div>
