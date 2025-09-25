@@ -3,6 +3,7 @@ import {
   getDashboardData,
   DashboardData,
   getNextUpcomingAppointment,
+  getMedicalTeamStatus, // New import
 } from "@/app/services/dashboardService";
 
 interface NextAppointmentData {
@@ -26,9 +27,18 @@ interface NextAppointmentData {
   };
 }
 
+// New interface for medical team status
+export interface MedicalTeamStatus {
+  available: number;
+  unavailable: number;
+  onLeave: number;
+  total: number;
+}
+
 interface DashboardState {
   data: DashboardData | null;
   nextAppointment: NextAppointmentData | null;
+  medicalTeamStatus: MedicalTeamStatus | null; // New field
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null | undefined;
 }
@@ -36,6 +46,7 @@ interface DashboardState {
 const initialState: DashboardState = {
   data: null,
   nextAppointment: null,
+  medicalTeamStatus: null, // Initialize new field
   status: "idle",
   error: null,
 };
@@ -67,6 +78,23 @@ export const fetchNextUpcomingAppointment = createAsyncThunk(
         error?.response?.data?.message ||
           error?.message ||
           "Failed to fetch next upcoming appointment"
+      );
+    }
+  }
+);
+
+// New async thunk for fetching medical team status
+export const fetchMedicalTeamStatus = createAsyncThunk(
+  "dashboard/fetchMedicalTeamStatus",
+  async (clinicId: string, { rejectWithValue }) => {
+    try {
+      const response = await getMedicalTeamStatus(clinicId);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to fetch medical team status"
       );
     }
   }
@@ -107,6 +135,19 @@ const dashboardSlice = createSlice({
       .addCase(fetchNextUpcomingAppointment.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;
+      })
+      // New cases for fetchMedicalTeamStatus
+      .addCase(fetchMedicalTeamStatus.pending, (state) => {
+        state.status = "loading";
+        state.error = null;
+      })
+      .addCase(fetchMedicalTeamStatus.fulfilled, (state, action) => {
+        state.status = "succeeded";
+        state.medicalTeamStatus = action.payload.data; // Assuming data is nested under 'data'
+      })
+      .addCase(fetchMedicalTeamStatus.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload as string;
       });
   },
 });
@@ -121,6 +162,11 @@ export const selectDashboardData = (state: { dashboard: DashboardState }) =>
 export const selectNextUpcomingAppointment = (state: {
   dashboard: DashboardState;
 }) => state.dashboard.nextAppointment;
+
+export const selectMedicalTeamStatus = (state: {
+  // New selector
+  dashboard: DashboardState;
+}) => state.dashboard.medicalTeamStatus;
 
 export const selectDashboardStatus = (state: { dashboard: DashboardState }) =>
   state.dashboard.status;

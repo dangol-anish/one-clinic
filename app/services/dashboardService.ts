@@ -56,3 +56,19 @@ export const getNextUpcomingAppointment = async (clinicId: string) => {
     );
   }
 };
+
+export const getMedicalTeamStatus = async (clinicId: string) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard/${clinicId}/medical-team-status`,
+      { headers: getHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch medical team status"
+    );
+  }
+};

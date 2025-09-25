@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import styled from "@emotion/styled";
 import { AiOutlinePlus } from "react-icons/ai";
 import DoctorOne from "@/public/dashboard/admin/doctor-list/DoctorOne.svg";
@@ -7,6 +7,14 @@ import DoctorThree from "@/public/dashboard/admin/doctor-list/DoctorThree.svg";
 import DoctorFour from "@/public/dashboard/admin/doctor-list/DoctorFour.svg";
 import DoctorBanner from "@/public/dashboard/admin/doctor-banner/DoctorBanner.svg";
 import Image from "next/image";
+import { useSelector } from "react-redux";
+import { RootState } from "@/app/store/store";
+import { useAppDispatch } from "@/app/hooks/useAppDispatch"; // New import
+import {
+  fetchMedicalTeamStatus,
+  selectMedicalTeamStatus,
+  selectDashboardStatus,
+} from "@/app/store/slices/dashboardSlice";
 
 import ServiceOne from "@/public/dashboard/admin/service/ServiceOne.svg";
 import ServiceTwo from "@/public/dashboard/admin/service/ServiceTwo.svg";
@@ -156,8 +164,9 @@ const SeeMoreText = styled.div`
 const HeadingSmall = styled.div`
   font-size: 16px;
   font-weight: 600;
-  letter-spacing: 140%;
+
   padding-bottom: 0.1em;
+  font-style: normal;
 `;
 
 const AvailabilityBox = styled.div`
@@ -453,6 +462,23 @@ const BannerButton = styled.div`
 `;
 
 const DashboardStats = () => {
+  const dispatch = useAppDispatch();
+  const clinicId = useSelector((state: RootState) => state.clinic.clinic?.data.id);
+  const medicalTeamStatus = useSelector(selectMedicalTeamStatus);
+  const dashboardStatus = useSelector(selectDashboardStatus);
+
+  useEffect(() => {
+    if (clinicId) {
+      dispatch(fetchMedicalTeamStatus(String(clinicId)));
+    }
+  }, [dispatch, clinicId]);
+
+  useEffect(() => {
+    if (dashboardStatus === "succeeded" && medicalTeamStatus) {
+      console.log("Medical Team Status:", medicalTeamStatus);
+    }
+  }, [dashboardStatus, medicalTeamStatus]);
+
   return (
     <Wrapper>
       <TopRow>
@@ -520,21 +546,27 @@ const DashboardStats = () => {
               <AvailableBox>
                 <AvailabilityText>Available</AvailabilityText>
                 <AvailabilityBottom>
-                  <AvailabilityNumber>10</AvailabilityNumber>
+                  <AvailabilityNumber>
+                    {medicalTeamStatus?.available || 0}
+                  </AvailabilityNumber>
                   <AvailabilitySubText>Total</AvailabilitySubText>
                 </AvailabilityBottom>
               </AvailableBox>
               <UnavailableBox>
                 <AvailabilityText>Unavailable</AvailabilityText>
                 <AvailabilityBottom>
-                  <AvailabilityNumber>2</AvailabilityNumber>
+                  <AvailabilityNumber>
+                    {medicalTeamStatus?.unavailable || 0}
+                  </AvailabilityNumber>
                   <AvailabilitySubText>Total</AvailabilitySubText>
                 </AvailabilityBottom>
               </UnavailableBox>
               <OnLeaveBox>
                 <AvailabilityText>On Leave</AvailabilityText>
                 <AvailabilityBottom>
-                  <AvailabilityNumber>3</AvailabilityNumber>
+                  <AvailabilityNumber>
+                    {medicalTeamStatus?.onLeave || 0}
+                  </AvailabilityNumber>
                   <AvailabilitySubText>Total</AvailabilitySubText>
                 </AvailabilityBottom>
               </OnLeaveBox>
