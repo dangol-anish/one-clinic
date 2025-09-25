@@ -14,7 +14,10 @@ import {
   fetchMedicalTeamStatus,
   selectMedicalTeamStatus,
   selectDashboardStatus,
+  fetchMedicalTeamDetails, // New import
+  selectMedicalTeamDetails, // New import
 } from "@/app/store/slices/dashboardSlice";
+import { getSafeBase64ImageSrc } from "@/app/utils/imageUtils"; // New import
 
 import ServiceOne from "@/public/dashboard/admin/service/ServiceOne.svg";
 import ServiceTwo from "@/public/dashboard/admin/service/ServiceTwo.svg";
@@ -23,6 +26,9 @@ import ServiceFour from "@/public/dashboard/admin/service/ServiceFour.svg";
 import ServiceFive from "@/public/dashboard/admin/service/ServiceFive.svg";
 import ServiceSix from "@/public/dashboard/admin/service/ServiceSix.svg";
 import IndependentBoxSection from "../shared/IndependentBoxSection";
+
+import DefaultPerson from "@/public/dashboard/admin/photo/Photo.svg";
+import { capitalizeFirst } from "@/app/utils/capitalizeFirst";
 
 const Wrapper = styled.div`
   display: flex;
@@ -190,106 +196,18 @@ const ListContainer = styled.div`
 
   border-radius: 8px;
   padding: 8px 0; // only top and bottom padding
+
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hide scrollbar for IE, Edge and Firefox */
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
 `;
 
-const doctors = [
-  {
-    name: "Dr. Omar Bergson",
-    designation: "Cardiologist",
-    img: DoctorOne,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Wilson Dias",
-    designation: "Dermatologist",
-    img: DoctorTwo,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Simon Crowell",
-    designation: "General Paediatrician",
-    img: DoctorThree,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Cameron Williamson",
-    designation: "Neurologist",
-    img: DoctorFour,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Omar Bergson",
-    designation: "Cardiologist",
-    img: DoctorOne,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Wilson Dias",
-    designation: "Dermatologist",
-    img: DoctorTwo,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Simon Crowell",
-    designation: "General Paediatrician",
-    img: DoctorThree,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Cameron Williamson",
-    designation: "Neurologist",
-    img: DoctorFour,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Omar Bergson",
-    designation: "Cardiologist",
-    img: DoctorOne,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Wilson Dias",
-    designation: "Dermatologist",
-    img: DoctorTwo,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Simon Crowell",
-    designation: "General Paediatrician",
-    img: DoctorThree,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Cameron Williamson",
-    designation: "Neurologist",
-    img: DoctorFour,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Omar Bergson",
-    designation: "Cardiologist",
-    img: DoctorOne,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Wilson Dias",
-    designation: "Dermatologist",
-    img: DoctorTwo,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Simon Crowell",
-    designation: "General Paediatrician",
-    img: DoctorThree,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Cameron Williamson",
-    designation: "Neurologist",
-    img: DoctorFour,
-    availability: "Unavailable",
-  },
-];
+// Removed static doctors array
 
 const servicesList = [
   {
@@ -383,16 +301,16 @@ const DoctorAvailability = styled.div<{ status: string }>`
   font-size: 14px;
   font-weight: 500;
   color: ${({ status }) =>
-    status === "Available"
+    status === "available" // Changed to lowercase
       ? "green"
-      : status === "Unavailable"
+      : status === "unavailable" // Changed to lowercase
       ? "red"
       : "orange"};
   border: 1px solid
     ${({ status }) =>
-      status === "Available"
+      status === "available" // Changed to lowercase
         ? "green"
-        : status === "Unavailable"
+        : status === "unavailable" // Changed to lowercase
         ? "red"
         : "orange"};
   border-radius: 16px;
@@ -404,9 +322,9 @@ const AvailabilityDot = styled.span<{ status: string }>`
   height: 8px;
   border-radius: 50%;
   background-color: ${({ status }) =>
-    status === "Available"
+    status === "available" // Changed to lowercase
       ? "green"
-      : status === "Unavailable"
+      : status === "unavailable" // Changed to lowercase
       ? "red"
       : "orange"};
 `;
@@ -463,13 +381,17 @@ const BannerButton = styled.div`
 
 const DashboardStats = () => {
   const dispatch = useAppDispatch();
-  const clinicId = useSelector((state: RootState) => state.clinic.clinic?.data.id);
+  const clinicId = useSelector(
+    (state: RootState) => state.clinic.clinic?.data.id
+  );
   const medicalTeamStatus = useSelector(selectMedicalTeamStatus);
+  const medicalTeamDetails = useSelector(selectMedicalTeamDetails); // New selector
   const dashboardStatus = useSelector(selectDashboardStatus);
 
   useEffect(() => {
     if (clinicId) {
       dispatch(fetchMedicalTeamStatus(String(clinicId)));
+      dispatch(fetchMedicalTeamDetails(String(clinicId))); // Dispatch new thunk
     }
   }, [dispatch, clinicId]);
 
@@ -478,6 +400,12 @@ const DashboardStats = () => {
       console.log("Medical Team Status:", medicalTeamStatus);
     }
   }, [dashboardStatus, medicalTeamStatus]);
+
+  useEffect(() => {
+    if (dashboardStatus === "succeeded" && medicalTeamDetails) {
+      console.log("Medical Team Details:", medicalTeamDetails); // Log new data
+    }
+  }, [dashboardStatus, medicalTeamDetails]);
 
   return (
     <Wrapper>
@@ -575,23 +503,34 @@ const DashboardStats = () => {
             <DoctorsList>
               <HeadingSmall>List of Doctors</HeadingSmall>
               <ListContainer>
-                {doctors.map((doctor, index) => (
-                  <DoctorItem key={index}>
-                    <DoctorInfo>
-                      <DoctorImage src={doctor.img.src} alt={doctor.name} />
-                      <DoctorDetails>
-                        <DoctorName>{doctor.name}</DoctorName>
-                        <DoctorDesignation>
-                          {doctor.designation}
-                        </DoctorDesignation>
-                      </DoctorDetails>
-                    </DoctorInfo>
-                    <DoctorAvailability status={doctor.availability}>
-                      <AvailabilityDot status={doctor.availability} />
-                      {doctor.availability}
-                    </DoctorAvailability>
-                  </DoctorItem>
-                ))}
+                {dashboardStatus === "loading" && <p>Loading doctors...</p>}
+                {dashboardStatus === "succeeded" &&
+                  medicalTeamDetails.length === 0 && <p>No doctors found.</p>}
+                {dashboardStatus === "succeeded" &&
+                  medicalTeamDetails.length > 0 &&
+                  medicalTeamDetails.map((doctor, index) => (
+                    <DoctorItem key={index}>
+                      <DoctorInfo>
+                        <DoctorImage
+                          src={getSafeBase64ImageSrc(
+                            doctor.image,
+                            DefaultPerson.src
+                          )}
+                          alt={doctor.name}
+                        />
+                        <DoctorDetails>
+                          <DoctorName>{doctor.name}</DoctorName>
+                          <DoctorDesignation>
+                            {doctor.speciality || "N/A"}
+                          </DoctorDesignation>
+                        </DoctorDetails>
+                      </DoctorInfo>
+                      <DoctorAvailability status={doctor.status}>
+                        <AvailabilityDot status={doctor.status} />
+                        {capitalizeFirst(doctor.status)}
+                      </DoctorAvailability>
+                    </DoctorItem>
+                  ))}
               </ListContainer>
             </DoctorsList>
           </ScheduleSection>

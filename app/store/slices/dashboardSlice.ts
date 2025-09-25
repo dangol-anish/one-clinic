@@ -3,7 +3,8 @@ import {
   getDashboardData,
   DashboardData,
   getNextUpcomingAppointment,
-  getMedicalTeamStatus, // New import
+  getMedicalTeamStatus,
+  getMedicalTeamDetails, // New import
 } from "@/app/services/dashboardService";
 
 interface NextAppointmentData {
@@ -35,10 +36,24 @@ export interface MedicalTeamStatus {
   total: number;
 }
 
+// New interface for medical team details
+export interface MedicalTeamDetail {
+  name: string;
+  designation: string;
+  img: string; // Assuming this is a path to an image
+  availability: string;
+  image: string;
+  speciality: string;
+  status: string;
+
+  // Add other fields if the API response provides them
+}
+
 interface DashboardState {
   data: DashboardData | null;
   nextAppointment: NextAppointmentData | null;
-  medicalTeamStatus: MedicalTeamStatus | null; // New field
+  medicalTeamStatus: MedicalTeamStatus | null;
+  medicalTeamDetails: MedicalTeamDetail[]; // New field
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null | undefined;
 }
@@ -46,7 +61,8 @@ interface DashboardState {
 const initialState: DashboardState = {
   data: null,
   nextAppointment: null,
-  medicalTeamStatus: null, // Initialize new field
+  medicalTeamStatus: null,
+  medicalTeamDetails: [], // Initialize new field
   status: "idle",
   error: null,
 };
@@ -100,6 +116,23 @@ export const fetchMedicalTeamStatus = createAsyncThunk(
   }
 );
 
+// New async thunk for fetching medical team details
+export const fetchMedicalTeamDetails = createAsyncThunk(
+  "dashboard/fetchMedicalTeamDetails",
+  async (clinicId: string, { rejectWithValue }) => {
+    try {
+      const response = await getMedicalTeamDetails(clinicId);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to fetch medical team details"
+      );
+    }
+  }
+);
+
 const dashboardSlice = createSlice({
   name: "dashboard",
   initialState,
@@ -148,6 +181,19 @@ const dashboardSlice = createSlice({
       .addCase(fetchMedicalTeamStatus.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;
+      })
+      // New cases for fetchMedicalTeamDetails
+      .addCase(fetchMedicalTeamDetails.pending, (state) => {
+        state.status = "loading";
+        state.error = null;
+      })
+      .addCase(fetchMedicalTeamDetails.fulfilled, (state, action) => {
+        state.status = "succeeded";
+        state.medicalTeamDetails = action.payload.data; // Assuming data is nested under 'data'
+      })
+      .addCase(fetchMedicalTeamDetails.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload as string;
       });
   },
 });
@@ -163,10 +209,13 @@ export const selectNextUpcomingAppointment = (state: {
   dashboard: DashboardState;
 }) => state.dashboard.nextAppointment;
 
-export const selectMedicalTeamStatus = (state: {
+export const selectMedicalTeamStatus = (state: { dashboard: DashboardState }) =>
+  state.dashboard.medicalTeamStatus;
+
+export const selectMedicalTeamDetails = (state: {
   // New selector
   dashboard: DashboardState;
-}) => state.dashboard.medicalTeamStatus;
+}) => state.dashboard.medicalTeamDetails;
 
 export const selectDashboardStatus = (state: { dashboard: DashboardState }) =>
   state.dashboard.status;
