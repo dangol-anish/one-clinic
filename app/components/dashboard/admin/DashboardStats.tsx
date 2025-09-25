@@ -382,7 +382,7 @@ const BannerButton = styled.div`
 const DashboardStats = () => {
   const dispatch = useAppDispatch();
   const clinicId = useSelector(
-    (state: RootState) => state.clinic.clinic?.data.id
+    (state: RootState) => state.clinic.clinic?.data?.id || null
   );
   const medicalTeamStatus = useSelector(selectMedicalTeamStatus);
   const medicalTeamDetails = useSelector(selectMedicalTeamDetails); // New selector

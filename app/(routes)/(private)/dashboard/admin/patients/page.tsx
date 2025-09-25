@@ -58,10 +58,10 @@ const page = () => {
   }, [clinicStatus, dispatch]);
 
   useEffect(() => {
-    if (clinicStatus === "succeeded" && patientStatus === "idle") {
+    if (clinicStatus === "succeeded" && clinic?.data?.id && patientStatus === "idle") {
       dispatch(fetchPatients() as any);
     }
-  }, [clinicStatus, patientStatus, dispatch]);
+  }, [clinicStatus, clinic?.data?.id, patientStatus, dispatch]);
 
   return (
     <>

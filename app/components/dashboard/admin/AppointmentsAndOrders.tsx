@@ -312,7 +312,7 @@ const badges: string[] = ["Procedure", "Product", "Lab Test"];
 const AppointmentsAndOrders: React.FC = () => {
   const dispatch = useAppDispatch(); // New
   const clinicId = useSelector(
-    (state: RootState) => state.clinic.clinic?.data.id
+    (state: RootState) => state.clinic.clinic?.data?.id || null
   ); // New
   const appointmentsDetails = useSelector(selectAppointmentsDetails); // New
   const dashboardStatus = useSelector(selectDashboardStatus); // New
