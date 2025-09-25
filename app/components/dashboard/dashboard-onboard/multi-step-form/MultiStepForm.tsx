@@ -235,7 +235,7 @@ const MultiStepForm: React.FC<MultiStepFormProps> = ({ onClose }) => {
                     gap: "1em",
                   }}
                 >
-                  <AuthButtons text="Visit Website" />
+                  <AuthButtons variant="ghost" text="Visit Website" />
                   <AuthButtons
                     text="Go to Dashboard"
                     onClick={() => window.location.reload()}
