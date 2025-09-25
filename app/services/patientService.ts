@@ -28,10 +28,13 @@ export const addPatient = async (patientData: PatientFormData) => {
   }
 };
 
-export const getPatients = async () => {
+export const getPatients = async (clinicId: string) => {
+  if (!clinicId) {
+    throw new Error("Clinic ID is required to fetch patients by clinic.");
+  }
   try {
     const response = await axios.get(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/patients`,
+      `${process.env.NEXT_PUBLIC_BASE_URL}/patients/by-clinic/${clinicId}`,
       { headers: getAuthHeaders() }
     );
     return response.data;

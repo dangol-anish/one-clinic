@@ -11,6 +11,8 @@ import PatientList from "@/app/components/dashboard/patient/PatientList";
 
 import { useDispatch, useSelector } from "react-redux";
 import { fetchPatients } from "@/app/store/slices/patientSlice";
+import { fetchMyClinic } from "@/app/store/slices/clinicSlice";
+import { RootState } from "@/app/store/store";
 
 const Wrapper = styled.span`
   @media (min-width: 768px) {
@@ -43,14 +45,23 @@ const DashboardContent = styled.span`
 
 const page = () => {
   const dispatch = useDispatch();
-  const patients = useSelector((state: any) => state.patient.patients);
-  const patientStatus = useSelector((state: any) => state.patient.status);
+  const patients = useSelector((state: RootState) => state.patient.patients);
+  const patientStatus = useSelector((state: RootState) => state.patient.status);
+
+  const clinic = useSelector((state: RootState) => state.clinic.clinic);
+  const clinicStatus = useSelector((state: RootState) => state.clinic.status);
 
   useEffect(() => {
-    if (patientStatus === "idle") {
+    if (clinicStatus === "idle") {
+      dispatch(fetchMyClinic() as any);
+    }
+  }, [clinicStatus, dispatch]);
+
+  useEffect(() => {
+    if (clinicStatus === "succeeded" && patientStatus === "idle") {
       dispatch(fetchPatients() as any);
     }
-  }, [patientStatus, dispatch]);
+  }, [clinicStatus, patientStatus, dispatch]);
 
   return (
     <>

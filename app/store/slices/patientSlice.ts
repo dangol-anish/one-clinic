@@ -63,9 +63,17 @@ const initialState: PatientState = {
 // Async thunk for fetching patient data
 export const fetchPatients = createAsyncThunk(
   "patient/fetchPatients",
-  async (_, { rejectWithValue }) => {
+  async (_, { rejectWithValue, getState }) => {
+    console.log("fetchPatients thunk started.");
     try {
-      const response = await getPatients();
+      const state = getState() as any; // Cast to any to access clinic slice
+      console.log("State clinic object:", state.clinic);
+      const clinicId = state.clinic.clinic?.data.id;
+
+      if (!clinicId) {
+        return rejectWithValue("Clinic ID not found in state.");
+      }
+      const response = await getPatients(clinicId);
       return response;
     } catch (err: any) {
       return rejectWithValue(err.message);
@@ -175,6 +183,7 @@ const patientSlice = createSlice({
         state.patients = Array.isArray(action.payload.data.data)
           ? action.payload.data.data
           : [];
+        console.log("Patients data after processing:", state.patients);
       })
       .addCase(fetchPatients.rejected, (state, action) => {
         state.status = "failed";

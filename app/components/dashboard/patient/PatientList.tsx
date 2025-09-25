@@ -4,12 +4,14 @@ import { AiOutlineSearch } from "react-icons/ai";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import EmptyList from "@/public/dashboard/patient/EmptyList.svg";
+import { getSafeBase64ImageSrc } from "@/app/utils/imageUtils";
 
 import { useDispatch } from "react-redux";
 import {
   setSelectedPatient,
   PatientFormData,
 } from "@/app/store/slices/patientSlice";
+import { capitalizeFirst } from "@/app/utils/capitalizeFirst";
 
 interface Patient {
   id: number;
@@ -26,6 +28,15 @@ interface Patient {
   patientStatus: string;
   createdAt: string;
   updatedAt: string;
+  nextAppointment?: {
+    date: string;
+    time: string;
+    doctor: {
+      image: string;
+      name: string;
+      designation: string;
+    };
+  };
   // Fields that might be missing or need to be derived
   patientId?: string; // Derived from id
   patientFullName?: string; // Derived from fullName
@@ -491,9 +502,10 @@ const PatientList = ({ patients, patientStatus }: PatientListProps) => {
                   </TableData>
 
                   <TableData>
-                    {patient.patientNextAppointmentDate ? (
+                    {patient.nextAppointment ? (
                       <span style={{ fontSize: "14px", color: "#333" }}>
-                        {patient.patientNextAppointmentDate}
+                        {patient.nextAppointment.date} at{" "}
+                        {patient.nextAppointment.time}
                       </span>
                     ) : (
                       <span style={{ fontSize: "14px", color: "#333" }}>-</span>
@@ -501,15 +513,27 @@ const PatientList = ({ patients, patientStatus }: PatientListProps) => {
                   </TableData>
 
                   <TableData>
-                    {patient.patientDoctorName ? (
+                    {patient.nextAppointment?.doctor ? (
                       <PatientInfo>
-                        <DoctorAvatar bgColor={getAvatarColor(index + 1)}>
-                          {getInitials(patient.patientDoctorName)}
+                        <DoctorAvatar
+                          bgColor={getAvatarColor(index + 1)}
+                          style={{
+                            backgroundImage: `url(${getSafeBase64ImageSrc(
+                              patient.nextAppointment.doctor.image
+                            )})`,
+                            backgroundSize: "cover",
+                            backgroundPosition: "center",
+                          }}
+                        >
+                          {!patient.nextAppointment.doctor.image &&
+                            getInitials(patient.nextAppointment.doctor.name)}
                         </DoctorAvatar>
                         <PatientDetails>
-                          <DoctorName>{patient.patientDoctorName}</DoctorName>
+                          <DoctorName>
+                            {patient.nextAppointment.doctor.name}
+                          </DoctorName>
                           <DoctorDesignation>
-                            {patient.patientDoctorDesignation}
+                            {patient.nextAppointment.doctor.designation}
                           </DoctorDesignation>
                         </PatientDetails>
                       </PatientInfo>
@@ -520,7 +544,7 @@ const PatientList = ({ patients, patientStatus }: PatientListProps) => {
 
                   <TableData>
                     <StatusBadge status={patient.patientStatus}>
-                      {patient.patientStatus}
+                      {capitalizeFirst(patient.patientStatus)}
                     </StatusBadge>
                   </TableData>
                 </TableRow>
