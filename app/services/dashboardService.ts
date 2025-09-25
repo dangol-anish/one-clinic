@@ -88,3 +88,19 @@ export const getMedicalTeamDetails = async (clinicId: string) => {
     );
   }
 };
+
+export const getAppointmentsDetails = async (clinicId: string) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard/${clinicId}/appointments-details`,
+      { headers: getHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch appointments details"
+    );
+  }
+};

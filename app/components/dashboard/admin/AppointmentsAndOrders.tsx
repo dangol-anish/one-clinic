@@ -1,13 +1,23 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react"; // Added useEffect
 import styled from "@emotion/styled";
 import { motion, AnimatePresence, PanInfo } from "framer-motion";
 import PhotoIcon from "@/public/dashboard/admin/photo/Photo.svg";
 import Image from "next/image";
 import { CiCalendar } from "react-icons/ci";
 import { CiClock1 } from "react-icons/ci";
+import { useSelector } from "react-redux"; // New import
+import { RootState } from "@/app/store/store"; // New import
+import { useAppDispatch } from "@/app/hooks/useAppDispatch"; // New import
+import {
+  AppointmentDetail,
+  fetchAppointmentsDetails, // New import
+  selectAppointmentsDetails, // New import
+  selectDashboardStatus, // New import
+} from "@/app/store/slices/dashboardSlice";
 
 import { BsGenderMale, BsGenderFemale } from "react-icons/bs";
 import { AiOutlineSearch } from "react-icons/ai";
+import AppointmentNotFound from "@/public/dashboard/admin/appointments/AppointmentNotFound.svg";
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -105,6 +115,7 @@ const BottomContainer = styled.div`
 const BottomContainerLeft = styled.div`
   display: flex;
   gap: 0.5em;
+  align-items: center;
 `;
 
 const AgeText = styled.div``;
@@ -218,8 +229,17 @@ const SearchBar = styled.div``;
 // Carousel Styles
 const CarouselContainer = styled.div`
   position: relative;
-  overflow: hidden;
+  overflow-x: auto; /* Enable horizontal scrolling */
   width: 100%;
+
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hide scrollbar for IE, Edge and Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 `;
 
 const CarouselTrack = styled(motion.div)`
@@ -290,68 +310,34 @@ const filters: string[] = ["All", "Today", "Tomorrow", "In 7 Days"];
 const badges: string[] = ["Procedure", "Product", "Lab Test"];
 
 const AppointmentsAndOrders: React.FC = () => {
+  const dispatch = useAppDispatch(); // New
+  const clinicId = useSelector(
+    (state: RootState) => state.clinic.clinic?.data.id
+  ); // New
+  const appointmentsDetails = useSelector(selectAppointmentsDetails); // New
+  const dashboardStatus = useSelector(selectDashboardStatus); // New
+
   const [activeFilter, setActiveFilter] = useState<string>("All");
   const [activeBadge, setActiveBadge] = useState<string>("Procedure");
+  const [searchTerm, setSearchTerm] = useState<string>(""); // New state
   const [currentIndex, setCurrentIndex] = useState<number>(0);
+  const [dateFilteredAppointments, setDateFilteredAppointments] = useState<
+    AppointmentDetail[]
+  >([]);
+  const [serviceFilteredAppointments, setServiceFilteredAppointments] =
+    useState<AppointmentDetail[]>([]);
+  const [searchFilteredAppointments, setSearchFilteredAppointments] = useState<
+    AppointmentDetail[]
+  >([]); // New state
   const constraintsRef = useRef<HTMLDivElement>(null);
 
-  const patientDetail = [
-    {
-      photo: PhotoIcon,
-      name: "Cameron Williamson",
-      age: 34,
-      gender: "Female",
-      bloodType: "A+",
-      payment: "Paid",
-      procedure: "Lab Test",
-      date: "Mon, Feb 3rd",
-      time: "12:00-1:30pm",
-    },
-    {
-      photo: PhotoIcon,
-      name: "Cameron Williamson",
-      age: 34,
-      gender: "Male",
-      bloodType: "B+",
-      payment: "Unpaid",
-      procedure: "Lab Test",
-      date: "Tue, Feb 4th",
-      time: "2:00-3:30pm",
-    },
-    {
-      photo: PhotoIcon,
-      name: "Sarah Johnson",
-      age: 28,
-      gender: "Female",
-      bloodType: "O+",
-      payment: "Paid",
-      procedure: "Procedure",
-      date: "Wed, Feb 5th",
-      time: "10:00-11:00am",
-    },
-    {
-      photo: PhotoIcon,
-      name: "Michael Brown",
-      age: 45,
-      gender: "Male",
-      bloodType: "AB+",
-      payment: "Paid",
-      procedure: "Product",
-      date: "Thu, Feb 6th",
-      time: "3:00-4:00pm",
-    },
-    {
-      photo: PhotoIcon,
-      name: "Emma Davis",
-      age: 32,
-      gender: "Female",
-      bloodType: "B-",
-      payment: "Unpaid",
-      procedure: "Lab Test",
-      date: "Fri, Feb 7th",
-      time: "9:00-10:30am",
-    },
-  ];
+  useEffect(() => {
+    if (clinicId) {
+      dispatch(fetchAppointmentsDetails(String(clinicId)));
+    }
+  }, [dispatch, clinicId]);
+
+  // Removed static patientDetail array
 
   const cardWidth = 270;
   const cardGap = 16;
@@ -367,7 +353,10 @@ const AppointmentsAndOrders: React.FC = () => {
   };
 
   const visibleCards = getVisibleCards();
-  const maxIndex = Math.max(0, patientDetail.length - visibleCards);
+  const maxIndex = Math.max(
+    0,
+    (searchFilteredAppointments?.length || 0) - visibleCards
+  );
 
   const nextSlide = () => {
     setCurrentIndex((prev) => Math.min(prev + 1, maxIndex));
@@ -390,12 +379,89 @@ const AppointmentsAndOrders: React.FC = () => {
     setCurrentIndex(Math.min(index, maxIndex));
   };
 
+  useEffect(() => {
+    if (dashboardStatus === "succeeded" && appointmentsDetails) {
+      console.log("Appointments Details:", appointmentsDetails); // Log new data
+    }
+  }, [dashboardStatus, appointmentsDetails]);
+
+  useEffect(() => {
+    if (!appointmentsDetails) {
+      setDateFilteredAppointments([]);
+      return;
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Normalize to start of day
+
+    const tomorrow = new Date(today);
+    tomorrow.setDate(today.getDate() + 1);
+
+    const sevenDaysLater = new Date(today);
+    sevenDaysLater.setDate(today.getDate() + 7);
+
+    const filtered = appointmentsDetails.filter((appointment) => {
+      const appointmentDate = new Date(appointment.appointmentDate);
+      appointmentDate.setHours(0, 0, 0, 0); // Normalize to start of day
+
+      switch (activeFilter) {
+        case "All":
+          return true;
+        case "Today":
+          return appointmentDate.getTime() === today.getTime();
+        case "Tomorrow":
+          return appointmentDate.getTime() === tomorrow.getTime();
+        case "In 7 Days":
+          return appointmentDate >= today && appointmentDate <= sevenDaysLater;
+        default:
+          return true;
+      }
+    });
+    setDateFilteredAppointments(filtered);
+  }, [appointmentsDetails, activeFilter]);
+
+  useEffect(() => {
+    if (!dateFilteredAppointments) {
+      setServiceFilteredAppointments([]);
+      return;
+    }
+
+    const filtered = dateFilteredAppointments.filter((appointment) => {
+      if (activeBadge === "All") {
+        return true;
+      }
+      // Assuming appointment.serviceType matches the badge names (e.g., "Procedure", "Product", "Lab Test")
+      return (
+        appointment.serviceType === activeBadge.toUpperCase().replace(" ", "_")
+      ); // Convert badge to match serviceType enum format
+    });
+    setServiceFilteredAppointments(filtered);
+  }, [dateFilteredAppointments, activeBadge]);
+
+  useEffect(() => {
+    if (!serviceFilteredAppointments) {
+      setSearchFilteredAppointments([]);
+      return;
+    }
+
+    const filtered = serviceFilteredAppointments.filter((appointment) => {
+      const lowerCaseSearchTerm = searchTerm.toLowerCase();
+      return (
+        appointment.patient.name.toLowerCase().includes(lowerCaseSearchTerm) ||
+        appointment.serviceType.toLowerCase().includes(lowerCaseSearchTerm)
+      );
+    });
+    setSearchFilteredAppointments(filtered);
+  }, [serviceFilteredAppointments, searchTerm]);
+
   return (
     <Wrapper>
       <TopRow>
         <Separator>
           <HeadingText>Appointment & Order</HeadingText>
-          <AppointmentNumber>{patientDetail.length}</AppointmentNumber>
+          <AppointmentNumber>
+            {serviceFilteredAppointments?.length || 0}
+          </AppointmentNumber>
         </Separator>
         <LinkButton>View All</LinkButton>
       </TopRow>
@@ -416,7 +482,11 @@ const AppointmentsAndOrders: React.FC = () => {
           <SearchIconWrapper>
             <AiOutlineSearch size={18} />
           </SearchIconWrapper>
-          <SearchInput placeholder="Search for anything" />
+          <SearchInput
+            placeholder="Search for anything"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
           <SearchButton>Search</SearchButton>
         </SearchBarContainer>
       </FilterRow>
@@ -454,45 +524,68 @@ const AppointmentsAndOrders: React.FC = () => {
               damping: 30,
             }}
           >
-            {patientDetail.map((patient, index) => (
-              <Order key={index}>
-                <CardTopRow>
-                  <Image
-                    src={patient.photo}
-                    height={40}
-                    width={40}
-                    alt="Patient"
-                  />
-                  <TextContainer>
-                    <NameText>{patient.name}</NameText>
-                    <BottomContainer>
-                      <BottomContainerLeft>
-                        <AgeText>{patient.age}</AgeText>
-                        <GenderContainer>
-                          {patient.gender === "Male" ? (
-                            <BsGenderMale size={14} color="#3b82f6" />
-                          ) : (
-                            <BsGenderFemale size={14} color="#ec4899" />
-                          )}
-                          <GenderText>{patient.gender}</GenderText>
-                        </GenderContainer>
-                        <BloodType>{patient.bloodType}</BloodType>
-                      </BottomContainerLeft>
-                      <PaymentText isPaid={patient.payment === "Paid"}>
-                        {patient.payment}
-                      </PaymentText>
-                    </BottomContainer>
-                  </TextContainer>
-                </CardTopRow>
-                <CardMiddleRow>{patient.procedure}</CardMiddleRow>
-                <CardBottomRow>
-                  <CiCalendar />
-                  <TextBottom>{patient.date}</TextBottom>
-                  <CiClock1 />
-                  <TextBottom>{patient.time}</TextBottom>
-                </CardBottomRow>
-              </Order>
-            ))}
+            {dashboardStatus === "loading" && <p>Loading appointments...</p>}
+            {dashboardStatus === "succeeded" &&
+              searchFilteredAppointments.length === 0 && (
+                <Image
+                  src={AppointmentNotFound}
+                  alt="No Appointments Found"
+                  style={{ width: "20%", height: "auto", margin: "auto" }}
+                />
+              )}
+            {dashboardStatus === "succeeded" &&
+              searchFilteredAppointments.length > 0 &&
+              searchFilteredAppointments.map((appointment, index) => (
+                <Order key={index}>
+                  <CardTopRow>
+                    <Image
+                      src={PhotoIcon} // Using PhotoIcon as placeholder
+                      height={40}
+                      width={40}
+                      alt="Patient"
+                    />
+                    <TextContainer>
+                      <NameText>{appointment.patient.name}</NameText>
+                      <BottomContainer>
+                        <BottomContainerLeft>
+                          <AgeText>{appointment.patient.age}</AgeText>
+                          <GenderContainer>
+                            {appointment.patient.gender === "male" ? (
+                              <BsGenderMale size={14} color="#3b82f6" />
+                            ) : (
+                              <BsGenderFemale size={14} color="#ec4899" />
+                            )}
+                          </GenderContainer>
+                          <BloodType>
+                            {appointment.patient.bloodGroup}
+                          </BloodType>
+                        </BottomContainerLeft>
+                        <PaymentText
+                          isPaid={appointment.paymentStatus === "PAID"}
+                        >
+                          {appointment.paymentStatus}
+                        </PaymentText>
+                      </BottomContainer>
+                    </TextContainer>
+                  </CardTopRow>
+                  <CardMiddleRow>{appointment.serviceType}</CardMiddleRow>
+                  <CardBottomRow>
+                    <CiCalendar />
+                    <TextBottom>
+                      {appointment.appointmentDate
+                        ? appointment.appointmentDate
+                        : "Not Specified"}
+                    </TextBottom>
+                    <CiClock1 />
+                    <TextBottom>
+                      {" "}
+                      {appointment.appointmentTime
+                        ? appointment.appointmentTime
+                        : "Not Specified"}
+                    </TextBottom>
+                  </CardBottomRow>
+                </Order>
+              ))}
           </CarouselTrack>
         </CarouselContainer>
       </OrderRow>

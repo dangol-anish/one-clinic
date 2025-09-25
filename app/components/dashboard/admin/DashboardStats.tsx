@@ -203,8 +203,8 @@ const ListContainer = styled.div`
   }
 
   /* Hide scrollbar for IE, Edge and Firefox */
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 `;
 
 // Removed static doctors array
@@ -397,13 +397,11 @@ const DashboardStats = () => {
 
   useEffect(() => {
     if (dashboardStatus === "succeeded" && medicalTeamStatus) {
-      console.log("Medical Team Status:", medicalTeamStatus);
     }
   }, [dashboardStatus, medicalTeamStatus]);
 
   useEffect(() => {
     if (dashboardStatus === "succeeded" && medicalTeamDetails) {
-      console.log("Medical Team Details:", medicalTeamDetails); // Log new data
     }
   }, [dashboardStatus, medicalTeamDetails]);
 

@@ -4,7 +4,8 @@ import {
   DashboardData,
   getNextUpcomingAppointment,
   getMedicalTeamStatus,
-  getMedicalTeamDetails, // New import
+  getMedicalTeamDetails,
+  getAppointmentsDetails, // New import
 } from "@/app/services/dashboardService";
 
 interface NextAppointmentData {
@@ -49,11 +50,28 @@ export interface MedicalTeamDetail {
   // Add other fields if the API response provides them
 }
 
+// New interface for appointments details
+export interface AppointmentDetail {
+  paymentStatus: string; // e.g., "PAID", "UNPAID"
+  appointmentDate: string;
+  appointmentTime: string;
+  serviceType: string; // e.g., "PROCEDURE", "LAB_TEST"
+  patient: {
+    name: string;
+    age: number;
+    gender: string;
+    bloodGroup: string;
+    // Add other patient fields if available
+  };
+  // Add other top-level fields as per API response
+}
+
 interface DashboardState {
   data: DashboardData | null;
   nextAppointment: NextAppointmentData | null;
   medicalTeamStatus: MedicalTeamStatus | null;
-  medicalTeamDetails: MedicalTeamDetail[]; // New field
+  medicalTeamDetails: MedicalTeamDetail[];
+  appointmentsDetails: AppointmentDetail[]; // New field
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null | undefined;
 }
@@ -62,7 +80,8 @@ const initialState: DashboardState = {
   data: null,
   nextAppointment: null,
   medicalTeamStatus: null,
-  medicalTeamDetails: [], // Initialize new field
+  medicalTeamDetails: [],
+  appointmentsDetails: [], // Initialize new field
   status: "idle",
   error: null,
 };
@@ -133,6 +152,23 @@ export const fetchMedicalTeamDetails = createAsyncThunk(
   }
 );
 
+// New async thunk for fetching appointments details
+export const fetchAppointmentsDetails = createAsyncThunk(
+  "dashboard/fetchAppointmentsDetails",
+  async (clinicId: string, { rejectWithValue }) => {
+    try {
+      const response = await getAppointmentsDetails(clinicId);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to fetch appointments details"
+      );
+    }
+  }
+);
+
 const dashboardSlice = createSlice({
   name: "dashboard",
   initialState,
@@ -194,6 +230,19 @@ const dashboardSlice = createSlice({
       .addCase(fetchMedicalTeamDetails.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;
+      })
+      // New cases for fetchAppointmentsDetails
+      .addCase(fetchAppointmentsDetails.pending, (state) => {
+        state.status = "loading";
+        state.error = null;
+      })
+      .addCase(fetchAppointmentsDetails.fulfilled, (state, action) => {
+        state.status = "succeeded";
+        state.appointmentsDetails = action.payload.data; // Assuming data is nested under 'data'
+      })
+      .addCase(fetchAppointmentsDetails.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload as string;
       });
   },
 });
@@ -213,9 +262,12 @@ export const selectMedicalTeamStatus = (state: { dashboard: DashboardState }) =>
   state.dashboard.medicalTeamStatus;
 
 export const selectMedicalTeamDetails = (state: {
-  // New selector
   dashboard: DashboardState;
 }) => state.dashboard.medicalTeamDetails;
+
+export const selectAppointmentsDetails = (state: { // New selector
+  dashboard: DashboardState;
+}) => state.dashboard.appointmentsDetails;
 
 export const selectDashboardStatus = (state: { dashboard: DashboardState }) =>
   state.dashboard.status;
