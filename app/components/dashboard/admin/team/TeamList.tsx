@@ -6,7 +6,7 @@ import {
   getMedicalStaff,
   deleteMedicalStaff,
 } from "@/app/services/medicalStaffService";
-import NotFoundLogo from "@/public/dashboard/appointment/modal/NotFound.svg";
+
 
 import { useDispatch, useSelector } from "react-redux";
 import { setSelectedPatient } from "@/app/store/slices/patientSlice";
@@ -15,14 +15,13 @@ import { BiShow } from "react-icons/bi";
 import Image from "next/image";
 import TableImage from "@/public/dashboard/admin/team/TableImage.svg";
 import { RootState } from "@/app/store/store";
-import StaffModal, {
-  StaffModalType,
-} from "@/app/components/dashboard/admin/team/modals/StaffModal";
+import StaffModal, from "@/app/components/dashboard/admin/team/modals/StaffModal";
 import {
   setEditMode,
   fetchMedicalStaffForEdit,
 } from "@/app/store/slices/medicalStaffSlice";
 import { toast } from "react-toastify";
+import EmptyList from "@/public/dashboard/patient/EmptyList.svg";
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -199,6 +198,7 @@ const TableData = styled.td`
 const Centered = styled.div`
   display: flex;
   justify-content: center;
+  padding-top:10em;
 `;
 
 const PatientInfo = styled.div`
@@ -629,7 +629,6 @@ const TeamList = () => {
           </SearchIconWrapper>
           <SearchInput
             placeholder="Search for anything"
-            n
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -671,7 +670,7 @@ const TeamList = () => {
                 <TableData colSpan={7} style={{ textAlign: "center" }}>
                   <Centered>
                     <Image
-                      src={NotFoundLogo}
+                      src={EmptyList}
                       alt="No Data"
                       height={200}
                       width={200}

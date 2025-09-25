@@ -17,6 +17,8 @@ import DeleteServiceModal from "./modals/DeleteModal";
 import ProcedureForm from "./modals/ProcedureForm";
 import ProductForm from "./modals/ProductForm";
 import LabTestForm from "./modals/LabTestForm";
+import EmptyList from "@/public/dashboard/patient/EmptyList.svg";
+import Image from "next/image";
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -179,7 +181,8 @@ const ItemTable = styled.div`
   /* Hide scrollbar but keep scroll functionality */
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
-  &::-webkit-scrollbar { /* Chrome, Safari, Opera */
+  &::-webkit-scrollbar {
+    /* Chrome, Safari, Opera */
     display: none;
   }
 `;
@@ -213,6 +216,11 @@ const TableData = styled.td`
   vertical-align: middle;
   padding-left: 1em;
   height: 100%;
+`;
+
+const ImageMiddle = styled.div`
+  background: red;
+  width: 100%;
 `;
 
 const ItemInfo = styled.div`
@@ -460,15 +468,24 @@ const ServiceList = () => {
   const handleEditClick = (item: any) => {
     if (item.type === "Procedure") {
       const formData = convertToProcedureFormData(item);
-      setProcedureToEdit({ ...item, id: String(item.originalItem?.id ?? item.id) });
+      setProcedureToEdit({
+        ...item,
+        id: String(item.originalItem?.id ?? item.id),
+      });
       setShowEditModal(true);
     } else if (item.type === "Product") {
       const formData = convertToProductFormData(item);
-      setProductToEdit({ id: String(item.originalItem?.id ?? item.id), formData });
+      setProductToEdit({
+        id: String(item.originalItem?.id ?? item.id),
+        formData,
+      });
       setShowProductEditModal(true);
     } else if (item.type === "Lab Test") {
       const formData = convertToLabTestFormData(item);
-      setLabTestToEdit({ id: String(item.originalItem?.id ?? item.id), formData });
+      setLabTestToEdit({
+        id: String(item.originalItem?.id ?? item.id),
+        formData,
+      });
       setLabTestEditStep(0);
       setShowLabTestEditModal(true);
     }
@@ -503,23 +520,20 @@ const ServiceList = () => {
       estimatedDuration: original.estimatedDuration || "",
       downtime: original.downtime || 0,
       painLevel: original.painLevel || "",
-      doctors: (original.doctors?.map((d: any) => d.doctorId) || []),
+      doctors: original.doctors?.map((d: any) => d.doctorId) || [],
       images: [],
-      whatWeOffer: (original.offers?.map((o: any) => o.offer) || []),
-      suppliesUsed: (original.supplies?.map((s: any) => s.supply) || []),
-      preProcedure: (original.preSteps?.map((p: any) => p.step) || []),
-      postProcedure: (original.postSteps?.map((p: any) => p.step) || []),
-      guidelines: (original.guidelines?.map((g: any) => g.category) || []),
+      whatWeOffer: original.offers?.map((o: any) => o.offer) || [],
+      suppliesUsed: original.supplies?.map((s: any) => s.supply) || [],
+      preProcedure: original.preSteps?.map((p: any) => p.step) || [],
+      postProcedure: original.postSteps?.map((p: any) => p.step) || [],
+      guidelines: original.guidelines?.map((g: any) => g.category) || [],
     };
   };
 
   const convertToProductFormData = (item: any) => {
     const original = item.originalItem || {};
     const featuresArr =
-      original.features ||
-      original.offers ||
-      original.whatWeOffer ||
-      [];
+      original.features || original.offers || original.whatWeOffer || [];
     const keyIngrArr = original.keyIngredients || original.ingredients || [];
     const preArr = original.preProcedure || original.preSteps || [];
     const postArr = original.postProcedure || original.postSteps || [];
@@ -540,7 +554,9 @@ const ServiceList = () => {
         .map((f: any) => (typeof f === "string" ? f : f?.feature || f?.offer))
         .filter(Boolean),
       keyIngredients: (keyIngrArr as any[])
-        .map((k: any) => (typeof k === "string" ? k : k?.ingredient || k?.keyIngredient))
+        .map((k: any) =>
+          typeof k === "string" ? k : k?.ingredient || k?.keyIngredient
+        )
         .filter(Boolean),
       guidelines: (guideArr as any[])
         .map((g: any) => g?.category || g)
@@ -556,9 +572,14 @@ const ServiceList = () => {
 
   const convertToLabTestFormData = (item: any) => {
     const original = item.originalItem || {};
-    const sampleArr = original.sampleType || original.samples || original.sampleTypes || [];
+    const sampleArr =
+      original.sampleType || original.samples || original.sampleTypes || [];
     const featuresArr = original.features || original.whatWeOffer || [];
-    const paramArr = original.parameters || original.parametersUsed || original.parameterUsed || [];
+    const paramArr =
+      original.parameters ||
+      original.parametersUsed ||
+      original.parameterUsed ||
+      [];
     const preArr = original.preProcedure || original.preSteps || [];
     const postArr = original.postProcedure || original.postSteps || [];
     const guideArr = original.guidelines || [];
@@ -571,10 +592,11 @@ const ServiceList = () => {
       sampleType: (sampleArr as any[])
         .map((s: any) => (typeof s === "string" ? s : s?.sample || s?.name))
         .filter(Boolean),
-      healthProblems:
-        (original.healthProblems?.map((h: any) =>
+      healthProblems: (
+        original.healthProblems?.map((h: any) =>
           typeof h === "string" ? h : h
-        ) || []).filter(Boolean),
+        ) || []
+      ).filter(Boolean),
       testCost: Number(original.testCost) || 0,
       resultEstimate: Number(original.resultEstimate) || 0,
       prescription: original.prescription ?? false,
@@ -646,15 +668,70 @@ const ServiceList = () => {
           <tbody>
             {status === "loading" && (
               <tr>
-                <td colSpan={5}>Loading...</td>
+                <td
+                  colSpan={5}
+                  style={{ textAlign: "center", padding: "20px" }}
+                >
+                  Loading...
+                </td>
               </tr>
             )}
             {status === "failed" && (
               <tr>
-                <td colSpan={5}>{error}</td>
+                <td
+                  colSpan={5}
+                  style={{
+                    textAlign: "center",
+                    padding: "20px",
+                    color: "#ef4444",
+                  }}
+                >
+                  {error}
+                </td>
+              </tr>
+            )}
+
+            {status === "succeeded" && filteredItems.length === 0 && (
+              <tr>
+                <td
+                  colSpan={5}
+                  style={{
+                    textAlign: "center",
+                    padding: "60px 20px",
+                    verticalAlign: "middle",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: "16px",
+                    }}
+                  >
+                    <Image
+                      src={EmptyList}
+                      alt="No Services Found"
+                      width={200}
+                      height={200}
+                    />
+                    <p
+                      style={{
+                        margin: "0",
+                        color: "#7e7e7e",
+                        fontSize: "16px",
+                        fontWeight: "500",
+                      }}
+                    >
+                      No services found.
+                    </p>
+                  </div>
+                </td>
               </tr>
             )}
             {status === "succeeded" &&
+              filteredItems.length > 0 &&
               filteredItems.map((item, index) => (
                 <TableRow
                   key={item.id}
@@ -664,7 +741,7 @@ const ServiceList = () => {
                   <TableData>
                     <ItemInfo>
                       <Avatar bgColor={getAvatarColor(index)}>
-                        {item.type ? item.type[0] : "S"}
+                        {item.type ? item.type[0].toUpperCase() : "S"}
                       </Avatar>
                       <ItemDetails>
                         <ItemName>{item.name}</ItemName>
@@ -680,44 +757,50 @@ const ServiceList = () => {
                       {item.status}
                     </StatusBadge>
                   </TableData>
-                  <TableData
-                    style={{
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      gap: "8px",
-                      height: "75px",
-                    }}
-                  >
-                    <ActionButton
-                      color="var(--color-highlight)"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleRowClick(item);
-                      }}
-                    >
-                      <BiShow />
-                    </ActionButton>
 
-                    <ActionButton
-                      color="var(--color-primary)"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleEditClick(item);
+                  <TableData>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        gap: "8px",
+                        height: "75px",
                       }}
                     >
-                      <AiOutlineEdit />
-                    </ActionButton>
+                      <ActionButton
+                        color="var(--color-highlight)"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleRowClick(item);
+                        }}
+                        aria-label={`View ${item.name}`}
+                      >
+                        <BiShow />
+                      </ActionButton>
 
-                    <ActionButton
-                      color="#ef4444"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteClick(item);
-                      }}
-                    >
-                      <AiOutlineDelete />
-                    </ActionButton>
+                      <ActionButton
+                        color="var(--color-primary)"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEditClick(item);
+                        }}
+                        aria-label={`Edit ${item.name}`}
+                      >
+                        <AiOutlineEdit />
+                      </ActionButton>
+
+                      <ActionButton
+                        color="#ef4444"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteClick(item);
+                        }}
+                        aria-label={`Delete ${item.name}`}
+                      >
+                        <AiOutlineDelete />
+                      </ActionButton>
+                    </div>
                   </TableData>
                 </TableRow>
               ))}
