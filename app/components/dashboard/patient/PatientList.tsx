@@ -14,7 +14,7 @@ import {
 import { capitalizeFirst } from "@/app/utils/capitalizeFirst";
 
 interface Patient {
-  id: number;
+  id?: number;
   fullName: string;
   mobileNumber: string;
   email: string;
@@ -25,7 +25,7 @@ interface Patient {
   healthProblems?: { id: string; [key: string]: any }[];
   accountPin?: string;
   familyMembers?: any[];
-  patientStatus: string;
+  patientStatus?: string;
   createdAt: string;
   updatedAt: string;
   nextAppointment?: {

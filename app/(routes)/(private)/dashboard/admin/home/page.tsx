@@ -1,12 +1,13 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import styled from "@emotion/styled";
-import AdminNavbar from "@/app/components/dashboard/admin/AdminNavbar";
 import DashboardStats from "@/app/components/dashboard/admin/DashboardStats";
 import AppointmentsAndOrders from "@/app/components/dashboard/admin/AppointmentsAndOrders";
-import PatientList from "@/app/components/dashboard/admin/AdminPatientList";
-import AdminPatientList from "@/app/components/dashboard/admin/AdminPatientList";
-import PrivateRoute from "@/app/components/shared/private-route/PrivateRoute";
+import PatientList from "@/app/components/dashboard/patient/PatientList";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchMyClinic } from "@/app/store/slices/clinicSlice";
+import { fetchPatients } from "@/app/store/slices/patientSlice";
+import { RootState } from "@/app/store/store";
 
 const Wrapper = styled.span`
   @media (min-width: 768px) {
@@ -38,13 +39,35 @@ const DashboardContent = styled.span`
 `;
 
 const page = () => {
+  const dispatch = useDispatch();
+  const patients = useSelector((state: RootState) => state.patient.patients);
+  const patientStatus = useSelector((state: RootState) => state.patient.status);
+
+  const clinic = useSelector((state: RootState) => state.clinic.clinic);
+  const clinicStatus = useSelector((state: RootState) => state.clinic.status);
+
+  useEffect(() => {
+    if (clinicStatus === "idle") {
+      dispatch(fetchMyClinic() as any);
+    }
+  }, [clinicStatus, dispatch]);
+
+  useEffect(() => {
+    if (clinicStatus === "succeeded" && patientStatus === "idle") {
+      dispatch(fetchPatients() as any);
+    }
+  }, [clinicStatus, patientStatus, dispatch]);
+
   return (
     <>
       <Container>
         <DashboardContent>
           <DashboardStats />
           <AppointmentsAndOrders />
-          <AdminPatientList />
+          <PatientList
+            patients={patients}
+            patientStatus={patientStatus ?? "idle"}
+          />
         </DashboardContent>
       </Container>
     </>
