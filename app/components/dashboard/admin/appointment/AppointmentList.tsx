@@ -535,8 +535,8 @@ const AppointmentList = () => {
     appointmentId: string
   ) => {
     e.stopPropagation();
-    e.stopPropagation();
     const newStatus = e.target.value;
+    console.log("handleStatusChange triggered:", { newStatus, appointmentId });
 
     if (!token) {
       toast.error("Authentication token not found. Please log in.");
@@ -576,15 +576,16 @@ const AppointmentList = () => {
       const response = await axios.patch(apiUrl, payload, { headers });
       console.log("API Success Response:", response.data);
       toast.success("Appointment status updated successfully!");
-      const clinicId = useSelector(
-        (state: RootState) => state.clinic.clinic?.data?.id || null
-      ); // Replace with actual clinicId
-      dispatch(fetchAppointmentsByClinic(clinicId)); // Refresh the list
+      const currentClinicId = clinicId; // Capture current clinicId for dispatch
+      if (currentClinicId) {
+        console.log("Dispatching fetchAppointmentsByClinic with clinicId:", currentClinicId);
+        dispatch(fetchAppointmentsByClinic(String(currentClinicId))); // Refresh the list
+      } else {
+        console.error("Clinic ID is null, cannot refresh appointments list.");
+      }
     } catch (error: any) {
-      console.error("Error updating appointment status:");
+      console.error("Error updating appointment status:", error);
       if (error.response) {
-        // The request was made and the server responded with a status code
-        // that falls out of the range of 2xx
         console.error("Error Response Data:", error.response.data);
         console.error("Error Response Status:", error.response.status);
         console.error("Error Response Headers:", error.response.headers);
@@ -592,13 +593,9 @@ const AppointmentList = () => {
           error.response.data.message || "Failed to update appointment status."
         );
       } else if (error.request) {
-        // The request was made but no response was received
-        // `error.request` is an instance of XMLHttpRequest in the browser and an instance of
-        // http.ClientRequest in node.js
         console.error("Error Request:", error.request);
         toast.error("No response received from server. Please try again.");
       } else {
-        // Something happened in setting up the request that triggered an Error
         console.error("Error Message:", error.message);
         toast.error("An unexpected error occurred. Please try again.");
       }

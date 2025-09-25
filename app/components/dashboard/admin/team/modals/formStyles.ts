@@ -409,3 +409,45 @@ export const SlotChip = styled.button<{ $selected: boolean }>`
   color: ${({ $selected }) => ($selected ? "var(--color-primary)" : "#6B7280")};
   user-select: none;
 `;
+
+export const ProfileImagePreviewWrapper = styled.div`
+  margin-top: 1em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  position: relative; /* Make this a positioning context for the button */
+  width: 100px; /* Match image width */
+  height: 100px; /* Match image height */
+`;
+
+export const PreviewImage = styled.img`
+  width: 100%;
+  height: 100%;
+  border-radius: 8px; /* Rectangular with rounded corners */
+  object-fit: cover;
+  border: 2px solid var(--stroke); /* Add a border */
+`;
+
+export const RemoveImageButton = styled.button`
+  position: absolute;
+  top: -10px; /* Adjust as needed */
+  right: -10px; /* Adjust as needed */
+  background: #ef4444;
+  color: white;
+  border: none;
+  border-radius: 50%; /* Keep button circular */
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #dc2626;
+  }
+`;

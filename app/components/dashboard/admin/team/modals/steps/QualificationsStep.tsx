@@ -23,6 +23,9 @@ import {
   BadgeContainer,
   Badge,
   BadgeCloseButton,
+  ProfileImagePreviewWrapper,
+  PreviewImage,
+  RemoveImageButton,
 } from "../formStyles";
 import { Qualifications } from "@/app/form/medicalStaffValidators";
 
@@ -192,76 +195,90 @@ export const QualificationsStep: React.FC<Props> = ({
           control={control}
           // REMOVE any defaultValue - let form handle defaults
           render={({ field: { onChange, value } }) => (
-            <UploadBox>
-              <IoIosAdd size={32} style={{ color: "var(--color-highlight)" }} />
-              Upload Degrees, Certificates, etc.
-              <input
-                id="upload-documents"
-                type="file"
-                multiple
-                accept="image/*,.pdf,.doc,.docx"
-                onChange={async (e) => {
-                  const files = e.target.files;
-                  if (files) {
-                    const filesArray = Array.from(files);
-
-                    // ✅ Convert files to FileWithBase64[]
-                    const base64Files: FileWithBase64[] =
-                      await convertFilesToBase64(filesArray);
-
-                    // ✅ Append or set in form state
-                    if (value && Array.isArray(value)) {
-                      onChange([...value, ...base64Files]);
-                    } else {
-                      onChange(base64Files);
+            <>
+              <UploadBox>
+                <IoIosAdd
+                  size={32}
+                  style={{ color: "var(--color-highlight)" }}
+                />
+                Upload Degrees, Certificates, etc.
+                <input
+                  id="upload-documents"
+                  type="file"
+                  multiple
+                  accept="image/*,.pdf,.doc,.docx"
+                  onChange={async (e) => {
+                    const files = e.target.files;
+                    if (files) {
+                      const filesArray = Array.from(files);
+                      const base64Files: FileWithBase64[] =
+                        await convertFilesToBase64(filesArray);
+                      if (value && Array.isArray(value)) {
+                        onChange([...value, ...base64Files]);
+                      } else {
+                        onChange(base64Files);
+                      }
                     }
-                  }
-                }}
-                style={{ display: "none" }}
-              />
+                  }}
+                  style={{ display: "none" }}
+                />
+              </UploadBox>
               {value && Array.isArray(value) && value.length > 0 && (
-                <div style={{ marginTop: "10px" }}>
-                  <p>
-                    <strong>Selected files ({value.length}):</strong>
-                  </p>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "10px",
+                    marginTop: "10px",
+                  }}
+                >
                   {value.map((file: FileWithBase64, index: number) => (
-                    <div
+                    <ProfileImagePreviewWrapper
                       key={index}
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        padding: "5px 0",
-                        borderBottom: "1px solid #eee",
-                      }}
+                      style={{ width: "100px", height: "100px" }}
                     >
-                      {/* Show file name */}
-                      <span style={{ fontSize: "0.9em" }}>{file.name}</span>
-
-                      <button
+                      {file.type.startsWith("image/") ? (
+                        <PreviewImage
+                          src={`data:${file.type};base64,${file.base64}`}
+                          alt={file.name}
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            border: "2px solid var(--stroke)",
+                            borderRadius: "8px",
+                            backgroundColor: "#f0f0f0",
+                            fontSize: "10px",
+                            color: "#666",
+                            padding: "5px",
+                            textAlign: "center",
+                          }}
+                        >
+                          📄 {file.name.substring(0, 15)}...
+                        </div>
+                      )}
+                      <RemoveImageButton
                         type="button"
                         onClick={() => {
-                          const newFiles = value.filter((_, i) => i !== index);
+                          const newFiles = value.filter(
+                            (_: FileWithBase64, i: number) => i !== index
+                          );
                           onChange(newFiles.length > 0 ? newFiles : undefined);
                         }}
-                        style={{
-                          background: "#ff4444",
-                          color: "white",
-                          border: "none",
-                          borderRadius: "50%",
-                          width: "20px",
-                          height: "20px",
-                          cursor: "pointer",
-                          fontSize: "12px",
-                        }}
                       >
-                        ×
-                      </button>
-                    </div>
+                        x
+                      </RemoveImageButton>
+                    </ProfileImagePreviewWrapper>
                   ))}
                 </div>
               )}
-            </UploadBox>
+            </>
           )}
         />
       </FormGroup>

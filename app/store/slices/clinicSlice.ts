@@ -133,6 +133,7 @@ const clinicSlice = createSlice({
       .addCase(fetchMyClinic.rejected, (state, action: PayloadAction<any>) => {
         state.status = "failed";
         state.error = action.payload;
+        console.error("fetchMyClinic.rejected: Error payload:", action.payload); // DEBUG
       })
       // Update Clinic
       .addCase(updateMyClinic.pending, (state) => {

@@ -23,6 +23,9 @@ import {
   BadgeContainer,
   Badge,
   BadgeCloseButton,
+  ProfileImagePreviewWrapper,
+  PreviewImage,
+  RemoveImageButton,
 } from "../formStyles";
 import { BasicInfo } from "@/app/form/medicalStaffValidators";
 import {
@@ -232,53 +235,41 @@ export const BasicInfoStep: React.FC<Props> = ({
 
       <FormGroup>
         <Label htmlFor="upload-photo">Upload Profile Photo</Label>
-        <Controller
-          name="basicInfo.profilePhoto"
-          control={control}
-          render={({ field: { onChange, value } }) => (
-            <UploadBox>
-              <IoIosAdd size={32} style={{ color: "var(--color-highlight)" }} />
-              Upload Photo
-              <input
-                id="upload-photo"
-                type="file"
-                accept="image/*"
-                onChange={(e) => {
-                  const file = e.target.files?.[0] || null;
-                  handleProfilePhotoChange(file, onChange);
-                }}
-                style={{ display: "none" }}
-              />
-              {value && hasUserUploadedPhoto && (
-                <div style={{ marginTop: "10px" }}>
-                  <p style={{ fontSize: "0.9em", color: "#666" }}>
-                    ✅ {value.name} ({(value.size / 1024).toFixed(1)} KB)
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onChange(null);
-                      setHasUserUploadedPhoto(false);
-                    }}
-                    style={{
-                      background: "#ff4444",
-                      color: "white",
-                      border: "none",
-                      borderRadius: "4px",
-                      padding: "4px 8px",
-                      cursor: "pointer",
-                      fontSize: "12px",
-                      marginTop: "5px",
-                    }}
-                  >
-                    Remove Photo
-                  </button>
-                </div>
-              )}
-            </UploadBox>
-          )}
-        />
-      </FormGroup>
+                  <Controller
+                    name="basicInfo.profilePhoto"
+                    control={control}
+                    render={({ field: { onChange, value } }) => (
+                      <>
+                        <UploadBox>
+                          <IoIosAdd size={32} style={{ color: "var(--color-highlight)" }} />
+                          Upload Photo
+                          <input
+                            id="upload-photo"
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0] || null;
+                              handleProfilePhotoChange(file, onChange);
+                            }}
+                            style={{ display: "none" }}
+                          />
+                        </UploadBox>
+                        {value?.base64 && (
+                          <ProfileImagePreviewWrapper>
+                            <PreviewImage src={`data:${value.type};base64,${value.base64}`} alt="Profile Preview" />
+                                                <RemoveImageButton
+                                                  type="button"
+                                                  onClick={() => {
+                                                    onChange(null);
+                                                    setHasUserUploadedPhoto(false);
+                                                  }}
+                                                >
+                                                  x
+                                                </RemoveImageButton>                          </ProfileImagePreviewWrapper>
+                        )}
+                      </>
+                    )}
+                  />      </FormGroup>
 
       <FormGroup>
         <Label htmlFor="purpose">Purpose/Bio</Label>
