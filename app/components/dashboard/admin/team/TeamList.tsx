@@ -22,6 +22,7 @@ import {
 } from "@/app/store/slices/medicalStaffSlice";
 import { toast } from "react-toastify";
 import EmptyList from "@/public/dashboard/patient/EmptyList.svg";
+import { capitalizeFirst } from "@/app/utils/capitalizeFirst";
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -737,7 +738,7 @@ const TeamList = () => {
 
                   <TableData>
                     <StatusBadge status={staff.status}>
-                      {staff.status}
+                      {capitalizeFirst(staff.status)}
                     </StatusBadge>
                   </TableData>
                   <TableData

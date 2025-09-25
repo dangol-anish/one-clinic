@@ -18,6 +18,8 @@ import { useAuthToken } from "@/app/hooks/useAuthToken";
 import { toast } from "react-toastify";
 import axios from "axios";
 import { RiArrowDropDownLine } from "react-icons/ri";
+import EmptyList from "@/public/dashboard/patient/EmptyList.svg";
+import Image from "next/image";
 
 const APPOINTMENT_STATUSES = [
   "SCHEDULED",
@@ -374,9 +376,10 @@ const AppointmentList = () => {
   const status = useSelector(selectAppointmentsStatus);
   const error = useSelector(selectAppointmentsError);
   const token = useAuthToken(); // Call useAuthToken at the top level
-
+  const clinicId = useSelector(
+    (state: RootState) => state.clinic.clinic?.data?.id || null
+  );
   useEffect(() => {
-    const clinicId = "1"; // Replace with actual clinicId
     dispatch(fetchAppointmentsByClinic(clinicId));
   }, [dispatch]);
 
@@ -424,7 +427,12 @@ const AppointmentList = () => {
       // Do not return here, still navigate to details page if possible
     }
 
-    const clinicId = "1"; // Using the same hardcoded clinicId as in useEffect
+    if (!clinicId) {
+      toast.error("Clinic ID not found. Cannot fetch appointment details.");
+      console.error("Clinic ID not found.");
+      return; // Prevent API call if clinicId is missing
+    }
+
     const detailsApiUrl = `${NEXT_PUBLIC_BASE_URL}/appointments/${patient.patientId}/clinic/${clinicId}/details`;
     const headers = {
       Authorization: `Bearer ${token}`,
@@ -568,7 +576,9 @@ const AppointmentList = () => {
       const response = await axios.patch(apiUrl, payload, { headers });
       console.log("API Success Response:", response.data);
       toast.success("Appointment status updated successfully!");
-      const clinicId = "1"; // Replace with actual clinicId
+      const clinicId = useSelector(
+        (state: RootState) => state.clinic.clinic?.data?.id || null
+      ); // Replace with actual clinicId
       dispatch(fetchAppointmentsByClinic(clinicId)); // Refresh the list
     } catch (error: any) {
       console.error("Error updating appointment status:");
@@ -749,7 +759,17 @@ const AppointmentList = () => {
                   colSpan={6}
                   style={{ textAlign: "center", padding: "20px" }}
                 >
-                  No appointments found
+                  <Image
+                    src={EmptyList}
+                    alt="No Appointments"
+                    style={{
+                      margin: "0 auto",
+                      display: "block",
+                      width: "150px",
+
+                      paddingTop: "10em",
+                    }}
+                  />
                 </TableData>
               </TableRow>
             )}

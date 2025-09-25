@@ -452,12 +452,15 @@ const AppointmentDashboardStats = () => {
 
   const nextAppointment = useSelector(selectNextUpcomingAppointment);
   const status = useSelector(selectDashboardStatus);
+  const clinicId = useSelector(
+    (state: RootState) => state.clinic.clinic?.data?.id || null
+  );
 
   useEffect(() => {
-    // Assuming clinicId is available, e.g., from a parent component or Redux store
-    const clinicId = "1"; // Replace with actual clinicId
-    dispatch(fetchNextUpcomingAppointment(clinicId));
-  }, [dispatch]);
+    if (clinicId) {
+      dispatch(fetchNextUpcomingAppointment(String(clinicId)));
+    }
+  }, [dispatch, clinicId]);
 
   useEffect(() => {
     if (nextAppointment) {
