@@ -67,9 +67,14 @@ const EditManagementTeamModal: React.FC<EditManagementTeamModalProps> = ({
   return (
     <ModalOverlay>
       <ModalContainer>
-        <ModalHeader>
-          <ModalTitle>Edit Management Team Member</ModalTitle>
-        </ModalHeader>
+        <div style={{ position: 'relative' }}>
+          <ModalHeader>
+            <ModalTitle>Edit Management Team Member</ModalTitle>
+            <button onClick={handleClose} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', position: 'absolute', right: '1rem', top: '1rem' }}>
+              &times;
+            </button>
+          </ModalHeader>
+        </div>
         {managementTeamMemberToEdit?.data?.data ? (
           <EditManagementTeamForm
             initialData={managementTeamMemberToEdit.data.data}
