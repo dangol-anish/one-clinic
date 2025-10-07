@@ -149,8 +149,26 @@ This is the primary endpoint for creating a new member with all their details in
 ### 4. Update Management Team Member
 
 - **Endpoint:** `PUT /api/management-team/:clinicId/member/:id`
-- **Description:** Updates the details of a specific management team member. You only need to provide the fields you want to change.
+- **Description:** Updates the details of a specific management team member. This endpoint supports **partial updates**, meaning you only need to provide the fields you want to change. Any fields not included in the request body will retain their current values.
 - **Authorization:** `admin`
+
+#### Request Body Format
+
+The request body should be a JSON object containing only the fields you wish to update. All fields are optional.
+
+| Field Name    | Type         | Description                                                             | Example Value                            |
+| :------------ | :----------- | :---------------------------------------------------------------------- | :--------------------------------------- |
+| `fullName`    | TEXT         | The full name of the team member                                        | `"Jane Doe"`                             |
+| `role`        | VARCHAR(50)  | The role of the member (e.g., `receptionist`, `accountant`)             | `"senior receptionist"`                  |
+| `gender`      | VARCHAR(10)  | "male", "female", "other"                                               | `"female"`                               |
+| `age`         | INTEGER      | The age of the team member                                              | `35`                                     |
+| `phoneNumber` | VARCHAR(20)  | The contact phone number                                                | `"+1234567890"`                          |
+| `email`       | VARCHAR(255) | The contact email address (unique)                                      | `"new.email@clinic.com"`                 |
+| `department`  | VARCHAR(100) | The department the member belongs to                                    | `"Human Resources"`                      |
+| `address`     | VARCHAR(255) | The physical address of the member                                      | `"789 Oak Ave, Anytown"`                 |
+| `images`      | JSON         | An array of strings for profile image URLs                              | `["/path/to/new_image.webp"]`            |
+| `description` | TEXT         | A description or bio of the team member                                 | `"Experienced in patient coordination."` |
+| `status`      | VARCHAR(20)  | The status of the member (e.g., `active`, `inactive`), default `active` | `"active"`                               |
 
 #### Test / Dummy Data for Update
 
@@ -163,13 +181,14 @@ This is the primary endpoint for creating a new member with all their details in
 }
 ```
 
-**Example 2: Update Contact Information**
+**Example 2: Update Contact Information and Description**
 
 ```json
 {
   "phoneNumber": "555-0199",
   "email": "sarah.connor.new@clinic.com",
-  "address": "456 New Past Ave, Los Angeles"
+  "address": "456 New Past Ave, Los Angeles",
+  "description": "Updated description for Sarah Connor."
 }
 ```
 

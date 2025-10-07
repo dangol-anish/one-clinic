@@ -33,6 +33,11 @@ const EditManagementTeamModal: React.FC<EditManagementTeamModalProps> = ({
 
   if (!isOpen) return null;
 
+  console.log(
+    "managementTeamMemberToEdit (original state):\n",
+    managementTeamMemberToEdit
+  );
+
   const handleFormSubmit = async (payload: any) => {
     if (!clinicId) {
       toast.error("Clinic ID not available. Cannot update member.");
@@ -47,7 +52,7 @@ const EditManagementTeamModal: React.FC<EditManagementTeamModalProps> = ({
       await dispatch(
         updateManagementTeamThunk({
           clinicId: clinicId.toString(),
-          memberId: managementTeamMemberToEdit.data.data.id.toString(), // Corrected memberId extraction
+          memberId: managementTeamMemberToEdit.data.data.id.toString(), // This was the original line
           payload,
         })
       ).unwrap();
@@ -67,10 +72,21 @@ const EditManagementTeamModal: React.FC<EditManagementTeamModalProps> = ({
   return (
     <ModalOverlay>
       <ModalContainer>
-        <div style={{ position: 'relative' }}>
+        <div style={{ position: "relative" }}>
           <ModalHeader>
             <ModalTitle>Edit Management Team Member</ModalTitle>
-            <button onClick={handleClose} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', position: 'absolute', right: '1rem', top: '1rem' }}>
+            <button
+              onClick={handleClose}
+              style={{
+                background: "none",
+                border: "none",
+                fontSize: "1.5rem",
+                cursor: "pointer",
+                position: "absolute",
+                right: "1rem",
+                top: "1rem",
+              }}
+            >
               &times;
             </button>
           </ModalHeader>

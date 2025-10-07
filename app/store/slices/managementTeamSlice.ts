@@ -139,9 +139,8 @@ export const fetchManagementTeamMemberForEdit = createAsyncThunk(
       // The response from getManagementTeamMemberById directly contains the management team member data
       if (response) {
         return response;
-      } else {
-        return rejectWithValue("Management team member data not found in response.");
       }
+      return rejectWithValue("Management team member data not found in response.");
     } catch (error: any) {
       return rejectWithValue(error.message);
     }
@@ -241,7 +240,7 @@ const managementTeamSlice = createSlice({
       })
       .addCase(
         fetchManagementTeamMemberForEdit.fulfilled,
-        (state, action: PayloadAction<ManagementTeamMemberDto>) => {
+        (state, action: PayloadAction<any>) => {
           state.status = "succeeded";
           state.managementTeamMemberToEdit = action.payload;
           state.isEditingManagementTeam = true;
