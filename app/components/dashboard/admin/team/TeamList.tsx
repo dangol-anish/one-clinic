@@ -15,6 +15,7 @@ import TableImage from "@/public/dashboard/admin/team/TableImage.svg";
 import EmptyList from "@/public/dashboard/patient/EmptyList.svg";
 import { RootState } from "@/app/store/store";
 import StaffModal from "@/app/components/dashboard/admin/team/modals/StaffModal";
+import EditManagementTeamModal from "@/app/components/dashboard/admin/team/modals/EditManagementTeamModal";
 import {
   setEditMode as setMedicalStaffEditMode,
   fetchMedicalStaffForEdit,
@@ -25,6 +26,8 @@ import {
   getManagementTeamThunk,
   deleteManagementTeamThunk,
   ManagementTeamMemberDto,
+  fetchManagementTeamMemberForEdit,
+  clearManagementTeamEditState,
 } from "@/app/store/slices/managementTeamSlice";
 import { capitalizeFirst } from "@/app/utils/capitalizeFirst";
 import {
@@ -184,6 +187,7 @@ const TeamList = () => {
     useState<TeamMemberDisplayData | null>(null);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [showStaffModal, setShowStaffModal] = useState(false);
+  const [showEditManagementTeamModal, setShowEditManagementTeamModal] = useState(false);
 
   const router = useRouter();
   const dispatch = useDispatch();
@@ -210,6 +214,9 @@ const TeamList = () => {
   );
   const managementTeamError = useSelector(
     (state: RootState) => state.managementTeam.error
+  );
+  const isEditingManagementTeam = useSelector(
+    (state: RootState) => state.managementTeam.isEditingManagementTeam
   );
 
   // Combined Team List
@@ -283,7 +290,7 @@ const TeamList = () => {
     // Implement navigation or detail view logic
   };
 
-  const handleEditStaff = (
+  const handleEditStaff = async (
     staffId: string,
     staffType: "medicalStaff" | "managementTeam"
   ) => {
@@ -293,14 +300,27 @@ const TeamList = () => {
       return;
     }
 
-    if (staffType === "medicalStaff") {
-      dispatch(setMedicalStaffEditMode({ enable: true, id: staffId }));
-      dispatch(
-        fetchMedicalStaffForEdit({ clinicId: clinicId, staffId: staffId })
-      );
-    }
+    const id = staffId.split("-")[1]; // Extract actual ID
 
-    setShowStaffModal(true);
+    if (staffType === "medicalStaff") {
+      dispatch(setMedicalStaffEditMode({ enable: true, id: id }));
+      dispatch(
+        fetchMedicalStaffForEdit({ clinicId: clinicId, staffId: id })
+      );
+      setShowStaffModal(true);
+    } else if (staffType === "managementTeam") {
+      console.log("Dispatching fetchManagementTeamMemberForEdit for clinicId:", clinicId.toString(), "memberId:", id);
+      await dispatch(
+        fetchManagementTeamMemberForEdit({ clinicId: clinicId.toString(), memberId: id })
+      );
+      console.log("fetchManagementTeamMemberForEdit dispatched.");
+      setShowEditManagementTeamModal(true);
+    }
+  };
+
+  const handleCloseEditManagementTeamModal = () => {
+    setShowEditManagementTeamModal(false);
+    dispatch(clearManagementTeamEditState());
   };
 
   const handleImageError = (
@@ -338,7 +358,7 @@ const TeamList = () => {
     try {
       if (type === "managementTeam") {
         await dispatch(
-          deleteManagementTeamThunk({ clinicId, memberId: id })
+          deleteManagementTeamThunk({ clinicId: clinicId.toString(), memberId: id })
         ).unwrap();
         toast.success(`Management team member ${fullName} deleted successfully.`);
       } else if (type === "medicalStaff") {
@@ -577,6 +597,13 @@ const TeamList = () => {
           currentModal="MedicalStaff"
           setCurrentModal={() => {}}
           onClose={() => setShowStaffModal(false)}
+        />
+      )}
+
+      {showEditManagementTeamModal && isEditingManagementTeam && (
+        <EditManagementTeamModal
+          isOpen={showEditManagementTeamModal}
+          onClose={handleCloseEditManagementTeamModal}
         />
       )}
     </Wrapper>

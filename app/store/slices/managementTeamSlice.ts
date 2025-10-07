@@ -5,6 +5,7 @@ import {
   getManagementTeam,
   updateManagementTeam,
   deleteManagementTeam,
+  getManagementTeamMemberById,
 } from "@/app/services/managementTeamService";
 
 // Define the DTO structure expected by the backend API for a single member
@@ -35,6 +36,8 @@ export interface ManagementTeamMemberDto {
 
 interface ManagementTeamState {
   managementTeamMembers: ManagementTeamMemberDto[];
+  managementTeamMemberToEdit: ManagementTeamMemberDto | null;
+  isEditingManagementTeam: boolean;
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null | undefined;
   lastFetchedClinicId: number | null;
@@ -46,6 +49,8 @@ interface ManagementTeamState {
 
 const initialState: ManagementTeamState = {
   managementTeamMembers: [],
+  managementTeamMemberToEdit: null,
+  isEditingManagementTeam: false,
   status: "idle",
   error: null,
   lastFetchedClinicId: null,
@@ -123,6 +128,26 @@ export const deleteManagementTeamThunk = createAsyncThunk(
   }
 );
 
+export const fetchManagementTeamMemberForEdit = createAsyncThunk(
+  "managementTeam/fetchManagementTeamMemberForEdit",
+  async (
+    { clinicId, memberId }: { clinicId: string; memberId: string },
+    { rejectWithValue }
+  ) => {
+    try {
+      const response = await getManagementTeamMemberById(clinicId, memberId);
+      // The response from getManagementTeamMemberById directly contains the management team member data
+      if (response) {
+        return response;
+      } else {
+        return rejectWithValue("Management team member data not found in response.");
+      }
+    } catch (error: any) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
 const managementTeamSlice = createSlice({
   name: "managementTeam",
   initialState,
@@ -140,6 +165,12 @@ const managementTeamSlice = createSlice({
       state.editMode = false;
       state.currentManagementTeamId = null;
       state.selectedManagementTeamMember = null;
+    },
+    clearManagementTeamEditState: (state) => {
+      state.managementTeamMemberToEdit = null;
+      state.isEditingManagementTeam = false;
+      state.status = "idle";
+      state.error = null;
     },
     // Add other reducers as needed for fetching, updating, deleting
   },
@@ -202,9 +233,28 @@ const managementTeamSlice = createSlice({
       .addCase(deleteManagementTeamThunk.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;
+      })
+      .addCase(fetchManagementTeamMemberForEdit.pending, (state) => {
+        state.status = "loading";
+        state.isEditingManagementTeam = true;
+        state.managementTeamMemberToEdit = null;
+      })
+      .addCase(
+        fetchManagementTeamMemberForEdit.fulfilled,
+        (state, action: PayloadAction<ManagementTeamMemberDto>) => {
+          state.status = "succeeded";
+          state.managementTeamMemberToEdit = action.payload;
+          state.isEditingManagementTeam = true;
+        }
+      )
+      .addCase(fetchManagementTeamMemberForEdit.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload as string;
+        state.isEditingManagementTeam = false;
+        state.managementTeamMemberToEdit = null;
       });
   },
 });
 
-export const { setEditMode, resetForm } = managementTeamSlice.actions;
+export const { setEditMode, resetForm, clearManagementTeamEditState } = managementTeamSlice.actions;
 export default managementTeamSlice.reducer;

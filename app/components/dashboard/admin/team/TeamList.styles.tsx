@@ -297,8 +297,8 @@ export const ModalContainer = styled.div`
   background: white;
   border-radius: 16px;
   border: 1px solid var(--stroke);
-  min-width: 400px;
-  max-width: 500px;
+  min-width: 600px;
+  max-width: 800px;
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
     0 10px 10px -5px rgba(0, 0, 0, 0.04);
 `;
