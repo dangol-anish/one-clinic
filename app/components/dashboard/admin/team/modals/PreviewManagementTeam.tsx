@@ -446,193 +446,6 @@ const PreviewManagementTeam: React.FC<PreviewManagementTeamProps> = ({
   onClose,
   formData,
 }) => {
-  const imageList = [PreviewOne];
-  const imageList2 = [PreviewOne, PreviewTwo, PreviewThree];
-
-  const featureList = [
-    "Avoid alcohol for 24 hours before the procedure.",
-    "Inform the doctor about any medications or supplements you're taking",
-    "Wash your face thoroughly before the appointment.",
-    "Come without makeup if possible.",
-    "Eat a light meal before the procedure",
-  ];
-
-  const [selectedHealthProblems, setSelectedHealthProblems] = useState<
-    string[]
-  >([]);
-
-  const handleHealthProblemClick = (id: string) => {
-    if (selectedHealthProblems.includes(id)) {
-      setSelectedHealthProblems(selectedHealthProblems.filter((p) => p !== id));
-    } else {
-      setSelectedHealthProblems([...selectedHealthProblems, id]);
-    }
-  };
-
-  const [guidelines, setGuidelines] = useState([
-    "Sterilization",
-    "Patient Prep",
-    "Post-care",
-    "Anesthesia",
-    "Equipment Check",
-    "Follow-up",
-    "Hygiene",
-    "Documentation",
-    "Safety",
-    "Consent Form",
-  ]);
-  const [selectedGuidelines, setSelectedGuidelines] = useState<string[]>([]);
-  const toggleGuideline = (guideline: string) => {
-    if (selectedGuidelines.includes(guideline)) {
-      setSelectedGuidelines(selectedGuidelines.filter((g) => g !== guideline));
-    } else {
-      setSelectedGuidelines([...selectedGuidelines, guideline]);
-    }
-  };
-
-  interface Slot {
-    label: string; // e.g., "06:00–06:30"
-    selected: boolean;
-  }
-
-  type Period = "morning" | "afternoon" | "evening";
-  interface DayAvailability {
-    day: string; // "Sunday"...
-    enabled: boolean; // toggle ON/OFF
-    expanded: boolean; // card open/closed
-    slots: Record<Period, Slot[]>;
-  }
-
-  const initialSlots = {
-    morning: [
-      { label: "06:00–06:30", selected: false },
-      { label: "06:30–07:30", selected: false },
-      { label: "08:30–09:00", selected: false },
-      { label: "09:00–09:30", selected: false },
-      { label: "09:30–10:00", selected: false },
-      { label: "10:00–11:30", selected: true },
-      { label: "11:30–12:00", selected: true },
-    ],
-    afternoon: [
-      { label: "06:00–06:30", selected: false },
-      { label: "06:30–07:30", selected: false },
-      { label: "08:30–09:00", selected: false },
-      { label: "09:00–09:30", selected: false },
-      { label: "09:30–10:00", selected: false },
-      { label: "10:00–11:30", selected: false },
-      { label: "11:30–12:00", selected: true },
-    ],
-    evening: [
-      { label: "06:00–06:30", selected: false },
-      { label: "06:30–07:30", selected: false },
-      { label: "08:30–09:00", selected: false },
-      { label: "09:00–09:30", selected: false },
-      { label: "09:30–10:00", selected: false },
-      { label: "10:00–11:30", selected: true },
-      { label: "11:30–12:00", selected: true },
-    ],
-  } as const;
-
-  const [availability, setAvailability] = useState<DayAvailability[]>([
-    {
-      day: "Sunday",
-      enabled: true,
-      expanded: true,
-      slots: JSON.parse(JSON.stringify(initialSlots)),
-    },
-    {
-      day: "Monday",
-      enabled: false,
-      expanded: false,
-      slots: JSON.parse(JSON.stringify(initialSlots)),
-    },
-    {
-      day: "Tuesday",
-      enabled: true,
-      expanded: false,
-      slots: JSON.parse(JSON.stringify(initialSlots)),
-    },
-    {
-      day: "Wednesday",
-      enabled: false,
-      expanded: false,
-      slots: JSON.parse(JSON.stringify(initialSlots)),
-    },
-    {
-      day: "Thursday",
-      enabled: false,
-      expanded: false,
-      slots: JSON.parse(JSON.stringify(initialSlots)),
-    },
-    {
-      day: "Friday",
-      enabled: true,
-      expanded: false,
-      slots: JSON.parse(JSON.stringify(initialSlots)),
-    },
-    {
-      day: "Saturday",
-      enabled: true,
-      expanded: false,
-      slots: JSON.parse(JSON.stringify(initialSlots)),
-    },
-  ]);
-
-  const healthProblems = [
-    { id: "fever", label: "Fever", icon: HealthOne },
-    { id: "digestion", label: "Digestion", icon: HealthTwo },
-    { id: "skin", label: "Skin", icon: HealthThree },
-    { id: "jointPain", label: "Joint Pain", icon: HealthFour },
-  ];
-
-  const ingredientsList = [
-    "Ingredients",
-    "Ingredients",
-    "Ingredients",
-    "Ingredients",
-  ];
-
-  const toggleDayEnabled = (idx: number): void => {
-    setAvailability((prev) =>
-      prev.map((d, i) =>
-        i === idx
-          ? {
-              ...d,
-              enabled: !d.enabled,
-              expanded: i === idx && !d.enabled ? true : d.expanded,
-            }
-          : d
-      )
-    );
-  };
-
-  const toggleExpand = (idx: number): void => {
-    setAvailability((prev) =>
-      prev.map((d, i) => (i === idx ? { ...d, expanded: !d.expanded } : d))
-    );
-  };
-
-  const toggleSlot = (
-    dayIndex: number,
-    period: Period,
-    slotIndex: number
-  ): void => {
-    setAvailability((prev) =>
-      prev.map((d, i) =>
-        i !== dayIndex
-          ? d
-          : {
-              ...d,
-              slots: {
-                ...d.slots,
-                [period]: d.slots[period].map((s, si) =>
-                  si === slotIndex ? { ...s, selected: !s.selected } : s
-                ),
-              },
-            }
-      )
-    );
-  };
   return (
     <Backdrop onClick={onClose}>
       <ModalContainer onClick={(e) => e.stopPropagation()}>
@@ -647,31 +460,43 @@ const PreviewManagementTeam: React.FC<PreviewManagementTeamProps> = ({
               <ModalHeader>Basic Information</ModalHeader>
               <RowOne>
                 <TreatmentLeft>
-                  <TreatmentName>Hair Transplant</TreatmentName>
-                  <TreatmentBadge>Dermatology</TreatmentBadge>
-                  <TreatmentCode>00P1</TreatmentCode>
+                  <TreatmentName>{formData?.fullName}</TreatmentName>
+                  <TreatmentBadge>{formData?.role}</TreatmentBadge>
                 </TreatmentLeft>
                 <ToggleWrapper>
-                  <ToggleCheckbox type="checkbox" />
+                  <ToggleCheckbox
+                    type="checkbox"
+                    checked={formData?.status === "active"}
+                    readOnly
+                  />
                   <Slider />
                 </ToggleWrapper>
               </RowOne>
               <RowTwo>
                 <ModalDescription>
-                  <Row>32, Female</Row>
-                  <Row>9812345678</Row>
-                  <Row>Chakupat, Lalitput</Row>
+                  <Row>
+                    {formData?.age}, {formData?.gender}
+                  </Row>
+                  <Row>{formData?.phoneNumber}</Row>
+                  <Row>{formData?.address}</Row>
                 </ModalDescription>
                 <ImageContainer>
-                  {imageList.map((image, index) => (
+                  {formData?.images && formData.images.length > 0 ? (
                     <Image
-                      key={index}
-                      src={image}
+                      src={`data:image/jpeg;base64,${formData.images[0]}`}
                       width={170}
                       height={100}
-                      alt={`Preview ${index + 1}`}
+                      alt={`Preview of ${formData.fullName}`}
+                      style={{ objectFit: "cover", borderRadius: "8px" }}
                     />
-                  ))}
+                  ) : (
+                    <Image
+                      src={PreviewOne} // Fallback image
+                      width={170}
+                      height={100}
+                      alt="Default Preview"
+                    />
+                  )}
                 </ImageContainer>
               </RowTwo>
             </ModalBlocks>
@@ -679,74 +504,39 @@ const PreviewManagementTeam: React.FC<PreviewManagementTeamProps> = ({
             <ModalBlocks>
               <ModalHeader>Availability & Charges</ModalHeader>
               <Label>Working Days</Label>
-              {availability.map((day, idx) => (
-                <DayCard key={day.day}>
-                  <DayHeader>
-                    <ToggleWrapper>
-                      <ToggleCheckbox
-                        type="checkbox"
-                        checked={day.enabled}
-                        onChange={() => toggleDayEnabled(idx)}
-                      />
-                      <Slider />
-                    </ToggleWrapper>
-
-                    <DayName
-                      $enabled={day.enabled}
-                      onClick={() => day.enabled && toggleExpand(idx)}
-                      style={{ flex: 1 }}
-                    >
-                      {day.day}
-                    </DayName>
-                  </DayHeader>
-
-                  {day.enabled && day.expanded && (
-                    <SlotsWrap>
-                      <PeriodLabel>Morning Slot</PeriodLabel>
-                      <ChipRow>
-                        {day.slots.morning.map((s, si) => (
-                          <SlotChip
-                            key={si}
-                            type="button"
-                            $selected={s.selected}
-                            onClick={() => toggleSlot(idx, "morning", si)}
-                          >
-                            {s.label}
-                          </SlotChip>
-                        ))}
-                      </ChipRow>
-
-                      <PeriodLabel>Afternoon Slot</PeriodLabel>
-                      <ChipRow>
-                        {day.slots.afternoon.map((s, si) => (
-                          <SlotChip
-                            key={si}
-                            type="button"
-                            $selected={s.selected}
-                            onClick={() => toggleSlot(idx, "afternoon", si)}
-                          >
-                            {s.label}
-                          </SlotChip>
-                        ))}
-                      </ChipRow>
-
-                      <PeriodLabel>Evening Slot</PeriodLabel>
-                      <ChipRow>
-                        {day.slots.evening.map((s, si) => (
-                          <SlotChip
-                            key={si}
-                            type="button"
-                            $selected={s.selected}
-                            onClick={() => toggleSlot(idx, "evening", si)}
-                          >
-                            {s.label}
-                          </SlotChip>
-                        ))}
-                      </ChipRow>
-                    </SlotsWrap>
-                  )}
-                </DayCard>
-              ))}
+              {formData?.workingDays && formData.workingDays.length > 0 ? (
+                formData.workingDays.map((day, idx) => (
+                  <DayCard key={idx}>
+                    <DayHeader>
+                      <DayName
+                        $enabled={day.isActive}
+                        style={{ textTransform: "capitalize" }}
+                      >
+                        {day.dayOfWeek}
+                      </DayName>
+                    </DayHeader>
+                    {day.timeSlots && day.timeSlots.length > 0 ? (
+                      <SlotsWrap>
+                        <ChipRow>
+                          {day.timeSlots.map((slot, slotIdx) => (
+                            <SlotChip key={slotIdx} $selected={true}>
+                              {slot.startTime} - {slot.endTime}
+                            </SlotChip>
+                          ))}
+                        </ChipRow>
+                      </SlotsWrap>
+                    ) : (
+                      <SlotsWrap>
+                        <p style={{ padding: "0 8px", fontSize: '12px', color: '#6B7280' }}>No time slots for this day.</p>
+                      </SlotsWrap>
+                    )}
+                  </DayCard>
+                ))
+              ) : (
+                <p style={{ padding: "8px", fontSize: '14px', color: '#6B7280' }}>
+                  No availability has been set for this team member.
+                </p>
+              )}
             </ModalBlocks>
           </ModalBody>
           <ModalFooter>

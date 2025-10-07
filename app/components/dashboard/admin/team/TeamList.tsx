@@ -235,7 +235,7 @@ const TeamList = () => {
         member.status.toLowerCase() === activeFilter.toLowerCase();
       const matchesSearch =
         member.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        member.displayDepartment
+        (member.displayDepartment || "")
           .toLowerCase()
           .includes(searchTerm.toLowerCase()) ||
         member.displayCategory.toLowerCase().includes(searchTerm.toLowerCase());
