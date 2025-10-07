@@ -4,7 +4,10 @@ import styled from "@emotion/styled";
 import { AiOutlineCheck, AiOutlinePlus, AiOutlineSearch } from "react-icons/ai";
 import { IoIosAdd } from "react-icons/io";
 import Image from "next/image";
+import { useSelector } from "react-redux";
 import NepalFlag from "@/public/dashboard/admin/team/Nepal.svg";
+
+import { RootState } from "@/app/store/store";
 
 interface AddManagementTeamFormProps {
   currentStep: number;
@@ -544,10 +547,16 @@ const mapFormDataToApiPayload = (
   formData: any,
   availability: DayAvailability[],
   activeToggle: boolean,
-  selectedAccess: string[]
+  selectedAccess: string[],
+  clinicId: number | undefined
 ) => {
   // Clean the form data first
   const cleanedFormData = cleanFormData(formData);
+
+  if (!clinicId) {
+    console.error("Clinic ID is missing, cannot proceed.");
+    return null;
+  }
 
   const workingDays = availability
     .filter((day) => day.enabled)
@@ -561,7 +570,7 @@ const mapFormDataToApiPayload = (
     });
 
   const payload: any = {
-    clinicId: 1,
+    clinicId: clinicId,
     fullName: cleanedFormData.firstName || "",
     role: cleanedFormData.role || "",
     status: activeToggle ? "active" : "inactive",
@@ -601,6 +610,8 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
   const { register, handleSubmit, watch, setValue, control } = useForm();
   const selectedRole = watch("role");
   const currentDepartmentInput = watch("currentDepartmentInput");
+
+  const clinicId = useSelector((state: RootState) => state.clinic.clinic?.data.id);
 
   const [activeToggle, setActiveToggle] = useState(false);
   const [hasUserUploadedPhoto, setHasUserUploadedPhoto] = useState(false);
@@ -778,10 +789,13 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
       accumulatedFormData,
       availability,
       activeToggle,
-      selectedAccess
+      selectedAccess,
+      clinicId
     );
-    console.log("Final cleaned API Payload:", apiPayload);
-    onShowManagementTeamPreview(apiPayload);
+    if (apiPayload) {
+      console.log("Final cleaned API Payload:", apiPayload);
+      onShowManagementTeamPreview(apiPayload);
+    }
   };
 
   const isLastStep = currentStep === steps.length - 1;
