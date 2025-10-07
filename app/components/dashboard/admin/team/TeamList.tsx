@@ -6,7 +6,10 @@ import {
   getMedicalStaff,
   deleteMedicalStaff,
 } from "@/app/services/medicalStaffService";
-
+import {
+  getManagementTeam,
+  deleteManagementTeam,
+} from "@/app/services/managementTeamService";
 
 import { useDispatch, useSelector } from "react-redux";
 import { setSelectedPatient } from "@/app/store/slices/patientSlice";
@@ -15,11 +18,17 @@ import { BiShow } from "react-icons/bi";
 import Image from "next/image";
 import TableImage from "@/public/dashboard/admin/team/TableImage.svg";
 import { RootState } from "@/app/store/store";
-import StaffModal, from "@/app/components/dashboard/admin/team/modals/StaffModal";
+import StaffModal from "@/app/components/dashboard/admin/team/modals/StaffModal";
+import AddManagementTeamModal from "@/app/components/dashboard/admin/team/modals/AddManagementTeamModal";
 import {
-  setEditMode,
+  setEditMode as setMedicalStaffEditMode,
   fetchMedicalStaffForEdit,
 } from "@/app/store/slices/medicalStaffSlice";
+import {
+  setEditMode as setManagementTeamEditMode,
+  getManagementTeamThunk,
+  deleteManagementTeamThunk,
+} from "@/app/store/slices/managementTeamSlice";
 import { toast } from "react-toastify";
 import EmptyList from "@/public/dashboard/patient/EmptyList.svg";
 import { capitalizeFirst } from "@/app/utils/capitalizeFirst";
@@ -469,7 +478,7 @@ const TeamList = () => {
   const handleEditStaff = (staffId: string) => {
     if (typeof clinicId === "number") {
       // Make sure to set edit mode FIRST
-      dispatch(setEditMode({ enable: true, id: staffId }));
+      dispatch(setMedicalStaffEditMode({ enable: true, id: staffId }));
       console.log("🔍 TeamList: Set edit mode to true, staffId:", staffId);
       // Log Redux state immediately after dispatch
       console.log(

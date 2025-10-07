@@ -235,41 +235,49 @@ export const BasicInfoStep: React.FC<Props> = ({
 
       <FormGroup>
         <Label htmlFor="upload-photo">Upload Profile Photo</Label>
-                  <Controller
-                    name="basicInfo.profilePhoto"
-                    control={control}
-                    render={({ field: { onChange, value } }) => (
-                      <>
-                        <UploadBox>
-                          <IoIosAdd size={32} style={{ color: "var(--color-highlight)" }} />
-                          Upload Photo
-                          <input
-                            id="upload-photo"
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0] || null;
-                              handleProfilePhotoChange(file, onChange);
-                            }}
-                            style={{ display: "none" }}
-                          />
-                        </UploadBox>
-                        {value?.base64 && (
-                          <ProfileImagePreviewWrapper>
-                            <PreviewImage src={`data:${value.type};base64,${value.base64}`} alt="Profile Preview" />
-                                                <RemoveImageButton
-                                                  type="button"
-                                                  onClick={() => {
-                                                    onChange(null);
-                                                    setHasUserUploadedPhoto(false);
-                                                  }}
-                                                >
-                                                  x
-                                                </RemoveImageButton>                          </ProfileImagePreviewWrapper>
-                        )}
-                      </>
-                    )}
-                  />      </FormGroup>
+        <Controller
+          name="basicInfo.profilePhoto"
+          control={control}
+          render={({ field: { onChange, value } }) => (
+            <>
+              <UploadBox>
+                <IoIosAdd
+                  size={32}
+                  style={{ color: "var(--color-highlight)" }}
+                />
+                Upload Photo
+                <input
+                  id="upload-photo"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    handleProfilePhotoChange(file, onChange);
+                  }}
+                  style={{ display: "none" }}
+                />
+              </UploadBox>
+              {value?.base64 && (
+                <ProfileImagePreviewWrapper>
+                  <PreviewImage
+                    src={`data:${value.type};base64,${value.base64}`}
+                    alt="Profile Preview"
+                  />
+                  <RemoveImageButton
+                    type="button"
+                    onClick={() => {
+                      onChange(null);
+                      setHasUserUploadedPhoto(false);
+                    }}
+                  >
+                    x
+                  </RemoveImageButton>{" "}
+                </ProfileImagePreviewWrapper>
+              )}
+            </>
+          )}
+        />{" "}
+      </FormGroup>
 
       <FormGroup>
         <Label htmlFor="purpose">Purpose/Bio</Label>

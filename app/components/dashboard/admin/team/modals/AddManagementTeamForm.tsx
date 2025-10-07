@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Control, Controller, useForm } from "react-hook-form";
 import styled from "@emotion/styled";
 import { AiOutlineCheck, AiOutlinePlus, AiOutlineSearch } from "react-icons/ai";
 import { IoIosAdd } from "react-icons/io";
@@ -16,7 +16,7 @@ interface AddManagementTeamFormProps {
 
 const steps = [{ title: "Basic Info" }, { title: "Availability" }];
 
-// Styled components (same as AddMedicalStaffForm)
+// Styled components
 const Container = styled.div`
   width: 100%;
 `;
@@ -24,14 +24,14 @@ const Container = styled.div`
 type Period = "morning" | "afternoon" | "evening";
 
 interface Slot {
-  label: string; // e.g., "06:00–06:30"
+  label: string;
   selected: boolean;
 }
 
 interface DayAvailability {
-  day: string; // "Sunday"...
-  enabled: boolean; // toggle ON/OFF
-  expanded: boolean; // card open/closed
+  day: string;
+  enabled: boolean;
+  expanded: boolean;
   slots: Record<Period, Slot[]>;
 }
 
@@ -113,10 +113,8 @@ const SearchButton = styled.button`
 const SearchBarContainer = styled.div`
   display: flex;
   align-items: center;
-
   border: 1px solid var(--stroke);
   border-radius: 12px;
-
   width: 100%;
   max-width: 400px;
 `;
@@ -125,11 +123,6 @@ const FormRow = styled.div`
   display: flex;
   flex: 1;
   gap: 1em;
-`;
-
-const TopRow = styled.div`
-  display: flex;
-  justify-content: space-between;
 `;
 
 const Label = styled.label`
@@ -143,14 +136,12 @@ const Label = styled.label`
 const BadgeContainerSelect = styled.div`
   display: flex;
   gap: 1em;
-
   justify-content: center;
 `;
 
 const BadgeSelect = styled.div<{ selected: boolean }>`
   padding: 4px 12px;
   border-radius: 12px;
-
   border: 1px solid
     ${(props) => (props.selected ? "var(--color-primary)" : "var(--stroke)")};
   background-color: ${(props) =>
@@ -179,14 +170,23 @@ const PhoneIcon = styled.div`
   transform: translateY(-50%);
   display: flex;
   align-items: center;
-  pointer-events: none; /* So clicks go to the input */
+  pointer-events: none;
 `;
+
 const FormField = styled.input`
   padding: 0.5rem;
   border: 1px solid var(--stroke);
   border-radius: 12px;
   font-size: 14px;
   width: 100%;
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+`;
+
+const PhoneInput = styled(FormField)`
+  padding-left: 40px;
 `;
 
 const SelectField = styled.select`
@@ -195,41 +195,10 @@ const SelectField = styled.select`
   border-radius: 12px;
   font-size: 14px;
   width: 100%;
-`;
-
-const SearchRow = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-`;
-
-const SearchInputWrapper = styled.div`
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 70%;
-`;
-
-const SearchIcon = styled(AiOutlineSearch)`
-  position: absolute;
-  left: 10px;
-  color: #999;
-`;
-
-const SearchInput = styled.input`
-  padding: 0.5rem 2.5rem 0.5rem 2rem;
-  border: 1px solid var(--stroke);
-  border-radius: 12px;
-  font-size: 14px;
-  width: 100%;
-`;
-
-const PlusIcon = styled(AiOutlinePlus)`
-  position: absolute;
-  right: 10px;
-  cursor: pointer;
-  color: var(--color-primary);
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
 `;
 
 const ToggleWrapper = styled.label`
@@ -284,27 +253,16 @@ const TextArea = styled.textarea`
   font-size: 14px;
   resize: vertical;
   min-height: 120px;
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
 `;
 
 const BadgeContainer = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-`;
-
-const ScrollableBadgeContainer = styled.div`
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-
-  scrollbar-width: thin;
-  &::-webkit-scrollbar {
-    height: 6px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background: #c0bfc7;
-    border-radius: 3px;
-  }
 `;
 
 const Badge = styled.span`
@@ -315,16 +273,14 @@ const Badge = styled.span`
   font-size: 12px;
 `;
 
-const SelectableBadge = styled(Badge)<{ selected: boolean }>`
+const BadgeCloseButton = styled.button`
+  background: none;
+  border: none;
+  color: white;
+  margin-left: 4px;
   cursor: pointer;
-  background: white;
-  color: ${({ selected }) => (selected ? "var(--color-primary)" : "#8B8B8B")};
-  border: ${({ selected }) =>
-    selected ? "1px solid var(--color-primary)" : "1px solid #8B8B8B"};
-  transition: 0.2s;
-  user-select: none;
-  min-width: 120px;
-  text-align: center;
+  font-size: 12px;
+  padding: 0;
 `;
 
 const ButtonGroup = styled.div`
@@ -384,6 +340,45 @@ const AddContainer = styled.div`
   padding-bottom: 1em;
 `;
 
+const ProfileImagePreviewWrapper = styled.div`
+  position: relative;
+  width: 230px;
+  height: 150px;
+  border-radius: 7.796px;
+  overflow: hidden;
+  margin-top: 0.5em;
+  border: 1px solid var(--stroke);
+`;
+
+const PreviewImage = styled(Image)`
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+`;
+
+const RemoveImageButton = styled.button`
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: bold;
+  z-index: 10;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.7);
+  }
+`;
+
 const FormContent = styled.div`
   max-height: 400px;
   overflow-y: auto;
@@ -393,28 +388,6 @@ const FormContent = styled.div`
   gap: 1em;
 `;
 
-const ModalOverlay = styled.div`
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-`;
-
-const ModalContent = styled.div`
-  background: white;
-  padding: 1rem;
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  width: 300px;
-`;
 const FormRowInner = styled.div`
   display: flex;
   justify-content: space-between;
@@ -452,7 +425,7 @@ const SlotsWrap = styled.div`
 const PeriodLabel = styled.div`
   font-size: 12px;
   font-weight: 600;
-  color: #f59080; /* matches the orange label */
+  color: #f59080;
   margin: 8px 8px 6px;
 `;
 
@@ -477,6 +450,147 @@ const SlotChip = styled.button<{ $selected: boolean }>`
   user-select: none;
 `;
 
+const SearchIconWrapper = styled.div`
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  color: #7e7e7e;
+`;
+
+const SearchInputNew = styled.input`
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  border-radius: 12px 0 0 12px;
+  background: transparent;
+`;
+
+const FormGroupInner = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+`;
+
+// Helper function to deeply clone and clean data
+const cleanFormData = (data: any): any => {
+  if (data === null || data === undefined) return data;
+
+  if (Array.isArray(data)) {
+    return data.map((item) => cleanFormData(item));
+  }
+
+  if (typeof data === "object") {
+    // Handle File objects or objects with base64
+    if (data.base64 && data.type) {
+      return {
+        base64: data.base64,
+        type: data.type,
+        name: data.name || "image",
+      };
+    }
+
+    const cleaned: any = {};
+    for (const key in data) {
+      if (data.hasOwnProperty(key)) {
+        cleaned[key] = cleanFormData(data[key]);
+      }
+    }
+    return cleaned;
+  }
+
+  return data;
+};
+
+// Transform slots to time ranges and merge consecutive slots
+const transformSlotsToTimeRanges = (slots: Record<Period, Slot[]>) => {
+  const allSlots: { startTime: string; endTime: string }[] = [];
+
+  Object.values(slots).forEach((periodSlots) => {
+    periodSlots.forEach((slot) => {
+      if (slot.selected) {
+        const parts = slot.label.split("–");
+        if (parts.length === 2) {
+          allSlots.push({
+            startTime: parts[0].trim(),
+            endTime: parts[1].trim(),
+          });
+        }
+      }
+    });
+  });
+
+  if (allSlots.length === 0) return [];
+
+  allSlots.sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+  const mergedSlots = [{ ...allSlots[0] }];
+  for (let i = 1; i < allSlots.length; i++) {
+    const lastMerged = mergedSlots[mergedSlots.length - 1];
+    const current = allSlots[i];
+
+    if (lastMerged.endTime === current.startTime) {
+      lastMerged.endTime = current.endTime;
+    } else {
+      mergedSlots.push({ ...current });
+    }
+  }
+
+  return mergedSlots;
+};
+
+// Map form data to clean API payload
+const mapFormDataToApiPayload = (
+  formData: any,
+  availability: DayAvailability[],
+  activeToggle: boolean,
+  selectedAccess: string[]
+) => {
+  // Clean the form data first
+  const cleanedFormData = cleanFormData(formData);
+
+  const workingDays = availability
+    .filter((day) => day.enabled)
+    .map((day) => {
+      const timeSlots = transformSlotsToTimeRanges(day.slots);
+      return {
+        dayOfWeek: day.day.toLowerCase(),
+        isActive: true,
+        timeSlots: timeSlots.length > 0 ? timeSlots : [],
+      };
+    });
+
+  const payload: any = {
+    clinicId: 1,
+    fullName: cleanedFormData.firstName || "",
+    role: cleanedFormData.role || "",
+    status: activeToggle ? "active" : "inactive",
+    workingDays: workingDays,
+  };
+
+  if (cleanedFormData.gender) payload.gender = cleanedFormData.gender;
+  if (cleanedFormData.age) payload.age = parseInt(cleanedFormData.age, 10);
+  if (cleanedFormData.phone) payload.phoneNumber = cleanedFormData.phone;
+  if (cleanedFormData.email) payload.email = cleanedFormData.email;
+  if (cleanedFormData.departments && cleanedFormData.departments.length > 0) {
+    payload.department = cleanedFormData.departments;
+  }
+  if (cleanedFormData.address) payload.address = cleanedFormData.address;
+  if (cleanedFormData.description)
+    payload.description = cleanedFormData.description;
+
+  // Handle profile photo - extract only the base64 string
+  if (cleanedFormData.profilePhoto?.base64) {
+    payload.images = [cleanedFormData.profilePhoto.base64];
+  }
+
+  if (selectedAccess && selectedAccess.length > 0) {
+    payload.systemAccessPermissions = selectedAccess;
+  }
+
+  return payload;
+};
+
 const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
   currentStep,
   onNext,
@@ -484,124 +598,58 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
   setCurrentStep,
   onShowManagementTeamPreview,
 }) => {
-  const { register, handleSubmit } = useForm();
-  const [departments, setDepartments] = useState<string[]>([
-    "Administration",
-    "Finance",
-    "Human Resources",
-    "Operations",
-    "IT",
-    "Marketing",
-  ]);
-  const [selectedDepartments, setSelectedDepartments] = useState<string[]>([]);
-  const [search, setSearch] = useState("");
-  const [showModal, setShowModal] = useState(false);
-  const [newDepartment, setNewDepartment] = useState("");
-  const [activeToggle, setActiveToggle] = useState(false);
-  const [formData, setFormData] = useState<any>({});
-  const PhoneInput = styled(FormField)`
-    padding-left: 40px; /* Add padding so text doesn't overlap flag */
-  `;
+  const { register, handleSubmit, watch, setValue, control } = useForm();
+  const selectedRole = watch("role");
+  const currentDepartmentInput = watch("currentDepartmentInput");
 
-  // System access permissions for management
-  const [systemAccess, setSystemAccess] = useState([
-    "Dashboard Access",
-    "Staff Management",
-    "Financial Reports",
-    "Patient Records",
-    "Appointment Management",
-    "Inventory Management",
-    "Analytics & Reports",
-    "System Settings",
-    "User Management",
-    "Billing & Payments",
-  ]);
+  const [activeToggle, setActiveToggle] = useState(false);
+  const [hasUserUploadedPhoto, setHasUserUploadedPhoto] = useState(false);
+  const [accumulatedFormData, setAccumulatedFormData] = useState<any>({});
   const [selectedAccess, setSelectedAccess] = useState<string[]>([]);
+
+  const handleProfilePhotoChange = async (
+    file: File | null,
+    onChange: (value: any) => void
+  ) => {
+    if (!file) {
+      onChange(null);
+      setHasUserUploadedPhoto(false);
+      return;
+    }
+
+    try {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        const base64Data = base64String.split(",")[1]; // Remove data:image/...;base64, prefix
+
+        const fileData = {
+          base64: base64Data,
+          type: file.type,
+          name: file.name,
+        };
+
+        onChange(fileData);
+        setHasUserUploadedPhoto(true);
+      };
+      reader.readAsDataURL(file);
+    } catch (error) {
+      console.error("Error converting file to base64:", error);
+      onChange(null);
+      setHasUserUploadedPhoto(false);
+    }
+  };
+
   const ages = Array.from({ length: 63 }, (_, i) => ({
     value: (i + 18).toString(),
     label: (i + 18).toString(),
   }));
-  const toggleAccess = (access: string) => {
-    if (selectedAccess.includes(access)) {
-      setSelectedAccess(selectedAccess.filter((a) => a !== access));
-    } else {
-      setSelectedAccess([...selectedAccess, access]);
-    }
-  };
 
   const roles = [
     { value: "receptionist", label: "Receptionist" },
     { value: "accountant", label: "Accountant" },
   ];
 
-  const handleAddDepartment = () => {
-    if (newDepartment && !departments.includes(newDepartment)) {
-      setDepartments([...departments, newDepartment]);
-    }
-    setShowModal(false);
-    setNewDepartment("");
-  };
-
-  const SearchIconWrapper = styled.div`
-    display: flex;
-    align-items: center;
-    padding: 0 8px;
-    color: #7e7e7e;
-  `;
-
-  const SearchInputNew = styled.input`
-    flex: 1;
-    border: none;
-    outline: none;
-
-    font-size: 14px;
-    border-radius: 12px 0 0 12px;
-    background: transparent;
-  `;
-  const FormGroupInner = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  `;
-
-  const handleSelectDepartment = (value: string) => {
-    if (!selectedDepartments.includes(value)) {
-      setSelectedDepartments([...selectedDepartments, value]);
-    }
-    setSearch("");
-  };
-  const [selectedRole, setSelectedRole] = useState<string>("");
-  const [gender, setGender] = useState<string>("");
-  const [age, setAge] = useState<string>("");
-
-  const handleRoleSelect = (role: string) => {
-    setSelectedRole(role);
-  };
-
-  const handleNextStep = (data: any) => {
-    const stepData = {
-      ...data,
-      departments: selectedDepartments,
-      active: activeToggle,
-    };
-    setFormData((prev: any) => ({ ...prev, ...stepData }));
-    onNext(stepData);
-  };
-
-  const handleFinalSubmitAndPreview = (data: any) => {
-    const finalData = {
-      ...formData,
-      ...data,
-      departments: selectedDepartments,
-      active: activeToggle,
-      systemAccess: selectedAccess,
-    };
-
-    setFormData(finalData);
-    onShowManagementTeamPreview(finalData);
-  };
-
-  const isLastStep = currentStep === steps.length - 1;
   const genders = [
     { value: "female", label: "Female" },
     { value: "male", label: "Male" },
@@ -615,8 +663,8 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
       { label: "08:30–09:00", selected: false },
       { label: "09:00–09:30", selected: false },
       { label: "09:30–10:00", selected: false },
-      { label: "10:00–11:30", selected: true },
-      { label: "11:30–12:00", selected: true },
+      { label: "10:00–11:30", selected: false },
+      { label: "11:30–12:00", selected: false },
     ],
     afternoon: [
       { label: "06:00–06:30", selected: false },
@@ -625,7 +673,7 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
       { label: "09:00–09:30", selected: false },
       { label: "09:30–10:00", selected: false },
       { label: "10:00–11:30", selected: false },
-      { label: "11:30–12:00", selected: true },
+      { label: "11:30–12:00", selected: false },
     ],
     evening: [
       { label: "06:00–06:30", selected: false },
@@ -633,16 +681,16 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
       { label: "08:30–09:00", selected: false },
       { label: "09:00–09:30", selected: false },
       { label: "09:30–10:00", selected: false },
-      { label: "10:00–11:30", selected: true },
-      { label: "11:30–12:00", selected: true },
+      { label: "10:00–11:30", selected: false },
+      { label: "11:30–12:00", selected: false },
     ],
   } as const;
 
   const [availability, setAvailability] = useState<DayAvailability[]>([
     {
       day: "Sunday",
-      enabled: true,
-      expanded: true,
+      enabled: false,
+      expanded: false,
       slots: JSON.parse(JSON.stringify(initialSlots)),
     },
     {
@@ -653,7 +701,7 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
     },
     {
       day: "Tuesday",
-      enabled: true,
+      enabled: false,
       expanded: false,
       slots: JSON.parse(JSON.stringify(initialSlots)),
     },
@@ -671,13 +719,13 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
     },
     {
       day: "Friday",
-      enabled: true,
+      enabled: false,
       expanded: false,
       slots: JSON.parse(JSON.stringify(initialSlots)),
     },
     {
       day: "Saturday",
-      enabled: true,
+      enabled: false,
       expanded: false,
       slots: JSON.parse(JSON.stringify(initialSlots)),
     },
@@ -725,6 +773,19 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
     );
   };
 
+  const handleFinalSubmitAndPreview = () => {
+    const apiPayload = mapFormDataToApiPayload(
+      accumulatedFormData,
+      availability,
+      activeToggle,
+      selectedAccess
+    );
+    console.log("Final cleaned API Payload:", apiPayload);
+    onShowManagementTeamPreview(apiPayload);
+  };
+
+  const isLastStep = currentStep === steps.length - 1;
+
   return (
     <Container>
       <StepHeader>
@@ -768,7 +829,7 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
                   {roles.map((role) => (
                     <BadgeSelect
                       key={role.value}
-                      onClick={() => handleRoleSelect(role.value)}
+                      onClick={() => setValue("role", role.value)}
                       selected={selectedRole === role.value}
                     >
                       {role.label}
@@ -779,10 +840,7 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
 
               <FormGroup>
                 <Label>Gender</Label>
-                <SelectField
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value)}
-                >
+                <SelectField {...register("gender")}>
                   <option value="">Select gender</option>
                   {genders.map((gender) => (
                     <option key={gender.value} value={gender.value}>
@@ -794,10 +852,7 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
 
               <FormGroup>
                 <Label>Age</Label>
-                <SelectField
-                  value={age}
-                  onChange={(e) => setAge(e.target.value)}
-                >
+                <SelectField {...register("age")}>
                   <option value="">Select age</option>
                   {ages.map((age) => (
                     <option key={age.value} value={age.value}>
@@ -845,18 +900,65 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
                   <SearchIconWrapper>
                     <AiOutlineSearch size={18} />
                   </SearchIconWrapper>
-                  <SearchInputNew
-                    placeholder="Search for anything"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
+                  <Controller
+                    name="departments"
+                    control={control}
+                    defaultValue={[]}
+                    render={({ field }) => (
+                      <>
+                        <SearchInputNew
+                          placeholder="Enter department"
+                          value={currentDepartmentInput || ""}
+                          onChange={(e) =>
+                            setValue("currentDepartmentInput", e.target.value)
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              const value = currentDepartmentInput?.trim();
+                              if (value && !field.value?.includes(value)) {
+                                field.onChange([...(field.value || []), value]);
+                                setValue("currentDepartmentInput", "");
+                              }
+                            }
+                          }}
+                        />
+                        <SearchButton
+                          type="button"
+                          onClick={() => {
+                            const value = currentDepartmentInput?.trim();
+                            if (value && !field.value?.includes(value)) {
+                              field.onChange([...(field.value || []), value]);
+                              setValue("currentDepartmentInput", "");
+                            }
+                          }}
+                        >
+                          Add
+                        </SearchButton>
+                      </>
+                    )}
                   />
-                  <SearchButton
-                    type="button"
-                    onClick={() => console.log("Searching:", search)}
-                  >
-                    Search
-                  </SearchButton>
                 </SearchBarContainer>
+                <BadgeContainer>
+                  {watch("departments")?.map((dept: string) => (
+                    <Badge key={dept}>
+                      {dept}
+                      <BadgeCloseButton
+                        type="button"
+                        onClick={() =>
+                          setValue(
+                            "departments",
+                            watch("departments").filter(
+                              (d: string) => d !== dept
+                            )
+                          )
+                        }
+                      >
+                        &times;
+                      </BadgeCloseButton>
+                    </Badge>
+                  ))}
+                </BadgeContainer>
               </FormGroup>
 
               <FormGroup>
@@ -871,38 +973,69 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
 
             <FormGroup>
               <Label>Upload Profile Photo</Label>
-              <UploadBox htmlFor="upload-photo">
-                <UploadLabel>
-                  <AddContainer>
-                    <IoIosAdd
-                      size={24}
-                      style={{
-                        color: "white",
-                        backgroundColor: "var(--color-highlight)",
-                        width: "25px",
-                        height: "25px",
-                        borderRadius: "50%",
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                      }}
-                    />
-                  </AddContainer>
-                  Upload Photo
-                </UploadLabel>
-                <input
-                  id="upload-photo"
-                  type="file"
-                  accept="image/*"
-                  style={{ display: "none" }}
-                />
-              </UploadBox>
+              <Controller
+                name="profilePhoto"
+                control={control}
+                render={({ field: { onChange, value } }) => (
+                  <>
+                    <UploadBox htmlFor="upload-photo">
+                      <UploadLabel>
+                        <AddContainer>
+                          <IoIosAdd
+                            size={24}
+                            style={{
+                              color: "white",
+                              backgroundColor: "var(--color-highlight)",
+                              width: "25px",
+                              height: "25px",
+                              borderRadius: "50%",
+                              display: "flex",
+                              justifyContent: "center",
+                              alignItems: "center",
+                            }}
+                          />
+                        </AddContainer>
+                        Upload Photo
+                      </UploadLabel>
+                      <input
+                        id="upload-photo"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0] || null;
+                          handleProfilePhotoChange(file, onChange);
+                        }}
+                        style={{ display: "none" }}
+                      />
+                    </UploadBox>
+                    {value?.base64 && (
+                      <ProfileImagePreviewWrapper>
+                        <PreviewImage
+                          src={`data:${value.type};base64,${value.base64}`}
+                          alt="Profile Preview"
+                          width={230}
+                          height={150}
+                        />
+                        <RemoveImageButton
+                          type="button"
+                          onClick={() => {
+                            onChange(null);
+                            setHasUserUploadedPhoto(false);
+                          }}
+                        >
+                          x
+                        </RemoveImageButton>
+                      </ProfileImagePreviewWrapper>
+                    )}
+                  </>
+                )}
+              />
             </FormGroup>
 
             <FormGroup>
               <Label>What is it for?</Label>
               <TextArea
-                {...register("address", { required: true })}
+                {...register("description", { required: true })}
                 placeholder="Enter here"
                 rows={3}
               />
@@ -916,7 +1049,11 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
               <FormGroupInner>
                 <Label>Team Member Status </Label>
                 <ToggleWrapper>
-                  <ToggleCheckbox type="checkbox" />
+                  <ToggleCheckbox
+                    type="checkbox"
+                    checked={activeToggle}
+                    onChange={() => setActiveToggle(!activeToggle)}
+                  />
                   <Slider />
                 </ToggleWrapper>
               </FormGroupInner>
@@ -937,7 +1074,10 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
                   <DayName
                     $enabled={day.enabled}
                     onClick={() => day.enabled && toggleExpand(idx)}
-                    style={{ flex: 1 }}
+                    style={{
+                      flex: 1,
+                      cursor: day.enabled ? "pointer" : "default",
+                    }}
                   >
                     {day.day}
                   </DayName>
@@ -990,70 +1130,43 @@ const AddManagementTeamForm: React.FC<AddManagementTeamFormProps> = ({
                 )}
               </DayCard>
             ))}
-            <FormRow>
-              <FormGroup>
-                <Label>Consultation Fee</Label>
-                <FormField
-                  type="email"
-                  {...register("email", { required: true })}
-                  placeholder="Rs. 500"
-                />
-              </FormGroup>
-              <FormGroup>
-                <Label>Follow up Fee</Label>
-                <FormField
-                  type="email"
-                  {...register("email", { required: true })}
-                  placeholder="Rs.500"
-                />
-              </FormGroup>
-            </FormRow>
           </FormContent>
         )}
-      </Form>
 
-      <ButtonGroup>
-        {currentStep > 0 && (
+        <ButtonGroup>
+          {currentStep > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setCurrentStep(currentStep - 1)}
+            >
+              Back
+            </Button>
+          )}
           <Button
             type="button"
-            variant="outline"
-            onClick={() => setCurrentStep(currentStep - 1)}
-          >
-            Back
-          </Button>
-        )}
-        <Button
-          type="button"
-          variant="primary"
-          onClick={() =>
-            handleSubmit(
-              isLastStep ? handleFinalSubmitAndPreview : handleNextStep
-            )()
-          }
-        >
-          {isLastStep ? "Submit" : "Next"}
-        </Button>
-      </ButtonGroup>
+            variant="primary"
+            onClick={handleSubmit(() => {
+              const allFormValues = watch();
 
-      {showModal && (
-        <ModalOverlay>
-          <ModalContent>
-            <Label>Add Custom Department</Label>
-            <FormField
-              placeholder="Enter department name"
-              value={newDepartment}
-              onChange={(e) => setNewDepartment(e.target.value)}
-            />
-            <Button
-              variant="primary"
-              type="button"
-              onClick={handleAddDepartment}
-            >
-              Add
-            </Button>
-          </ModalContent>
-        </ModalOverlay>
-      )}
+              // Deep clone to avoid circular references
+              const cleanedValues = cleanFormData(allFormValues);
+
+              setAccumulatedFormData((prev: any) => {
+                return { ...prev, ...cleanedValues };
+              });
+
+              if (isLastStep) {
+                handleFinalSubmitAndPreview();
+              } else {
+                onNext(cleanedValues);
+              }
+            })}
+          >
+            {isLastStep ? "Submit" : "Next"}
+          </Button>
+        </ButtonGroup>
+      </Form>
     </Container>
   );
 };
