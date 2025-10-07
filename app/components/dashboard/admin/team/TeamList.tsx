@@ -77,7 +77,7 @@ interface TeamMemberDisplayData {
 interface MedicalStaff {
   id: string;
   fullName: string;
-  image?: string | string[];
+  images?: string | string[];
   category: string;
   department: string;
   status: string;
@@ -105,6 +105,12 @@ const getAvatarSrc = (image?: string | string[]): string => {
   // A more robust check would involve a regex for base64 characters.
   if (!firstImage.startsWith("/") && firstImage.length > 100) {
     return `data:image/jpeg;base64,${firstImage}`;
+  }
+
+  // Before treating as a relative path, check if it looks like one.
+  const isPathLike = firstImage.includes("/") || firstImage.includes(".");
+  if (!isPathLike) {
+    return (TableImage as any).src || TableImage;
   }
 
   // Case 3: Relative path (starts with '/' or is a path like 'management-team/...')
@@ -143,7 +149,7 @@ const transformMedicalStaffToDisplayData = (
 ): TeamMemberDisplayData => ({
   id: `medicalStaff-${staff.id}`,
   fullName: staff.fullName,
-  displayImage: getAvatarSrc(staff.image),
+  displayImage: getAvatarSrc(staff.images),
   displayCategory: staff.category,
   displayDepartment: staff.department,
   status: staff.status,
@@ -247,8 +253,30 @@ const TeamList = () => {
 
   // Log all images when data changes
   useEffect(() => {
-    combinedTeamList.forEach((member, index) => {});
-  }, [combinedTeamList]);
+    const medicalStaff = combinedTeamList.filter(
+      (member) => member.type === "medicalStaff"
+    );
+    if (medicalStaff.length > 0) {
+      console.log("--- Medical Staff Image Debug ---");
+      console.log(
+        "Raw medical staff from store:",
+        medicalStaffDoctors.map((s) => ({
+          id: s.id,
+          fullName: s.fullName,
+          image: s.image,
+        }))
+      );
+      console.log(
+        "Processed medical staff for display:",
+        medicalStaff.map((m) => ({
+          id: m.id,
+          fullName: m.fullName,
+          displayImage: m.displayImage,
+        }))
+      );
+      console.log("--- End of Debug ---");
+    }
+  }, [combinedTeamList, medicalStaffDoctors]);
 
   // Handlers
   const handleRowClick = (staff: TeamMemberDisplayData) => {
@@ -280,9 +308,19 @@ const TeamList = () => {
     memberName: string
   ) => {
     const target = e.target as HTMLImageElement;
+    const fallbackSrc = TableImage.src;
+
+    // Prevent an infinite loop if the fallback image is already set and still failing.
+    if (fallbackSrc && target.src.endsWith(fallbackSrc)) {
+      return;
+    }
+
     console.error(`❌ Image failed to load for ${memberName}`);
     console.error("  - Failed URL:", target.src);
-    target.src = TableImage.src || TableImage;
+
+    if (fallbackSrc) {
+      target.src = fallbackSrc;
+    }
   };
 
   const handleImageLoad = (memberName: string, src: string) => {};

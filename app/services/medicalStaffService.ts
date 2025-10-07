@@ -43,8 +43,13 @@ export const getMedicalStaff = async (clinicId: string) => {
       `${process.env.NEXT_PUBLIC_BASE_URL}/medical-team/${clinicId}`,
       { headers: getAuthHeaders() }
     );
+    console.log(
+      "Rawest API response from medicalStaffService (getMedicalStaff):",
+      response
+    );
     return response.data;
   } catch (err: any) {
+    console.error("Error in getMedicalStaff service:", err);
     throw new Error(
       err.response?.data?.message ||
         err.message ||
