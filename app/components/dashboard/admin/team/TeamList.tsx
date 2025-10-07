@@ -323,7 +323,43 @@ const TeamList = () => {
     }
   };
 
-  const handleImageLoad = (memberName: string, src: string) => {};
+  const handleImageLoad = (memberName: string, src:string) => {};
+
+  const handleDeleteConfirm = async () => {
+    if (!staffToDelete || typeof clinicId !== "number") {
+      toast.error("Cannot delete staff. Required information is missing.");
+      return;
+    }
+
+    setIsDeleting(true);
+    const { id: prefixedId, type, fullName } = staffToDelete;
+    const id = prefixedId.split("-")[1];
+
+    try {
+      if (type === "managementTeam") {
+        await dispatch(
+          deleteManagementTeamThunk({ clinicId, memberId: id })
+        ).unwrap();
+        toast.success(`Management team member ${fullName} deleted successfully.`);
+      } else if (type === "medicalStaff") {
+        await dispatch(
+          deleteMedicalStaffThunk({ clinicId, staffId: id })
+        ).unwrap();
+        toast.success(`Medical staff member ${fullName} deleted successfully.`);
+      } else {
+        throw new Error("Unknown member type for deletion.");
+      }
+    } catch (error: any) {
+      console.error("Deletion failed:", error);
+      const errorMessage =
+        error.message || `Failed to delete ${fullName}. Please try again.`;
+      toast.error(errorMessage);
+    } finally {
+      setIsDeleting(false);
+      setShowDeleteModal(false);
+      setStaffToDelete(null);
+    }
+  };
 
   return (
     <Wrapper>
