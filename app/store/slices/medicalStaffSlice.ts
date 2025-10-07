@@ -110,6 +110,22 @@ export const fetchMedicalStaffForEdit = createAsyncThunk(
   }
 );
 
+export const deleteMedicalStaffThunk = createAsyncThunk(
+  "medicalStaff/deleteMedicalStaff",
+  async ({ clinicId, staffId }: { clinicId: string; staffId: string }, { rejectWithValue }) => {
+    try {
+      await deleteMedicalStaff(clinicId, staffId);
+      return staffId; // Return the ID of the deleted staff member
+    } catch (err: any) {
+      return rejectWithValue(
+        err.response?.data?.message ||
+          err.message ||
+          `Failed to delete medical staff member with ID ${staffId}`
+      );
+    }
+  }
+);
+
 const medicalStaffSlice = createSlice({
   name: "medicalStaff",
   initialState,
@@ -231,6 +247,20 @@ const medicalStaffSlice = createSlice({
         state.error = action.payload as string;
         state.selectedMedicalStaff = null;
         state.formData = {};
+      })
+      .addCase(deleteMedicalStaffThunk.pending, (state) => {
+        state.status = "loading";
+        state.error = null;
+      })
+      .addCase(deleteMedicalStaffThunk.fulfilled, (state, action) => {
+        state.status = "succeeded";
+        state.doctors = state.doctors.filter(
+          (doctor) => doctor.id !== action.payload
+        );
+      })
+      .addCase(deleteMedicalStaffThunk.rejected, (state, action) => {
+        state.status = "failed";
+        state.error = action.payload as string;
       });
   },
 });

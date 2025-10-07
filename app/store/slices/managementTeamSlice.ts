@@ -163,7 +163,10 @@ const managementTeamSlice = createSlice({
       })
       .addCase(getManagementTeamThunk.fulfilled, (state, action) => {
         state.status = "succeeded";
-        state.managementTeamMembers = action.payload;
+        const managementTeamMembersArray = Array.isArray(action.payload.data)
+          ? action.payload.data
+          : [];
+        state.managementTeamMembers = managementTeamMembersArray;
       })
       .addCase(getManagementTeamThunk.rejected, (state, action) => {
         state.status = "failed";

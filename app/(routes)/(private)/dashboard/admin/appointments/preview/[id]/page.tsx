@@ -240,6 +240,10 @@ export default function AppointmentPreviewComponent() {
     const token =
       localStorage.getItem("token") || sessionStorage.getItem("token");
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+
+    console.log(
+      `This is the url: ${baseUrl}/uploads/${fileUrl}?token=${token}`
+    );
     return `${baseUrl}/uploads/${fileUrl}?token=${token}`;
   };
 
