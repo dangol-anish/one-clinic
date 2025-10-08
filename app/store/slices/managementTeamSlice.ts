@@ -39,6 +39,7 @@ interface ManagementTeamState {
   managementTeamMemberToEdit: ManagementTeamMemberDto | null;
   isEditingManagementTeam: boolean;
   status: "idle" | "loading" | "succeeded" | "failed";
+  editMemberStatus: "idle" | "loading" | "succeeded" | "failed"; // New property for individual member edit loading
   error: string | null | undefined;
   lastFetchedClinicId: number | null;
   formData: Partial<ManagementTeamMemberDto>; // For form data during edit/add
@@ -52,6 +53,7 @@ const initialState: ManagementTeamState = {
   managementTeamMemberToEdit: null,
   isEditingManagementTeam: false,
   status: "idle",
+  editMemberStatus: "idle", // Initialize new property
   error: null,
   lastFetchedClinicId: null,
   formData: {},
@@ -169,6 +171,7 @@ const managementTeamSlice = createSlice({
       state.managementTeamMemberToEdit = null;
       state.isEditingManagementTeam = false;
       state.status = "idle";
+      state.editMemberStatus = "idle"; // Reset new status
       state.error = null;
     },
     // Add other reducers as needed for fetching, updating, deleting
@@ -234,20 +237,21 @@ const managementTeamSlice = createSlice({
         state.error = action.payload as string;
       })
       .addCase(fetchManagementTeamMemberForEdit.pending, (state) => {
-        state.status = "loading";
+        state.editMemberStatus = "loading"; // Use dedicated status
         state.isEditingManagementTeam = true;
         state.managementTeamMemberToEdit = null;
+        state.error = null; // Clear error on new attempt
       })
       .addCase(
         fetchManagementTeamMemberForEdit.fulfilled,
         (state, action: PayloadAction<any>) => {
-          state.status = "succeeded";
+          state.editMemberStatus = "succeeded"; // Use dedicated status
           state.managementTeamMemberToEdit = action.payload;
           state.isEditingManagementTeam = true;
         }
       )
       .addCase(fetchManagementTeamMemberForEdit.rejected, (state, action) => {
-        state.status = "failed";
+        state.editMemberStatus = "failed"; // Use dedicated status
         state.error = action.payload as string;
         state.isEditingManagementTeam = false;
         state.managementTeamMemberToEdit = null;

@@ -43,7 +43,7 @@ const EditManagementTeamModal: React.FC<EditManagementTeamModalProps> = ({
       toast.error("Clinic ID not available. Cannot update member.");
       return;
     }
-    if (!managementTeamMemberToEdit?.id) {
+    if (!managementTeamMemberToEdit?.data?.data?.id) {
       toast.error("Member ID not available. Cannot update member.");
       return;
     }
@@ -52,7 +52,7 @@ const EditManagementTeamModal: React.FC<EditManagementTeamModalProps> = ({
       await dispatch(
         updateManagementTeamThunk({
           clinicId: clinicId.toString(),
-          memberId: managementTeamMemberToEdit.data.data.id.toString(), // This was the original line
+          memberId: managementTeamMemberToEdit.data.data.id.toString(),
           payload,
         })
       ).unwrap();
