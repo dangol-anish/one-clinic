@@ -363,7 +363,7 @@ const TeamList = () => {
         toast.success(`Management team member ${fullName} deleted successfully.`);
       } else if (type === "medicalStaff") {
         await dispatch(
-          deleteMedicalStaffThunk({ clinicId, staffId: id })
+          deleteMedicalStaffThunk({ clinicId: clinicId.toString(), staffId: id })
         ).unwrap();
         toast.success(`Medical staff member ${fullName} deleted successfully.`);
       } else {

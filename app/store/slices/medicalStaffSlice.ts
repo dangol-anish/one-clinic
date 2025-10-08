@@ -1,5 +1,10 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { getMedicalStaff, getMedicalStaffById, MedicalStaffPayload } from "@/app/services/medicalStaffService";
+import {
+  getMedicalStaff,
+  getMedicalStaffById,
+  MedicalStaffPayload,
+  deleteMedicalStaff,
+} from "@/app/services/medicalStaffService";
 
 interface TimeSlot {
   startTime: string;
@@ -49,6 +54,7 @@ interface MedicalStaffState {
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null | undefined;
   lastFetchedClinicId: number | null;
+  departments: string[];
   formData: Partial<MedicalStaffDto>; // For form data
   editMode: boolean; // To indicate if we are in edit mode
   currentMedicalStaffId: string | null; // ID of the staff being edited
@@ -64,6 +70,7 @@ const initialState: MedicalStaffState = {
   editMode: false,
   currentMedicalStaffId: null,
   selectedMedicalStaff: null,
+  departments: [],
 };
 
 export const fetchDoctorsByClinic = createAsyncThunk(
@@ -96,16 +103,27 @@ export const fetchDoctorsByClinic = createAsyncThunk(
 
 export const fetchMedicalStaffForEdit = createAsyncThunk(
   "medicalStaff/fetchForEdit",
-  async ({ clinicId, staffId }: { clinicId: number; staffId: string }, { rejectWithValue }) => {
+  async (
+    { clinicId, staffId }: { clinicId: number; staffId: string },
+    { rejectWithValue }
+  ) => {
     try {
-      const responseFromService = await getMedicalStaffById(clinicId.toString(), staffId.toString());
-      console.log("Raw data from backend (before transformation):", responseFromService);
+      const responseFromService = await getMedicalStaffById(
+        clinicId.toString(),
+        staffId.toString()
+      );
+      console.log(
+        "Raw data from backend (before transformation):",
+        responseFromService
+      );
 
       // Extract the actual data from the nested structure
       const actualData = responseFromService?.data?.data;
 
       if (!actualData || !actualData.doctor) {
-        throw new Error("Invalid medical staff data received from API: 'doctor' field is missing or data is malformed.");
+        throw new Error(
+          "Invalid medical staff data received from API: 'doctor' field is missing or data is malformed."
+        );
       }
 
       const professionalInfo = actualData.professionalInfo?.[0] || {};
@@ -123,11 +141,13 @@ export const fetchMedicalStaffForEdit = createAsyncThunk(
         address: actualData.doctor.address,
         images: actualData.doctor.images,
         status: actualData.doctor.status,
-        isActive: actualData.doctor.status === 'active',
-        doctorStatus: actualData.doctor.status === 'active',
+        isActive: actualData.doctor.status === "active",
+        doctorStatus: actualData.doctor.status === "active",
 
         degrees: professionalInfo.degrees,
-        specializations: professionalInfo.specialization ? [professionalInfo.specialization] : [],
+        specializations: professionalInfo.specialization
+          ? [professionalInfo.specialization]
+          : [],
         nmcNumber: professionalInfo.nmcNumber,
         experience: professionalInfo.experience,
         patientsServed: professionalInfo.patientsServed,
@@ -152,7 +172,10 @@ export const fetchMedicalStaffForEdit = createAsyncThunk(
 
 export const deleteMedicalStaffThunk = createAsyncThunk(
   "medicalStaff/deleteMedicalStaff",
-  async ({ clinicId, staffId }: { clinicId: string; staffId: string }, { rejectWithValue }) => {
+  async (
+    { clinicId, staffId }: { clinicId: string; staffId: string },
+    { rejectWithValue }
+  ) => {
     try {
       await deleteMedicalStaff(clinicId, staffId);
       return staffId; // Return the ID of the deleted staff member
@@ -200,7 +223,7 @@ const medicalStaffSlice = createSlice({
     // Remove a doctor
     removeDoctor: (state, action: PayloadAction<number>) => {
       state.doctors = state.doctors.filter(
-        (doctor) => doctor.id !== action.payload
+        (doctor) => String(doctor.id) !== String(action.payload)
       );
     },
 
@@ -214,10 +237,16 @@ const medicalStaffSlice = createSlice({
         state.doctors[index] = action.payload;
       }
     },
-    updateFormData: (state, action: PayloadAction<Partial<MedicalStaffPayload>>) => {
+    updateFormData: (
+      state,
+      action: PayloadAction<Partial<MedicalStaffPayload>>
+    ) => {
       state.formData = { ...state.formData, ...action.payload };
     },
-        setEditMode: (state, action: PayloadAction<{ enable: boolean; id?: string }>) => {
+    setEditMode: (
+      state,
+      action: PayloadAction<{ enable: boolean; id?: string }>
+    ) => {
       state.editMode = action.payload.enable;
       state.currentMedicalStaffId = action.payload.id || null;
       console.log("medicalStaffSlice: setEditMode payload:", action.payload);
@@ -274,13 +303,21 @@ const medicalStaffSlice = createSlice({
       .addCase(fetchMedicalStaffForEdit.pending, (state, action) => {
         state.status = "loading";
         state.error = null;
-        console.log("medicalStaffSlice: fetchMedicalStaffForEdit.pending for clinicId:", action.meta.arg.clinicId, "staffId:", action.meta.arg.staffId);
+        console.log(
+          "medicalStaffSlice: fetchMedicalStaffForEdit.pending for clinicId:",
+          action.meta.arg.clinicId,
+          "staffId:",
+          action.meta.arg.staffId
+        );
       })
       .addCase(fetchMedicalStaffForEdit.fulfilled, (state, action) => {
         state.status = "succeeded";
         state.selectedMedicalStaff = action.payload;
         state.formData = action.payload; // Populate form with fetched data
-        console.log("Fetched and transformed medical staff data for edit:", action.payload);
+        console.log(
+          "Fetched and transformed medical staff data for edit:",
+          action.payload
+        );
       })
       .addCase(fetchMedicalStaffForEdit.rejected, (state, action) => {
         state.status = "failed";
@@ -332,7 +369,9 @@ export const selectDoctorsError = (state: {
 
 export const selectDoctorById =
   (doctorId: number) => (state: { medicalStaff: MedicalStaffState }) =>
-    state.medicalStaff.doctors.find((doctor) => doctor.id === doctorId);
+    state.medicalStaff.doctors.find(
+      (doctor) => String(doctor.id) === String(doctorId)
+    );
 
 export const selectActiveDoctors = (state: {
   medicalStaff: MedicalStaffState;

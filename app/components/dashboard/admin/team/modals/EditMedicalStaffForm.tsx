@@ -12,11 +12,7 @@ import {
   qualificationsSchema,
   availabilitySchema,
 } from "@/app/form/medicalStaffValidators";
-import {
-  setCurrentStep,
-  MedicalStaffDto,
-  MedicalStaffState,
-} from "@/app/store/slices/medicalStaffSlice";
+import { MedicalStaffDto } from "@/app/store/slices/medicalStaffSlice";
 import { RootState } from "@/app/store/store";
 
 import { BasicInfoStep } from "./steps/BasicInfoStep";
@@ -86,7 +82,24 @@ const EditMedicalStaffForm: React.FC<EditMedicalStaffFormProps> = ({
       "Friday",
       "Saturday",
     ];
-    const defaultAvailability = daysOfWeek.map((day) => ({
+
+    interface TimeSlot {
+      startTime: string;
+      endTime: string;
+      maxPatients: number | null;
+    }
+
+    interface DayAvailability {
+      day: string;
+      enabled: boolean;
+      slots: {
+        morning: TimeSlot[];
+        afternoon: TimeSlot[];
+        evening: TimeSlot[];
+      };
+    }
+
+    const defaultAvailability: DayAvailability[] = daysOfWeek.map((day) => ({
       day,
       enabled: false,
       slots: {
@@ -99,7 +112,12 @@ const EditMedicalStaffForm: React.FC<EditMedicalStaffFormProps> = ({
     // Helper to convert backend time format (HH:MM) to form's time format (e.g., "09:00 AM")
     const formatBackendTimeToForm = (time: string) => {
       if (!time) return "";
-      const [hours, minutes] = time.split(":").map(Number);
+      const timeParts = time.split(":");
+      if (timeParts.length !== 2) return "";
+
+      const [hours, minutes] = timeParts.map(Number);
+      if (isNaN(hours) || isNaN(minutes)) return "";
+
       const ampm = hours >= 12 ? "PM" : "AM";
       const formattedHours = hours % 12 || 12;
       return `${formattedHours.toString().padStart(2, "0")}:${minutes
@@ -117,38 +135,41 @@ const EditMedicalStaffForm: React.FC<EditMedicalStaffFormProps> = ({
           (d) => d.day.toLowerCase() === backendDay.dayOfWeek.toLowerCase()
         );
         if (formDayIndex !== -1) {
-          const morningSlots = backendDay.timeSlots
-            ?.filter((slot) => {
-              const hour = parseInt(slot.startTime.split(":")[0], 10);
-              return hour >= 6 && hour < 12;
-            })
-            .map((slot) => ({
-              startTime: formatBackendTimeToForm(slot.startTime),
-              endTime: formatBackendTimeToForm(slot.endTime),
-              maxPatients: slot.maxPatients ?? null,
-            })) || [];
+          const morningSlots =
+            backendDay.timeSlots
+              ?.filter((slot) => {
+                const hour = parseInt(slot.startTime.split(":")[0], 10);
+                return hour >= 6 && hour < 12;
+              })
+              .map((slot) => ({
+                startTime: formatBackendTimeToForm(slot.startTime),
+                endTime: formatBackendTimeToForm(slot.endTime),
+                maxPatients: slot.maxPatients ?? null,
+              })) || [];
 
-          const afternoonSlots = backendDay.timeSlots
-            ?.filter((slot) => {
-              const hour = parseInt(slot.startTime.split(":")[0], 10);
-              return hour >= 12 && hour < 18;
-            })
-            .map((slot) => ({
-              startTime: formatBackendTimeToForm(slot.startTime),
-              endTime: formatBackendTimeToForm(slot.endTime),
-              maxPatients: slot.maxPatients ?? null,
-            })) || [];
+          const afternoonSlots =
+            backendDay.timeSlots
+              ?.filter((slot) => {
+                const hour = parseInt(slot.startTime.split(":")[0], 10);
+                return hour >= 12 && hour < 18;
+              })
+              .map((slot) => ({
+                startTime: formatBackendTimeToForm(slot.startTime),
+                endTime: formatBackendTimeToForm(slot.endTime),
+                maxPatients: slot.maxPatients ?? null,
+              })) || [];
 
-          const eveningSlots = backendDay.timeSlots
-            ?.filter((slot) => {
-              const hour = parseInt(slot.startTime.split(":")[0], 10);
-              return hour >= 18; // Evening slots are from 18:00 onwards
-            })
-            .map((slot) => ({
-              startTime: formatBackendTimeToForm(slot.startTime),
-              endTime: formatBackendTimeToForm(slot.endTime),
-              maxPatients: slot.maxPatients ?? null,
-            })) || [];
+          const eveningSlots =
+            backendDay.timeSlots
+              ?.filter((slot) => {
+                const hour = parseInt(slot.startTime.split(":")[0], 10);
+                return hour >= 18; // Evening slots are from 18:00 onwards
+              })
+              .map((slot) => ({
+                startTime: formatBackendTimeToForm(slot.startTime),
+                endTime: formatBackendTimeToForm(slot.endTime),
+                maxPatients: slot.maxPatients ?? null,
+              })) || [];
 
           mappedAvailability[formDayIndex] = {
             day: mappedAvailability[formDayIndex].day,
