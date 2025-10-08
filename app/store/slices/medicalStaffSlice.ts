@@ -17,7 +17,7 @@ export interface MedicalStaffDto {
   id: string;
   fullName: string;
   profilePicture?: string | null;
-  specialization?: string;
+  specializations?: string[];
   email?: string;
   phone?: string;
   isActive?: boolean;
@@ -98,8 +98,48 @@ export const fetchMedicalStaffForEdit = createAsyncThunk(
   "medicalStaff/fetchForEdit",
   async ({ clinicId, staffId }: { clinicId: number; staffId: string }, { rejectWithValue }) => {
     try {
-      const response = await getMedicalStaffById(clinicId.toString(), staffId.toString());
-      return response.data;
+      const responseFromService = await getMedicalStaffById(clinicId.toString(), staffId.toString());
+      console.log("Raw data from backend (before transformation):", responseFromService);
+
+      // Extract the actual data from the nested structure
+      const actualData = responseFromService?.data?.data;
+
+      if (!actualData || !actualData.doctor) {
+        throw new Error("Invalid medical staff data received from API: 'doctor' field is missing or data is malformed.");
+      }
+
+      const professionalInfo = actualData.professionalInfo?.[0] || {};
+      const serviceInfo = actualData.services?.[0] || {};
+
+      const transformedData: MedicalStaffDto = {
+        id: String(actualData.doctor.id),
+        fullName: actualData.doctor.fullName,
+        category: actualData.doctor.category,
+        gender: actualData.doctor.gender,
+        age: actualData.doctor.age,
+        phoneNumber: actualData.doctor.phoneNumber,
+        email: actualData.doctor.email,
+        department: actualData.doctor.department,
+        address: actualData.doctor.address,
+        images: actualData.doctor.images,
+        status: actualData.doctor.status,
+        isActive: actualData.doctor.status === 'active',
+        doctorStatus: actualData.doctor.status === 'active',
+
+        degrees: professionalInfo.degrees,
+        specializations: professionalInfo.specialization ? [professionalInfo.specialization] : [],
+        nmcNumber: professionalInfo.nmcNumber,
+        experience: professionalInfo.experience,
+        patientsServed: professionalInfo.patientsServed,
+        documents: professionalInfo.documents,
+
+        consultationFee: serviceInfo.consultationFee,
+        followUpFee: serviceInfo.followUpFee,
+
+        workingDays: actualData.schedules,
+      };
+
+      return transformedData;
     } catch (error: any) {
       return rejectWithValue(
         error?.response?.data?.message ||
@@ -238,9 +278,9 @@ const medicalStaffSlice = createSlice({
       })
       .addCase(fetchMedicalStaffForEdit.fulfilled, (state, action) => {
         state.status = "succeeded";
-        state.selectedMedicalStaff = action.payload.data;
-        state.formData = action.payload.data; // Populate form with fetched data
-        console.log("Fetched medical staff data for edit:", action.payload.data);
+        state.selectedMedicalStaff = action.payload;
+        state.formData = action.payload; // Populate form with fetched data
+        console.log("Fetched and transformed medical staff data for edit:", action.payload);
       })
       .addCase(fetchMedicalStaffForEdit.rejected, (state, action) => {
         state.status = "failed";

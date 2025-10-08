@@ -51,10 +51,10 @@ interface EditMedicalStaffFormProps {
   onSubmit: (data: any) => void;
   setCurrentStep: (step: number) => void;
   onShowMedicalStaffPreview: (data: any) => void;
-  onEditSubmit: (data: MedicalStaffFormData) => void; // New prop for direct submission
+  onEditSubmit: (data: MedicalStaffFormData) => void;
   initialFormData?: MedicalStaffDto;
-  editData?: MedicalStaffFormData; // New prop for edit data
-  isEditing?: boolean; // New prop to indicate edit mode
+  editData?: MedicalStaffFormData;
+  isEditing?: boolean;
 }
 
 const EditMedicalStaffForm: React.FC<EditMedicalStaffFormProps> = ({
@@ -63,10 +63,10 @@ const EditMedicalStaffForm: React.FC<EditMedicalStaffFormProps> = ({
   onSubmit,
   setCurrentStep,
   onShowMedicalStaffPreview,
-  onEditSubmit, // Destructure new prop
+  onEditSubmit,
   initialFormData,
-  editData, // New prop
-  isEditing = true, // Default to true for edit form
+  editData,
+  isEditing = true,
 }) => {
   const { departments } = useSelector((state: RootState) => state.medicalStaff);
   const [isPreviewing, setIsPreviewing] = useState(false);
@@ -117,52 +117,46 @@ const EditMedicalStaffForm: React.FC<EditMedicalStaffFormProps> = ({
           (d) => d.day.toLowerCase() === backendDay.dayOfWeek.toLowerCase()
         );
         if (formDayIndex !== -1) {
+          const morningSlots = backendDay.timeSlots
+            ?.filter((slot) => {
+              const hour = parseInt(slot.startTime.split(":")[0], 10);
+              return hour >= 6 && hour < 12;
+            })
+            .map((slot) => ({
+              startTime: formatBackendTimeToForm(slot.startTime),
+              endTime: formatBackendTimeToForm(slot.endTime),
+              maxPatients: slot.maxPatients ?? null,
+            })) || [];
+
+          const afternoonSlots = backendDay.timeSlots
+            ?.filter((slot) => {
+              const hour = parseInt(slot.startTime.split(":")[0], 10);
+              return hour >= 12 && hour < 18;
+            })
+            .map((slot) => ({
+              startTime: formatBackendTimeToForm(slot.startTime),
+              endTime: formatBackendTimeToForm(slot.endTime),
+              maxPatients: slot.maxPatients ?? null,
+            })) || [];
+
+          const eveningSlots = backendDay.timeSlots
+            ?.filter((slot) => {
+              const hour = parseInt(slot.startTime.split(":")[0], 10);
+              return hour >= 18; // Evening slots are from 18:00 onwards
+            })
+            .map((slot) => ({
+              startTime: formatBackendTimeToForm(slot.startTime),
+              endTime: formatBackendTimeToForm(slot.endTime),
+              maxPatients: slot.maxPatients ?? null,
+            })) || [];
+
           mappedAvailability[formDayIndex] = {
             day: mappedAvailability[formDayIndex].day,
             enabled: backendDay.isActive,
             slots: {
-              morning:
-                backendDay.timeSlots
-                  ?.filter((slot) => {
-                    const hour = parseInt(slot.startTime.split(":")[0], 10);
-                    return hour >= 6 && hour < 12;
-                  })
-                  .map((slot) => ({
-                    startTime: formatBackendTimeToForm(slot.startTime),
-                    endTime: formatBackendTimeToForm(slot.endTime),
-                    maxPatients: slot.maxPatients,
-                    time: `${formatBackendTimeToForm(
-                      slot.startTime
-                    )} - ${formatBackendTimeToForm(slot.endTime)}`,
-                  })) || [],
-              afternoon:
-                backendDay.timeSlots
-                  ?.filter((slot) => {
-                    const hour = parseInt(slot.startTime.split(":")[0], 10);
-                    return hour >= 12 && hour < 18;
-                  })
-                  .map((slot) => ({
-                    startTime: formatBackendTimeToForm(slot.startTime),
-                    endTime: formatBackendTimeToForm(slot.endTime),
-                    maxPatients: slot.maxPatients,
-                    time: `${formatBackendTimeToForm(
-                      slot.startTime
-                    )} - ${formatBackendTimeToForm(slot.endTime)}`,
-                  })) || [],
-              evening:
-                backendDay.timeSlots
-                  ?.filter((slot) => {
-                    const hour = parseInt(slot.startTime.split(":")[0], 10);
-                    return hour >= 18 || hour < 6;
-                  })
-                  .map((slot) => ({
-                    startTime: formatBackendTimeToForm(slot.startTime),
-                    endTime: formatBackendTimeToForm(slot.endTime),
-                    maxPatients: slot.maxPatients,
-                    time: `${formatBackendTimeToForm(
-                      slot.startTime
-                    )} - ${formatBackendTimeToForm(slot.endTime)}`,
-                  })) || [],
+              morning: morningSlots,
+              afternoon: afternoonSlots,
+              evening: eveningSlots,
             },
           };
         }
@@ -186,64 +180,85 @@ const EditMedicalStaffForm: React.FC<EditMedicalStaffFormProps> = ({
     };
 
     // Determine profile photo and documents
-    let profilePhotoFile: File | null = null;
+    let profilePhotoForForm: any = null;
     if (initialData?.images && initialData.images.length > 0) {
       const base64Image = initialData.images[0];
       const mimeType = base64Image.startsWith("/9j/")
         ? "image/jpeg"
         : "image/png";
-      profilePhotoFile = base64ToFile(base64Image, "profile.jpg", mimeType);
+      const file = base64ToFile(base64Image, "profile.jpg", mimeType);
+
+      // Fixed structure to match validation schema
+      profilePhotoForForm = {
+        name: file.name,
+        type: file.type,
+        size: file.size,
+        lastModified: file.lastModified,
+        base64: base64Image,
+        file: file,
+      };
     }
 
-    let documentFiles: { file: File; base64: string }[] = [];
+    let documentFilesForForm: any[] = [];
     if (initialData?.documents && initialData.documents.length > 0) {
-      documentFiles = initialData.documents.map((docBase64) => {
+      documentFilesForForm = initialData.documents.map((docBase64, index) => {
         const mimeType = docBase64.startsWith("/9j/")
           ? "image/jpeg"
           : "image/png";
+        const file = base64ToFile(
+          docBase64,
+          `document-${index + 1}.jpg`,
+          mimeType
+        );
+
+        // Fixed structure to match validation schema
         return {
-          file: base64ToFile(docBase64, "document.jpg", mimeType),
+          name: file.name,
+          type: file.type,
+          size: file.size,
+          lastModified: file.lastModified,
           base64: docBase64,
+          file: file,
         };
       });
     }
+
     const fullName = initialData?.fullName || "";
     const formData = {
       basicInfo: {
-        firstName: fullName, // Use full name instead of splitting
-        lastName: "", // Leave empty since we're using fullName in firstName
+        firstName: fullName,
+        lastName: "",
         role: (initialData?.category as any) || "",
         gender: (initialData?.gender as any) || "",
-        age: initialData?.age?.toString() || "",
+        age: String(initialData?.age ?? ""),
         phone: initialData?.phoneNumber || "",
         email: initialData?.email || "",
         departments: initialData?.department ? [initialData.department] : [],
         address: initialData?.address || "",
-        profilePhoto: profilePhotoFile
-          ? { file: profilePhotoFile, base64: initialData.images?.[0] || "" }
-          : null,
-        purpose: "",
+        profilePhoto: profilePhotoForForm,
       },
       qualifications: {
         degrees: initialData?.degrees?.split(", ").filter(Boolean) || [],
-        specializations: initialData?.specializations
-          ? [initialData.specializations]
-          : [],
+        specializations: initialData?.specializations || [],
         nmc: initialData?.nmcNumber || "",
-        experience: initialData?.experience?.toString() || "",
-        patientsServed: initialData?.patientsServed?.toString() || "",
+        experience: String(initialData?.experience ?? ""),
+        patientsServed: String(initialData?.patientsServed ?? ""),
         department: initialData?.department || "",
-        documents: documentFiles,
+        documents: documentFilesForForm,
       },
       availability: {
         isActive: initialData?.doctorStatus ?? true,
         availability: mapBackendWorkingDaysToForm(initialData?.workingDays),
-        consultationFee: initialData?.consultationFee?.toString() || "",
-        followUpFee: initialData?.followUpFee?.toString() || "",
+        consultationFee: String(initialData?.consultationFee ?? ""),
+        followUpFee: String(initialData?.followUpFee ?? 0),
       },
     };
 
-    console.log("🔍 getDefaultValues result:", formData);
+    console.log(
+      "✅ All data being prefilled:",
+      JSON.stringify(formData, null, 2)
+    );
+    console.log("✅ getDefaultValues result:", formData);
     return formData;
   };
 
@@ -260,9 +275,7 @@ const EditMedicalStaffForm: React.FC<EditMedicalStaffFormProps> = ({
   // Handle edit mode - populate form with edit data and go to first step
   useEffect(() => {
     if (isEditing && editData) {
-      // Reset form with edit data
       reset(editData);
-      // Go to first step
       setCurrentStep(0);
       toast.info("Edit mode activated. Form populated with current data.");
     }
@@ -298,18 +311,11 @@ const EditMedicalStaffForm: React.FC<EditMedicalStaffFormProps> = ({
 
   useEffect(() => {
     if (initialFormData) {
-      console.log("🔍 Resetting form with initialFormData:", initialFormData);
       const defaultVals = getDefaultValues(initialFormData);
+      console.log("Data being prefilled into the form:", defaultVals);
       reset(defaultVals);
-      console.log("🔍 Form reset complete. New values:", getValues());
     }
-  }, [initialFormData, reset, getValues]);
-
-  useEffect(() => {
-    const currentValues = getValues();
-    console.log("🔍 Current form values:", currentValues);
-    console.log("🔍 Basic info values:", currentValues.basicInfo);
-  }, [getValues, initialFormData]);
+  }, [initialFormData, reset]);
 
   const displayErrors = (errorNode: any, path: string = "") => {
     if (!errorNode) return;
@@ -326,75 +332,6 @@ const EditMedicalStaffForm: React.FC<EditMedicalStaffFormProps> = ({
       });
     }
   };
-
-  useEffect(() => {
-    if (initialFormData) {
-      console.log("🔍 Resetting form with initialFormData:", initialFormData);
-      const defaultVals = getDefaultValues(initialFormData);
-      console.log("🔍 Calculated defaultVals:", defaultVals);
-
-      // Reset the entire form
-      reset(defaultVals);
-
-      // Manually set controller fields that might not reset properly
-      setTimeout(() => {
-        console.log("🔍 Manually setting controller values...");
-
-        // Set qualifications fields
-        if (defaultVals.qualifications.degrees) {
-          setValue(
-            "qualifications.degrees",
-            defaultVals.qualifications.degrees
-          );
-        }
-        if (defaultVals.qualifications.specializations) {
-          setValue(
-            "qualifications.specializations",
-            defaultVals.qualifications.specializations
-          );
-        }
-        if (defaultVals.qualifications.documents) {
-          setValue(
-            "qualifications.documents",
-            defaultVals.qualifications.documents
-          );
-        }
-
-        // Set availability fields
-        if (defaultVals.availability.isActive !== undefined) {
-          setValue("availability.isActive", defaultVals.availability.isActive);
-        }
-        if (defaultVals.availability.availability) {
-          setValue(
-            "availability.availability",
-            defaultVals.availability.availability
-          );
-        }
-
-        console.log("🔍 Manual field setting complete");
-
-        // Check final values
-        const finalValues = getValues();
-        console.log("🔍 Final form values after manual setting:");
-        console.log(
-          "  - qualifications.degrees:",
-          finalValues.qualifications?.degrees
-        );
-        console.log(
-          "  - qualifications.specializations:",
-          finalValues.qualifications?.specializations
-        );
-        console.log(
-          "  - availability.isActive:",
-          finalValues.availability?.isActive
-        );
-        console.log(
-          "  - availability.availability:",
-          finalValues.availability?.availability
-        );
-      }, 50); // Small delay to ensure reset completes first
-    }
-  }, [initialFormData, reset, setValue, getValues]);
 
   const handleNext = async () => {
     const stepKey = steps[currentStep].key as keyof MedicalStaffFormData;
@@ -414,6 +351,7 @@ const EditMedicalStaffForm: React.FC<EditMedicalStaffFormProps> = ({
       setCurrentStep(currentStep + 1);
       toast.success("Step completed successfully!");
     } else {
+      console.error("❌ Validation errors:", JSON.stringify(errors, null, 2));
       const stepErrors = errors[stepKey];
       if (stepErrors) {
         displayErrors(stepErrors, stepKey);
@@ -422,75 +360,6 @@ const EditMedicalStaffForm: React.FC<EditMedicalStaffFormProps> = ({
       }
     }
   };
-
-  useEffect(() => {
-    if (initialFormData) {
-      console.log("🔍 Resetting form with initialFormData:", initialFormData);
-      const defaultVals = getDefaultValues(initialFormData);
-      console.log("🔍 Calculated defaultVals:", defaultVals);
-
-      // Reset the entire form
-      reset(defaultVals);
-
-      // Manually set controller fields that might not reset properly
-      setTimeout(() => {
-        console.log("🔍 Manually setting controller values...");
-
-        // Set qualifications fields
-        if (defaultVals.qualifications.degrees) {
-          setValue(
-            "qualifications.degrees",
-            defaultVals.qualifications.degrees
-          );
-        }
-        if (defaultVals.qualifications.specializations) {
-          setValue(
-            "qualifications.specializations",
-            defaultVals.qualifications.specializations
-          );
-        }
-        if (defaultVals.qualifications.documents) {
-          setValue(
-            "qualifications.documents",
-            defaultVals.qualifications.documents
-          );
-        }
-
-        // Set availability fields
-        if (defaultVals.availability.isActive !== undefined) {
-          setValue("availability.isActive", defaultVals.availability.isActive);
-        }
-        if (defaultVals.availability.availability) {
-          setValue(
-            "availability.availability",
-            defaultVals.availability.availability
-          );
-        }
-
-        console.log("🔍 Manual field setting complete");
-
-        // Check final values
-        const finalValues = getValues();
-        console.log("🔍 Final form values after manual setting:");
-        console.log(
-          "  - qualifications.degrees:",
-          finalValues.qualifications?.degrees
-        );
-        console.log(
-          "  - qualifications.specializations:",
-          finalValues.qualifications?.specializations
-        );
-        console.log(
-          "  - availability.isActive:",
-          finalValues.availability?.isActive
-        );
-        console.log(
-          "  - availability.availability:",
-          finalValues.availability?.availability
-        );
-      }, 50); // Small delay to ensure reset completes first
-    }
-  }, [initialFormData, reset, setValue, getValues]);
 
   const handleBack = () => {
     setCurrentStep(currentStep - 1);

@@ -271,23 +271,11 @@ export const BasicInfoStep: React.FC<Props> = ({
                     }}
                   >
                     x
-                  </RemoveImageButton>{" "}
-                </ProfileImagePreviewWrapper>
+                  </RemoveImageButton>                </ProfileImagePreviewWrapper>
               )}
             </>
           )}
-        />{" "}
-      </FormGroup>
-
-      <FormGroup>
-        <Label htmlFor="purpose">Purpose/Bio</Label>
-        <TextArea
-          id="purpose"
-          {...register("basicInfo.purpose")}
-          placeholder="Enter a brief bio or purpose"
-          rows={3}
-        />
-      </FormGroup>
+        />      </FormGroup>
     </>
   );
 };

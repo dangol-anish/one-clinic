@@ -45,7 +45,6 @@ export const basicInfoSchema = z.object({
     })
     .nullable()
     .optional(),
-  purpose: z.string().min(1, "Purpose is required"),
 });
 
 export const qualificationsSchema = z.object({
@@ -92,7 +91,7 @@ export const availabilitySchema = z.object({
             z.object({
               startTime: z.string(),
               endTime: z.string(),
-              maxPatients: z.number().min(1).optional(),
+              maxPatients: z.number().min(1).nullable().optional(),
             })
           )
           .optional(),
@@ -101,7 +100,7 @@ export const availabilitySchema = z.object({
             z.object({
               startTime: z.string(),
               endTime: z.string(),
-              maxPatients: z.number().min(1).optional(),
+              maxPatients: z.number().min(1).nullable().optional(),
             })
           )
           .optional(),
@@ -110,7 +109,7 @@ export const availabilitySchema = z.object({
             z.object({
               startTime: z.string(),
               endTime: z.string(),
-              maxPatients: z.number().min(1).optional(),
+              maxPatients: z.number().min(1).nullable().optional(),
             })
           )
           .optional(),
@@ -120,13 +119,13 @@ export const availabilitySchema = z.object({
   consultationFee: z
     .string()
     .min(1, "Consultation fee is required")
-    .refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
-      message: "Consultation fee must be a valid positive number",
+    .refine((val) => !isNaN(Number(val)) && Number(val) >= 0, {
+      message: "Consultation fee must be a valid non-negative number",
     }),
   followUpFee: z
     .string()
     .min(1, "Follow-up fee is required")
-    .refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
+    .refine((val) => !isNaN(Number(val)) && Number(val) >= 0, {
       message: "Follow-up fee must be a valid positive number",
     }),
 });
