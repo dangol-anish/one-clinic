@@ -18,6 +18,7 @@ import { RootState } from "@/app/store/store";
 import {
   getAllServices,
   getBillablePatients,
+  getTransactionSummary,
 } from "@/app/services/billingService";
 import { getAvatarSrc } from "@/app/utils/imageUtils";
 import CustomerPhoto from "@/public/dashboard/admin/bill/CustomerPhoto.svg";
@@ -247,6 +248,7 @@ const Page = () => {
   const [error, setError] = useState<string | null>(null);
   const [serviceSearchQuery, setServiceSearchQuery] = useState("");
   const [billablePatients, setBillablePatients] = useState<any[]>([]);
+  const [transactionSummaryData, setTransactionSummaryData] = useState<any[]>([]);
 
   const { control, handleSubmit, watch } = useForm<InvoiceForm>({
     defaultValues: {
@@ -423,6 +425,50 @@ const Page = () => {
     setIsAddAppointmentModalOpen(false);
   };
 
+  const handleRecentTransactionClick = async () => {
+    setIsRecentModalOpen(true);
+    if (clinicId) {
+      try {
+        console.log("Fetching transaction summary for clinic ID:", clinicId);
+        const summaryResponse = await getTransactionSummary(clinicId.toString());
+        console.log("Transaction Summary Data:", summaryResponse);
+
+        if (summaryResponse?.data?.success && Array.isArray(summaryResponse.data.data)) {
+          const transformedData = summaryResponse.data.data.map((summaryItem: any) => {
+            const transactionDate = new Date(summaryItem.transactionDate);
+            const date = transactionDate.toLocaleDateString();
+            const time = transactionDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            return {
+              id: summaryItem.transactionId, // Using transactionId as id
+              transactionId: summaryItem.transactionId,
+              customerPhoto: CustomerPhoto, // Placeholder image
+              customer: summaryItem.patientName,
+              date: date,
+              time: time,
+              totalCharge: parseFloat(summaryItem.totalPrice),
+              discountAmount: 0, // Irrelevant in UI
+              collectionCharge: 0, // Irrelevant in UI
+              items: [
+                {
+                  name: summaryItem.serviceType,
+                  qty: 1,
+                  price: parseFloat(summaryItem.totalPrice),
+                  tag: summaryItem.serviceType, // Assuming serviceType can be used as tag
+                },
+              ],
+            };
+          });
+          setTransactionSummaryData(transformedData);
+        }
+      } catch (error) {
+        console.error("Error fetching transaction summary:", error);
+      }
+    } else {
+      console.log("Clinic ID not found, cannot fetch transaction summary.");
+    }
+  };
+
   const onSubmit = (data: InvoiceForm) => {
     console.log("Invoice submitted:", { cart, ...data, total });
   };
@@ -559,7 +605,7 @@ const Page = () => {
               Search
             </S.SearchButton>
           </S.SearchWrapper>
-          <S.OutlineButton onClick={() => setIsRecentModalOpen(true)}>
+          <S.OutlineButton onClick={handleRecentTransactionClick}>
             Recent Transaction
           </S.OutlineButton>
         </S.Row>
@@ -802,7 +848,7 @@ const Page = () => {
       )}
       {isRecentModalOpen && (
         <RecentTransactionModal
-          transactions={recentTransactions}
+          transactions={transactionSummaryData}
           onClose={() => setIsRecentModalOpen(false)}
           onSelectTransaction={handleSelectTransaction}
         />

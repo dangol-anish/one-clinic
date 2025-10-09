@@ -281,6 +281,7 @@ export const OutlineButton = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
+  cursor: pointer;
 `;
 
 export const CardItemName = styled.div`

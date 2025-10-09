@@ -41,3 +41,19 @@ export const getBillablePatients = async (clinicId: string) => {
     );
   }
 };
+
+export const getTransactionSummary = async (clinicId: string) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/bill/transactions/summary/${clinicId}`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch transaction summary"
+    );
+  }
+};
