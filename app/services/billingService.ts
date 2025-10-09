@@ -19,9 +19,7 @@ export const getAllServices = async (clinicId: string) => {
     return response.data;
   } catch (err: any) {
     throw new Error(
-      err.response?.data?.message ||
-        err.message ||
-        "Failed to fetch services"
+      err.response?.data?.message || err.message || "Failed to fetch services"
     );
   }
 };
@@ -54,6 +52,23 @@ export const getTransactionSummary = async (clinicId: string) => {
       err.response?.data?.message ||
         err.message ||
         "Failed to fetch transaction summary"
+    );
+  }
+};
+
+export const createTransaction = async (transactionData: any) => {
+  try {
+    const response = await axios.post(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/bill/transactions`,
+      transactionData,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to create transaction"
     );
   }
 };

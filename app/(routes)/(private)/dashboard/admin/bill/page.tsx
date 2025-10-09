@@ -9,13 +9,16 @@ import PatientImage from "@/public/dashboard/admin/bill/RecordImage.svg";
 import NoItemTable from "@/public/dashboard/admin/bill/NoItemTable.svg";
 import RemoveIcon from "@/public/dashboard/admin/bill/Remove.svg";
 import Image, { StaticImageData } from "next/image";
-import AddAppointmentSearchModal from "@/app/components/dashboard/admin/appointment/AddAppointmentSearchModal";
+import BillPatientSearchModal, {
+  Patient,
+} from "@/app/components/dashboard/admin/bill/BillPatientSearchModal";
 import QRModal from "@/app/components/dashboard/admin/bill/QRModal";
 import RecentTransactionModal from "@/app/components/dashboard/admin/bill/RecentTransactionModal";
 import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/store/store";
 import {
+  createTransaction, // Added
   getAllServices,
   getBillablePatients,
   getTransactionSummary,
@@ -24,6 +27,7 @@ import { getAvatarSrc } from "@/app/utils/imageUtils";
 import CustomerPhoto from "@/public/dashboard/admin/bill/CustomerPhoto.svg";
 import * as S from "./BillPage.styles";
 import { truncateText } from "@/app/utils/truncateText";
+import { toast } from "react-toastify"; // Added
 
 type Item = {
   id: number;
@@ -248,9 +252,11 @@ const Page = () => {
   const [error, setError] = useState<string | null>(null);
   const [serviceSearchQuery, setServiceSearchQuery] = useState("");
   const [billablePatients, setBillablePatients] = useState<any[]>([]);
-  const [transactionSummaryData, setTransactionSummaryData] = useState<any[]>([]);
+  const [transactionSummaryData, setTransactionSummaryData] = useState<any[]>(
+    []
+  );
 
-  const { control, handleSubmit, watch } = useForm<InvoiceForm>({
+  const { control, handleSubmit, watch, setValue } = useForm<InvoiceForm>({
     defaultValues: {
       receivedAmount: 0,
       discount: 0,
@@ -420,8 +426,8 @@ const Page = () => {
     router.push(`bill/transaction/${id}`);
   };
 
-  const handlePatientSelect = (patient: any) => {
-    setActivePatient(patient);
+  const handlePatientSelect = (patient: Patient) => {
+    setActivePatient(patient.id);
     setIsAddAppointmentModalOpen(false);
   };
 
@@ -430,35 +436,45 @@ const Page = () => {
     if (clinicId) {
       try {
         console.log("Fetching transaction summary for clinic ID:", clinicId);
-        const summaryResponse = await getTransactionSummary(clinicId.toString());
+        const summaryResponse = await getTransactionSummary(
+          clinicId.toString()
+        );
         console.log("Transaction Summary Data:", summaryResponse);
 
-        if (summaryResponse?.data?.success && Array.isArray(summaryResponse.data.data)) {
-          const transformedData = summaryResponse.data.data.map((summaryItem: any) => {
-            const transactionDate = new Date(summaryItem.transactionDate);
-            const date = transactionDate.toLocaleDateString();
-            const time = transactionDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (
+          summaryResponse?.data?.success &&
+          Array.isArray(summaryResponse.data.data)
+        ) {
+          const transformedData = summaryResponse.data.data.map(
+            (summaryItem: any) => {
+              const transactionDate = new Date(summaryItem.transactionDate);
+              const date = transactionDate.toLocaleDateString();
+              const time = transactionDate.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              });
 
-            return {
-              id: summaryItem.transactionId, // Using transactionId as id
-              transactionId: summaryItem.transactionId,
-              customerPhoto: CustomerPhoto, // Placeholder image
-              customer: summaryItem.patientName,
-              date: date,
-              time: time,
-              totalCharge: parseFloat(summaryItem.totalPrice),
-              discountAmount: 0, // Irrelevant in UI
-              collectionCharge: 0, // Irrelevant in UI
-              items: [
-                {
-                  name: summaryItem.serviceType,
-                  qty: 1,
-                  price: parseFloat(summaryItem.totalPrice),
-                  tag: summaryItem.serviceType, // Assuming serviceType can be used as tag
-                },
-              ],
-            };
-          });
+              return {
+                id: summaryItem.transactionId, // Using transactionId as id
+                transactionId: summaryItem.transactionId,
+                customerPhoto: CustomerPhoto, // Placeholder image
+                customer: summaryItem.patientName,
+                date: date,
+                time: time,
+                totalCharge: parseFloat(summaryItem.totalPrice),
+                discountAmount: 0, // Irrelevant in UI
+                collectionCharge: 0, // Irrelevant in UI
+                items: [
+                  {
+                    name: summaryItem.serviceType,
+                    qty: 1,
+                    price: parseFloat(summaryItem.totalPrice),
+                    tag: summaryItem.serviceType, // Assuming serviceType can be used as tag
+                  },
+                ],
+              };
+            }
+          );
           setTransactionSummaryData(transformedData);
         }
       } catch (error) {
@@ -469,8 +485,70 @@ const Page = () => {
     }
   };
 
-  const onSubmit = (data: InvoiceForm) => {
-    console.log("Invoice submitted:", { cart, ...data, total });
+  const onSubmit = async (data: InvoiceForm) => {
+    if (!clinicId) {
+      toast.error("Clinic information is not available.");
+      return;
+    }
+    if (!activePatient) {
+      toast.error("Please select a patient.");
+      return;
+    }
+    if (cart.length === 0) {
+      toast.error("Cannot create a transaction with an empty cart.");
+      return;
+    }
+
+    let discountPercentage = 0;
+    if (isPercentage) {
+      discountPercentage = data.discount;
+    } else if (subtotal > 0) {
+      discountPercentage = (data.discount / subtotal) * 100;
+    }
+
+    const transactionData = {
+      patientId: activePatient,
+      items: cart.map((item) => {
+        const service = services.find((s) => s.id === item.id);
+        return {
+          serviceId: item.id,
+          serviceType: service?.type || "PRODUCT", // Default to PRODUCT if not found
+          quantity: item.qty,
+        };
+      }),
+      receivedAmount: data.receivedAmount,
+      paymentType: paymentType.charAt(0).toUpperCase() + paymentType.slice(1),
+      clinicId: clinicId,
+      note: data.note,
+      vatPercent: vatEnabled ? 13 : 0,
+      discountPercentage: discountPercentage,
+      transactionDate: new Date().toISOString(),
+    };
+
+    console.log("Transaction Payload:", transactionData); // Log the payload
+
+    setLoading(true);
+    try {
+      await createTransaction(transactionData);
+      toast.success("Transaction created successfully!");
+      resetForm();
+    } catch (error: any) {
+      console.error("Failed to create transaction:", error);
+      toast.error(error.message || "Failed to create transaction.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resetForm = () => {
+    setCart([]);
+    setSelected([]);
+    setActivePatient(null);
+    // Reset react-hook-form fields
+    // Note: This is a basic reset. For a more complex form, you might need `reset(defaultValues)`
+    setValue("receivedAmount", 0);
+    setValue("discount", 0);
+    setValue("note", "");
   };
 
   return (
@@ -538,51 +616,39 @@ const Page = () => {
           </S.Row>
         </S.FormGroup>
 
-        {activePatient === null ? (
-          <S.CardGrid>
-            {filteredServices.map((item: any) => (
-              <S.Card
-                key={`${item.id}-${item.name}`}
-                selected={
-                  !!selected.find(
-                    (s) => s.id === item.id && s.name === item.name
-                  )
-                }
-                onClick={() => toggleSelect(item)}
+        <S.CardGrid>
+          {filteredServices.map((item: any) => (
+            <S.Card
+              key={`${item.id}-${item.name}`}
+              selected={
+                !!selected.find(
+                  (s) => s.id === item.id && s.name === item.name
+                )
+              }
+              onClick={() => toggleSelect(item)}
+            >
+              <div
+                style={{
+                  position: "relative",
+                  width: "40px",
+                  height: "40px",
+                  borderRadius: "50%",
+                  overflow: "hidden",
+                  marginBottom: "0.5rem",
+                }}
               >
-                <div
-                  style={{
-                    position: "relative",
-                    width: "40px",
-                    height: "40px",
-                    borderRadius: "50%",
-                    overflow: "hidden",
-                    marginBottom: "0.5rem",
-                  }}
-                >
-                  <Image
-                    src={item.displayImage}
-                    alt={item.name}
-                    layout="fill"
-                    objectFit="cover"
-                  />
-                </div>
-                <S.CardItemName>{truncateText(item.name, 10)}</S.CardItemName>
-                <S.CardItemPrice>Rs {item.price}</S.CardItemPrice>
-              </S.Card>
-            ))}
-          </S.CardGrid>
-        ) : (
-          <S.ImageContainer>
-            <Image
-              src={PatientImage}
-              alt="Patient"
-              width={500}
-              height={500}
-              style={{ borderRadius: "12px" }}
-            />
-          </S.ImageContainer>
-        )}
+                <Image
+                  src={item.displayImage}
+                  alt={item.name}
+                  layout="fill"
+                  objectFit="cover"
+                />
+              </div>
+              <S.CardItemName>{truncateText(item.name, 10)}</S.CardItemName>
+              <S.CardItemPrice>Rs {item.price}</S.CardItemPrice>
+            </S.Card>
+          ))}
+        </S.CardGrid>
       </S.LeftPanel>
 
       {/* Right */}
@@ -598,10 +664,7 @@ const Page = () => {
                 readOnly
               />
             </S.SearchInputWrapper>
-            <S.SearchButton
-              type="button"
-              onClick={handlePatientSearchClick}
-            >
+            <S.SearchButton type="button" onClick={handlePatientSearchClick}>
               Search
             </S.SearchButton>
           </S.SearchWrapper>
@@ -834,10 +897,10 @@ const Page = () => {
       </S.RightPanel>
 
       {isAddAppointmentModalOpen && (
-        <AddAppointmentSearchModal
+        <BillPatientSearchModal
           onClose={() => setIsAddAppointmentModalOpen(false)}
-          onOpenAddPatient={() => console.log("Open Add Patient Modal")}
-          onOpenAddAppointment={() => console.log("Open Add Appointment Modal")}
+          patients={billablePatients}
+          onPatientSelect={handlePatientSelect}
         />
       )}
       {isQRModalOpen && (
