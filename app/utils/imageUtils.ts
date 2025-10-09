@@ -1,3 +1,66 @@
+import TableImage from "@/public/dashboard/admin/team/TableImage.svg";
+
+/**
+ * Generates a safe image source string for various image formats, including
+ * relative paths, full URLs, raw Base64 strings, or null/undefined values.
+ * It provides a fallback to a default placeholder if the input is invalid or missing.
+ *
+ * @param image The image data, which can be a URL, path, Base64 string, or null.
+ * @returns A valid image src string (data URI, full URL, or placeholder path).
+ */
+export const getAvatarSrc = (image?: string | string[]): string => {
+  if (!image) return (TableImage as any).src || TableImage;
+
+  const firstImage = Array.isArray(image)
+    ? image.length === 0
+      ? ""
+      : image[0]
+    : image;
+
+  if (!firstImage) return (TableImage as any).src || TableImage;
+
+  // Case 1: Already a data URL or absolute HTTP/HTTPS URL
+  if (firstImage.startsWith("data:") || firstImage.startsWith("http")) {
+    return firstImage;
+  }
+
+  // Case 2: Raw base64 string (without "data:" prefix)
+  if (!firstImage.startsWith("/") && firstImage.length > 100) {
+    return `data:image/jpeg;base64,${firstImage}`;
+  }
+
+  const isPathLike = firstImage.includes("/") || firstImage.includes(".");
+  if (!isPathLike) {
+    return (TableImage as any).src || TableImage;
+  }
+
+  // Case 3: Relative path
+  const token =
+    typeof window !== "undefined"
+      ? localStorage.getItem("token") || sessionStorage.getItem("token")
+      : null;
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
+
+  if (baseUrl) {
+    let path = firstImage;
+    if (baseUrl.endsWith("/") && path.startsWith("/")) {
+      path = path.substring(1);
+    } else if (!baseUrl.endsWith("/") && !path.startsWith("/")) {
+      path = `/${path}`;
+    }
+
+    let constructedUrl = `${baseUrl}${path}`;
+
+    if (!path.startsWith("/api/") && !path.startsWith("/uploads/")) {
+      constructedUrl = `${baseUrl}/uploads${path}`;
+    }
+
+    return `${constructedUrl}${token ? `?token=${token}` : ""}`;
+  }
+
+  return firstImage;
+};
+
 /**
  * Generates a safe image source string for Base64 encoded images,
  * providing a fallback to a default placeholder if the input is invalid or missing.
@@ -14,30 +77,20 @@ export const getSafeBase64ImageSrc = (
     return defaultPlaceholder;
   }
 
-  // Check if it's already a data URI
   if (imageData.startsWith("data:")) {
     const parts = imageData.split("base64,");
     if (parts.length === 2) {
       const base64Content = parts[1];
-      // Apply a length check to the actual Base64 content
-      // Real Base64 image content is usually much longer than 50 characters.
-      if (base64Content.length > 50) { // Adjusted threshold for content length
+      if (base64Content.length > 50) {
         return imageData;
       }
     }
-    // If it starts with "data:" but isn't a proper base64 data URI, or content is too short, treat as invalid
     return defaultPlaceholder;
   }
 
-  // Assume it's a raw Base64 string, prepend a common MIME type
-  // A more robust solution might try to infer type or require it as a parameter
-  // For now, defaulting to JPEG as it's common.
-  // You might want to adjust this default or add more sophisticated checks.
   const potentialSrc = `data:image/jpeg;base64,${imageData}`;
 
-  // A very basic check for a plausible Base64 string length
-  // Real Base64 strings are usually quite long. Short ones are likely invalid or placeholders.
-  if (imageData.length < 50) { // Arbitrary threshold, adjust as needed
+  if (imageData.length < 50) {
     return defaultPlaceholder;
   }
 

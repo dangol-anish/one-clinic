@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { FaMoneyBillWave, FaCreditCard, FaQrcode } from "react-icons/fa";
 import BillImage from "@/public/dashboard/admin/bill/BillImage.svg";
@@ -13,14 +13,21 @@ import AddAppointmentSearchModal from "@/app/components/dashboard/admin/appointm
 import QRModal from "@/app/components/dashboard/admin/bill/QRModal";
 import RecentTransactionModal from "@/app/components/dashboard/admin/bill/RecentTransactionModal";
 import { useRouter } from "next/navigation";
+import { useSelector } from "react-redux";
+import { RootState } from "@/app/store/store";
+import { getAllServices } from "@/app/services/billingService";
+import { getAvatarSrc } from "@/app/utils/imageUtils";
 import CustomerPhoto from "@/public/dashboard/admin/bill/CustomerPhoto.svg";
 import * as S from "./BillPage.styles";
+import { truncateText } from "@/app/utils/truncateText";
 
 type Item = {
   id: number;
   name: string;
   price: number;
   qty: number;
+  displayImage?: string;
+  img?: StaticImageData;
 };
 
 type InvoiceForm = {
@@ -31,73 +38,14 @@ type InvoiceForm = {
   category: string;
 };
 
-const tabItems = {
-  Procedure: [
-    { id: 1, name: "Botox", price: 3000, img: BillImage },
-    { id: 2, name: "Hair Transplant", price: 3000, img: BillImage },
-    { id: 3, name: "Vivace", price: 3000, img: BillImage },
-    { id: 4, name: "Laser Resurfacing", price: 3500, img: BillImage },
-    { id: 5, name: "Test", price: 2800, img: BillImage },
-    { id: 6, name: "PRP Therapy", price: 3200, img: BillImage },
-    { id: 7, name: "Chemical Peel", price: 2500, img: BillImage },
-    { id: 8, name: "Dermal Fillers", price: 4000, img: BillImage },
-    { id: 9, name: "Thread Lift", price: 3700, img: BillImage },
-    { id: 10, name: "CoolSculpting", price: 5000, img: BillImage },
-    { id: 11, name: "Ultherapy", price: 4500, img: BillImage },
-    { id: 12, name: "RF Microneedling", price: 3000, img: BillImage },
-    { id: 13, name: "Acne Scar Treatment", price: 2200, img: BillImage },
-    { id: 14, name: "Tattoo Removal", price: 2800, img: BillImage },
-    { id: 15, name: "Mole Removal", price: 1800, img: BillImage },
-    { id: 16, name: "Skin Tightening", price: 3500, img: BillImage },
-  ],
-
-  Product: [
-    { id: 17, name: "Skin Booster", price: 2000, img: BillImage },
-    { id: 18, name: "Hydrafacial", price: 2500, img: BillImage },
-    { id: 19, name: "Vitamin C Serum", price: 1800, img: BillImage },
-    { id: 20, name: "Hyaluronic Acid", price: 2000, img: BillImage },
-    { id: 21, name: "Retinol Cream", price: 2200, img: BillImage },
-    { id: 22, name: "Collagen Supplements", price: 2300, img: BillImage },
-    { id: 23, name: "Sunscreen", price: 1500, img: BillImage },
-    { id: 24, name: "Anti-Aging Cream", price: 2800, img: BillImage },
-    { id: 25, name: "Moisturizer", price: 1200, img: BillImage },
-    { id: 26, name: "Face Cleanser", price: 1000, img: BillImage },
-    { id: 27, name: "Exfoliating Scrub", price: 1300, img: BillImage },
-    { id: 28, name: "Eye Cream", price: 1700, img: BillImage },
-    { id: 29, name: "Lip Balm", price: 800, img: BillImage },
-    { id: 30, name: "Face Mask", price: 1400, img: BillImage },
-    { id: 31, name: "Body Lotion", price: 1600, img: BillImage },
-    { id: 32, name: "Hair Serum", price: 1900, img: BillImage },
-  ],
-
-  "Lab Test": [
-    { id: 33, name: "Blood Test", price: 1000, img: BillImage },
-    { id: 34, name: "Allergy Test", price: 1500, img: BillImage },
-    { id: 35, name: "Liver Function Test", price: 1800, img: BillImage },
-    { id: 36, name: "Kidney Function Test", price: 2000, img: BillImage },
-    { id: 37, name: "Thyroid Test", price: 1700, img: BillImage },
-    { id: 38, name: "Diabetes Test", price: 1600, img: BillImage },
-    { id: 39, name: "Cholesterol Test", price: 1500, img: BillImage },
-    { id: 40, name: "Vitamin D Test", price: 1900, img: BillImage },
-    { id: 41, name: "Vitamin B12 Test", price: 1700, img: BillImage },
-    { id: 42, name: "Hormone Test", price: 2100, img: BillImage },
-    { id: 43, name: "CBC Test", price: 1200, img: BillImage },
-    { id: 44, name: "Urine Test", price: 1000, img: BillImage },
-    { id: 45, name: "Stool Test", price: 1100, img: BillImage },
-    { id: 46, name: "Infection Panel", price: 2200, img: BillImage },
-    { id: 47, name: "COVID-19 Test", price: 1500, img: BillImage },
-    { id: 48, name: "X-Ray", price: 2500, img: BillImage },
-  ],
-};
-
-interface TransactionItem {
+type TransactionItem = {
   name: string;
   qty: number;
   price: number;
   tag: "Product" | "Procedure" | "LabTest";
-}
+};
 
-interface Transaction {
+type Transaction = {
   id: number;
   transactionId: string;
   customerPhoto: string | StaticImageData;
@@ -108,7 +56,7 @@ interface Transaction {
   discountAmount: number;
   collectionCharge: number;
   items: TransactionItem[];
-}
+};
 
 const recentTransactions: Transaction[] = [
   {
@@ -261,10 +209,22 @@ const recentTransactions: Transaction[] = [
 ];
 
 const Page = () => {
-  const [activeTab, setActiveTab] =
-    useState<keyof typeof tabItems>("Procedure");
+  const [activeTab, setActiveTab] = useState<string>("");
   const [selected, setSelected] = useState<Item[]>([]);
   const [cart, setCart] = useState<Item[]>([]);
+  const [paymentType, setPaymentType] = useState("cash");
+  const [vatEnabled, setVatEnabled] = useState(true);
+  const [isPercentage, setIsPercentage] = useState(true);
+  const [isAddAppointmentModalOpen, setIsAddAppointmentModalOpen] =
+    useState(false);
+  const [isQRModalOpen, setIsQRModalOpen] = useState(false);
+  const [isRecentModalOpen, setIsRecentModalOpen] = useState(false);
+  const [activePatient, setActivePatient] = useState<number | null>(null);
+  const [services, setServices] = useState<any[]>([]);
+  const [transaction, setTransaction] = useState<any | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
   const { control, handleSubmit, watch } = useForm<InvoiceForm>({
     defaultValues: {
       receivedAmount: 0,
@@ -274,13 +234,83 @@ const Page = () => {
       category: "procedure",
     },
   });
-  const [activePatient, setActivePatient] = useState<number | null>(null);
 
-  const toggleSelect = (item: { id: number; name: string; price: number }) => {
+  const router = useRouter();
+  const clinicId = useSelector(
+    (state: RootState) => state.clinic.clinic?.data.id
+  );
+
+  const serviceTypeMap: Record<string, string> = {
+    PROCEDURE: "Procedure",
+    PRODUCT: "Product",
+    LAB_TEST: "Lab Test",
+  };
+
+  const groupedServices = useMemo(() => {
+    return services.reduce((acc, service) => {
+      const serviceType = serviceTypeMap[service.type];
+      if (!serviceType) return acc;
+      if (!acc[serviceType]) {
+        acc[serviceType] = [];
+      }
+      acc[serviceType].push(service);
+      return acc;
+    }, {} as Record<string, any[]>);
+  }, [services]);
+
+  useEffect(() => {
+    const fetchServices = async () => {
+      if (clinicId) {
+        try {
+          const servicesData = await getAllServices(clinicId.toString());
+          if (
+            servicesData &&
+            servicesData.data &&
+            Array.isArray(servicesData.data.data)
+          ) {
+            const processedServices = servicesData.data.data.map(
+              (service: any) => ({
+                ...service,
+                displayImage:
+                  !service.image || service.image.length === 0
+                    ? RecordImagePurple
+                    : getAvatarSrc(service.image),
+              })
+            );
+            setServices(processedServices);
+            if (processedServices.length > 0) {
+              const firstCategory = processedServices[0].type;
+              setActiveTab(serviceTypeMap[firstCategory] || "");
+            }
+            console.log("Processed Services:", processedServices);
+          } else {
+            console.error(
+              "Fetched data is not in the expected format:",
+              servicesData
+            );
+          }
+        } catch (error) {
+          console.error("Error fetching services:", error);
+        }
+      }
+    };
+
+    fetchServices();
+  }, [clinicId]);
+
+  useEffect(() => {
+    if (paymentType === "scan") {
+      setIsQRModalOpen(true);
+    } else {
+      setIsQRModalOpen(false);
+    }
+  }, [paymentType]);
+
+  const toggleSelect = (item: any) => {
     setSelected((prev) => {
-      const exists = prev.find((p) => p.id === item.id);
+      const exists = prev.find((p) => p.id === item.id && p.name === item.name);
       if (exists) {
-        return prev.filter((p) => p.id !== item.id);
+        return prev.filter((p) => !(p.id === item.id && p.name === item.name));
       }
       return [...prev, { ...item, qty: 1 }];
     });
@@ -303,27 +333,9 @@ const Page = () => {
   };
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const vat = subtotal * 0.13;
-  const discount = watch("discount");
-  const total = subtotal + vat - (discount || 0);
-  const [paymentType, setPaymentType] = useState("cash");
-  const [vatEnabled, setVatEnabled] = useState(true);
-  const [isPercentage, setIsPercentage] = useState(true);
-  const [isAddAppointmentModalOpen, setIsAddAppointmentModalOpen] =
-    useState(false);
-  const [isQRModalOpen, setIsQRModalOpen] = useState(false);
-
-  const onSubmit = (data: InvoiceForm) => {
-    console.log("Invoice submitted:", { cart, ...data, total });
-  };
-
-  const [isRecentModalOpen, setIsRecentModalOpen] = useState(false);
-
-  const router = useRouter();
-
-  const [transaction, setTransaction] = useState<any | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const discount = watch("discount") || 0;
+  const vat = vatEnabled ? subtotal * 0.13 : 0;
+  const total = subtotal + vat - discount;
 
   const fetchTransaction = async (id: number) => {
     setLoading(true);
@@ -350,24 +362,20 @@ const Page = () => {
     router.push(`bill/transaction/${id}`);
   };
 
-  useEffect(() => {
-    if (paymentType === "scan") {
-      setIsQRModalOpen(true);
-    } else {
-      setIsQRModalOpen(false);
-    }
-  }, [paymentType]);
+  const onSubmit = (data: InvoiceForm) => {
+    console.log("Invoice submitted:", { cart, ...data, total });
+  };
 
   return (
     <S.Wrapper>
       {/* Left */}
       <S.LeftPanel>
         <S.Tabs>
-          {Object.keys(tabItems).map((tab) => (
+          {Object.keys(groupedServices).map((tab) => (
             <S.Tab
               key={tab}
               active={activeTab === tab}
-              onClick={() => setActiveTab(tab as keyof typeof tabItems)}
+              onClick={() => setActiveTab(tab)}
             >
               {tab}
             </S.Tab>
@@ -411,20 +419,34 @@ const Page = () => {
 
         {activePatient === null ? (
           <S.CardGrid>
-            {tabItems[activeTab].map((item) => (
+            {(groupedServices[activeTab] || []).map((item: any) => (
               <S.Card
-                key={item.id}
-                selected={!!selected.find((s) => s.id === item.id)}
+                key={`${item.id}-${item.name}`}
+                selected={
+                  !!selected.find(
+                    (s) => s.id === item.id && s.name === item.name
+                  )
+                }
                 onClick={() => toggleSelect(item)}
               >
-                <Image
-                  src={item.img}
-                  alt={item.name}
-                  width={40}
-                  height={40}
-                  style={{ borderRadius: "8px", marginBottom: "0.5rem" }}
-                />
-                <S.CardItemName>{item.name}</S.CardItemName>
+                <div
+                  style={{
+                    position: "relative",
+                    width: "40px",
+                    height: "40px",
+                    borderRadius: "50%",
+                    overflow: "hidden",
+                    marginBottom: "0.5rem",
+                  }}
+                >
+                  <Image
+                    src={item.displayImage}
+                    alt={item.name}
+                    layout="fill"
+                    objectFit="cover"
+                  />
+                </div>
+                <S.CardItemName>{truncateText(item.name, 10)}</S.CardItemName>
                 <S.CardItemPrice>Rs {item.price}</S.CardItemPrice>
               </S.Card>
             ))}
@@ -440,38 +462,6 @@ const Page = () => {
             />
           </S.ImageContainer>
         )}
-
-        {/* <S.PatientRecord>
-          <S.Label>Patient Record</S.Label>
-          <S.PatientRecordCarousel>
-            {Array.from({ length: 10 }).map((_, idx) => (
-              <S.RecordBox
-                key={idx}
-                selected={activePatient === idx}
-                onClick={() =>
-                  setActivePatient((prev) => (prev === idx ? null : idx))
-                }
-              >
-                {activePatient === idx ? (
-                  <Image
-                    src={RecordImagePurple}
-                    height={30}
-                    width={30}
-                    alt="Record"
-                  />
-                ) : (
-                  <Image
-                    src={RecordImage}
-                    height={30}
-                    width={30}
-                    alt="Record"
-                  />
-                )}
-                Record
-              </S.RecordBox>
-            ))}
-          </S.PatientRecordCarousel>
-        </S.PatientRecord> */}
       </S.LeftPanel>
 
       {/* Right */}
@@ -611,16 +601,11 @@ const Page = () => {
 
               <S.TransactionRow>
                 <S.TransactionLabel>Change Amount :</S.TransactionLabel>
-                <Controller
-                  name="receivedAmount"
-                  control={control}
-                  render={({ field }) => (
-                    <S.TransactionInput
-                      type="number"
-                      placeholder="0"
-                      {...field}
-                    />
-                  )}
+                <S.TransactionInput
+                  type="number"
+                  placeholder="0"
+                  value={Math.max(0, watch("receivedAmount") - total)}
+                  readOnly
                 />
               </S.TransactionRow>
 
@@ -715,13 +700,7 @@ const Page = () => {
               <S.TotalRow>
                 <S.SummaryLabel>Total Amount</S.SummaryLabel>
                 <S.SummaryValue>
-                  Rs.
-                  {Math.max(
-                    0,
-                    subtotal +
-                      (vatEnabled ? subtotal * 0.13 : 0) -
-                      (discount || 0)
-                  ).toLocaleString()}
+                  Rs.{Math.max(0, total).toLocaleString()}
                 </S.SummaryValue>
               </S.TotalRow>
             </S.TransactionRight>

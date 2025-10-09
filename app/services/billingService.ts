@@ -1,0 +1,27 @@
+import axios from "axios";
+
+const getAuthHeaders = () => {
+  const token =
+    localStorage.getItem("token") || sessionStorage.getItem("token");
+  return {
+    "Content-Type": "application/json",
+    "Api-Key": process.env.NEXT_PUBLIC_API_KEY || "",
+    Authorization: `Bearer ${token}`,
+  };
+};
+
+export const getAllServices = async (clinicId: string) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/bill/services/${clinicId}`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch services"
+    );
+  }
+};

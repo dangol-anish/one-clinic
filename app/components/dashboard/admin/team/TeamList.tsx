@@ -30,6 +30,7 @@ import {
   clearManagementTeamEditState,
 } from "@/app/store/slices/managementTeamSlice";
 import { capitalizeFirst } from "@/app/utils/capitalizeFirst";
+import { getAvatarSrc } from "@/app/utils/imageUtils";
 import {
   SearchBarContainer,
   ActionButton,
@@ -87,65 +88,6 @@ interface MedicalStaff {
 }
 
 // Helper Functions
-const getAvatarSrc = (image?: string | string[]): string => {
-  if (!image) return (TableImage as any).src || TableImage;
-
-  const firstImage = Array.isArray(image)
-    ? image.length === 0
-      ? ""
-      : image[0]
-    : image;
-
-  if (!firstImage) return (TableImage as any).src || TableImage;
-
-  // Case 1: Already a data URL or absolute HTTP/HTTPS URL
-  if (firstImage.startsWith("data:") || firstImage.startsWith("http")) {
-    return firstImage;
-  }
-
-  // Case 2: Raw base64 string (without "data:" prefix)
-  // Heuristic: if it doesn't start with '/' and is relatively long, assume it's raw base64.
-  // A more robust check would involve a regex for base64 characters.
-  if (!firstImage.startsWith("/") && firstImage.length > 100) {
-    return `data:image/jpeg;base64,${firstImage}`;
-  }
-
-  // Before treating as a relative path, check if it looks like one.
-  const isPathLike = firstImage.includes("/") || firstImage.includes(".");
-  if (!isPathLike) {
-    return (TableImage as any).src || TableImage;
-  }
-
-  // Case 3: Relative path (starts with '/' or is a path like 'management-team/...')
-  const token =
-    typeof window !== "undefined"
-      ? localStorage.getItem("token") || sessionStorage.getItem("token")
-      : null;
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
-
-  if (baseUrl) {
-    let path = firstImage;
-    // Ensure path doesn't start with a slash if baseUrl already has one, or vice-versa
-    if (baseUrl.endsWith("/") && path.startsWith("/")) {
-      path = path.substring(1);
-    } else if (!baseUrl.endsWith("/") && !path.startsWith("/")) {
-      path = `/${path}`;
-    }
-
-    let constructedUrl = `${baseUrl}${path}`;
-
-    // If the image path doesn't already contain a known API or uploads prefix, add /api/
-    if (!path.startsWith("/api/") && !path.startsWith("/uploads/")) {
-      constructedUrl = `${baseUrl}/uploads${path}`;
-    }
-
-    console.log(`${constructedUrl}${token ? `?token=${token}` : ""}`);
-    return `${constructedUrl}${token ? `?token=${token}` : ""}`;
-  }
-
-  // Fallback: If no base URL and not a recognized format, return as is.
-  return firstImage;
-};
 
 const transformMedicalStaffToDisplayData = (
   staff: MedicalStaff
