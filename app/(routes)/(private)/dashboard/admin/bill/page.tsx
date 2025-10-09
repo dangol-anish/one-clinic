@@ -246,6 +246,18 @@ const Page = () => {
     LAB_TEST: "Lab Test",
   };
 
+  const tabToDropdown: Record<string, string> = {
+    Procedure: "procedure",
+    Product: "product",
+    "Lab Test": "lab",
+  };
+
+  const dropdownToTab: Record<string, string> = {
+    procedure: "Procedure",
+    product: "Product",
+    lab: "Lab Test",
+  };
+
   const groupedServices = useMemo(() => {
     return services.reduce((acc, service) => {
       const serviceType = serviceTypeMap[service.type];
@@ -406,7 +418,18 @@ const Page = () => {
               name="category"
               control={control}
               render={({ field }) => (
-                <S.Select {...field}>
+                <S.Select
+                  {...field}
+                  value={tabToDropdown[activeTab] || "procedure"}
+                  onChange={(e) => {
+                    const newDropdownValue = e.target.value;
+                    field.onChange(e); // Update react-hook-form state
+                    const newTabValue = dropdownToTab[newDropdownValue];
+                    if (newTabValue) {
+                      setActiveTab(newTabValue);
+                    }
+                  }}
+                >
                   <option value="procedure">Procedure</option>
                   <option value="product">Product</option>
                   <option value="lab">Lab Test</option>
