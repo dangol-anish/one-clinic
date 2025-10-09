@@ -1,8 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import styled from "@emotion/styled";
 import { useForm, Controller } from "react-hook-form";
-import { FiSearch } from "react-icons/fi";
+import { FaMoneyBillWave, FaCreditCard, FaQrcode } from "react-icons/fa";
 import BillImage from "@/public/dashboard/admin/bill/BillImage.svg";
 import RecordImage from "@/public/dashboard/admin/bill/Record.svg";
 import RecordImagePurple from "@/public/dashboard/admin/bill/RecordPurple.svg";
@@ -10,12 +9,12 @@ import PatientImage from "@/public/dashboard/admin/bill/RecordImage.svg";
 import NoItemTable from "@/public/dashboard/admin/bill/NoItemTable.svg";
 import RemoveIcon from "@/public/dashboard/admin/bill/Remove.svg";
 import Image, { StaticImageData } from "next/image";
-import { FaMoneyBillWave, FaCreditCard, FaQrcode } from "react-icons/fa";
 import AddAppointmentSearchModal from "@/app/components/dashboard/admin/appointment/AddAppointmentSearchModal";
 import QRModal from "@/app/components/dashboard/admin/bill/QRModal";
 import RecentTransactionModal from "@/app/components/dashboard/admin/bill/RecentTransactionModal";
 import { useRouter } from "next/navigation";
 import CustomerPhoto from "@/public/dashboard/admin/bill/CustomerPhoto.svg";
+import * as S from "./BillPage.styles";
 
 type Item = {
   id: number;
@@ -29,423 +28,8 @@ type InvoiceForm = {
   discount: number;
   paymentType: string;
   note: string;
-  category: string; // add here
+  category: string;
 };
-
-const Wrapper = styled.div`
-  display: flex;
-
-  width: 90%;
-  margin: 1em 0;
-  gap: 1em;
-`;
-
-const LeftPanel = styled.div`
-  width: 45%;
-  display: flex;
-  flex-direction: column;
-  gap: 1em;
-`;
-
-const RightPanel = styled.div`
-  width: 55%;
-  display: flex;
-  flex-direction: column;
-  gap: 1em;
-`;
-
-const Tabs = styled.div`
-  display: flex;
-  gap: 1rem;
-  justify-content: center;
-`;
-
-const Tab = styled.button<{ active?: boolean }>`
-  padding: 10px;
-  border-radius: 12px;
-  border: none;
-  background: ${({ active }) => (active ? "var(--color-primary)" : "white")};
-  color: ${({ active }) => (active ? "#fff" : "#000")};
-
-  border: ${({ active }) =>
-    active ? "1px solid var(--color-primary)" : "1px solid var(--stroke)"};
-  cursor: pointer;
-  width: 210px;
-`;
-
-const SearchWrapper = styled.div`
-  display: flex;
-  width: 100%;
-`;
-
-const SearchInputWrapper = styled.div`
-  position: relative;
-  flex: 1;
-`;
-
-const SearchInput = styled.input`
-  width: 100%;
-  padding: 0.6rem 1rem 0.6rem 2.5rem; // left padding for icon
-  border: 1px solid #ccc;
-  border-right: none; // remove border where button connects
-  border-radius: 12px 0 0 12px;
-  outline: none;
-`;
-
-const SearchIcon = styled(FiSearch)`
-  position: absolute;
-  left: 0.8rem;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 1.1rem;
-  color: #aaa;
-`;
-
-const SearchButton = styled.button`
-  background: var(--color-primary);
-  color: white;
-  border: none;
-  padding: 0 1rem;
-  border-radius: 0 12px 12px 0;
-  cursor: pointer;
-  font-size: 0.9rem;
-
-  &:hover {
-    opacity: 0.9;
-  }
-`;
-
-const CardGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
-  height: 500px; // fixed height
-  overflow-y: auto; // vertical scroll when content exceeds height
-  padding-right: 0.5rem; // optional, prevent scrollbar overlapping content
-`;
-
-const ImageContainer = styled.div`
-  display: flex;
-  justify-content: center;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1rem;
-  height: 500px; // fixed height
-  overflow-y: auto; // vertical scroll when content exceeds height
-  padding-right: 0.5rem; // optional, prevent scrollbar overlapping content
-  border-radius: 16px;
-  border: 1px solid var(--stroke);
-`;
-
-const Card = styled.div<{ selected?: boolean }>`
-  padding: 1rem;
-  height: 140px;
-  width: 130px;
-  border-radius: 12px;
-  border: 1px solid var(--Foundation-Violet-violet-50, #f2eff6);
-  background: linear-gradient(180deg, #fff 0%, #f2eff6 100%);
-  border: 1px solid
-    ${({ selected }) => (selected ? "var(--color-primary)" : "#ddd")};
-  border-radius: 12px;
-  text-align: center;
-  cursor: pointer;
-
-  &:hover {
-    border-color: var(--color-primary);
-  }
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-`;
-
-const AddButton = styled.button`
-  background: var(--color-primary);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  border: 1px solid var(--color-primary);
-  height: 43px;
-  width: 80px;
-
-  &:hover {
-    background: white;
-    color: var(--color-primary);
-  }
-`;
-
-const Table = styled.div`
-  width: 100%;
-
-  overflow: hidden;
-  margin-bottom: 1rem;
-`;
-
-const FormGroup = styled.div`
-  margin-bottom: 1rem;
-`;
-
-const FormGroupTransaction = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 2em;
-`;
-const Row = styled.div`
-  display: flex;
-  gap: 1em;
-  align-items: center;
-`;
-
-const Header = styled.div`
-  color: #000;
-  text-align: center;
-  font-family: Urbanist;
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 140%; /* 33.6px */
-`;
-
-const Label = styled.label`
-  display: block;
-  font-size: 0.85rem;
-  margin-bottom: 0.3rem;
-`;
-
-const Input = styled.input`
-  width: 100%;
-  padding: 0.6rem;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-`;
-
-const Select = styled.select`
-  flex: 1; /* take remaining space */
-  padding: 0.6rem;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-`;
-
-const TextArea = styled.textarea`
-  width: 100%;
-  padding: 0.6rem;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-`;
-
-const SummaryBox = styled.div`
-  margin-top: 1rem;
-  font-size: 0.9rem;
-`;
-
-const Footer = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
-  margin-top: 2rem;
-`;
-
-const SaveBtn = styled.button`
-  background: var(--color-primary);
-  color: white;
-  padding: 0.6rem 1.2rem;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-`;
-
-const PatientRecord = styled.div``;
-const PatientRecordTitle = styled.div``;
-
-const CancelBtn = styled.button`
-  background: #eee;
-  padding: 0.6rem 1.2rem;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-`;
-
-// --- add this styled button for actions ---
-const RemoveBtn = styled.button`
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 0.3rem 0.6rem;
-  font-size: 0.8rem;
-  cursor: pointer;
-`;
-
-// --- in TableRow styling, adjust grid for 5 columns ---
-const TableWrapper = styled.div`
-  width: 100%;
-  margin-bottom: 1rem;
-
-  border-radius: 8px;
-
-  display: flex;
-  flex-direction: column;
-`;
-
-const LeftContainer = styled.div`
-  width: 50%;
-`;
-const RightContainer = styled.div`
-  width: 50%;
-`;
-const FullBox = styled.div`
-  background: red;
-  display: flex;
-  gap: 1em;
-`;
-
-const TableBody = styled.div`
-  height: 300px; // fixed height for scrollable area
-  max-height: 300px;
-  overflow-y: auto; // vertical scroll
-  display: flex;
-  flex-direction: column;
-
-  /* optional: hide default scrollbar for aesthetics */
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background-color: rgba(0, 0, 0, 0.2);
-    border-radius: 3px;
-  }
-`;
-
-const TableHeaderRow = styled.div`
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr 1fr; // Item, Qty, Unit Price, Amount, Action
-  background: var(--color-secondary);
-  font-weight: bold;
-  padding: 0.6rem;
-  border-bottom: 1px solid #ccc;
-`;
-
-const TableRow = styled.div`
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
-  padding: 0.6rem;
-  border-bottom: 1px solid #eee;
-
-  height: 80px; /* fixed row height */
-  min-height: 80px;
-
-  /* center content vertically without stretching children */
-  align-items: center;
-`;
-
-const QtyControl = styled.div`
-  display: flex;
-  align-items: center; /* vertical center inside its own height */
-  gap: 0.3rem;
-  width: 60px;
-  height: auto; /* allow natural height */
-  border: 1px solid var(--stroke);
-  border-radius: 4px;
-  padding: 0.2rem; /* optional, small padding */
-`;
-
-const ImageContainerTable = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-`;
-
-const MinusButton = styled.button`
-  color: red;
-  border: none;
-  border-radius: 4px;
-  width: 24px;
-  height: 24px;
-  cursor: pointer;
-
-  &:hover {
-    opacity: 0.9;
-  }
-`;
-
-const PlusButton = styled.button`
-  color: green;
-  border: none;
-  border-radius: 4px;
-  width: 24px;
-  height: 24px;
-  cursor: pointer;
-
-  &:hover {
-    opacity: 0.9;
-  }
-`;
-
-const OutlineButton = styled.div`
-  border: 1px solid var(--color-primary);
-  color: var(--color-primary);
-  border-radius: 8px;
-  width: 250px;
-  height: 40px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-`;
-
-const TableHeader = styled(TableRow)`
-  background: var(--color-secondary);
-  font-weight: bold;
-`;
-
-const TableRowContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-`;
-
-const CardItemName = styled.div`
-  font-weight: 400;
-`;
-
-const CardItemPrice = styled.div`
-  color: var(--color-primary);
-`;
-
-const PatientRecordCarousel = styled.div`
-  display: flex;
-  gap: 1rem;
-  overflow-x: auto;
-  padding: 0.5rem 0;
-
-  /* hide default scrollbar for aesthetics */
-  &::-webkit-scrollbar {
-    height: 6px;
-  }
-  &::-webkit-scrollbar-thumb {
-    background-color: rgba(0, 0, 0, 0.2);
-    border-radius: 3px;
-  }
-`;
-
-const RecordBox = styled.div<{ selected?: boolean }>`
-  flex: 0 0 150px;
-  height: 100px;
-  border-radius: 12px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  cursor: pointer;
-  flex-direction: column;
-  background: ${({ selected }) =>
-    selected ? "var(--foundation)" : "var(--color-secondary)"};
-  border: ${({ selected }) =>
-    selected
-      ? "1px dashed var(--color-primary)"
-      : "1px dashed var(--color-highlight)"};
-`;
 
 const tabItems = {
   Procedure: [
@@ -506,263 +90,175 @@ const tabItems = {
   ],
 };
 
-const TransactionContainer = styled.div`
-  display: flex;
-  gap: 2rem;
-  margin-top: 1rem;
-`;
+interface TransactionItem {
+  name: string;
+  qty: number;
+  price: number;
+  tag: "Product" | "Procedure" | "LabTest";
+}
 
-const TransactionLeft = styled.div`
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-`;
+interface Transaction {
+  id: number;
+  transactionId: string;
+  customerPhoto: string | StaticImageData;
+  customer: string;
+  date: string;
+  time: string;
+  totalCharge: number;
+  discountAmount: number;
+  collectionCharge: number;
+  items: TransactionItem[];
+}
 
-const TransactionRight = styled.div`
-  width: 300px;
-  background: #f8f7fc;
-  padding: 1.5rem;
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-`;
-
-const TransactionRow = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-`;
-
-const TransactionCol = styled.div`
-  display: flex;
-
-  flex-direction: column;
-  gap: 1rem;
-`;
-
-const TransactionLabel = styled.label`
-  min-width: 120px;
-  font-size: 0.9rem;
-  color: var(--text-primary);
-`;
-
-const TransactionInput = styled.input`
-  flex: 1;
-  padding: 8px 10px;
-  border: 1px solid var(--stroke);
-  border-radius: 12px;
-  font-size: 0.9rem;
-`;
-
-const PaymentTypeContainer = styled.div`
-  display: flex;
-  gap: 0.5rem;
-  flex: 1;
-`;
-
-const PaymentButton = styled.button<{ active?: boolean }>`
-  flex: 1;
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--color-primary);
-  background: ${({ active }) => (active ? "var(--foundation)" : "white")};
-  color: ${({ active }) => (active ? "var(--color-primary)" : "#666")};
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 0.85rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-
-  &:hover {
-    border-color: var(--color-primary);
-  }
-`;
-
-const NoteTextArea = styled.textarea`
-  width: 100%;
-  padding: 0.8rem;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  resize: vertical;
-  min-height: 80px;
-`;
-
-const SummaryRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.9rem;
-`;
-
-const SummaryLabel = styled.span`
-  color: var(--text-primary);
-`;
-
-const SummaryValue = styled.span`
-  font-weight: 500;
-  color: var(--text-primary);
-`;
-
-// Updated VAT Row with light styling
-const VATRow = styled(SummaryRow)`
-  align-items: center;
-
-  border-radius: 8px;
-  margin: 0.5rem 0;
-`;
-
-const VATCheckbox = styled.input`
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--color-primary);
-  border-radius: 3px;
-  background: white;
-  margin-right: 0.8rem;
-  position: relative;
-  cursor: pointer;
-
-  &:checked {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-  }
-
-  &:checked::after {
-    content: "✓";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: white;
-    font-size: 12px;
-    font-weight: bold;
-  }
-`;
-
-const VATLabel = styled(SummaryLabel)`
-  color: var(--text-primary);
-`;
-
-const VATValue = styled(SummaryValue)`
-  color: var(--text-primary);
-`;
-
-const TotalRow = styled(SummaryRow)`
-  font-size: 1.1rem;
-  font-weight: 600;
-  padding-top: 1rem;
-  border-top: 1px solid #e0e0e0;
-  margin-top: 1rem;
-`;
-
-// Updated Discount Row with light styling
-const DiscountRow = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  border-radius: 8px;
-  margin: 0.5rem 0;
-`;
-
-const DiscountLabel = styled(SummaryLabel)`
-  color: var(--text-primary);
-`;
-
-const DiscountInputWrapper = styled.div`
-  position: relative;
-  width: 50%;
-`;
-
-const DiscountInput = styled.input`
-  width: 100%;
-  padding: 0.4rem 50px 0.4rem 0.6rem; // leave space for button on right
-  border: 1px solid var(--stroke);
-  border-radius: 6px;
-  text-align: right; // keep number aligned right
-  font-size: 0.85rem;
-  background: white;
-  color: var(--color-primary);
-  box-sizing: border-box;
-`;
-
-const DiscountToggleButton = styled.button`
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 50px;
-  height: 100%;
-  border: none;
-  background: var(--color-primary);
-  color: white;
-  border-radius: 0 6px 6px 0;
-  font-size: 0.85rem;
-  cursor: pointer;
-
-  &:hover {
-    opacity: 0.8;
-  }
-`;
-
-const PercentageButton = styled.button`
-  background: var(--color-primary);
-  color: white;
-  border: none;
-  border-radius: 6px;
-  padding: 0.4rem 0.8rem;
-  font-size: 0.8rem;
-  margin-left: 0.5rem;
-  cursor: pointer;
-  font-weight: 500;
-
-  &:hover {
-    background: #7a6fa3;
-  }
-`;
-
-const FooterButtons = styled.div`
-  display: flex;
-  justify-content: space-between; // spread buttons
-  gap: 1rem;
-  margin-top: 2rem;
-  padding-top: 1rem;
-`;
-
-const CancelButton = styled.button`
-  flex: 1; // take full available space
-  background: white;
-
-  padding: 10px 16px;
-  border-radius: 16px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  border: 1px solid var(--color-primary);
-  &:hover {
-    background: var(--color-primary);
-    color: white;
-  }
-`;
-
-const SaveButton = styled.button`
-  flex: 1; // take full available space
-  background: var(--color-primary);
-  color: white;
-
-  border: 1px solid var(--color-primary);
-
-  border-radius: 16px;
-  cursor: pointer;
-  font-size: 0.9rem;
-
-  &:hover {
-    background: white;
-    color: var(--color-primary);
-  }
-`;
+const recentTransactions: Transaction[] = [
+  {
+    id: 1,
+    transactionId: "#123456",
+    customerPhoto: CustomerPhoto,
+    customer: "John Doe",
+    date: "Mon 3rd Feb 2025",
+    time: "12:45 pm",
+    totalCharge: 5000,
+    discountAmount: 50,
+    collectionCharge: 100,
+    items: [
+      { name: "Botox", qty: 1, price: 3000, tag: "Procedure" },
+      { name: "Consultation", qty: 1, price: 2000, tag: "Product" },
+    ],
+  },
+  {
+    id: 2,
+    transactionId: "#123457",
+    customerPhoto: CustomerPhoto,
+    customer: "Jane Smith",
+    date: "Tue 4th Feb 2025",
+    time: "10:30 am",
+    totalCharge: 7000,
+    discountAmount: 100,
+    collectionCharge: 150,
+    items: [{ name: "Blood Test", qty: 1, price: 3000, tag: "LabTest" }],
+  },
+  {
+    id: 3,
+    transactionId: "#123458",
+    customerPhoto: CustomerPhoto,
+    customer: "Michael Johnson",
+    date: "Wed 5th Feb 2025",
+    time: "2:15 pm",
+    totalCharge: 4500,
+    discountAmount: 0,
+    collectionCharge: 50,
+    items: [
+      { name: "Vitamin Supplements", qty: 2, price: 2000, tag: "Product" },
+      { name: "Consultation", qty: 1, price: 2500, tag: "Procedure" },
+    ],
+  },
+  {
+    id: 4,
+    transactionId: "#123459",
+    customerPhoto: CustomerPhoto,
+    customer: "Emily Davis",
+    date: "Thu 6th Feb 2025",
+    time: "11:00 am",
+    totalCharge: 6000,
+    discountAmount: 200,
+    collectionCharge: 100,
+    items: [
+      { name: "X-Ray", qty: 1, price: 3000, tag: "LabTest" },
+      { name: "Facial Treatment", qty: 1, price: 3000, tag: "Procedure" },
+    ],
+  },
+  {
+    id: 5,
+    transactionId: "#123460",
+    customerPhoto: CustomerPhoto,
+    customer: "David Wilson",
+    date: "Fri 7th Feb 2025",
+    time: "1:45 pm",
+    totalCharge: 3500,
+    discountAmount: 0,
+    collectionCharge: 50,
+    items: [
+      { name: "Pain Relief Cream", qty: 1, price: 1500, tag: "Product" },
+      { name: "Physiotherapy", qty: 1, price: 2000, tag: "Procedure" },
+    ],
+  },
+  {
+    id: 6,
+    transactionId: "#123461",
+    customerPhoto: CustomerPhoto,
+    customer: "Sophia Martinez",
+    date: "Sat 8th Feb 2025",
+    time: "9:30 am",
+    totalCharge: 8000,
+    discountAmount: 150,
+    collectionCharge: 200,
+    items: [
+      { name: "MRI Scan", qty: 1, price: 5000, tag: "LabTest" },
+      { name: "Laser Treatment", qty: 1, price: 3000, tag: "Procedure" },
+    ],
+  },
+  {
+    id: 7,
+    transactionId: "#123462",
+    customerPhoto: CustomerPhoto,
+    customer: "James Brown",
+    date: "Sun 9th Feb 2025",
+    time: "3:00 pm",
+    totalCharge: 4000,
+    discountAmount: 50,
+    collectionCharge: 100,
+    items: [
+      { name: "Face Cream", qty: 2, price: 2000, tag: "Product" },
+      { name: "Consultation", qty: 1, price: 2000, tag: "Procedure" },
+    ],
+  },
+  {
+    id: 8,
+    transactionId: "#123463",
+    customerPhoto: CustomerPhoto,
+    customer: "Olivia Lee",
+    date: "Mon 10th Feb 2025",
+    time: "12:00 pm",
+    totalCharge: 5500,
+    discountAmount: 0,
+    collectionCharge: 100,
+    items: [
+      { name: "Blood Test", qty: 1, price: 2500, tag: "LabTest" },
+      { name: "Vitamin Supplements", qty: 1, price: 3000, tag: "Product" },
+    ],
+  },
+  {
+    id: 9,
+    transactionId: "#123464",
+    customerPhoto: CustomerPhoto,
+    customer: "William Taylor",
+    date: "Tue 11th Feb 2025",
+    time: "4:30 pm",
+    totalCharge: 3000,
+    discountAmount: 0,
+    collectionCharge: 50,
+    items: [
+      { name: "Consultation", qty: 1, price: 2000, tag: "Procedure" },
+      { name: "Pain Relief Pills", qty: 2, price: 1000, tag: "Product" },
+    ],
+  },
+  {
+    id: 10,
+    transactionId: "#123465",
+    customerPhoto: CustomerPhoto,
+    customer: "Emma White",
+    date: "Wed 12th Feb 2025",
+    time: "11:15 am",
+    totalCharge: 7500,
+    discountAmount: 200,
+    collectionCharge: 150,
+    items: [
+      { name: "CT Scan", qty: 1, price: 5000, tag: "LabTest" },
+      { name: "Skin Therapy", qty: 1, price: 2500, tag: "Procedure" },
+    ],
+  },
+];
 
 const Page = () => {
   const [activeTab, setActiveTab] =
@@ -775,12 +271,11 @@ const Page = () => {
       discount: 0,
       paymentType: "cash",
       note: "",
-      category: "procedure", // default for dropdown
+      category: "procedure",
     },
   });
   const [activePatient, setActivePatient] = useState<number | null>(null);
 
-  // toggle card selection
   const toggleSelect = (item: { id: number; name: string; price: number }) => {
     setSelected((prev) => {
       const exists = prev.find((p) => p.id === item.id);
@@ -791,7 +286,6 @@ const Page = () => {
     });
   };
 
-  // commit selected items to cart
   const handleAdd = () => {
     setCart((prev) => {
       const updated = [...prev];
@@ -805,7 +299,7 @@ const Page = () => {
       });
       return updated;
     });
-    setSelected([]); // clear after adding
+    setSelected([]);
   };
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
@@ -823,175 +317,6 @@ const Page = () => {
     console.log("Invoice submitted:", { cart, ...data, total });
   };
 
-  interface TransactionItem {
-    name: string;
-    qty: number;
-    price: number;
-    tag: "Product" | "Procedure" | "LabTest";
-  }
-
-  interface Transaction {
-    id: number;
-    transactionId: string;
-    customerPhoto: string | StaticImageData;
-    customer: string;
-    date: string;
-    time: string;
-    totalCharge: number;
-    discountAmount: number;
-    collectionCharge: number;
-    items: TransactionItem[];
-  }
-  const recentTransactions: Transaction[] = [
-    {
-      id: 1,
-      transactionId: "#123456",
-      customerPhoto: CustomerPhoto,
-      customer: "John Doe",
-      date: "Mon 3rd Feb 2025",
-      time: "12:45 pm",
-      totalCharge: 5000,
-      discountAmount: 50,
-      collectionCharge: 100,
-      items: [
-        { name: "Botox", qty: 1, price: 3000, tag: "Procedure" },
-        { name: "Consultation", qty: 1, price: 2000, tag: "Product" },
-      ],
-    },
-    {
-      id: 2,
-      transactionId: "#123457",
-      customerPhoto: CustomerPhoto,
-      customer: "Jane Smith",
-      date: "Tue 4th Feb 2025",
-      time: "10:30 am",
-      totalCharge: 7000,
-      discountAmount: 100,
-      collectionCharge: 150,
-      items: [{ name: "Blood Test", qty: 1, price: 3000, tag: "LabTest" }],
-    },
-    {
-      id: 3,
-      transactionId: "#123458",
-      customerPhoto: CustomerPhoto,
-      customer: "Michael Johnson",
-      date: "Wed 5th Feb 2025",
-      time: "2:15 pm",
-      totalCharge: 4500,
-      discountAmount: 0,
-      collectionCharge: 50,
-      items: [
-        { name: "Vitamin Supplements", qty: 2, price: 2000, tag: "Product" },
-        { name: "Consultation", qty: 1, price: 2500, tag: "Procedure" },
-      ],
-    },
-    {
-      id: 4,
-      transactionId: "#123459",
-      customerPhoto: CustomerPhoto,
-      customer: "Emily Davis",
-      date: "Thu 6th Feb 2025",
-      time: "11:00 am",
-      totalCharge: 6000,
-      discountAmount: 200,
-      collectionCharge: 100,
-      items: [
-        { name: "X-Ray", qty: 1, price: 3000, tag: "LabTest" },
-        { name: "Facial Treatment", qty: 1, price: 3000, tag: "Procedure" },
-      ],
-    },
-    {
-      id: 5,
-      transactionId: "#123460",
-      customerPhoto: CustomerPhoto,
-      customer: "David Wilson",
-      date: "Fri 7th Feb 2025",
-      time: "1:45 pm",
-      totalCharge: 3500,
-      discountAmount: 0,
-      collectionCharge: 50,
-      items: [
-        { name: "Pain Relief Cream", qty: 1, price: 1500, tag: "Product" },
-        { name: "Physiotherapy", qty: 1, price: 2000, tag: "Procedure" },
-      ],
-    },
-    {
-      id: 6,
-      transactionId: "#123461",
-      customerPhoto: CustomerPhoto,
-      customer: "Sophia Martinez",
-      date: "Sat 8th Feb 2025",
-      time: "9:30 am",
-      totalCharge: 8000,
-      discountAmount: 150,
-      collectionCharge: 200,
-      items: [
-        { name: "MRI Scan", qty: 1, price: 5000, tag: "LabTest" },
-        { name: "Laser Treatment", qty: 1, price: 3000, tag: "Procedure" },
-      ],
-    },
-    {
-      id: 7,
-      transactionId: "#123462",
-      customerPhoto: CustomerPhoto,
-      customer: "James Brown",
-      date: "Sun 9th Feb 2025",
-      time: "3:00 pm",
-      totalCharge: 4000,
-      discountAmount: 50,
-      collectionCharge: 100,
-      items: [
-        { name: "Face Cream", qty: 2, price: 2000, tag: "Product" },
-        { name: "Consultation", qty: 1, price: 2000, tag: "Procedure" },
-      ],
-    },
-    {
-      id: 8,
-      transactionId: "#123463",
-      customerPhoto: CustomerPhoto,
-      customer: "Olivia Lee",
-      date: "Mon 10th Feb 2025",
-      time: "12:00 pm",
-      totalCharge: 5500,
-      discountAmount: 0,
-      collectionCharge: 100,
-      items: [
-        { name: "Blood Test", qty: 1, price: 2500, tag: "LabTest" },
-        { name: "Vitamin Supplements", qty: 1, price: 3000, tag: "Product" },
-      ],
-    },
-    {
-      id: 9,
-      transactionId: "#123464",
-      customerPhoto: CustomerPhoto,
-      customer: "William Taylor",
-      date: "Tue 11th Feb 2025",
-      time: "4:30 pm",
-      totalCharge: 3000,
-      discountAmount: 0,
-      collectionCharge: 50,
-      items: [
-        { name: "Consultation", qty: 1, price: 2000, tag: "Procedure" },
-        { name: "Pain Relief Pills", qty: 2, price: 1000, tag: "Product" },
-      ],
-    },
-    {
-      id: 10,
-      transactionId: "#123465",
-      customerPhoto: CustomerPhoto,
-      customer: "Emma White",
-      date: "Wed 12th Feb 2025",
-      time: "11:15 am",
-      totalCharge: 7500,
-      discountAmount: 200,
-      collectionCharge: 150,
-      items: [
-        { name: "CT Scan", qty: 1, price: 5000, tag: "LabTest" },
-        { name: "Skin Therapy", qty: 1, price: 2500, tag: "Procedure" },
-      ],
-    },
-  ];
-
   const [isRecentModalOpen, setIsRecentModalOpen] = useState(false);
 
   const router = useRouter();
@@ -1004,14 +329,14 @@ const Page = () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/transaction/${id}`); // relative URL
+      const res = await fetch(`/api/transaction/${id}`);
       if (!res.ok) {
         const text = await res.text();
         throw new Error(`Fetch failed: ${res.status} ${text}`);
       }
       const data = await res.json();
       setTransaction(data);
-      setCart(data.items || []); // prefill cart
+      setCart(data.items || []);
     } catch (err: any) {
       console.error(err);
       setError(err.message || "Failed to fetch transaction");
@@ -1022,7 +347,7 @@ const Page = () => {
 
   const handleSelectTransaction = (id: number) => {
     setIsRecentModalOpen(false);
-    router.push(`bill/transaction/${id}`); // Next.js navigation
+    router.push(`bill/transaction/${id}`);
   };
 
   useEffect(() => {
@@ -1034,59 +359,60 @@ const Page = () => {
   }, [paymentType]);
 
   return (
-    <Wrapper>
+    <S.Wrapper>
       {/* Left */}
-      <LeftPanel>
-        <Tabs>
+      <S.LeftPanel>
+        <S.Tabs>
           {Object.keys(tabItems).map((tab) => (
-            <Tab
+            <S.Tab
               key={tab}
               active={activeTab === tab}
               onClick={() => setActiveTab(tab as keyof typeof tabItems)}
             >
               {tab}
-            </Tab>
+            </S.Tab>
           ))}
-        </Tabs>
+        </S.Tabs>
 
-        <SearchWrapper>
-          <SearchInputWrapper>
-            <SearchIcon />
-            <SearchInput
+        <S.SearchWrapper>
+          <S.SearchInputWrapper>
+            <S.SearchIcon />
+            <S.SearchInput
               placeholder="Search Procedure"
               onClick={() => setIsAddAppointmentModalOpen(true)}
               readOnly
             />
-          </SearchInputWrapper>
-          <SearchButton
+          </S.SearchInputWrapper>
+          <S.SearchButton
             type="button"
             onClick={() => setIsAddAppointmentModalOpen(true)}
           >
             Search
-          </SearchButton>
-        </SearchWrapper>
+          </S.SearchButton>
+        </S.SearchWrapper>
 
-        <FormGroup>
-          <Label>Select Category</Label>
-          <Row>
+        <S.FormGroup>
+          <S.Label>Select Category</S.Label>
+          <S.Row>
             <Controller
               name="category"
               control={control}
               render={({ field }) => (
-                <Select {...field}>
+                <S.Select {...field}>
                   <option value="procedure">Procedure</option>
                   <option value="product">Product</option>
                   <option value="lab">Lab Test</option>
-                </Select>
+                </S.Select>
               )}
             />
-            <AddButton onClick={handleAdd}>Add</AddButton>
-          </Row>
-        </FormGroup>
+            <S.AddButton onClick={handleAdd}>Add</S.AddButton>
+          </S.Row>
+        </S.FormGroup>
+
         {activePatient === null ? (
-          <CardGrid>
+          <S.CardGrid>
             {tabItems[activeTab].map((item) => (
-              <Card
+              <S.Card
                 key={item.id}
                 selected={!!selected.find((s) => s.id === item.id)}
                 onClick={() => toggleSelect(item)}
@@ -1098,13 +424,13 @@ const Page = () => {
                   height={40}
                   style={{ borderRadius: "8px", marginBottom: "0.5rem" }}
                 />
-                <CardItemName>{item.name}</CardItemName>
-                <CardItemPrice>Rs {item.price}</CardItemPrice>
-              </Card>
+                <S.CardItemName>{item.name}</S.CardItemName>
+                <S.CardItemPrice>Rs {item.price}</S.CardItemPrice>
+              </S.Card>
             ))}
-          </CardGrid>
+          </S.CardGrid>
         ) : (
-          <ImageContainer>
+          <S.ImageContainer>
             <Image
               src={PatientImage}
               alt="Patient"
@@ -1112,16 +438,16 @@ const Page = () => {
               height={500}
               style={{ borderRadius: "12px" }}
             />
-          </ImageContainer>
+          </S.ImageContainer>
         )}
 
-        <PatientRecord>
-          <Label>Patient Record</Label>
-          <PatientRecordCarousel>
+        {/* <S.PatientRecord>
+          <S.Label>Patient Record</S.Label>
+          <S.PatientRecordCarousel>
             {Array.from({ length: 10 }).map((_, idx) => (
-              <RecordBox
+              <S.RecordBox
                 key={idx}
-                selected={activePatient === idx} // <-- pass as prop
+                selected={activePatient === idx}
                 onClick={() =>
                   setActivePatient((prev) => (prev === idx ? null : idx))
                 }
@@ -1142,46 +468,46 @@ const Page = () => {
                   />
                 )}
                 Record
-              </RecordBox>
+              </S.RecordBox>
             ))}
-          </PatientRecordCarousel>
-        </PatientRecord>
-      </LeftPanel>
+          </S.PatientRecordCarousel>
+        </S.PatientRecord> */}
+      </S.LeftPanel>
 
       {/* Right */}
-      <RightPanel>
-        <Row>
-          <Header>Invoice</Header>
-          <SearchWrapper>
-            <SearchInputWrapper>
-              <SearchIcon />
-              <SearchInput
+      <S.RightPanel>
+        <S.Row>
+          <S.Header>Invoice</S.Header>
+          <S.SearchWrapper>
+            <S.SearchInputWrapper>
+              <S.SearchIcon />
+              <S.SearchInput
                 placeholder="Search Procedure"
                 onClick={() => setIsAddAppointmentModalOpen(true)}
                 readOnly
               />
-            </SearchInputWrapper>
-            <SearchButton
+            </S.SearchInputWrapper>
+            <S.SearchButton
               type="button"
               onClick={() => setIsAddAppointmentModalOpen(true)}
             >
               Search
-            </SearchButton>
-          </SearchWrapper>
-          <OutlineButton onClick={() => setIsRecentModalOpen(true)}>
+            </S.SearchButton>
+          </S.SearchWrapper>
+          <S.OutlineButton onClick={() => setIsRecentModalOpen(true)}>
             Recent Transaction
-          </OutlineButton>
-        </Row>
+          </S.OutlineButton>
+        </S.Row>
 
-        <TableWrapper>
-          <TableHeaderRow>
+        <S.TableWrapper>
+          <S.TableHeaderRow>
             <div>Item</div>
             <div>Qty</div>
             <div>Unit Price</div>
             <div>Amount</div>
             <div>Action</div>
-          </TableHeaderRow>
-          <TableBody>
+          </S.TableHeaderRow>
+          <S.TableBody>
             {cart.length === 0 ? (
               <div
                 style={{
@@ -1202,11 +528,11 @@ const Page = () => {
               </div>
             ) : (
               cart.map((c) => (
-                <TableRow key={c.id}>
+                <S.TableRow key={c.id}>
                   <div>{c.name}</div>
 
-                  <QtyControl>
-                    <MinusButton
+                  <S.QtyControl>
+                    <S.MinusButton
                       type="button"
                       onClick={() =>
                         setCart((prev) =>
@@ -1222,9 +548,9 @@ const Page = () => {
                       }
                     >
                       -
-                    </MinusButton>
+                    </S.MinusButton>
                     <span>{c.qty}</span>
-                    <PlusButton
+                    <S.PlusButton
                       type="button"
                       onClick={() =>
                         setCart((prev) =>
@@ -1237,13 +563,13 @@ const Page = () => {
                       }
                     >
                       +
-                    </PlusButton>
-                  </QtyControl>
+                    </S.PlusButton>
+                  </S.QtyControl>
 
                   <div>Rs {c.price}</div>
                   <div>Rs {c.qty * c.price}</div>
                   <div>
-                    <RemoveBtn
+                    <S.RemoveBtn
                       type="button"
                       onClick={() =>
                         setCart((prev) =>
@@ -1257,138 +583,138 @@ const Page = () => {
                         width={24}
                         alt="Remove"
                       />
-                    </RemoveBtn>
+                    </S.RemoveBtn>
                   </div>
-                </TableRow>
+                </S.TableRow>
               ))
             )}
-          </TableBody>
-        </TableWrapper>
+          </S.TableBody>
+        </S.TableWrapper>
 
         <form onSubmit={handleSubmit(onSubmit)}>
-          <TransactionContainer>
-            <TransactionLeft>
-              <TransactionRow>
-                <TransactionLabel>Received Amount :</TransactionLabel>
+          <S.TransactionContainer>
+            <S.TransactionLeft>
+              <S.TransactionRow>
+                <S.TransactionLabel>Received Amount :</S.TransactionLabel>
                 <Controller
                   name="receivedAmount"
                   control={control}
                   render={({ field }) => (
-                    <TransactionInput
+                    <S.TransactionInput
                       type="number"
                       placeholder="0"
                       {...field}
                     />
                   )}
                 />
-              </TransactionRow>
+              </S.TransactionRow>
 
-              <TransactionRow>
-                <TransactionLabel>Change Amount :</TransactionLabel>
+              <S.TransactionRow>
+                <S.TransactionLabel>Change Amount :</S.TransactionLabel>
                 <Controller
                   name="receivedAmount"
                   control={control}
                   render={({ field }) => (
-                    <TransactionInput
+                    <S.TransactionInput
                       type="number"
                       placeholder="0"
                       {...field}
                     />
                   )}
                 />
-              </TransactionRow>
+              </S.TransactionRow>
 
-              <TransactionCol>
-                <TransactionLabel>Payment Type :</TransactionLabel>
-                <PaymentTypeContainer>
-                  <PaymentButton
+              <S.TransactionCol>
+                <S.TransactionLabel>Payment Type :</S.TransactionLabel>
+                <S.PaymentTypeContainer>
+                  <S.PaymentButton
                     type="button"
                     active={paymentType === "cash"}
                     onClick={() => setPaymentType("cash")}
                   >
                     <FaMoneyBillWave /> Cash
-                  </PaymentButton>
+                  </S.PaymentButton>
 
-                  <PaymentButton
+                  <S.PaymentButton
                     type="button"
                     active={paymentType === "card"}
                     onClick={() => setPaymentType("card")}
                   >
                     <FaCreditCard /> Card
-                  </PaymentButton>
+                  </S.PaymentButton>
 
-                  <PaymentButton
+                  <S.PaymentButton
                     type="button"
                     active={paymentType === "scan"}
                     onClick={() => setPaymentType("scan")}
                   >
                     <FaQrcode /> Scan
-                  </PaymentButton>
-                </PaymentTypeContainer>
-              </TransactionCol>
+                  </S.PaymentButton>
+                </S.PaymentTypeContainer>
+              </S.TransactionCol>
 
               <div>
-                <TransactionLabel
+                <S.TransactionLabel
                   style={{ marginBottom: "0.5rem", display: "block" }}
                 >
                   Note :
-                </TransactionLabel>
+                </S.TransactionLabel>
                 <Controller
                   name="note"
                   control={control}
                   render={({ field }) => (
-                    <NoteTextArea placeholder="Type Note..." {...field} />
+                    <S.NoteTextArea placeholder="Type Note..." {...field} />
                   )}
                 />
               </div>
-            </TransactionLeft>
+            </S.TransactionLeft>
 
-            <TransactionRight>
-              <SummaryRow>
-                <SummaryLabel>Sub Total:</SummaryLabel>
-                <SummaryValue>Rs.{subtotal.toLocaleString()}</SummaryValue>
-              </SummaryRow>
+            <S.TransactionRight>
+              <S.SummaryRow>
+                <S.SummaryLabel>Sub Total:</S.SummaryLabel>
+                <S.SummaryValue>Rs.{subtotal.toLocaleString()}</S.SummaryValue>
+              </S.SummaryRow>
 
-              <VATRow>
+              <S.VATRow>
                 <div style={{ display: "flex", alignItems: "center" }}>
-                  <VATCheckbox
+                  <S.VATCheckbox
                     type="checkbox"
                     checked={vatEnabled}
                     onChange={(e) => setVatEnabled(e.target.checked)}
                   />
-                  <VATLabel>VAT 13%</VATLabel>
+                  <S.VATLabel>VAT 13%</S.VATLabel>
                 </div>
-                <VATValue>
+                <S.VATValue>
                   {vatEnabled ? (subtotal * 0.13).toFixed(2) : "0.00"}
-                </VATValue>
-              </VATRow>
+                </S.VATValue>
+              </S.VATRow>
 
-              <DiscountRow>
-                <DiscountLabel>Discount</DiscountLabel>
-                <DiscountInputWrapper>
+              <S.DiscountRow>
+                <S.DiscountLabel>Discount</S.DiscountLabel>
+                <S.DiscountInputWrapper>
                   <Controller
                     name="discount"
                     control={control}
                     render={({ field }) => (
-                      <DiscountInput
+                      <S.DiscountInput
                         type="number"
                         placeholder={isPercentage ? "0%" : "0.00"}
                         {...field}
                       />
                     )}
                   />
-                  <DiscountToggleButton
+                  <S.DiscountToggleButton
                     type="button"
                     onClick={() => setIsPercentage((prev) => !prev)}
                   >
                     {isPercentage ? "%" : "Rs"}
-                  </DiscountToggleButton>
-                </DiscountInputWrapper>
-              </DiscountRow>
+                  </S.DiscountToggleButton>
+                </S.DiscountInputWrapper>
+              </S.DiscountRow>
 
-              <TotalRow>
-                <SummaryLabel>Total Amount</SummaryLabel>
-                <SummaryValue>
+              <S.TotalRow>
+                <S.SummaryLabel>Total Amount</S.SummaryLabel>
+                <S.SummaryValue>
                   Rs.
                   {Math.max(
                     0,
@@ -1396,16 +722,17 @@ const Page = () => {
                       (vatEnabled ? subtotal * 0.13 : 0) -
                       (discount || 0)
                   ).toLocaleString()}
-                </SummaryValue>
-              </TotalRow>
-            </TransactionRight>
-          </TransactionContainer>
-          <FooterButtons>
-            <CancelButton type="button">Cancel</CancelButton>
-            <SaveButton type="submit">Save</SaveButton>
-          </FooterButtons>
+                </S.SummaryValue>
+              </S.TotalRow>
+            </S.TransactionRight>
+          </S.TransactionContainer>
+          <S.FooterButtons>
+            <S.CancelButton type="button">Cancel</S.CancelButton>
+            <S.SaveButton type="submit">Save</S.SaveButton>
+          </S.FooterButtons>
         </form>
-      </RightPanel>
+      </S.RightPanel>
+
       {isAddAppointmentModalOpen && (
         <AddAppointmentSearchModal
           onClose={() => setIsAddAppointmentModalOpen(false)}
@@ -1416,7 +743,7 @@ const Page = () => {
       {isQRModalOpen && (
         <QRModal
           qrSrc="/path-to-your-qr-code.png"
-          onClose={() => setPaymentType("cash")} // reset tab
+          onClose={() => setPaymentType("cash")}
         />
       )}
       {isRecentModalOpen && (
@@ -1426,7 +753,7 @@ const Page = () => {
           onSelectTransaction={handleSelectTransaction}
         />
       )}
-    </Wrapper>
+    </S.Wrapper>
   );
 };
 
