@@ -499,6 +499,11 @@ const Page = () => {
       return;
     }
 
+    if (data.receivedAmount < total) {
+      toast.error("Received amount cannot be less than the total amount.");
+      return;
+    }
+
     let discountPercentage = 0;
     if (isPercentage) {
       discountPercentage = data.discount;
