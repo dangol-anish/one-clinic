@@ -224,6 +224,7 @@ const Page = () => {
   const [transaction, setTransaction] = useState<any | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [serviceSearchQuery, setServiceSearchQuery] = useState("");
 
   const { control, handleSubmit, watch } = useForm<InvoiceForm>({
     defaultValues: {
@@ -270,6 +271,20 @@ const Page = () => {
     }, {} as Record<string, any[]>);
   }, [services]);
 
+  // Filter services based on active tab and search query
+  const filteredServices = useMemo(() => {
+    const currentTabServices = groupedServices[activeTab] || [];
+
+    if (!serviceSearchQuery.trim()) {
+      return currentTabServices;
+    }
+
+    const query = serviceSearchQuery.toLowerCase();
+    return currentTabServices.filter((service: any) =>
+      service.name.toLowerCase().includes(query)
+    );
+  }, [groupedServices, activeTab, serviceSearchQuery]);
+
   useEffect(() => {
     const fetchServices = async () => {
       if (clinicId) {
@@ -290,11 +305,6 @@ const Page = () => {
               })
             );
             setServices(processedServices);
-            if (processedServices.length > 0) {
-              const firstCategory = processedServices[0].type;
-              setActiveTab(serviceTypeMap[firstCategory] || "");
-            }
-            console.log("Processed Services:", processedServices);
           } else {
             console.error(
               "Fetched data is not in the expected format:",
@@ -311,6 +321,16 @@ const Page = () => {
   }, [clinicId]);
 
   useEffect(() => {
+    if (activeTab === "" && services.length > 0) {
+      const firstServiceType = services[0].type;
+      const categoryToActivate = serviceTypeMap[firstServiceType];
+      if (categoryToActivate) {
+        setActiveTab(categoryToActivate);
+      }
+    }
+  }, [services]);
+
+  useEffect(() => {
     if (paymentType === "scan") {
       setIsQRModalOpen(true);
     } else {
@@ -324,7 +344,9 @@ const Page = () => {
       if (exists) {
         return prev.filter((p) => !(p.id === item.id && p.name === item.name));
       }
-      return [...prev, { ...item, qty: 1 }];
+      // Don't include qty property when adding to selected
+      const { qty, ...itemWithoutQty } = item;
+      return [...prev, { ...itemWithoutQty, qty: 1 }];
     });
   };
 
@@ -334,7 +356,7 @@ const Page = () => {
       selected.forEach((s) => {
         const exists = updated.find((p) => p.id === s.id);
         if (exists) {
-          exists.qty += 1;
+          exists.qty += s.qty;
         } else {
           updated.push({ ...s });
         }
@@ -398,14 +420,17 @@ const Page = () => {
           <S.SearchInputWrapper>
             <S.SearchIcon />
             <S.SearchInput
-              placeholder="Search Procedure"
-              onClick={() => setIsAddAppointmentModalOpen(true)}
-              readOnly
+              placeholder="Search Service"
+              value={serviceSearchQuery}
+              onChange={(e) => setServiceSearchQuery(e.target.value)}
             />
           </S.SearchInputWrapper>
           <S.SearchButton
             type="button"
-            onClick={() => setIsAddAppointmentModalOpen(true)}
+            onClick={() => {
+              // Optional: You can add additional search logic here if needed
+              console.log("Searching for:", serviceSearchQuery);
+            }}
           >
             Search
           </S.SearchButton>
@@ -423,7 +448,7 @@ const Page = () => {
                   value={tabToDropdown[activeTab] || "procedure"}
                   onChange={(e) => {
                     const newDropdownValue = e.target.value;
-                    field.onChange(e); // Update react-hook-form state
+                    field.onChange(e);
                     const newTabValue = dropdownToTab[newDropdownValue];
                     if (newTabValue) {
                       setActiveTab(newTabValue);
@@ -442,7 +467,7 @@ const Page = () => {
 
         {activePatient === null ? (
           <S.CardGrid>
-            {(groupedServices[activeTab] || []).map((item: any) => (
+            {filteredServices.map((item: any) => (
               <S.Card
                 key={`${item.id}-${item.name}`}
                 selected={
@@ -495,7 +520,7 @@ const Page = () => {
             <S.SearchInputWrapper>
               <S.SearchIcon />
               <S.SearchInput
-                placeholder="Search Procedure"
+                placeholder="Search Patient"
                 onClick={() => setIsAddAppointmentModalOpen(true)}
                 readOnly
               />

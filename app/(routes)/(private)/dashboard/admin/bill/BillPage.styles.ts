@@ -89,6 +89,12 @@ export const CardGrid = styled.div`
   height: 650px;
   overflow-y: auto;
   padding-right: 0.5rem;
+
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera*/
+  }
 `;
 
 export const ImageContainer = styled.div`
