@@ -9,7 +9,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState, AppDispatch } from "@/app/store/store";
 import {
   fetchPatientsForAppointment,
-  setSelectedPatient,
+  setSelectedPatient as setReduxSelectedPatient,
   setClinicId,
   Patient as ReduxPatient,
 } from "@/app/store/slices/appointmentBookingSlice";
@@ -17,6 +17,11 @@ import { toast } from "react-toastify";
 
 interface AddAppointmentSearchModalProps {
   onClose: () => void;
+  onOpenAddPatient: () => void;
+  onOpenAddAppointment: () => void;
+  patients?: ReduxPatient[];
+  onPatientSelect?: (patient: ReduxPatient) => void;
+  selectedPatientProp?: ReduxPatient | null;
 }
 
 interface PatientItemProps {
@@ -338,32 +343,34 @@ const ContinueButton = styled.button<ContinueButtonProps>`
   `}
 `;
 
-interface AddAppointmentSearchModalProps {
-  onClose: () => void;
-  onOpenAddPatient: () => void;
-  onOpenAddAppointment: () => void;
-}
-
 const AddAppointmentSearchModal: React.FC<AddAppointmentSearchModalProps> = ({
   onClose,
   onOpenAddPatient,
   onOpenAddAppointment,
+  patients: patientsProp,
+  onPatientSelect,
+  selectedPatientProp,
 }) => {
   const dispatch = useDispatch<AppDispatch>();
-  const { patients, selectedPatient, status, error } = useSelector(
-    (state: RootState) => state.appointmentBooking
-  );
+  const {
+    patients: patientsFromRedux,
+    selectedPatient: selectedPatientFromRedux,
+    status,
+    error,
+  } = useSelector((state: RootState) => state.appointmentBooking);
   const clinic = useSelector((state: RootState) => state.clinic.clinic);
   const clinicId = clinic?.data?.id;
 
   const [searchQuery, setSearchQuery] = useState<string>("");
 
+  const isPropDriven = patientsProp !== undefined;
+
   useEffect(() => {
-    if (onClose && clinicId) {
+    if (!isPropDriven && onClose && clinicId) {
       dispatch(fetchPatientsForAppointment(clinicId));
       dispatch(setClinicId(clinicId)); // Store clinicId in appointmentBooking slice
     }
-  }, [onClose, clinicId, dispatch]);
+  }, [isPropDriven, onClose, clinicId, dispatch]);
 
   useEffect(() => {
     if (status === "failed" && error) {
@@ -372,17 +379,23 @@ const AddAppointmentSearchModal: React.FC<AddAppointmentSearchModalProps> = ({
   }, [status, error]);
 
   const handleContinue = (): void => {
-    if (!selectedPatient) {
+    if (!(selectedPatientProp || selectedPatientFromRedux)) {
       toast.error("Please select a patient to continue.");
       return;
     }
-    console.log("Selected Patient for Appointment:", selectedPatient);
+    console.log(
+      "Selected Patient for Appointment:",
+      selectedPatientProp || selectedPatientFromRedux
+    );
     onOpenAddAppointment(); // call the parent callback
   };
 
   const handleAddNewPatient = (): void => {
     onOpenAddPatient(); // call the parent callback
   };
+
+  const patients = patientsProp || patientsFromRedux;
+  const selectedPatient = selectedPatientProp || selectedPatientFromRedux;
 
   const filteredPatients: ReduxPatient[] = patients.filter(
     (patient) =>
@@ -391,19 +404,26 @@ const AddAppointmentSearchModal: React.FC<AddAppointmentSearchModalProps> = ({
   );
 
   const handlePatientSelect = (patient: ReduxPatient): void => {
-    dispatch(setSelectedPatient(patient));
+    if (onPatientSelect) {
+      onPatientSelect(patient);
+    } else {
+      dispatch(setReduxSelectedPatient(patient));
+    }
   };
 
   const handleSearchInputChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ): void => {
     setSearchQuery(e.target.value);
-    // Reset selected patient when search changes
-    dispatch(setSelectedPatient(null));
+    if (!isPropDriven) {
+      dispatch(setReduxSelectedPatient(null));
+    }
   };
 
   const showNotFound =
-    searchQuery.trim() !== "" && filteredPatients.length === 0 && status !== "loading";
+    searchQuery.trim() !== "" &&
+    filteredPatients.length === 0 &&
+    (isPropDriven || status !== "loading");
 
   return (
     <Overlay>
@@ -428,7 +448,7 @@ const AddAppointmentSearchModal: React.FC<AddAppointmentSearchModalProps> = ({
         </SearchBarContainer>
 
         <PatientList>
-          {status === "loading" ? (
+          {status === "loading" && !isPropDriven ? (
             <NotFoundContainer>
               <NotFoundText>Loading patients...</NotFoundText>
             </NotFoundContainer>

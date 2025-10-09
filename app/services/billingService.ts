@@ -25,3 +25,19 @@ export const getAllServices = async (clinicId: string) => {
     );
   }
 };
+
+export const getBillablePatients = async (clinicId: string) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/bill/patients/${clinicId}`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch billable patients"
+    );
+  }
+};

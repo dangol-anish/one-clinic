@@ -15,7 +15,10 @@ import RecentTransactionModal from "@/app/components/dashboard/admin/bill/Recent
 import { useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/store/store";
-import { getAllServices } from "@/app/services/billingService";
+import {
+  getAllServices,
+  getBillablePatients,
+} from "@/app/services/billingService";
 import { getAvatarSrc } from "@/app/utils/imageUtils";
 import CustomerPhoto from "@/public/dashboard/admin/bill/CustomerPhoto.svg";
 import * as S from "./BillPage.styles";
@@ -217,6 +220,24 @@ const Page = () => {
   const [isPercentage, setIsPercentage] = useState(true);
   const [isAddAppointmentModalOpen, setIsAddAppointmentModalOpen] =
     useState(false);
+
+  const handlePatientSearchClick = async () => {
+    setIsAddAppointmentModalOpen(true);
+    if (clinicId) {
+      try {
+        const patientsData = await getBillablePatients(clinicId.toString());
+        if (patientsData?.data?.success) {
+          setBillablePatients(patientsData.data.data);
+        }
+        console.log("Billable Patients Data:", patientsData);
+      } catch (error) {
+        console.error("Error fetching billable patients:", error);
+      }
+    } else {
+      console.log("Clinic ID not found, cannot fetch patients.");
+    }
+  };
+
   const [isQRModalOpen, setIsQRModalOpen] = useState(false);
   const [isRecentModalOpen, setIsRecentModalOpen] = useState(false);
   const [activePatient, setActivePatient] = useState<number | null>(null);
@@ -225,6 +246,7 @@ const Page = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [serviceSearchQuery, setServiceSearchQuery] = useState("");
+  const [billablePatients, setBillablePatients] = useState<any[]>([]);
 
   const { control, handleSubmit, watch } = useForm<InvoiceForm>({
     defaultValues: {
@@ -396,6 +418,11 @@ const Page = () => {
     router.push(`bill/transaction/${id}`);
   };
 
+  const handlePatientSelect = (patient: any) => {
+    setActivePatient(patient);
+    setIsAddAppointmentModalOpen(false);
+  };
+
   const onSubmit = (data: InvoiceForm) => {
     console.log("Invoice submitted:", { cart, ...data, total });
   };
@@ -521,13 +548,13 @@ const Page = () => {
               <S.SearchIcon />
               <S.SearchInput
                 placeholder="Search Patient"
-                onClick={() => setIsAddAppointmentModalOpen(true)}
+                onClick={handlePatientSearchClick}
                 readOnly
               />
             </S.SearchInputWrapper>
             <S.SearchButton
               type="button"
-              onClick={() => setIsAddAppointmentModalOpen(true)}
+              onClick={handlePatientSearchClick}
             >
               Search
             </S.SearchButton>

@@ -3,6 +3,7 @@
 This document provides a comprehensive overview of the API endpoints exposed by the Billing Module. It details the functionality of each endpoint, expected request formats, and typical response structures.
 
 ## Table of Contents
+
 - [Enums](#enums)
   - [Service Type Enum](#service-type-enum)
   - [Payment Type Enum](#payment-type-enum)
@@ -21,24 +22,26 @@ This document provides a comprehensive overview of the API endpoints exposed by 
 ## Enums
 
 ### Service Type Enum
+
 Defines the possible types of services that can be part of a transaction.
 
-| Value       | Description                               |
-|-------------|-------------------------------------------|
-| `PROCEDURE` | Represents a medical procedure.           |
-| `LAB_TEST`  | Represents a laboratory test.             |
-| `PRODUCT`   | Represents a medical product.             |
+| Value       | Description                     |
+| ----------- | ------------------------------- |
+| `PROCEDURE` | Represents a medical procedure. |
+| `LAB_TEST`  | Represents a laboratory test.   |
+| `PRODUCT`   | Represents a medical product.   |
 
 ### Payment Type Enum
+
 Defines the possible methods of payment for a transaction.
 
-| Value             | Description                               |
-|-------------------|-------------------------------------------|
-| `Cash`            | Payment made in physical currency.        |
-| `Card`            | Payment made via credit or debit card.    |
-| `Online Transfer` | Payment made through online banking.      |
-| `Insurance`       | Payment covered by an insurance policy.   |
-| `Other`           | Any other payment method not listed.      |
+| Value             | Description                             |
+| ----------------- | --------------------------------------- |
+| `Cash`            | Payment made in physical currency.      |
+| `Card`            | Payment made via credit or debit card.  |
+| `Online Transfer` | Payment made through online banking.    |
+| `Insurance`       | Payment covered by an insurance policy. |
+| `Other`           | Any other payment method not listed.    |
 
 ---
 
@@ -54,11 +57,12 @@ Retrieves a list of all available services (procedures, products, lab tests) ass
 
 #### Request Parameters
 
-| Name       | Type     | Description                               | Required |
-|------------|----------|-------------------------------------------|----------|
-| `clinicId` | `number` | The unique identifier of the clinic.      | Yes      |
+| Name       | Type     | Description                          | Required |
+| ---------- | -------- | ------------------------------------ | -------- |
+| `clinicId` | `number` | The unique identifier of the clinic. | Yes      |
 
 #### Request Body
+
 None.
 
 #### Response Structure
@@ -99,11 +103,12 @@ Retrieves a list of patient names and emails associated with a specific clinic.
 
 #### Request Parameters
 
-| Name       | Type     | Description                               | Required |
-|------------|----------|-------------------------------------------|----------|
-| `clinicId` | `number` | The unique identifier of the clinic.      | Yes      |
+| Name       | Type     | Description                          | Required |
+| ---------- | -------- | ------------------------------------ | -------- |
+| `clinicId` | `number` | The unique identifier of the clinic. | Yes      |
 
 #### Request Body
+
 None.
 
 #### Response Structure
@@ -115,7 +120,10 @@ None.
     {
       "id": 1,
       "fullName": "John Doe",
-      "email": "john.doe@example.com"
+      "email": "john.doe@example.com",
+      "age": 30,
+      "gender": "Male" | "Female" | "Other",
+      "bloodGroup": "A+"
     },
     // ... more patients
   ]
@@ -161,26 +169,26 @@ Creates a new billing transaction.
 
 #### Request Body Schema (Joi Validation)
 
-| Field                        | Type      | Description                                                              | Required | Default | Validation                                                              |
-|------------------------------|-----------|--------------------------------------------------------------------------|----------|---------|-------------------------------------------------------------------------|
-| `patientId`                  | `number`  | The ID of the patient associated with the transaction.                   | Yes      |         | Integer, positive.                                                      |
-| `serviceType`                | `string`  | The type of service. See [Service Type Enum](#service-type-enum).        | Yes      |         | Must be one of `PROCEDURE`, `LAB_TEST`, `PRODUCT`.                      |
-| `serviceId`                  | `number`  | The ID of the specific service (procedure, product, or lab test).        | Yes      |         | Integer, positive.                                                      |
-| `quantity`                   | `number`  | The quantity of the service/product.                                     | Yes      |         | Integer, minimum 1.                                                     |
-| `receivedAmount`             | `number`  | The amount of money received from the patient.                           | Yes      |         | Minimum 0. Must be sufficient to cover `totalAmountAfterEverything`.    |
-| `paymentType`                | `string`  | The method of payment. See [Payment Type Enum](#payment-type-enum).      | Yes      |         | Must be one of `Cash`, `Card`, `Online Transfer`, `Insurance`, `Other`. |
-| `clinicId`                   | `number`  | The ID of the clinic where the transaction occurred.                     | Yes      |         | Integer, positive.                                                      |
-| `note`                       | `string`  | Optional notes or comments about the transaction.                        | No       | `null`  |                                                                         |
-| `vatPercent`                 | `number`  | The VAT percentage applied to the transaction.                           | No       | `0`     | Minimum 0, maximum 100.                                                 |
-| `discountPercentage`         | `number`  | The discount percentage applied to the transaction.                      | No       | `0`     | Minimum 0, maximum 100.                                                 |
-| `transactionDate`            | `string`  | The date and time of the transaction in ISO format.                      | No       | `new Date()` | ISO date format.                                                        |
-| `serviceName`                | `string`  | (Calculated by backend) The name of the service.                         | No       |         | Max 255 characters.                                                     |
-| `unitPrice`                  | `number`  | (Calculated by backend) The unit price of the service.                   | No       |         | Positive.                                                               |
-| `totalAmountBeforeDiscountVat` | `number`  | (Calculated by backend) Total before discount and VAT.                   | No       |         | Positive.                                                               |
-| `changeAmount`               | `number`  | (Calculated by backend) The change to be given back to the patient.      | No       | `0`     | Minimum 0.                                                              |
-| `vatAmount`                  | `number`  | (Calculated by backend) The calculated VAT amount.                       | No       | `0`     | Minimum 0.                                                              |
-| `discountAmount`             | `number`  | (Calculated by backend) The calculated discount amount.                  | No       | `0`     | Minimum 0.                                                              |
-| `totalAmountAfterEverything` | `number`  | (Calculated by backend) The final total amount after all calculations.   | No       |         | Positive.                                                               |
+| Field                          | Type     | Description                                                            | Required | Default      | Validation                                                              |
+| ------------------------------ | -------- | ---------------------------------------------------------------------- | -------- | ------------ | ----------------------------------------------------------------------- |
+| `patientId`                    | `number` | The ID of the patient associated with the transaction.                 | Yes      |              | Integer, positive.                                                      |
+| `serviceType`                  | `string` | The type of service. See [Service Type Enum](#service-type-enum).      | Yes      |              | Must be one of `PROCEDURE`, `LAB_TEST`, `PRODUCT`.                      |
+| `serviceId`                    | `number` | The ID of the specific service (procedure, product, or lab test).      | Yes      |              | Integer, positive.                                                      |
+| `quantity`                     | `number` | The quantity of the service/product.                                   | Yes      |              | Integer, minimum 1.                                                     |
+| `receivedAmount`               | `number` | The amount of money received from the patient.                         | Yes      |              | Minimum 0. Must be sufficient to cover `totalAmountAfterEverything`.    |
+| `paymentType`                  | `string` | The method of payment. See [Payment Type Enum](#payment-type-enum).    | Yes      |              | Must be one of `Cash`, `Card`, `Online Transfer`, `Insurance`, `Other`. |
+| `clinicId`                     | `number` | The ID of the clinic where the transaction occurred.                   | Yes      |              | Integer, positive.                                                      |
+| `note`                         | `string` | Optional notes or comments about the transaction.                      | No       | `null`       |                                                                         |
+| `vatPercent`                   | `number` | The VAT percentage applied to the transaction.                         | No       | `0`          | Minimum 0, maximum 100.                                                 |
+| `discountPercentage`           | `number` | The discount percentage applied to the transaction.                    | No       | `0`          | Minimum 0, maximum 100.                                                 |
+| `transactionDate`              | `string` | The date and time of the transaction in ISO format.                    | No       | `new Date()` | ISO date format.                                                        |
+| `serviceName`                  | `string` | (Calculated by backend) The name of the service.                       | No       |              | Max 255 characters.                                                     |
+| `unitPrice`                    | `number` | (Calculated by backend) The unit price of the service.                 | No       |              | Positive.                                                               |
+| `totalAmountBeforeDiscountVat` | `number` | (Calculated by backend) Total before discount and VAT.                 | No       |              | Positive.                                                               |
+| `changeAmount`                 | `number` | (Calculated by backend) The change to be given back to the patient.    | No       | `0`          | Minimum 0.                                                              |
+| `vatAmount`                    | `number` | (Calculated by backend) The calculated VAT amount.                     | No       | `0`          | Minimum 0.                                                              |
+| `discountAmount`               | `number` | (Calculated by backend) The calculated discount amount.                | No       | `0`          | Minimum 0.                                                              |
+| `totalAmountAfterEverything`   | `number` | (Calculated by backend) The final total amount after all calculations. | No       |              | Positive.                                                               |
 
 #### Response Structure
 
@@ -194,19 +202,19 @@ Creates a new billing transaction.
     "serviceType": "PROCEDURE",
     "serviceId": 101,
     "serviceName": "Dental Checkup",
-    "unitPrice": 120.00,
+    "unitPrice": 120.0,
     "quantity": 1,
-    "totalAmountBeforeDiscountVat": 120.00,
+    "totalAmountBeforeDiscountVat": 120.0,
     "transactionId": "TRN-1678886400000",
-    "receivedAmount": 150.00,
-    "changeAmount": 25.80,
+    "receivedAmount": 150.0,
+    "changeAmount": 25.8,
     "paymentType": "Cash",
     "note": "Regular checkup",
     "vatPercent": 13,
-    "vatAmount": 13.80,
+    "vatAmount": 13.8,
     "discountPercentage": 10,
-    "discountAmount": 12.00,
-    "totalAmountAfterEverything": 124.20,
+    "discountAmount": 12.0,
+    "totalAmountAfterEverything": 124.2,
     "clinicId": 1,
     "transactionDate": "2025-10-09T10:00:00.000Z",
     "createdAt": "2025-10-09T10:00:00.000Z",
@@ -237,10 +245,11 @@ Retrieves a single transaction by its unique identifier.
 #### Request Parameters
 
 | Name | Type     | Description                               | Required |
-|------|----------|-------------------------------------------|----------|
+| ---- | -------- | ----------------------------------------- | -------- |
 | `id` | `number` | The unique identifier of the transaction. | Yes      |
 
 #### Request Body
+
 None.
 
 #### Response Structure
@@ -254,19 +263,19 @@ None.
     "serviceType": "PROCEDURE",
     "serviceId": 101,
     "serviceName": "Dental Checkup",
-    "unitPrice": 120.00,
+    "unitPrice": 120.0,
     "quantity": 1,
-    "totalAmountBeforeDiscountVat": 120.00,
+    "totalAmountBeforeDiscountVat": 120.0,
     "transactionId": "TRN-1678886400000",
-    "receivedAmount": 150.00,
-    "changeAmount": 25.80,
+    "receivedAmount": 150.0,
+    "changeAmount": 25.8,
     "paymentType": "Cash",
     "note": "Regular checkup",
     "vatPercent": 13,
-    "vatAmount": 13.80,
+    "vatAmount": 13.8,
     "discountPercentage": 10,
-    "discountAmount": 12.00,
-    "totalAmountAfterEverything": 124.20,
+    "discountAmount": 12.0,
+    "totalAmountAfterEverything": 124.2,
     "clinicId": 1,
     "transactionDate": "2025-10-09T10:00:00.000Z",
     "createdAt": "2025-10-09T10:00:00.000Z",
@@ -296,11 +305,12 @@ Retrieves all transactions associated with a specific clinic.
 
 #### Request Parameters
 
-| Name       | Type     | Description                               | Required |
-|------------|----------|-------------------------------------------|----------|
-| `clinicId` | `number` | The unique identifier of the clinic.      | Yes      |
+| Name       | Type     | Description                          | Required |
+| ---------- | -------- | ------------------------------------ | -------- |
+| `clinicId` | `number` | The unique identifier of the clinic. | Yes      |
 
 #### Request Body
+
 None.
 
 #### Response Structure
@@ -315,24 +325,24 @@ None.
       "serviceType": "PROCEDURE",
       "serviceId": 101,
       "serviceName": "Dental Checkup",
-      "unitPrice": 120.00,
+      "unitPrice": 120.0,
       "quantity": 1,
-      "totalAmountBeforeDiscountVat": 120.00,
+      "totalAmountBeforeDiscountVat": 120.0,
       "transactionId": "TRN-1678886400000",
-      "receivedAmount": 150.00,
-      "changeAmount": 25.80,
+      "receivedAmount": 150.0,
+      "changeAmount": 25.8,
       "paymentType": "Cash",
       "note": "Regular checkup",
       "vatPercent": 13,
-      "vatAmount": 13.80,
+      "vatAmount": 13.8,
       "discountPercentage": 10,
-      "discountAmount": 12.00,
-      "totalAmountAfterEverything": 124.20,
+      "discountAmount": 12.0,
+      "totalAmountAfterEverything": 124.2,
       "clinicId": 1,
       "transactionDate": "2025-10-09T10:00:00.000Z",
       "createdAt": "2025-10-09T10:00:00.000Z",
       "updatedAt": "2025-10-09T10:00:00.000Z"
-    },
+    }
     // ... more transactions
   ]
 }
@@ -359,11 +369,12 @@ Retrieves a summarized list of transactions for a specific clinic, including tra
 
 #### Request Parameters
 
-| Name       | Type     | Description                               | Required |
-|------------|----------|-------------------------------------------|----------|
-| `clinicId` | `number` | The unique identifier of the clinic.      | Yes      |
+| Name       | Type     | Description                          | Required |
+| ---------- | -------- | ------------------------------------ | -------- |
+| `clinicId` | `number` | The unique identifier of the clinic. | Yes      |
 
 #### Request Body
+
 None.
 
 #### Response Structure
@@ -376,9 +387,9 @@ None.
       "transactionId": "TRN-1678886400000",
       "patientName": "John Doe",
       "serviceType": "PROCEDURE",
-      "totalPrice": 124.20,
+      "totalPrice": 124.2,
       "transactionDate": "2025-10-09T10:00:00.000Z"
-    },
+    }
     // ... more transaction summaries
   ]
 }
@@ -406,7 +417,7 @@ Updates an existing billing transaction.
 #### Request Parameters
 
 | Name | Type     | Description                               | Required |
-|------|----------|-------------------------------------------|----------|
+| ---- | -------- | ----------------------------------------- | -------- |
 | `id` | `number` | The unique identifier of the transaction. | Yes      |
 
 #### Request Body
@@ -427,26 +438,26 @@ Updates an existing billing transaction.
 
 #### Request Body Schema (Joi Validation)
 
-| Field                        | Type      | Description                                                              | Required | Default | Validation                                                              |
-|------------------------------|-----------|--------------------------------------------------------------------------|----------|---------|-------------------------------------------------------------------------|
-| `patientId`                  | `number`  | The ID of the patient associated with the transaction.                   | No       |         | Integer, positive.                                                      |
-| `serviceType`                | `string`  | The type of service. See [Service Type Enum](#service-type-enum).        | No       |         | Must be one of `PROCEDURE`, `LAB_TEST`, `PRODUCT`.                      |
-| `serviceId`                  | `number`  | The ID of the specific service (procedure, product, or lab test).        | No       |         | Integer, positive.                                                      |
-| `quantity`                   | `number`  | The quantity of the service/product.                                     | No       |         | Integer, minimum 1.                                                     |
-| `receivedAmount`             | `number`  | The amount of money received from the patient.                           | No       |         | Minimum 0. Must be sufficient to cover `totalAmountAfterEverything`.    |
-| `paymentType`                | `string`  | The method of payment. See [Payment Type Enum](#payment-type-enum).      | No       |         | Must be one of `Cash`, `Card`, `Online Transfer`, `Insurance`, `Other`. |
-| `note`                       | `string`  | Optional notes or comments about the transaction.                        | No       | `null`  |                                                                         |
-| `vatPercent`                 | `number`  | The VAT percentage applied to the transaction.                           | No       | `0`     | Minimum 0, maximum 100.                                                 |
-| `discountPercentage`         | `number`  | The discount percentage applied to the transaction.                      | No       | `0`     | Minimum 0, maximum 100.                                                 |
-| `transactionDate`            | `string`  | The date and time of the transaction in ISO format.                      | No       |         | ISO date format.                                                        |
-| `serviceName`                | `string`  | (Calculated by backend) The name of the service.                         | No       |         | Max 255 characters.                                                     |
-| `unitPrice`                  | `number`  | (Calculated by backend) The unit price of the service.                   | No       |         | Positive.                                                               |
-| `totalAmountBeforeDiscountVat` | `number`  | (Calculated by backend) Total before discount and VAT.                   | No       |         | Positive.                                                               |
-| `changeAmount`               | `number`  | (Calculated by backend) The change to be given back to the patient.      | No       | `0`     | Minimum 0.                                                              |
-| `vatAmount`                  | `number`  | (Calculated by backend) The calculated VAT amount.                       | No       | `0`     | Minimum 0.                                                              |
-| `discountAmount`             | `number`  | (Calculated by backend) The calculated discount amount.                  | No       | `0`     | Minimum 0.                                                              |
-| `totalAmountAfterEverything` | `number`  | (Calculated by backend) The final total amount after all calculations.   | No       |         | Positive.                                                               |
-| `clinicId`                   | `number`  | (Not updatable via this endpoint) The ID of the clinic.                  | No       |         | Integer, positive.                                                      |
+| Field                          | Type     | Description                                                            | Required | Default | Validation                                                              |
+| ------------------------------ | -------- | ---------------------------------------------------------------------- | -------- | ------- | ----------------------------------------------------------------------- |
+| `patientId`                    | `number` | The ID of the patient associated with the transaction.                 | No       |         | Integer, positive.                                                      |
+| `serviceType`                  | `string` | The type of service. See [Service Type Enum](#service-type-enum).      | No       |         | Must be one of `PROCEDURE`, `LAB_TEST`, `PRODUCT`.                      |
+| `serviceId`                    | `number` | The ID of the specific service (procedure, product, or lab test).      | No       |         | Integer, positive.                                                      |
+| `quantity`                     | `number` | The quantity of the service/product.                                   | No       |         | Integer, minimum 1.                                                     |
+| `receivedAmount`               | `number` | The amount of money received from the patient.                         | No       |         | Minimum 0. Must be sufficient to cover `totalAmountAfterEverything`.    |
+| `paymentType`                  | `string` | The method of payment. See [Payment Type Enum](#payment-type-enum).    | No       |         | Must be one of `Cash`, `Card`, `Online Transfer`, `Insurance`, `Other`. |
+| `note`                         | `string` | Optional notes or comments about the transaction.                      | No       | `null`  |                                                                         |
+| `vatPercent`                   | `number` | The VAT percentage applied to the transaction.                         | No       | `0`     | Minimum 0, maximum 100.                                                 |
+| `discountPercentage`           | `number` | The discount percentage applied to the transaction.                    | No       | `0`     | Minimum 0, maximum 100.                                                 |
+| `transactionDate`              | `string` | The date and time of the transaction in ISO format.                    | No       |         | ISO date format.                                                        |
+| `serviceName`                  | `string` | (Calculated by backend) The name of the service.                       | No       |         | Max 255 characters.                                                     |
+| `unitPrice`                    | `number` | (Calculated by backend) The unit price of the service.                 | No       |         | Positive.                                                               |
+| `totalAmountBeforeDiscountVat` | `number` | (Calculated by backend) Total before discount and VAT.                 | No       |         | Positive.                                                               |
+| `changeAmount`                 | `number` | (Calculated by backend) The change to be given back to the patient.    | No       | `0`     | Minimum 0.                                                              |
+| `vatAmount`                    | `number` | (Calculated by backend) The calculated VAT amount.                     | No       | `0`     | Minimum 0.                                                              |
+| `discountAmount`               | `number` | (Calculated by backend) The calculated discount amount.                | No       | `0`     | Minimum 0.                                                              |
+| `totalAmountAfterEverything`   | `number` | (Calculated by backend) The final total amount after all calculations. | No       |         | Positive.                                                               |
+| `clinicId`                     | `number` | (Not updatable via this endpoint) The ID of the clinic.                | No       |         | Integer, positive.                                                      |
 
 #### Response Structure
 
@@ -460,19 +471,19 @@ Updates an existing billing transaction.
     "serviceType": "PROCEDURE",
     "serviceId": 101,
     "serviceName": "Dental Checkup",
-    "unitPrice": 120.00,
+    "unitPrice": 120.0,
     "quantity": 2,
-    "totalAmountBeforeDiscountVat": 240.00,
+    "totalAmountBeforeDiscountVat": 240.0,
     "transactionId": "TRN-1678886400000",
-    "receivedAmount": 300.00,
-    "changeAmount": 30.00,
+    "receivedAmount": 300.0,
+    "changeAmount": 30.0,
     "paymentType": "Card",
     "note": "Updated notes",
     "vatPercent": 15,
-    "vatAmount": 34.50,
+    "vatAmount": 34.5,
     "discountPercentage": 5,
-    "discountAmount": 12.00,
-    "totalAmountAfterEverything": 268.50,
+    "discountAmount": 12.0,
+    "totalAmountAfterEverything": 268.5,
     "clinicId": 1,
     "transactionDate": "2025-10-09T10:00:00.000Z",
     "createdAt": "2025-10-09T10:00:00.000Z",
@@ -503,10 +514,11 @@ Deletes a transaction by its unique identifier.
 #### Request Parameters
 
 | Name | Type     | Description                               | Required |
-|------|----------|-------------------------------------------|----------|
+| ---- | -------- | ----------------------------------------- | -------- |
 | `id` | `number` | The unique identifier of the transaction. | Yes      |
 
 #### Request Body
+
 None.
 
 #### Response Structure
