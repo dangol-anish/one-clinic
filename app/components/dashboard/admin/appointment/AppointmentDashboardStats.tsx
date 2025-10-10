@@ -14,7 +14,7 @@ import {
   selectNextUpcomingAppointment,
   selectDashboardStatus,
 } from "@/app/store/slices/dashboardSlice";
-import { AppDispatch } from "@/app/store/store";
+import { AppDispatch, RootState } from "@/app/store/store";
 import AddAppointmentSearchModal from "./AddAppointmentSearchModal";
 import AddAppointmentModal from "./AddAppointmentModal";
 import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal";

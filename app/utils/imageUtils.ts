@@ -1,3 +1,4 @@
+import { base64ToDataUrl } from "./base64ToUrl";
 import TableImage from "@/public/dashboard/admin/team/TableImage.svg";
 
 /**
@@ -8,33 +9,46 @@ import TableImage from "@/public/dashboard/admin/team/TableImage.svg";
  * @param image The image data, which can be a URL, path, Base64 string, or null.
  * @returns A valid image src string (data URI, full URL, or placeholder path).
  */
-export const getAvatarSrc = (image?: string | string[]): string => {
-  if (!image) return (TableImage as any).src || TableImage;
+export const getAvatarSrc = (image: string | string[] | undefined): string => {
+  // Handle initial null/undefined image input
+  if (!image) {
+    return (TableImage as any).src || TableImage;
+  }
 
-  const firstImage = Array.isArray(image)
-    ? image.length === 0
-      ? ""
-      : image[0]
-    : image;
+  let firstImage: string | undefined;
 
-  if (!firstImage) return (TableImage as any).src || TableImage;
+  if (Array.isArray(image)) {
+    if (image.length > 0) {
+      const firstElement = image[0];
+      // Check if the first element is an object and has an 'imageUrl' property
+      if (typeof firstElement === 'object' && firstElement !== null && 'imageUrl' in firstElement) {
+        firstImage = (firstElement as { imageUrl: string }).imageUrl;
+      } else if (typeof firstElement === 'string') {
+        // If it's an array of strings
+        firstImage = firstElement;
+      }
+    }
+  } else {
+    firstImage = image;
+  }
+
+  // Robust check for firstImage being a valid string
+  if (typeof firstImage !== 'string' || !firstImage) {
+    return (TableImage as any).src || TableImage;
+  }
 
   // Case 1: Already a data URL or absolute HTTP/HTTPS URL
   if (firstImage.startsWith("data:") || firstImage.startsWith("http")) {
     return firstImage;
   }
 
-  // Case 2: Raw base64 string (without "data:" prefix)
+  // Case 2: Raw base64 string (without "data:" prefix) - from original
+  // This check needs to be before the relative path check, as a base64 string might not start with '/'
   if (!firstImage.startsWith("/") && firstImage.length > 100) {
     return `data:image/jpeg;base64,${firstImage}`;
   }
 
-  const isPathLike = firstImage.includes("/") || firstImage.includes(".");
-  if (!isPathLike) {
-    return (TableImage as any).src || TableImage;
-  }
-
-  // Case 3: Relative path
+  // Case 3: Relative path - from original, with base URL construction
   const token =
     typeof window !== "undefined"
       ? localStorage.getItem("token") || sessionStorage.getItem("token")
@@ -43,6 +57,7 @@ export const getAvatarSrc = (image?: string | string[]): string => {
 
   if (baseUrl) {
     let path = firstImage;
+    // Ensure correct path concatenation
     if (baseUrl.endsWith("/") && path.startsWith("/")) {
       path = path.substring(1);
     } else if (!baseUrl.endsWith("/") && !path.startsWith("/")) {
@@ -51,6 +66,7 @@ export const getAvatarSrc = (image?: string | string[]): string => {
 
     let constructedUrl = `${baseUrl}${path}`;
 
+    // Add /uploads prefix if not already present and not an API path
     if (!path.startsWith("/api/") && !path.startsWith("/uploads/")) {
       constructedUrl = `${baseUrl}/uploads${path}`;
     }
@@ -58,6 +74,7 @@ export const getAvatarSrc = (image?: string | string[]): string => {
     return `${constructedUrl}${token ? `?token=${token}` : ""}`;
   }
 
+  // Fallback if baseUrl is not defined or other cases
   return firstImage;
 };
 

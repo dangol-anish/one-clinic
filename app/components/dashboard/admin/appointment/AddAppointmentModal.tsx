@@ -37,6 +37,9 @@ import {
 } from "@/app/store/slices/appointmentBookingSlice";
 import { toast } from "react-toastify";
 import { transformAppointmentDataForAPI } from "@/app/utils/transformAppointmentData";
+import { base64ToDataUrl } from "@/app/utils/base64ToUrl";
+import { getAvatarSrc } from "@/app/utils/imageUtils";
+
 interface AddAppointmentModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -44,31 +47,6 @@ interface AddAppointmentModalProps {
   patientName?: string;
 }
 
-const DatePickerStyles = `
-  .react-datepicker__day--highlighted {
-    background-color: var(--color-primary) !important;
-    color: white !important;
-    border-radius: 4px;
-  }
-  
-  .react-datepicker__day--highlighted:hover {
-    background-color: var(--color-primary) !important;
-    opacity: 0.8;
-  }
-  
-  .has-availability {
-    background-color: var(--color-primary) !important;
-    color: white !important;
-    border-radius: 4px;
-  }
-  
-  .has-availability:hover {
-    background-color: var(--color-primary) !important;
-    opacity: 0.8;
-  }
-`;
-
-// Alternative: Add this above your component or in your styled components
 const DatePickerWrapper = styled.div`
   margin-top: 1em;
 
@@ -118,8 +96,6 @@ const DatePickerWrapper = styled.div`
   }
 `;
 
-const serviceCategories = Object.values(ServiceType);
-
 const ModalOverlay = styled.div<{ isOpen: boolean }>`
   position: fixed;
   top: 0;
@@ -139,7 +115,6 @@ const ModalContainer = styled.div`
   flex-direction: column;
   width: 90%;
   max-width: 580px;
-  background: red;
   background: linear-gradient(245deg, #fff 0%, #fff8f1 97.81%);
   position: relative;
   padding: 24px 20px 20px 20px;
@@ -172,14 +147,6 @@ const StepHeader = styled.div`
   border-radius: 16px;
 `;
 
-const StepWrapper = styled.div`
-  display: flex;
-
-  align-items: center;
-  width: 100%;
-  justify-content: center;
-`;
-
 const StepLine = styled.div<{ completed: boolean }>`
   flex: 1;
   height: 2px;
@@ -192,7 +159,6 @@ const StepItem = styled.div<{ active: boolean; completed: boolean }>`
   display: flex;
   flex-direction: column;
   align-items: center;
-
   text-align: center;
   color: ${({ active, completed }) =>
     active || completed ? "var(--color-primary)" : "#c0bfc7"};
@@ -235,6 +201,7 @@ const LeftContainer = styled.div`
   gap: 0.5em;
   border-radius: 16px;
 `;
+
 const RightContainer = styled.div`
   width: 50%;
   background: white;
@@ -246,6 +213,7 @@ const RightContainer = styled.div`
 `;
 
 const DateAndTimeContainer = styled.div``;
+
 const DateContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -254,6 +222,7 @@ const DateContainer = styled.div`
   padding: 8px;
   border-radius: 12px;
 `;
+
 const TimeContainer = styled.div`
   background: white;
   padding: 8px;
@@ -280,18 +249,6 @@ const AppointmentFirstRow = styled.div`
   border-radius: 12px;
 `;
 
-const Input = styled.input`
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid #e0e0e0;
-  border-radius: 10px;
-  font-size: 14px;
-  outline: none;
-  &:focus {
-    border-color: var(--color-primary);
-  }
-`;
-
 const TextArea = styled.textarea`
   width: 100%;
   padding: 8px 10px;
@@ -306,18 +263,6 @@ const TextArea = styled.textarea`
   }
 `;
 
-const Select = styled.select`
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid #e0e0e0;
-  border-radius: 10px;
-  font-size: 14px;
-  outline: none;
-  &:focus {
-    border-color: var(--color-primary);
-  }
-`;
-
 const FormContainer = styled.div``;
 
 const CategoryGrid = styled.div`
@@ -327,10 +272,10 @@ const CategoryGrid = styled.div`
   height: 400px;
   overflow-y: auto;
   padding: 8px;
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
   &::-webkit-scrollbar {
-    display: none; /* Chrome, Safari, Opera*/
+    display: none;
   }
 `;
 
@@ -385,18 +330,21 @@ const AppointmentDoctorDetails = styled.div`
   display: flex;
   font-size: 12px;
 `;
+
 const AppointmentDoctorTime = styled.div`
   display: flex;
   font-size: 12px;
   color: var(--color-primary);
   align-items: center;
 `;
+
 const AppointmentDoctorServed = styled.div`
   display: flex;
   align-items: center;
   padding-left: 0.5em;
   color: var(--color-primary);
 `;
+
 const ImageWrapper = styled.div`
   width: 60px;
   height: 60px;
@@ -406,39 +354,6 @@ const ImageWrapper = styled.div`
   justify-content: center;
   border-radius: 50%;
   overflow: hidden;
-`;
-
-const FilterCategory = styled.div`
-  display: flex;
-  gap: 12px;
-  width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  white-space: nowrap;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  &::-webkit-scrollbar {
-    display: none;
-  }
-  cursor: grab;
-  &:active {
-    cursor: grabbing;
-  }
-`;
-
-const FilterOptions = styled.div<{ selected: boolean }>`
-  color: ${({ selected }) => (selected ? "#fff" : "var(--text-secondary)")};
-  background: ${({ selected }) => (selected ? "var(--color-primary)" : "#fff")};
-  padding: 6px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--stroke);
-  cursor: pointer;
-  transition: all 0.2s;
-  font-size: 12px;
-  &:hover {
-    background: ${({ selected }) =>
-      selected ? "var(--color-primary)" : "#f5f3ff"};
-  }
 `;
 
 const ButtonRow = styled.div`
@@ -453,7 +368,6 @@ const Button = styled.button<{ variant?: "primary" | "outline" }>`
   border-radius: 12px;
   font-size: 14px;
   cursor: pointer;
-
   background: ${({ variant }) =>
     variant === "outline" ? "white" : "var(--color-primary)"};
   color: ${({ variant }) =>
@@ -472,9 +386,11 @@ const AppointmentRight = styled.div`
   display: flex;
   flex-direction: column;
 `;
+
 const AppointmentDoctorName = styled.div`
   font-size: 14px;
 `;
+
 const AppointmentCardDoctor = styled.div`
   display: flex;
   gap: 1em;
@@ -488,6 +404,7 @@ const AppointmentDoctorSpecialty = styled.div`
   font-size: 12px;
   color: var(--text-secondary);
 `;
+
 const AppointmentLeft = styled.div``;
 
 const InnerFirstRow = styled.div`
@@ -495,31 +412,38 @@ const InnerFirstRow = styled.div`
   gap: 1em;
   padding: 0.5em;
 `;
+
 const FirstRowText = styled.div`
   font-size: 14px;
 `;
+
 const TreatmentName = styled.div`
   font-weight: 600;
 `;
+
 const TreatmentTime = styled.div`
   color: var(--color-highlight);
   display: flex;
   align-items: center;
   gap: 0.5em;
 `;
+
 const InnerSecondRow = styled.div`
   padding: 0.5em;
   padding-top: 0;
 `;
+
 const InnerSecondRowBox = styled.div`
   background: var(--color-secondary);
   border-radius: 12px;
   padding: 0.5em;
 `;
+
 const SecText = styled.div`
   font-size: 12px;
   color: var(--text-secondary);
 `;
+
 const DateText = styled.div`
   font-size: 14px;
   color: var(--color-primary);
@@ -527,6 +451,7 @@ const DateText = styled.div`
   align-items: center;
   gap: 0.5em;
 `;
+
 const TimeText = styled.div`
   font-size: 14px;
   color: var(--color-primary);
@@ -550,41 +475,28 @@ const PriceSection = styled.div`
   justify-content: space-between;
   color: var(--color-primary);
 `;
+
 const PriceLeft = styled.div``;
 const PriceRight = styled.div``;
+
 const ActiveTab = styled.div`
   display: flex;
   width: 100%;
-  gap: 0;
+  gap: 1em;
   margin-bottom: 1em;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--stroke);
   padding: 0.4em;
-  gap: 1em;
 `;
+
 const ActiveTabSmall = styled.div`
   display: flex;
-
   gap: 0.5em;
 `;
 
-// If using styled-components, you can add this as a global style
-const GlobalDatePickerStyles = styled.div`
-  .react-datepicker__day--highlighted {
-    background-color: var(--color-primary) !important;
-    color: white !important;
-    border-radius: 4px;
-  }
-
-  .react-datepicker__day--highlighted:hover {
-    background-color: var(--color-primary) !important;
-    opacity: 0.8;
-  }
-`;
-
 const TabButton = styled.button<{ active?: boolean }>`
-  flex: 1; /* equal width */
+  flex: 1;
   border: 1px solid
     ${({ active }) => (active ? "var(--color-primary)" : "#fff")};
   color: ${({ active }) => (active ? "var(--color-primary)" : "#000")};
@@ -613,29 +525,36 @@ const TabButtonSmall = styled.button<{ active?: boolean }>`
 
 const Divider = styled.div`
   width: 100%;
-  height: 1px; /* height of the line */
-  background-color: var(--stroke); /* color of the line */
-  margin: 16px 0; /* optional spacing above/below */
+  height: 1px;
+  background-color: var(--stroke);
+  margin: 16px 0;
 `;
+
 const PatientPhoto = styled.div``;
 const PatientDetails = styled.div``;
+
 const PatientDetailsInner = styled.div`
   display: flex;
   justify-content: flex-start;
   gap: 1em;
   font-size: 12px;
 `;
+
 const PatientName = styled.div``;
+
 const PatientEmail = styled.div`
   font-size: 12px;
   color: var(--text-secondary);
 `;
+
 const PatientAge = styled.div`
   font-size: 12px;
 `;
+
 const PatientGender = styled.div`
   font-size: 12px;
 `;
+
 const PatientBloodGroup = styled.div`
   font-size: 12px;
 `;
@@ -649,13 +568,11 @@ const TimeSlotGrid = styled.div`
 
 const TimeSlotSubHeading = styled.h4`
   color: var(--Highlight, #f59080);
-
-  /* Caption */
   font-family: Urbanist;
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
-  line-height: 140%; /* 16.8px */
+  line-height: 140%;
   grid-column: 1 / -1;
   text-align: left;
 `;
@@ -667,67 +584,13 @@ const steps = [
   "Payment",
   "Booking Confirmed",
 ];
-const categoryItems = [
-  { img: Treatment, title: "General Consultation" },
-  { img: Treatment, title: "Dental Checkup" },
-  { img: Treatment, title: "Pediatric Care" },
-  { img: Treatment, title: "Cardiology" },
-  { img: Treatment, title: "Dermatology" },
-  { img: Treatment, title: "Orthopedics" },
-  { img: Treatment, title: "Neurology" },
-  { img: Treatment, title: "Gynecology" },
-];
-const doctorList = [
-  {
-    name: "Dr. John Smith",
-    yoe: 10,
-    served: 500,
-    img: Doctor,
-  },
-  {
-    name: "Dr. John Smith",
-    yoe: 10,
-    served: 500,
-    img: Doctor,
-  },
-  {
-    name: "Dr. John Smith",
-    yoe: 10,
-    served: 500,
-    img: Doctor,
-  },
-  {
-    name: "Dr. John Smith",
-    yoe: 10,
-    served: 500,
-    img: Doctor,
-  },
-  {
-    name: "Dr. John Smith",
-    yoe: 10,
-    served: 500,
-    img: Doctor,
-  },
-  {
-    name: "Dr. John Smith",
-    yoe: 10,
-    served: 500,
-    img: Doctor,
-  },
-  {
-    name: "Dr. John Smith",
-    yoe: 10,
-    served: 500,
-    img: Doctor,
-  },
-];
 
 interface AppointmentForm {
   patientName: string;
   patientId: string;
   date: string;
   time: string;
-  timeSlotId: number; // New field for lab test time slot ID
+  timeSlotId: number;
   doctor: string;
   reason: string;
   appointmentType: "New" | "Follow-up" | "Emergency";
@@ -760,8 +623,9 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
   const clinicId = clinic?.data?.id;
 
   const [activeTab, setActiveTab] = useState<ServiceType>(ServiceType.LAB_TEST);
-
   const [step, setStep] = useState(0);
+  const [paymentMethod, setPaymentMethod] = useState<string>("");
+
   const { register, handleSubmit, watch, reset, setValue } =
     useForm<AppointmentForm>({
       defaultValues: {
@@ -804,27 +668,11 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
     new Set(availableTimeSlots.map((slot: any) => slot.date))
   );
   const highlightedDates = uniqueDates.map((dateString: string) => {
-    // Use Date constructor with ISO string to avoid timezone issues
-    // Append 'T00:00:00' to ensure it's treated as local date
     const date = new Date(dateString + "T00:00:00");
     return date;
   });
 
-  useEffect(() => {}, [availableTimeSlots, uniqueDates]);
-
-  useEffect(() => {
-    console.log("Redux state updated:", {
-      appointmentDate,
-      appointmentTime,
-      appointmentType,
-      reason,
-    });
-  }, [appointmentDate, appointmentTime, appointmentType, reason]);
-
-  // const [activeTab, setActiveTab] = useState<ServiceType>(ServiceType.LAB_TEST);
   const onSubmit = (data: AppointmentForm) => {
-    // This onSubmit is for the form's final submission, not step navigation.
-    // Step navigation is handled by handleNext/handleBack.
     console.log("Form final submission data:", data);
     setStep((s) => Math.min(s + 1, steps.length - 1));
   };
@@ -834,7 +682,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
       selectedPatient,
       selectedService,
       selectedDoctor,
-      clinicId: reduxClinicId, // Use the aliased clinicId from Redux
+      clinicId: reduxClinicId,
       appointmentDate: formValues.date,
       appointmentTime: formValues.time,
     };
@@ -846,12 +694,12 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
       }
       if (selectedService.serviceType === ServiceType.LAB_TEST) {
         console.log("Step 0 (Select Lab Test) Data:", currentFormData);
-        setStep(2); // Skip to Select Date & Time step for lab tests
+        setStep(2);
         return;
       }
       if (selectedService.serviceType === ServiceType.PRODUCT) {
         console.log("Step 0 (Select Product) Data:", currentFormData);
-        setStep(3); // Skip to Payment step for products
+        setStep(3);
         return;
       }
       console.log("Step 0 (Select Service) Data:", currentFormData);
@@ -881,8 +729,6 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
         })
       );
       console.log("Step 2 (Select Date & Time) Data:", currentFormData);
-      console.log("Selected Date:", formValues.date);
-      console.log("Selected Time:", formValues.time);
       setStep((s) => s + 1);
     } else if (step === 3) {
       if (!paymentMethod) {
@@ -905,7 +751,10 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
           paymentMethod: formatForAPI(paymentMethod),
           remarks: formValues.reason,
         };
-        console.log("Sending Lab Test Appointment Data:", labTestAppointmentData);
+        console.log(
+          "Sending Lab Test Appointment Data:",
+          labTestAppointmentData
+        );
         try {
           await dispatch(
             bookLabTestAppointment(labTestAppointmentData)
@@ -946,7 +795,6 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
         }
       }
     } else {
-      // For other steps, advance normally
       console.log(`Step ${step} Data:`, currentFormData);
       setStep((s) => Math.min(s + 1, steps.length - 1));
     }
@@ -954,59 +802,65 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
 
   const handleBack = () => {
     if (step === 3 && selectedService?.serviceType === ServiceType.PRODUCT) {
-      setStep(0); // Go back to Select Service for products
+      setStep(0);
+    } else if (
+      step === 2 &&
+      selectedService?.serviceType === ServiceType.LAB_TEST
+    ) {
+      setStep(0);
     } else {
       setStep((s) => Math.max(s - 1, 0));
     }
   };
-  const [paymentMethod, setPaymentMethod] = useState<string>("");
 
   const getFilteredServices = (): ReduxService[] => {
     switch (activeTab) {
       case ServiceType.LAB_TEST:
-        return labTests.map((test) => ({
-          ...test,
-          id: test.id,
-          name: test.testName,
-          serviceType: ServiceType.LAB_TEST,
-          price: parseFloat(test.testCost),
-          imageUrl:
-            test.images && test.images.length > 0
-              ? test.images[0].imageUrl
-              : Treatment.src,
-        }));
+        return labTests.map((test) => {
+          console.log("LAB_TEST - raw images:", test.images);
+          const imageUrl = getAvatarSrc(test.images);
+          console.log("LAB_TEST - generated imageUrl:", imageUrl);
+          return {
+            ...test,
+            id: test.id,
+            name: test.testName,
+            serviceType: ServiceType.LAB_TEST,
+            price: parseFloat(test.testCost),
+            imageUrl: imageUrl,
+          };
+        });
       case ServiceType.PROCEDURE:
-        return procedures.map((procedure) => ({
-          ...procedure,
-          id: procedure.id,
-          name: procedure.procedureName,
-          serviceType: ServiceType.PROCEDURE,
-          price: parseFloat(procedure.procedureCost),
-          imageUrl:
-            procedure.images && procedure.images.length > 0
-              ? procedure.images[0].imageUrl
-              : Treatment.src,
-        }));
+        return procedures.map((procedure) => {
+          console.log("PROCEDURE - raw images:", procedure.images);
+          const imageUrl = getAvatarSrc(procedure.images);
+          console.log("PROCEDURE - generated imageUrl:", imageUrl);
+          return {
+            ...procedure,
+            id: procedure.id,
+            name: procedure.procedureName,
+            serviceType: ServiceType.PROCEDURE,
+            price: parseFloat(procedure.procedureCost),
+            imageUrl: imageUrl,
+          };
+        });
       case ServiceType.PRODUCT:
-        return products.map((product) => ({
-          ...product,
-          id: product.id,
-          name: product.productName,
-          serviceType: ServiceType.PRODUCT,
-          price: parseFloat(product.cost), // Corrected from product.productCost
-          imageUrl:
-            product.images && product.images.length > 0
-              ? product.images[0].imageUrl
-              : Treatment.src,
-        }));
+        return products.map((product) => {
+          console.log("PRODUCT - raw images:", product.images);
+          const imageUrl = getAvatarSrc(product.images);
+          console.log("PRODUCT - generated imageUrl:", imageUrl);
+          return {
+            ...product,
+            id: product.id,
+            name: product.productName,
+            serviceType: ServiceType.PRODUCT,
+            price: parseFloat(product.cost),
+            imageUrl: imageUrl,
+          };
+        });
       default:
         return [];
     }
   };
-
-  useEffect(() => {
-    console.log("Current step after render:", step);
-  }, [step]);
 
   return (
     <ModalOverlay isOpen={isOpen}>
@@ -1033,7 +887,6 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
         <form onSubmit={handleSubmit(onSubmit)}>
           {step === 0 && (
             <FormGroup>
-              {/* Tabs */}
               <ActiveTab>
                 <TabButton
                   type="button"
@@ -1058,78 +911,28 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                 </TabButton>
               </ActiveTab>
 
-              {/* Tab Content */}
-              {activeTab === ServiceType.LAB_TEST && (
-                <FormContainer>
-                  <CategoryGrid>
-                    {getFilteredServices().map((service) => (
-                      <CategoryBox
-                        key={service.id}
-                        selected={selectedService?.id === service.id}
-                        onClick={() => dispatch(setSelectedService(service))}
-                      >
-                        <ImageWrapper>
-                          <Image
-                            src={Treatment} // Placeholder image, replace with actual service image if available
-                            alt={service.name}
-                            width={50}
-                            height={50}
-                          />
-                        </ImageWrapper>
-                        <CategoryText>{service.name}</CategoryText>
-                      </CategoryBox>
-                    ))}
-                  </CategoryGrid>
-                </FormContainer>
-              )}
-
-              {activeTab === ServiceType.PRODUCT && (
-                <FormContainer>
-                  <CategoryGrid>
-                    {getFilteredServices().map((service) => (
-                      <CategoryBox
-                        key={service.id}
-                        selected={selectedService?.id === service.id}
-                        onClick={() => dispatch(setSelectedService(service))}
-                      >
-                        <ImageWrapper>
-                          <Image
-                            src={Treatment} // Placeholder image, replace with actual service image if available
-                            alt={service.name}
-                            width={50}
-                            height={50}
-                          />
-                        </ImageWrapper>
-                        <CategoryText>{service.name}</CategoryText>
-                      </CategoryBox>
-                    ))}
-                  </CategoryGrid>
-                </FormContainer>
-              )}
-
-              {activeTab === ServiceType.PROCEDURE && (
-                <FormContainer>
-                  <CategoryGrid>
-                    {getFilteredServices().map((service) => (
-                      <CategoryBox
-                        key={service.id}
-                        selected={selectedService?.id === service.id}
-                        onClick={() => dispatch(setSelectedService(service))}
-                      >
-                        <ImageWrapper>
-                          <Image
-                            src={Treatment} // Placeholder image, replace with actual service image if available
-                            alt={service.name}
-                            width={50}
-                            height={50}
-                          />
-                        </ImageWrapper>
-                        <CategoryText>{service.name}</CategoryText>
-                      </CategoryBox>
-                    ))}
-                  </CategoryGrid>
-                </FormContainer>
-              )}
+              <FormContainer>
+                <CategoryGrid>
+                  {getFilteredServices().map((service) => (
+                    <CategoryBox
+                      key={service.id}
+                      selected={selectedService?.id === service.id}
+                      onClick={() => dispatch(setSelectedService(service))}
+                    >
+                      <ImageWrapper>
+                        <Image
+                          src={service.imageUrl}
+                          alt={service.name}
+                          width={60}
+                          height={60}
+                          style={{ objectFit: "cover", width: '100%', height: '100%' }}
+                        />
+                      </ImageWrapper>
+                      <CategoryText>{service.name}</CategoryText>
+                    </CategoryBox>
+                  ))}
+                </CategoryGrid>
+              </FormContainer>
             </FormGroup>
           )}
 
@@ -1151,10 +954,11 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                     >
                       <ImageWrapper>
                         <Image
-                          src={Doctor} // You might want to use doctor.imageUrl if available
+                          src={Doctor}
                           alt={doctor.fullName}
-                          width={40}
-                          height={40}
+                          width={60}
+                          height={60}
+                          style={{ objectFit: "cover" }}
                         />
                       </ImageWrapper>
                       <DoctorName>{doctor.fullName}</DoctorName>
@@ -1393,7 +1197,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
               );
             })()}
 
-          {step == 3 && (
+          {step === 3 && (
             <FormGroup>
               <SeparatorContainer>
                 <LeftContainer>
@@ -1492,7 +1296,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                   <Divider></Divider>
                   <PriceSection>
                     <PriceLeft>Total Price</PriceLeft>
-                    <PriceRight>{selectedService.price}/-</PriceRight>
+                    <PriceRight>{selectedService?.price}/-</PriceRight>
                   </PriceSection>
                 </LeftContainer>
                 <RightContainer>
@@ -1524,7 +1328,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                           checked={paymentMethod === method}
                           onChange={() => setPaymentMethod(method)}
                           style={{
-                            accentColor: "var(--color-primary)", // makes the radio button color primary
+                            accentColor: "var(--color-primary)",
                           }}
                         />
                         {method}
@@ -1537,14 +1341,12 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                       style={{
                         marginTop: "16px",
                         textAlign: "center",
-
                         display: "flex",
                         justifyContent: "center",
                       }}
                     >
-                      {/* Replace with your QR code image */}
                       <Image
-                        src={QRLogo} // replace with actual QR code image
+                        src={QRLogo}
                         alt="QR Code"
                         width={180}
                         height={180}
@@ -1556,7 +1358,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
             </FormGroup>
           )}
 
-          {step == 4 && (
+          {step === 4 && (
             <SuccessContainer>
               <Image
                 src={SuccessIcon}
