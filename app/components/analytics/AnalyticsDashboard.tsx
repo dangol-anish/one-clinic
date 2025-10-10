@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import styled from "@emotion/styled";
 import { AiOutlinePlus, AiOutlineSearch } from "react-icons/ai";
 import DoctorOne from "@/public/dashboard/admin/doctor-list/DoctorOne.svg";
@@ -17,6 +17,9 @@ import ServiceSix from "@/public/dashboard/admin/service/ServiceSix.svg";
 import CustomerPhoto from "@/public/dashboard/admin/bill/CustomerPhoto.svg";
 import IncreaseIcon from "@/public/dashboard/admin/bill/Increase.svg";
 import AppointmentsChart from "./Chart";
+import { useSelector } from "react-redux";
+import { RootState } from "@/app/store/store";
+import { getTransactionSummary } from "@/app/services/billingService";
 
 const Wrapper = styled.div`
   display: flex;
@@ -531,6 +534,15 @@ const TransactionList = styled.div`
   gap: 1rem;
   height: 750px; /* fixed height, adjust as needed */
   overflow-y: auto; /* vertical scroll if content exceeds height */
+
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hide scrollbar for IE, Edge and Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 `;
 
 const Row = styled.div`
@@ -556,11 +568,11 @@ const LeftContainer = styled.div`
 `;
 const Badges = styled.div`
   display: flex;
-  gap: 1em;
+  gap: 0.5em;
 `;
 const Badge = styled.div`
   display: flex;
-  width: 100px;
+  width: 80px;
   height: 30px;
   padding: 4px 8px;
   justify-content: center;
@@ -570,7 +582,7 @@ const Badge = styled.div`
   border-radius: 16px;
   border: 1px solid var(--primary-263077, #263077);
   background: var(--bg-f-5-f-3-ff, #f5f3ff);
-  font-size: 14px;
+  font-size: 12px;
 `;
 const RightContainer = styled.div`
   display: flex;
@@ -651,160 +663,95 @@ interface Transaction {
   collectionCharge: number;
   items: TransactionItem[];
 }
-const recentTransactions: Transaction[] = [
-  {
-    id: 1,
-    transactionId: "#123456",
-    customerPhoto: CustomerPhoto,
-    customer: "John Doe",
-    date: "Mon 3rd Feb 2025",
-    time: "12:45 pm",
-    totalCharge: 5000,
-    discountAmount: 50,
-    collectionCharge: 100,
-    items: [
-      { name: "Botox", qty: 1, price: 3000, tag: "Procedure" },
-      { name: "Consultation", qty: 1, price: 2000, tag: "Product" },
-    ],
-  },
-  {
-    id: 2,
-    transactionId: "#123457",
-    customerPhoto: CustomerPhoto,
-    customer: "Jane Smith",
-    date: "Tue 4th Feb 2025",
-    time: "10:30 am",
-    totalCharge: 7000,
-    discountAmount: 100,
-    collectionCharge: 150,
-    items: [{ name: "Blood Test", qty: 1, price: 3000, tag: "LabTest" }],
-  },
-  {
-    id: 3,
-    transactionId: "#123458",
-    customerPhoto: CustomerPhoto,
-    customer: "Michael Johnson",
-    date: "Wed 5th Feb 2025",
-    time: "2:15 pm",
-    totalCharge: 4500,
-    discountAmount: 0,
-    collectionCharge: 50,
-    items: [
-      { name: "Vitamin Supplements", qty: 2, price: 2000, tag: "Product" },
-      { name: "Consultation", qty: 1, price: 2500, tag: "Procedure" },
-    ],
-  },
-  {
-    id: 4,
-    transactionId: "#123459",
-    customerPhoto: CustomerPhoto,
-    customer: "Emily Davis",
-    date: "Thu 6th Feb 2025",
-    time: "11:00 am",
-    totalCharge: 6000,
-    discountAmount: 200,
-    collectionCharge: 100,
-    items: [
-      { name: "X-Ray", qty: 1, price: 3000, tag: "LabTest" },
-      { name: "Facial Treatment", qty: 1, price: 3000, tag: "Procedure" },
-    ],
-  },
-  {
-    id: 5,
-    transactionId: "#123460",
-    customerPhoto: CustomerPhoto,
-    customer: "David Wilson",
-    date: "Fri 7th Feb 2025",
-    time: "1:45 pm",
-    totalCharge: 3500,
-    discountAmount: 0,
-    collectionCharge: 50,
-    items: [
-      { name: "Pain Relief Cream", qty: 1, price: 1500, tag: "Product" },
-      { name: "Physiotherapy", qty: 1, price: 2000, tag: "Procedure" },
-    ],
-  },
-  {
-    id: 6,
-    transactionId: "#123461",
-    customerPhoto: CustomerPhoto,
-    customer: "Sophia Martinez",
-    date: "Sat 8th Feb 2025",
-    time: "9:30 am",
-    totalCharge: 8000,
-    discountAmount: 150,
-    collectionCharge: 200,
-    items: [
-      { name: "MRI Scan", qty: 1, price: 5000, tag: "LabTest" },
-      { name: "Laser Treatment", qty: 1, price: 3000, tag: "Procedure" },
-    ],
-  },
-  {
-    id: 7,
-    transactionId: "#123462",
-    customerPhoto: CustomerPhoto,
-    customer: "James Brown",
-    date: "Sun 9th Feb 2025",
-    time: "3:00 pm",
-    totalCharge: 4000,
-    discountAmount: 50,
-    collectionCharge: 100,
-    items: [
-      { name: "Face Cream", qty: 2, price: 2000, tag: "Product" },
-      { name: "Consultation", qty: 1, price: 2000, tag: "Procedure" },
-    ],
-  },
-  {
-    id: 8,
-    transactionId: "#123463",
-    customerPhoto: CustomerPhoto,
-    customer: "Olivia Lee",
-    date: "Mon 10th Feb 2025",
-    time: "12:00 pm",
-    totalCharge: 5500,
-    discountAmount: 0,
-    collectionCharge: 100,
-    items: [
-      { name: "Blood Test", qty: 1, price: 2500, tag: "LabTest" },
-      { name: "Vitamin Supplements", qty: 1, price: 3000, tag: "Product" },
-    ],
-  },
-  {
-    id: 9,
-    transactionId: "#123464",
-    customerPhoto: CustomerPhoto,
-    customer: "William Taylor",
-    date: "Tue 11th Feb 2025",
-    time: "4:30 pm",
-    totalCharge: 3000,
-    discountAmount: 0,
-    collectionCharge: 50,
-    items: [
-      { name: "Consultation", qty: 1, price: 2000, tag: "Procedure" },
-      { name: "Pain Relief Pills", qty: 2, price: 1000, tag: "Product" },
-    ],
-  },
-  {
-    id: 10,
-    transactionId: "#123465",
-    customerPhoto: CustomerPhoto,
-    customer: "Emma White",
-    date: "Wed 12th Feb 2025",
-    time: "11:15 am",
-    totalCharge: 7500,
-    discountAmount: 200,
-    collectionCharge: 150,
-    items: [
-      { name: "CT Scan", qty: 1, price: 5000, tag: "LabTest" },
-      { name: "Skin Therapy", qty: 1, price: 2500, tag: "Procedure" },
-    ],
-  },
-];
 
 const AnalysisDashboard = () => {
   const [selectedTime, setSelectedTime] = useState<
     "Today" | "Weekly" | "Monthly"
   >("Today");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+
+  const clinicId = useSelector(
+    (state: RootState) => state.clinic.clinic?.data.id
+  );
+  const [transactionSummaryData, setTransactionSummaryData] =
+    useState<any>(null);
+  const [mappedTransactions, setMappedTransactions] = useState<Transaction[]>(
+    []
+  );
+
+  useEffect(() => {
+    const fetchTransactionSummary = async () => {
+      if (clinicId) {
+        try {
+          const response = await getTransactionSummary(clinicId.toString());
+          console.log("Transaction Summary Data:", response);
+          setTransactionSummaryData(response.data);
+
+          // Map the fetched data to the Transaction interface
+          if (response.data && Array.isArray(response.data.data)) {
+            const transformedTransactions: Transaction[] =
+              response.data.data.map((t: any, index: number) => {
+                const transactionDate = new Date(t.transactionDate);
+                const date = transactionDate.toLocaleDateString("en-US", {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                });
+                const time = transactionDate.toLocaleTimeString("en-US", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: true,
+                });
+
+                const items = t.serviceType
+                  .split(", ")
+                  .map((service: string) => ({
+                    name: service, // Using serviceType as name for now
+                    qty: 1, // Default quantity
+                    price:
+                      parseFloat(t.totalPrice) /
+                      t.serviceType.split(", ").length, // Distribute price evenly
+                    tag: service.toUpperCase() as
+                      | "Product"
+                      | "Procedure"
+                      | "LabTest", // Assuming serviceType can be mapped to tag
+                  }));
+
+                return {
+                  id: index, // Using index as id for now
+                  transactionId: t.transactionId,
+                  customerPhoto: CustomerPhoto, // Placeholder
+                  customer: t.patientName,
+                  date: date,
+                  time: time,
+                  totalCharge: parseFloat(t.totalPrice),
+                  discountAmount: 0, // Not provided by backend
+                  collectionCharge: 0, // Not provided by backend
+                  items: items,
+                };
+              });
+            setMappedTransactions(transformedTransactions);
+          }
+        } catch (error) {
+          console.error("Error fetching transaction summary:", error);
+        }
+      }
+    };
+
+    fetchTransactionSummary();
+  }, [clinicId]);
+
+  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(event.target.value);
+  };
+
+  const filteredTransactions = mappedTransactions.filter((transaction) =>
+    transaction.transactionId.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    transaction.customer.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    transaction.items.some(item => item.name.toLowerCase().includes(searchQuery.toLowerCase()))
+  );
+
   return (
     <Wrapper>
       <TopRow>
@@ -898,16 +845,18 @@ const AnalysisDashboard = () => {
             <SearchIconWrapper>
               <AiOutlineSearch size={18} />
             </SearchIconWrapper>
-            <SearchInput placeholder="Search for anything" />
+            <SearchInput
+              placeholder="Search for anything"
+              value={searchQuery}
+              onChange={handleSearchChange}
+            />
             <SearchButton>Search</SearchButton>
           </SearchBarContainer>
           <TransactionList>
-            {recentTransactions.map((t) => (
+            {filteredTransactions.map((t) => (
               <TransactionItem key={t.id}>
                 <Row>
-                  <TransactionId>
-                    Transaction ID: {t.transactionId}
-                  </TransactionId>
+                  <TransactionId>{t.transactionId}</TransactionId>
                   <Badges>
                     {t.items.map((item, index) => (
                       <Badge key={index}>{item.tag}</Badge>
