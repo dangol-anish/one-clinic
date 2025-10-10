@@ -464,14 +464,14 @@ const Page = () => {
                 totalCharge: parseFloat(summaryItem.totalPrice),
                 discountAmount: 0, // Irrelevant in UI
                 collectionCharge: 0, // Irrelevant in UI
-                items: [
-                  {
-                    name: summaryItem.serviceType,
+                items: summaryItem.serviceType
+                  .split(", ")
+                  .map((service: string) => ({
+                    name: service,
                     qty: 1,
-                    price: parseFloat(summaryItem.totalPrice),
-                    tag: summaryItem.serviceType, // Assuming serviceType can be used as tag
-                  },
-                ],
+                    price: 0,
+                    tag: serviceTypeMap[service.trim()] || service.trim(),
+                  })),
               };
             }
           );

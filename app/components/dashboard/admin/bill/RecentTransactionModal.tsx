@@ -8,7 +8,7 @@ interface TransactionItem {
   name: string;
   qty: number;
   price: number;
-  tag: "Product" | "Procedure" | "LabTest";
+  tag: string;
 }
 
 interface Transaction {
@@ -191,6 +191,7 @@ const RecentTransactionModal = ({
   onClose,
   onSelectTransaction,
 }: Props) => {
+  console.log(transactions);
   return (
     <Overlay>
       <ModalContainer>
@@ -214,14 +215,14 @@ const RecentTransactionModal = ({
               </Row>
               <Row>
                 <LeftContainer>
-                  <ImageContainer>
+                  {/* <ImageContainer>
                     <Image
                       src={t.customerPhoto}
                       height={50}
                       width={50}
                       alt="photo"
                     />
-                  </ImageContainer>
+                  </ImageContainer> */}
                   <PatientDetailContainer>
                     <PatientName>{t.customer}</PatientName>
                     <PatientTimeDetails>
