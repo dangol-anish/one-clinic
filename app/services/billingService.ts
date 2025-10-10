@@ -72,3 +72,19 @@ export const createTransaction = async (transactionData: any) => {
     );
   }
 };
+
+export const getTransactionById = async (transactionId: string) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/bill/transactions/${transactionId}`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch transaction"
+    );
+  }
+};

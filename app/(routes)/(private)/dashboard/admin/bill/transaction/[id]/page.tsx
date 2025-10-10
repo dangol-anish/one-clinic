@@ -6,7 +6,7 @@ import { MdOutlineLocalPhone } from "react-icons/md";
 import { HiOutlineLocationMarker } from "react-icons/hi";
 import Image from "next/image";
 import CustomerPhoto from "@/public/dashboard/admin/bill/CustomerPhoto.svg";
-import { IoMdFemale } from "react-icons/io";
+import { IoMdFemale, IoMdMale } from "react-icons/io";
 import { CiCalendar } from "react-icons/ci";
 import { CiClock1 } from "react-icons/ci";
 import Signature from "@/public/dashboard/admin/bill/Signature.svg";
@@ -14,7 +14,7 @@ import { AiOutlineExclamationCircle } from "react-icons/ai";
 import { MdOutlineEmail } from "react-icons/md";
 import { FaRegFilePdf } from "react-icons/fa";
 import { TiPrinter } from "react-icons/ti";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 
 interface Item {
   name: string;
@@ -40,6 +40,13 @@ interface Transaction {
   discountAmount: number;
   collectionCharge: number;
   items: TransactionItem[];
+  patientAge: number;
+  patientGender: string;
+  patientBloodGroup: string;
+  transactionStatus: string;
+  paymentType: string;
+  note: string;
+  subtotal: number;
 }
 
 // Styled Components
@@ -322,13 +329,13 @@ const TreatmentMode = styled.div`
   border-radius: 3.748px;
   border: 1.125px solid #e9e9e9;
 `;
-const Date = styled.div`
+const DateInfo = styled.div`
   display: flex;
   align-items: center;
   gap: 0.2em;
 `;
 
-const Time = styled.div`
+const TimeInfo = styled.div`
   display: flex;
   align-items: center;
   gap: 0.2em;
@@ -417,15 +424,14 @@ const Button = styled.button<ButtonProps>`
   }}
 `;
 
+import { getTransactionById } from "@/app/services/billingService";
+
 // Client Component
-export default function TransactionPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function TransactionPage() {
   const router = useRouter();
+  const params = useParams();
+  const id = params.id as string;
   const handleReturn = () => router.back();
-  const { id } = React.use(params);
   const [transaction, setTransaction] = useState<Transaction | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -435,35 +441,73 @@ export default function TransactionPage({
       try {
         console.log("Fetching transaction with ID:", id); // Debug log
 
-        const res = await fetch(`/api/transaction/${id}`);
+        const res = await getTransactionById(id);
 
-        if (!res.ok) {
-          throw new Error(`HTTP error! status: ${res.status}`);
+        if (!res.data.success) {
+          throw new Error(res.data.message || `HTTP error! status: ${res.status}`);
         }
 
-        const data = await res.json();
-        console.log("Transaction data received:", data); // Debug log
-        setTransaction(data);
+        const data = res.data.data;
+        console.log("Raw transaction data received:", data); // Debug log
+
+        let items: TransactionItem[] = [];
+        if (data.items && data.items.length > 0) {
+          items = data.items.map((item: any) => ({
+            name: item.serviceName,
+            qty: item.quantity,
+            price: parseFloat(item.unitPrice),
+            tag: item.serviceType,
+          }));
+        } else if (data.serviceName) {
+          items.push({
+            name: data.serviceName,
+            qty: data.quantity,
+            price: parseFloat(data.unitPrice),
+            tag: data.serviceType,
+          });
+        }
+
+        const transformedTransaction: Transaction = {
+          id: data.id,
+          transactionId: data.transactionId,
+          customer: data.patientName,
+          date: new Date(data.transactionDate).toLocaleDateString(),
+          time: new Date(data.transactionDate).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+          totalCharge: parseFloat(data.totalAmountAfterEverything),
+          discountAmount: parseFloat(data.discountAmount),
+          collectionCharge: parseFloat(data.vatAmount),
+          items: items,
+          customerPhoto: CustomerPhoto, // placeholder
+          patientAge: data.patientAge,
+          patientGender: data.patientGender,
+          patientBloodGroup: data.patientBloodGroup,
+          transactionStatus: data.transactionStatus,
+          paymentType: data.paymentType,
+          note: data.note,
+          subtotal: parseFloat(data.totalAmountBeforeDiscountVat),
+        };
+
+        console.log("Transformed transaction data:", transformedTransaction);
+        setTransaction(transformedTransaction);
       } catch (err: any) {
-        console.error("Error fetching transaction:", err); // Debug log
+        console.error("Error fetching transaction:", err);
         setError(err.message || "Something went wrong");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchTransaction();
+    if (id) {
+      fetchTransaction();
+    }
   }, [id]);
 
   if (loading) return <Loading>Loading transaction...</Loading>;
   if (error) return <ErrorMsg>Error: {error}</ErrorMsg>;
   if (!transaction) return <ErrorMsg>No transaction found.</ErrorMsg>;
-
-  // Calculate subtotal
-  const subtotal = transaction.items.reduce(
-    (sum, item) => sum + item.qty * item.price,
-    0
-  );
 
   return (
     <Wrapper>
@@ -494,25 +538,27 @@ export default function TransactionPage({
               <PatientDetails>
                 <PatientName>{transaction.customer}</PatientName>
                 <PatientDetailsRow>
-                  34 <IoMdFemale /> A+
+                  {transaction.patientAge}{" "}
+                  {transaction.patientGender === "male" ? <IoMdMale /> : <IoMdFemale />}{" "}
+                  {transaction.patientBloodGroup}
                 </PatientDetailsRow>
               </PatientDetails>
             </LeftContainer>
             <RightContainer>
               <Row>
-                <TransactionId>ID: #{transaction.id}</TransactionId>
-                <TransactionStatus>Completed</TransactionStatus>
-                <TransactionPaymentStatus>Paid</TransactionPaymentStatus>
+                <TransactionId>ID: #{transaction.transactionId}</TransactionId>
+                <TransactionStatus>{transaction.transactionStatus}</TransactionStatus>
+                <TransactionPaymentStatus>{transaction.paymentType}</TransactionPaymentStatus>
                 <TreatmentMode>At Clinic</TreatmentMode>
               </Row>
               <Row>
                 <DateCalendarContainer>
-                  <Date>
+                  <DateInfo>
                     <CiCalendar size={20} /> {transaction.date}
-                  </Date>
-                  <Time>
+                  </DateInfo>
+                  <TimeInfo>
                     <CiClock1 size={20} /> {transaction.time}
-                  </Time>{" "}
+                  </TimeInfo>{" "}
                 </DateCalendarContainer>
               </Row>
             </RightContainer>
@@ -537,7 +583,7 @@ export default function TransactionPage({
 
             <SummaryRow className="subtotal">
               <div>Sub Total</div>
-              <div>Rs. {subtotal}</div>
+              <div>Rs. {transaction.subtotal}</div>
             </SummaryRow>
 
             <SummaryRow>
@@ -563,8 +609,7 @@ export default function TransactionPage({
               <NoteInnerContainer>
                 <NoteHeader>Note:</NoteHeader>
                 <NoteDesc>
-                  Lorem ipsum dolor sit amet consectetur. Iaculis diam vitae
-                  egestas justo blandit sit in.
+                  {transaction.note}
                 </NoteDesc>
               </NoteInnerContainer>
             </NoteContainer>
