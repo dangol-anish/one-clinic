@@ -459,10 +459,13 @@ const DoctorImageWrapper = styled.div`
   height: 60px;
   border-radius: 50%;
   overflow: hidden;
-  background: #f0f0f0; // optional placeholder bg color
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: #f0f0f0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 `;
 
 const ProcedureForm: React.FC<ProcedureFormProps> = ({
