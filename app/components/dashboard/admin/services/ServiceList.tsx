@@ -448,6 +448,7 @@ const ServiceList = () => {
   const [labTestToEdit, setLabTestToEdit] = useState<any | null>(null);
 
   const [labTestEditStep, setLabTestEditStep] = useState(0);
+  const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
 
   const handleDeleteClick = (item: any) => {
     let formattedType: ServiceType;
@@ -748,7 +749,6 @@ const ServiceList = () => {
               filteredItems.map((item, index) => {
                 console.log("Item being rendered:", item);
 
-                // Extract images from either item or originalItem
                 const itemImages = item.images || item.originalItem?.images;
                 const imageSrc = getAvatarSrc(itemImages);
                 const placeholderSrc = (TableImage as any).src || TableImage;
@@ -766,7 +766,7 @@ const ServiceList = () => {
                     <TableData>
                       <ItemInfo>
                         {hasValidImage ? (
-                          <AvatarImage src={imageSrc} />
+                          <AvatarImage src={imageSrc} alt={item.name} />
                         ) : (
                           <Avatar bgColor={getAvatarColor(index)}>
                             {item.type ? item.type[0].toUpperCase() : "S"}

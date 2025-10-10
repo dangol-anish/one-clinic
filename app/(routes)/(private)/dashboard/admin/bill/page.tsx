@@ -325,7 +325,7 @@ const Page = () => {
             servicesData.data &&
             Array.isArray(servicesData.data.data)
           ) {
-            const processedServices = servicesData.data.data.map(
+          const processedServices = servicesData.data.data.map(
               (service: any) => ({
                 ...service,
                 displayImage:
@@ -333,8 +333,7 @@ const Page = () => {
                     ? RecordImagePurple
                     : getAvatarSrc(service.image),
               })
-            );
-            setServices(processedServices);
+            );            setServices(processedServices);
           } else {
             console.error(
               "Fetched data is not in the expected format:",

@@ -21,9 +21,13 @@ export const getAvatarSrc = (image: string | string[] | undefined): string => {
     if (image.length > 0) {
       const firstElement = image[0];
       // Check if the first element is an object and has an 'imageUrl' property
-      if (typeof firstElement === 'object' && firstElement !== null && 'imageUrl' in firstElement) {
+      if (
+        typeof firstElement === "object" &&
+        firstElement !== null &&
+        "imageUrl" in firstElement
+      ) {
         firstImage = (firstElement as { imageUrl: string }).imageUrl;
-      } else if (typeof firstElement === 'string') {
+      } else if (typeof firstElement === "string") {
         // If it's an array of strings
         firstImage = firstElement;
       }
@@ -33,7 +37,7 @@ export const getAvatarSrc = (image: string | string[] | undefined): string => {
   }
 
   // Robust check for firstImage being a valid string
-  if (typeof firstImage !== 'string' || !firstImage) {
+  if (typeof firstImage !== "string" || !firstImage) {
     return (TableImage as any).src || TableImage;
   }
 
@@ -56,20 +60,27 @@ export const getAvatarSrc = (image: string | string[] | undefined): string => {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
 
   if (baseUrl) {
-    let path = firstImage;
-    // Ensure correct path concatenation
-    if (baseUrl.endsWith("/") && path.startsWith("/")) {
-      path = path.substring(1);
-    } else if (!baseUrl.endsWith("/") && !path.startsWith("/")) {
-      path = `/${path}`;
+    // 1. Normalize base URL to not have a trailing slash
+    const normalizedBaseUrl = baseUrl.endsWith("/")
+      ? baseUrl.slice(0, -1)
+      : baseUrl;
+
+    // 2. Determine the correct API base, adding /api if it's not already there
+    const apiBase = normalizedBaseUrl.endsWith("/api")
+      ? normalizedBaseUrl
+      : `${normalizedBaseUrl}/api`;
+
+    // 3. Normalize image path to remove any leading 'uploads/' or '/'
+    let cleanPath = firstImage;
+    if (cleanPath.startsWith("/")) {
+      cleanPath = cleanPath.substring(1);
+    }
+    if (cleanPath.startsWith("uploads/")) {
+      cleanPath = cleanPath.substring("uploads/".length);
     }
 
-    let constructedUrl = `${baseUrl}${path}`;
-
-    // Add /uploads prefix if not already present and not an API path
-    if (!path.startsWith("/api/") && !path.startsWith("/uploads/")) {
-      constructedUrl = `${baseUrl}/uploads${path}`;
-    }
+    // 4. Construct the final URL
+    const constructedUrl = `${apiBase}/uploads/${cleanPath}`;
 
     return `${constructedUrl}${token ? `?token=${token}` : ""}`;
   }

@@ -418,6 +418,7 @@ const serviceSlice = createSlice({
                 price: p.cost,
                 status: p.productStatus ? "Available" : "Unavailable",
                 type: "Product",
+                images: p.images, // Ensure images are mapped
                 originalItem: p,
               })) || [];
 
@@ -428,6 +429,7 @@ const serviceSlice = createSlice({
                 price: p.procedureCost,
                 status: p.serviceStatus ? "Available" : "Unavailable",
                 type: "Procedure",
+                images: p.images, // Ensure images are mapped
                 originalItem: p,
               })) || [];
 
@@ -438,6 +440,7 @@ const serviceSlice = createSlice({
                 price: lt.testCost,
                 status: lt.testStatus ? "Available" : "Unavailable",
                 type: "Lab Test",
+                images: lt.images, // Ensure images are mapped
                 originalItem: lt,
               })) || [];
 
