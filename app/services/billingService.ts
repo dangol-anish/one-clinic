@@ -88,3 +88,19 @@ export const getTransactionById = async (transactionId: string) => {
     );
   }
 };
+
+export const getClinicSummary = async (clinicId: string) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/bill/clinic-summary/${clinicId}`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        "Failed to fetch clinic summary"
+    );
+  }
+};
