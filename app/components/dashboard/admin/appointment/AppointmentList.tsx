@@ -20,6 +20,7 @@ import axios from "axios";
 import { RiArrowDropDownLine } from "react-icons/ri";
 import EmptyList from "@/public/dashboard/patient/EmptyList.svg";
 import Image from "next/image";
+import { getSafeBase64ImageSrc } from "@/app/utils/imageUtils";
 
 const APPOINTMENT_STATUSES = [
   "SCHEDULED",
@@ -231,18 +232,45 @@ const DOB = styled.div`
   color: #7e7e7e;
 `;
 
-const DoctorAvatar = styled.div<{ bgColor: string }>`
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: ${(props) => props.bgColor};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-weight: 500;
-  font-size: 12px;
-`;
+const DoctorAvatar = ({
+  bgColor,
+  doctorImage,
+  children,
+}: {
+  bgColor: string;
+  doctorImage?: string;
+  children: React.ReactNode;
+}) => {
+  return (
+    <div
+      style={{
+        width: "32px",
+        height: "32px",
+        borderRadius: "50%",
+        background: bgColor,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        color: "white",
+        fontWeight: 500,
+        fontSize: "12px",
+        overflow: "hidden", // Ensure image is clipped to circle
+      }}
+    >
+      {doctorImage ? (
+        <Image
+          src={getSafeBase64ImageSrc(doctorImage)}
+          alt="Doctor Avatar"
+          width={32}
+          height={32}
+          style={{ objectFit: "cover", width: "100%", height: "100%" }}
+        />
+      ) : (
+        children
+      )}
+    </div>
+  );
+};
 
 const DoctorName = styled.div`
   font-size: 14px;
@@ -356,6 +384,7 @@ interface Patient {
   patientDoctorName: string;
   patientDoctorDesignation: string;
   patientAppointmentStatus?: string;
+  doctorImage?: string;
 }
 
 const AppointmentList = () => {
@@ -380,8 +409,10 @@ const AppointmentList = () => {
     (state: RootState) => state.clinic.clinic?.data?.id || null
   );
   useEffect(() => {
-    dispatch(fetchAppointmentsByClinic(clinicId));
-  }, [dispatch]);
+    if (clinicId) {
+      dispatch(fetchAppointmentsByClinic(String(clinicId)));
+    }
+  }, [dispatch, clinicId]);
 
   useEffect(() => {
     if (appointments) {
@@ -469,19 +500,23 @@ const AppointmentList = () => {
 
   const patientData: Patient[] =
     appointments && Array.isArray(appointments)
-      ? appointments.map((appointment: any) => ({
-          patientId: String(appointment.id) || "",
-          patientFullName: appointment.patientName || "N/A",
-          patientPhoneNumber: appointment.patientPhoneNumber || "N/A",
-          patientAge: appointment.patientAge || 0,
-          patientGender: appointment.patientGender || "",
-          patientDOB: appointment.patientDOB || "",
-          patientNextAppointmentDate: appointment.appointmentDate || "N/A",
-          patientDoctorName: appointment.doctorName || "N/A",
-          patientDoctorDesignation: appointment.doctorDesignation || "",
-          patientStatus: appointment.status || "N/A",
-          patientAppointmentStatus: appointment.appointmentType || "N/A",
-        }))
+      ? appointments.map((appointment: any) => {
+          console.log("Appointment object in AppointmentList:", appointment);
+          return {
+            patientId: String(appointment.id) || "",
+            patientFullName: appointment.patientName || "N/A",
+            patientPhoneNumber: appointment.patientPhoneNumber || "N/A",
+            patientAge: appointment.patientAge || 0,
+            patientGender: appointment.patientGender || "",
+            patientDOB: appointment.patientDOB || "",
+            patientNextAppointmentDate: appointment.appointmentDate || "N/A",
+            patientDoctorName: appointment.doctorName || "N/A",
+            patientDoctorDesignation: appointment.doctorDesignation || "",
+            patientStatus: appointment.status || "N/A",
+            patientAppointmentStatus: appointment.appointmentType || "N/A",
+            doctorImage: appointment.doctorImage || undefined,
+          };
+        })
       : [];
 
   // Filter appointments based on active filter
@@ -578,7 +613,10 @@ const AppointmentList = () => {
       toast.success("Appointment status updated successfully!");
       const currentClinicId = clinicId; // Capture current clinicId for dispatch
       if (currentClinicId) {
-        console.log("Dispatching fetchAppointmentsByClinic with clinicId:", currentClinicId);
+        console.log(
+          "Dispatching fetchAppointmentsByClinic with clinicId:",
+          currentClinicId
+        );
         dispatch(fetchAppointmentsByClinic(String(currentClinicId))); // Refresh the list
       } else {
         console.error("Clinic ID is null, cannot refresh appointments list.");
@@ -700,7 +738,10 @@ const AppointmentList = () => {
                   <TableData>
                     {patient.patientDoctorName && (
                       <PatientInfo>
-                        <DoctorAvatar bgColor={getAvatarColor(index + 1)}>
+                        <DoctorAvatar
+                          bgColor={getAvatarColor(index + 1)}
+                          doctorImage={patient.doctorImage}
+                        >
                           {getInitials(patient.patientDoctorName)}
                         </DoctorAvatar>
                         <PatientDetails>
