@@ -19,6 +19,8 @@ import ProductForm from "./modals/ProductForm";
 import LabTestForm from "./modals/LabTestForm";
 import EmptyList from "@/public/dashboard/patient/EmptyList.svg";
 import Image from "next/image";
+import { getAvatarSrc } from "@/app/utils/imageUtils";
+import TableImage from "@/public/dashboard/admin/team/TableImage.svg";
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -218,28 +220,32 @@ const TableData = styled.td`
   height: 100%;
 `;
 
-const ImageMiddle = styled.div`
-  background: red;
-  width: 100%;
-`;
-
 const ItemInfo = styled.div`
   display: flex;
   align-items: center;
   gap: 12px;
 `;
 
-const Avatar = styled.div<{ bgColor: string }>`
+const Avatar = styled.div<{ bgColor?: string }>`
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: ${(props) => props.bgColor};
+  background: ${(props) => props.bgColor || "#ccc"};
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
   font-weight: 500;
   font-size: 14px;
+  flex-shrink: 0;
+`;
+
+const AvatarImage = styled.img`
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
 `;
 
 const ItemDetails = styled.div``;
@@ -402,6 +408,12 @@ const ServiceList = () => {
     }
   }, [clinicId, status, dispatch]);
 
+  useEffect(() => {
+    if (marketplaceItems) {
+      console.log("Marketplace items from backend:", marketplaceItems);
+    }
+  }, [marketplaceItems]);
+
   const filteredItems = useMemo(() => {
     let items = marketplaceItems;
 
@@ -465,6 +477,7 @@ const ServiceList = () => {
     setServiceToDelete(serviceForDeletion);
     setShowDeleteModal(true);
   };
+
   const handleEditClick = (item: any) => {
     if (item.type === "Procedure") {
       const formData = convertToProcedureFormData(item);
@@ -732,78 +745,95 @@ const ServiceList = () => {
             )}
             {status === "succeeded" &&
               filteredItems.length > 0 &&
-              filteredItems.map((item, index) => (
-                <TableRow
-                  key={item.id}
-                  onClick={() => handleRowClick(item)}
-                  style={{ cursor: "pointer" }}
-                >
-                  <TableData>
-                    <ItemInfo>
-                      <Avatar bgColor={getAvatarColor(index)}>
-                        {item.type ? item.type[0].toUpperCase() : "S"}
-                      </Avatar>
-                      <ItemDetails>
-                        <ItemName>{item.name}</ItemName>
-                      </ItemDetails>
-                    </ItemInfo>
-                  </TableData>
+              filteredItems.map((item, index) => {
+                console.log("Item being rendered:", item);
 
-                  <TableData>{item.type}</TableData>
-                  <TableData>{item.price}</TableData>
+                // Extract images from either item or originalItem
+                const itemImages = item.images || item.originalItem?.images;
+                const imageSrc = getAvatarSrc(itemImages);
+                const placeholderSrc = (TableImage as any).src || TableImage;
+                const hasValidImage =
+                  imageSrc &&
+                  imageSrc !== placeholderSrc &&
+                  !imageSrc.includes("TableImage");
 
-                  <TableData>
-                    <StatusBadge status={item.status}>
-                      {item.status}
-                    </StatusBadge>
-                  </TableData>
+                return (
+                  <TableRow
+                    key={item.id}
+                    onClick={() => handleRowClick(item)}
+                    style={{ cursor: "pointer" }}
+                  >
+                    <TableData>
+                      <ItemInfo>
+                        {hasValidImage ? (
+                          <AvatarImage src={imageSrc} />
+                        ) : (
+                          <Avatar bgColor={getAvatarColor(index)}>
+                            {item.type ? item.type[0].toUpperCase() : "S"}
+                          </Avatar>
+                        )}
+                        <ItemDetails>
+                          <ItemName>{item.name}</ItemName>
+                        </ItemDetails>
+                      </ItemInfo>
+                    </TableData>
 
-                  <TableData>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "center",
-                        alignItems: "center",
-                        gap: "8px",
-                        height: "75px",
-                      }}
-                    >
-                      <ActionButton
-                        color="var(--color-highlight)"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleRowClick(item);
+                    <TableData>{item.type}</TableData>
+                    <TableData>{item.price}</TableData>
+
+                    <TableData>
+                      <StatusBadge status={item.status}>
+                        {item.status}
+                      </StatusBadge>
+                    </TableData>
+
+                    <TableData>
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "center",
+                          alignItems: "center",
+                          gap: "8px",
+                          height: "75px",
                         }}
-                        aria-label={`View ${item.name}`}
                       >
-                        <BiShow />
-                      </ActionButton>
+                        <ActionButton
+                          color="var(--color-highlight)"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleRowClick(item);
+                          }}
+                          aria-label={`View ${item.name}`}
+                        >
+                          <BiShow />
+                        </ActionButton>
 
-                      <ActionButton
-                        color="var(--color-primary)"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleEditClick(item);
-                        }}
-                        aria-label={`Edit ${item.name}`}
-                      >
-                        <AiOutlineEdit />
-                      </ActionButton>
+                        <ActionButton
+                          color="var(--color-primary)"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditClick(item);
+                          }}
+                          aria-label={`Edit ${item.name}`}
+                        >
+                          <AiOutlineEdit />
+                        </ActionButton>
 
-                      <ActionButton
-                        color="#ef4444"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteClick(item);
-                        }}
-                        aria-label={`Delete ${item.name}`}
-                      >
-                        <AiOutlineDelete />
-                      </ActionButton>
-                    </div>
-                  </TableData>
-                </TableRow>
-              ))}
+                        <ActionButton
+                          color="#ef4444"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteClick(item);
+                          }}
+                          aria-label={`Delete ${item.name}`}
+                        >
+                          <AiOutlineDelete />
+                        </ActionButton>
+                      </div>
+                    </TableData>
+                  </TableRow>
+                );
+              })}
           </tbody>
         </Table>
       </ItemTable>
