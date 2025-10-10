@@ -550,6 +550,7 @@ const AppointmentDashboardStats = () => {
                 width={50}
                 alt="Doctor Image"
                 objectFit="cover"
+                style={{ width: '100%', height: '100%' }}
               />
             </DoctorImageWrapper>
           </AppointmentLeft>
