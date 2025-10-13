@@ -1,0 +1,431 @@
+37a0f69 2025-10-13 | update: analytics chart updated | dangol-anish
+1f1bd3f 2025-10-10 | displayed recent transacation in analytics | dangol-anish
+cb4d06a 2025-10-10 | update: transaction dashboard page | dangol-anish
+7cf3358 2025-10-10 | no fix: service list image rendering | dangol-anish
+2af6cef 2025-10-10 | update: image filled to circular container | dangol-anish
+4b048e6 2025-10-10 | update: image display updated in service list | dangol-anish
+9711ff6 2025-10-10 | update: type script error for clinic id | dangol-anish
+b0574e4 2025-10-10 | updated: image container styling in appointment dashboard | dangol-anish
+805493b 2025-10-10 | update: image display updated for appointment creation modal | dangol-anish
+006e932 2025-10-10 | update: adjusted bill's data from data for dynamic transaction bill | dangol-anish
+39a5743 2025-10-10 | fixed: transaction summary badges | dangol-anish
+35b4f49 2025-10-09 | update: validator for amount less than the sub total | dangol-anish
+6fa0f2e 2025-10-09 | update: multiple items handled in a transaction | dangol-anish
+690d434 2025-10-09 | update dynamic recent transactions data | dangol-anish
+e02aa43 2025-10-09 | update: search patients modal | dangol-anish
+d587307 2025-10-09 | fixed search, removed scrollbar | dangol-anish
+835ffea 2025-10-09 | active tabs synced with category | dangol-anish
+879efbc 2025-10-09 | image rounded | dangol-anish
+b183653 2025-10-09 | update: styling separated | dangol-anish
+5d2c0ab 2025-10-08 | fix: type error in edit form of medical team | dangol-anish
+c93ca7d 2025-10-08 | fix: edit  form of medical-team not taking full data | dangol-anish
+5e824a5 2025-10-08 | update: update of management team member post test | dangol-anish
+9689c64 2025-10-07 | . | dangol-anish
+510e0b1 2025-10-07 | update: close button added | dangol-anish
+0b2cae9 2025-10-07 | edit form prefilled | dangol-anish
+899c489 2025-10-07 | update: made the preview dynamic | dangol-anish
+1199f74 2025-10-07 | update: delete func | dangol-anish
+fa4a806 2025-10-07 | update: fetch fix of management list | dangol-anish
+6f694f3 2025-10-07 | update: merged medical team with the management team | dangol-anish
+b91a772 2025-10-07 | update: url image worked | dangol-anish
+1a5df70 2025-10-07 | update: management team insertion | dangol-anish
+b4878b9 2025-09-25 | update: dashboard state fix | dangol-anish
+f19e471 2025-09-25 | frontend test point | dangol-anish
+da7731f 2025-09-25 | update: empty list of appointments | dangol-anish
+245a324 2025-09-25 | 2. no empty state photo in service - Fixed 3. medical staff empty state image was on top - Fixed | dangol-anish
+7115635 2025-09-25 | changed button color in onboard | dangol-anish
+0ea21b5 2025-09-25 | fixed: On Login, we try to access the clinic id but on first login there is no clinic id as clinic has not been set up | dangol-anish
+fd6c943 2025-09-25 | update: patient table changed for dashboard | dangol-anish
+f20d6ff 2025-09-25 | update: patient list updated to add appointment data too | dangol-anish
+a8710af 2025-09-25 | update: appointment history in dashboard | dangol-anish
+139a41f 2025-09-25 | update: list of doctors dynamic in dashboard | dangol-anish
+50447e9 2025-09-25 | show dashboard stats of doctors status | dangol-anish
+0669118 2025-09-24 | update: calendar implemented | dangol-anish
+b1dc848 2025-09-24 | calendar data fetch | dangol-anish
+e7f4b35 2025-09-24 | update: image fix for frontend | dangol-anish
+e738975 2025-09-24 | update: data transported to frontend | dangol-anish
+128c999 2025-09-24 | before history list change | dangol-anish
+caf8e1b 2025-09-24 | upload docs | dangol-anish
+4e34eb2 2025-09-23 | update: appointment details data | dangol-anish
+a90039e 2025-09-23 | update: appointment details | dangol-anish
+c8baff0 2025-09-23 | handled propagation | dangol-anish
+bc88f04 2025-09-22 | update: appointment status | dangol-anish
+509405e 2025-09-22 | update: appointment list done | dangol-anish
+fd8a977 2025-09-22 | update: next appointemnt integration | dangol-anish
+1c30878 2025-09-22 | update: dashboard update for appointemnts | dangol-anish
+6473cae 2025-09-22 | update: lab test frontend | dangol-anish
+13fc441 2025-09-22 | update: time slot issue fix | dangol-anish
+d35a6cc 2025-09-19 | update: product add done | dangol-anish
+0791f11 2025-09-19 | update: height removed | dangol-anish
+f9a6af5 2025-09-19 | appointment booking completed for procedure | dangol-anish
+e2a86ee 2025-09-19 | upto step 2 | dangol-anish
+12fcb84 2025-09-17 | fixed errors on medical | dangol-anish
+474bed3 2025-09-17 | update: dashboard stats | dangol-anish
+87de750 2025-09-17 | doctor list fixed | dangol-anish
+e63eda1 2025-09-17 | update: prefill form | dangol-anish
+9197d73 2025-09-17 | update: added validation in pordcut and labtest | dangol-anish
+d76855e 2025-09-16 | deploy issue | dangol-anish
+2ffcea3 2025-09-16 | deploy error | dangol-anish
+80d44da 2025-09-16 | deploy error | dangol-anish
+7e90450 2025-09-16 | solved: delete issue | dangol-anish
+5101868 2025-09-16 | update: ui fixed | dangol-anish
+c54cb73 2025-09-16 | update: ui fixed | dangol-anish
+d18bf08 2025-09-16 | update: flow of procedure form doctor id | dangol-anish
+22bf58f 2025-09-16 | lab form fix | dangol-anish
+62b7e12 2025-09-16 | update: edit form done | dangol-anish
+252ac7b 2025-09-16 | edit form | dangol-anish
+85a8a3b 2025-09-16 | update: lab test form integration | dangol-anish
+1187d16 2025-09-16 | update: product form integration | dangol-anish
+a5de8c7 2025-09-15 | fix: team list | dangol-anish
+444c3cd 2025-09-15 | fix: team list | dangol-anish
+2dfbb1e 2025-09-15 | update: edit integrated | dangol-anish
+bb192ec 2025-09-15 | integrated upadte functionality for procedures | dangol-anish
+6936538 2025-09-15 | create form integrated with backend | dangol-anish
+8e3940a 2025-09-15 | update: procedure create integration done | dangol-anish
+966f099 2025-09-15 | update: delete fucntionlity integrated | dangol-anish
+a08a116 2025-09-15 | update: fetch and filter for services completed | dangol-anish
+ee26179 2025-09-11 | update: edit functionality implemented | dangol-anish
+4a92996 2025-09-11 | update: edit in form | dangol-anish
+0a25648 2025-09-11 | update: delete and patient list | dangol-anish
+008ea77 2025-09-11 | update: data add | dangol-anish
+653c88a 2025-09-11 | update: insertion integration | dangol-anish
+81ebdd4 2025-09-10 | form edited for api calls | dangol-anish
+c06fe94 2025-09-09 | update: added validation for all patient fields | dangol-anish
+fa58da1 2025-09-08 | update: delete functionality added | dangol-anish
+03f5d10 2025-09-08 | fix: add pateint | dangol-anish
+15c2844 2025-09-08 | update: added filter | dangol-anish
+40ea6d9 2025-09-08 | update: patient update | dangol-anish
+c41ffa9 2025-09-08 | list and details shown | dangol-anish
+4afa086 2025-09-08 | update: add patients frotnend | dangol-anish
+7759c24 2025-09-08 | fixed ui | dangol-anish
+1f6620c 2025-09-05 | update: private route configuration | dangol-anish
+d0c3560 2025-09-05 | update: multiple clinic type mapped | dangol-anish
+f38d83a 2025-09-05 | update: plan module | dangol-anish
+c9c874d 2025-09-04 | update: multistep form validation | dangol-anish
+3a163c1 2025-09-04 | multi step join fix | dangol-anish
+1338bcc 2025-09-04 | update: image hidden | dangol-anish
+780163e 2025-09-04 | fixed: image in dashbaord | dangol-anish
+640ca29 2025-09-04 | added: enum formatter | dangol-anish
+5e7c962 2025-09-04 | data integration from baceknd | dangol-anish
+f8eb6d5 2025-09-04 | update: modal show state updated | dangol-anish
+32c0a0d 2025-09-03 | update: logout route configured | dangol-anish
+306b182 2025-09-03 | update: private and public route handlers | dangol-anish
+abf93cf 2025-09-03 | public and private route protector component made | dangol-anish
+23a9e86 2025-09-03 | update: login api route made | dangol-anish
+365afe0 2025-09-02 | update: redirect route to login | dangol-anish
+532df87 2025-09-02 | update: added frontend validation using zod | dangol-anish
+3ec0735 2025-09-02 | update: registration process | dangol-anish
+547880b 2025-09-02 | integration test | dangol-anish
+1279812 2025-09-02 | update: registration slice | dangol-anish
+4dc13f8 2025-09-02 | update: added react toast | dangol-anish
+769029e 2025-09-02 | update: shadnc overriden | dangol-anish
+a21aa95 2025-09-02 | update: made register into multistep | dangol-anish
+3d45077 2025-08-29 | fix: gap issue in calendar card | dangol-anish
+cb93aa0 2025-08-29 | fix: spacing issue in appointments | dangol-anish
+0ddbe92 2025-08-29 | update: calendar all screens | dangol-anish
+5029481 2025-08-29 | weekly view | dangol-anish
+7ccab7e 2025-08-29 | update: monthly calendar done | dangol-anish
+c94d8ef 2025-08-28 | update: calendar top bar done | dangol-anish
+3d1e4b5 2025-08-28 | fix: transaction async error | dangol-anish
+51cab2c 2025-08-28 | test: remove second args | dangol-anish
+407972c 2025-08-28 | test: get handler failure | dangol-anish
+7d3a4f2 2025-08-28 | test: get handler failure | dangol-anish
+a54578a 2025-08-28 | update: mobile warning component | dangol-anish
+d287cdc 2025-08-28 | update: mobile warning component | dangol-anish
+27a6c3c 2025-08-28 | update: not found page | dangol-anish
+d4d0ee3 2025-08-28 | updated link in navbar | dangol-anish
+6527786 2025-08-28 | update: analytics page | dangol-anish
+2bb31dc 2025-08-28 | update: transaction page | dangol-anish
+461011d 2025-08-28 | transaction banner made | dangol-anish
+0d68eeb 2025-08-28 | transaction page | dangol-anish
+3db089d 2025-08-28 | update: transaction page | dangol-anish
+69a999f 2025-08-28 | added: modal transaction logic | dangol-anish
+2e9013b 2025-08-28 | update: qr modal added | dangol-anish
+cfaae34 2025-08-27 | update: search patient modal open | dangol-anish
+b9e839d 2025-08-27 | update: bill page | dangol-anish
+2ef00a3 2025-08-27 | update:left panel completed | dangol-anish
+630ac69 2025-08-27 | update: dashboard page added | dangol-anish
+59fc9a3 2025-08-27 | update: modals | dangol-anish
+03c3003 2025-08-27 | update: step 2 done | dangol-anish
+a65172a 2025-08-27 | step one done | dangol-anish
+670440a 2025-08-27 | medical staff form | dangol-anish
+ea2b4d5 2025-08-27 | update: step 2 completed | dangol-anish
+bc2f47f 2025-08-27 | team page | dangol-anish
+e29d0f5 2025-08-27 | multi step form | dangol-anish
+ca58bc0 2025-08-27 | form content completed | dangol-anish
+bf7692b 2025-08-27 | form beahviour corrected | dangol-anish
+1e81c05 2025-08-27 | update: product modal | dangol-anish
+c03bc58 2025-08-27 | update: restored preview modal to its original behaviour | dangol-anish
+4a28ede 2025-08-26 | update: preview modal | dangol-anish
+f022c39 2025-08-26 | update: preview modal | dangol-anish
+a6b0b58 2025-08-26 | update: skeleton for form | dangol-anish
+305f7c9 2025-08-26 | update: multi form | dangol-anish
+33ad9d6 2025-08-26 | update appointment page | dangol-anish
+d79f337 2025-08-26 | upload container | dangol-anish
+735e517 2025-08-26 | update: form box | dangol-anish
+558c574 2025-08-26 | modal continuations fixed | dangol-anish
+c920cec 2025-08-26 | search modal in appointment | dangol-anish
+55ee727 2025-08-25 | update: appoinement modal | dangol-anish
+bb0ebe4 2025-08-25 | update: appointment form | dangol-anish
+36e8188 2025-08-25 | update: step 2 of the form | dangol-anish
+7a3f204 2025-08-25 | update: appointment page made | dangol-anish
+3eb10ab 2025-08-25 | update: not found in search | dangol-anish
+e4d53bc 2025-08-25 | fixed: link issue | dangol-anish
+38d5b84 2025-08-24 | fixed dashboard issue | dangol-anish
+50b9814 2025-08-22 | update: form | dangol-anish
+2fa08c8 2025-08-22 | update: form | dangol-anish
+4a72de5 2025-08-22 | update: two step form | dangol-anish
+d1b87ad 2025-08-22 | update: patient details | dangol-anish
+e5aff7a 2025-08-22 | update: form disable and enable | dangol-anish
+85b0917 2025-08-22 | form for patient details | dangol-anish
+8047fed 2025-08-22 | update: layout addded | dangol-anish
+f70ef37 2025-08-22 | update: data pass from patient to details | dangol-anish
+7b2d692 2025-08-22 | update: patient dashboard stats | dangol-anish
+1b94081 2025-08-22 | appsection | dangol-anish
+106588f 2025-08-22 | update: added links in default navbar | dangol-anish
+fe8a91a 2025-08-22 | update: animation added in app section | dangol-anish
+855f07f 2025-08-22 | update: account settings | dangol-anish
+8508532 2025-08-21 | update: patient list | dangol-anish
+1356eee 2025-08-21 | update: appointment section | dangol-anish
+e459816 2025-08-21 | update: dashboard stats | dangol-anish
+76592aa 2025-08-21 | top row added | dangol-anish
+cbc6a81 2025-08-21 | dashboard navbar of admin | dangol-anish
+f2a422a 2025-08-21 | update: animation | dangol-anish
+6391273 2025-08-21 | update: added animation for features section | dangol-anish
+221c287 2025-08-21 | update: animation for impact | dangol-anish
+54cbfb9 2025-08-21 | update: animation in stills | dangol-anish
+f58e254 2025-08-21 | update: changed home navbar button | dangol-anish
+738cc01 2025-08-21 | update: folder structure organized | dangol-anish
+f87b340 2025-08-20 | update: doctor page | dangol-anish
+e2282d0 2025-08-20 | update: grid layout | dangol-anish
+482c6ae 2025-08-20 | update: specialist column section | dangol-anish
+24ba3a8 2025-08-20 | update: grid card | dangol-anish
+25a0567 2025-08-20 | update: card | dangol-anish
+d239c1e 2025-08-20 | carousel hide on big screen | dangol-anish
+e28cb77 2025-08-20 | update: card section | dangol-anish
+2539d4d 2025-08-20 | update: carousel layout | dangol-anish
+52faf62 2025-08-20 | update: banner of doctor | dangol-anish
+0420e1d 2025-08-20 | update: added nepal map | dangol-anish
+69622f5 2025-08-20 | update: contact page | dangol-anish
+e49ad32 2025-08-20 | update: contact page | dangol-anish
+6c8def8 2025-08-20 | update: added image for doctor section | dangol-anish
+9ec7997 2025-08-20 | added promo banner section | dangol-anish
+3c063d7 2025-08-20 | update: contact form | dangol-anish
+f1f2fbc 2025-08-20 | update: contact form for big screen | dangol-anish
+22bde09 2025-08-20 | update: mobile screen form done | dangol-anish
+50d0ff1 2025-08-20 | fix: box height in tab | dangol-anish
+7fe6fc5 2025-08-19 | update: added images | dangol-anish
+eb16266 2025-08-19 | update: increased height of care desc | dangol-anish
+5eeaa6a 2025-08-19 | update: gallery section title size changed | dangol-anish
+00cc61b 2025-08-19 | update: gallery clinic headline completed | dangol-anish
+e72bdce 2025-08-19 | update: gallery clinic headline completed | dangol-anish
+9550b51 2025-08-19 | update: mobile gallery | dangol-anish
+2cc9b69 2025-08-19 | update: service detail page | dangol-anish
+97c949b 2025-08-19 | update: service detail page | dangol-anish
+ef1fbc6 2025-08-19 | update: heading section | dangol-anish
+624ebdf 2025-08-19 | fix: linting errors | dangol-anish
+158d54a 2025-08-19 | update: style changed in mobile design | dangol-anish
+6383740 2025-08-19 | update: color of text | dangol-anish
+a81384f 2025-08-19 | update: heading section: | dangol-anish
+44fcbd6 2025-08-19 | update: what we offer section | dangol-anish
+87c5246 2025-08-18 | fix: lint errors | dangol-anish
+c297fc8 2025-08-18 | update: service page | dangol-anish
+b269b18 2025-08-18 | update: adjusted promo banner section | dangol-anish
+001db98 2025-08-18 | update: lab service section | dangol-anish
+8b2c404 2025-08-18 | update: consulting section | dangol-anish
+15533ef 2025-08-18 | update: banner section | dangol-anish
+ba1800e 2025-08-18 | update: button radius changed | dangol-anish
+c6d8ee0 2025-08-18 | update: mobile design done for service screen | dangol-anish
+4894943 2025-08-18 | update: effective product small screen | dangol-anish
+2c84160 2025-08-18 | update: specialities section | dangol-anish
+1ae8d80 2025-08-18 | update: bottom bar | dangol-anish
+5871b96 2025-08-18 | update: service health section | dangol-anish
+a8d1ab1 2025-08-18 | added: about-us page | dangol-anish
+ad6fa57 2025-08-18 | update: bento box grid layout | dangol-anish
+6cc2aa4 2025-08-18 | update: changed lower design of desktop | dangol-anish
+2c73f6f 2025-08-15 | update: impact-section done for desktop | dangol-anish
+56141ee 2025-08-15 | update: who we are section done for desktop | dangol-anish
+9740a31 2025-08-15 | update: style of who we are desktop screen | dangol-anish
+8ae8ff2 2025-08-15 | fix: mobile headline styling | dangol-anish
+0e38c64 2025-08-15 | update: cta section of about us implemented in mobile | dangol-anish
+30a0a41 2025-08-15 | update: about us faq section | dangol-anish
+98e3064 2025-08-15 | update: accreditations section completed in mobile | dangol-anish
+beabed3 2025-08-15 | our core values for mobile done | dangol-anish
+0bf8691 2025-08-15 | update: meet the team section | dangol-anish
+f27764e 2025-08-15 | update: impact section for mobile | dangol-anish
+43d5e6a 2025-08-15 | update: who we are section in mobile screen | dangol-anish
+9539524 2025-08-15 | update: about us banner | dangol-anish
+5ecfc6f 2025-08-15 | update: designed hero banner for mobile | dangol-anish
+dae63cf 2025-08-14 | update: hero section of desktop mode done for about-us section | dangol-anish
+264ed54 2025-08-14 | update: removed gradient | dangol-anish
+d0fad34 2025-08-14 | update: cta section | dangol-anish
+171ade3 2025-08-14 | update: moving carousel | dangol-anish
+9edfe95 2025-08-14 | update: moving carousel | dangol-anish
+d7e70ef 2025-08-14 | update: promise section | dangol-anish
+ea7c6c2 2025-08-14 | fix: call now section | dangol-anish
+aab4b66 2025-08-14 | update: app section: | dangol-anish
+e6f69ad 2025-08-14 | update: width changed on call now | dangol-anish
+2e1e9dc 2025-08-14 | update: added spacing to buttons | dangol-anish
+9f5cbca 2025-08-14 | update: added padding bottom | dangol-anish
+3b674ad 2025-08-14 | added sticky bar | dangol-anish
+a6f0fde 2025-08-14 | update: buttons in landing page | dangol-anish
+02ec23e 2025-08-14 | update: description color changed | dangol-anish
+488e91a 2025-08-14 | update: impact window removed | dangol-anish
+a76ff70 2025-08-14 | update: fixed button issue | dangol-anish
+113800b 2025-08-14 | update: margin top on auth pages | dangol-anish
+805e0b7 2025-08-14 | update: onboard form fix in big screen | dangol-anish
+3ac8731 2025-08-14 | update: input forms fixed | dangol-anish
+14810c9 2025-08-14 | fix: plan grid in onboard | dangol-anish
+f07eec0 2025-08-14 | update: made boxes multi-selectable | dangol-anish
+d1ada7a 2025-08-14 | update: photo shown in circle | dangol-anish
+f95384c 2025-08-14 | update: changed the modal of onboard in mobile to be bottom drawer | dangol-anish
+a86baf5 2025-08-14 | fixed: button size | dangol-anish
+5c51564 2025-08-14 | update: changed main page | dangol-anish
+121ad90 2025-08-14 | update: animation added to stills | dangol-anish
+83edb06 2025-08-14 | update: added scroll behavior to nav links | dangol-anish
+48b460f 2025-08-14 | update: change | dangol-anish
+87f4764 2025-08-14 | update: change | dangol-anish
+deb8ce5 2025-08-13 | update: minor style fix | dangol-anish
+ddbc2f4 2025-08-13 | ip compoenent text changed | dangol-anish
+bdb1f93 2025-08-13 | fixed height in auth: | dangol-anish
+e12033c 2025-08-13 | update: decrease size of input in otp | dangol-anish
+3f5b050 2025-08-13 | update: fixed navbar height | dangol-anish
+dcde827 2025-08-13 | update: button animation | dangol-anish
+c5cb79a 2025-08-13 | update: navbar implemented | dangol-anish
+95be7e8 2025-08-13 | update: changed config | dangol-anish
+3571985 2025-08-13 | update: border radius | dangol-anish
+4d26ab1 2025-08-13 | update: image of laptop in register verify and login | dangol-anish
+97cadda 2025-08-13 | update: link to register | dangol-anish
+9a69a9a 2025-08-13 | fix: width issue | dangol-anish
+3e43fd1 2025-08-13 | updated: carousel height | dangol-anish
+cd3114f 2025-08-13 | update: changed title colors | dangol-anish
+60f9e4a 2025-08-13 | update: button colors changed | dangol-anish
+1bfef61 2025-08-13 | update: plan section check | dangol-anish
+04e9487 2025-08-13 | update: carousel test | dangol-anish
+fae88af 2025-08-13 | update: test dots | dangol-anish
+6418ba7 2025-08-13 | update: banner stills | dangol-anish
+1d1af6c 2025-08-13 | update: made carousel slowly scroll | dangol-anish
+c70f7bf 2025-08-13 | update: call now button changed | dangol-anish
+4ffcf53 2025-08-13 | update: banner image fixed | dangol-anish
+9593f53 2025-08-13 | updated: style for landing page | dangol-anish
+636fcc6 2025-08-13 | update: fixed saas page mobile design | dangol-anish
+5e88d36 2025-08-12 | update: fpromo banner section size updated | dangol-anish
+e74f876 2025-08-12 | update: pomo banner section | dangol-anish
+99fe83a 2025-08-12 | specialist section | dangol-anish
+6856735 2025-08-12 | update: poromo section made responsive and dynamic to two colors | dangol-anish
+d69bfdc 2025-08-12 | update: promo section | dangol-anish
+52e087a 2025-08-12 | update: font size | dangol-anish
+299fa75 2025-08-12 | update: features section made responsive | dangol-anish
+b4de13d 2025-08-12 | update: made hero responsive | dangol-anish
+dff5cf8 2025-08-12 | update: cta section | dangol-anish
+13517b0 2025-08-12 | update: navbar dynamic | dangol-anish
+b7f5f01 2025-08-12 | update: navbar dynamic | dangol-anish
+252cae0 2025-08-12 | update: nav made dynamic | dangol-anish
+56481d7 2025-08-12 | update: width maxed | dangol-anish
+fec8309 2025-08-12 | update: width maxed | dangol-anish
+5afb530 2025-08-12 | update: carousel in top row | dangol-anish
+1e3de4e 2025-08-12 | update: plan responsive | dangol-anish
+e7213db 2025-08-12 | update: home appointment | dangol-anish
+1d327fc 2025-08-12 | update: fixed image size | dangol-anish
+c575f75 2025-08-12 | update: carousel height: | dangol-anish
+f37715a 2025-08-12 | fix: image size | dangol-anish
+05de18d 2025-08-12 | fixed: carousel width on smaller screen | dangol-anish
+9343ff7 2025-08-12 | update: call now | dangol-anish
+692f5b7 2025-08-12 | . | dangol-anish
+c541043 2025-08-11 | fix: linting error | dangol-anish
+aaeafc5 2025-08-11 | fix: still positions fixed | dangol-anish
+10512a0 2025-08-11 | update: heading size decreased | dangol-anish
+e23411e 2025-08-11 | update: animation added | dangol-anish
+874678b 2025-08-11 | update: added animation in banner | dangol-anish
+d82dade 2025-08-11 | update: styling issue fix | dangol-anish
+37a6f5c 2025-08-11 | update: size fix | dangol-anish
+57e6661 2025-08-11 | update: fixed spacing issues | dangol-anish
+026c3ed 2025-08-11 | update: slider design | dangol-anish
+e803683 2025-08-11 | update: cards swipe | dangol-anish
+0e3e926 2025-08-11 | overflow width fixed | dangol-anish
+13a9987 2025-08-11 | update: reduced height of procedure screen | dangol-anish
+ee5425f 2025-08-11 | update: testimonial headline responsive | dangol-anish
+b7d65db 2025-08-11 | update: checkbox responsive | dangol-anish
+6bc2a05 2025-08-11 | update: footer responsive | dangol-anish
+e5c2330 2025-08-11 | update: contact form | dangol-anish
+055ff63 2025-08-11 | . | dangol-anish
+91c62c2 2025-08-11 | update: responsive | dangol-anish
+c43cbab 2025-08-11 | banner image updated for mobile | dangol-anish
+0466bc1 2025-08-11 | navbar responsive | dangol-anish
+604b1f4 2025-08-11 | update: footer section | dangol-anish
+13402e2 2025-08-11 | update: added contact form | dangol-anish
+9893209 2025-08-11 | update: added plan section | dangol-anish
+92dc9d4 2025-08-08 | update: appointment section | Anish Dangol
+189b94d 2025-08-08 | fix: removed margin | Anish Dangol
+be0b65b 2025-08-08 | fix: removed margin | Anish Dangol
+ee55ed2 2025-08-08 | update: added carousel | Anish Dangol
+7d5f62e 2025-08-08 | update: management suite | Anish Dangol
+2684912 2025-08-08 | update: features | Anish Dangol
+92ca225 2025-08-08 | update: add feature badge | Anish Dangol
+326a60d 2025-08-08 | update: add impact section | Anish Dangol
+a1d1b73 2025-08-08 | update: call now added | Anish Dangol
+dca77aa 2025-08-08 | update: stills managed for smaller screens | Anish Dangol
+ac8b150 2025-08-08 | update: added stills in banner for bigger screen | Anish Dangol
+24c408b 2025-08-08 | update: banner section in home page | Anish Dangol
+93147b2 2025-08-08 | update: congratulatory step added | Anish Dangol
+aae522e 2025-08-08 | update: added step 1- 6 form | Anish Dangol
+69f9062 2025-08-07 | update: msf 4 completed | Anish Dangol
+95ebfcd 2025-08-07 | udpate: msf 3 done | Anish Dangol
+641cd32 2025-08-07 | update: msf step 2 complete | Anish Dangol
+1b89108 2025-08-07 | update: msf 1 form error fix | Anish Dangol
+cccd522 2025-08-07 | fix: width of small devices | Anish Dangol
+5314a46 2025-08-07 | update: msf 1 completed | Anish Dangol
+1d0efb0 2025-08-07 | update: fixed styling of option boxes | Anish Dangol
+569d9ab 2025-08-07 | added: onboard multistep form logic | Anish Dangol
+acaf1e7 2025-08-07 | update: multistepform starting | Anish Dangol
+b8cfd79 2025-08-07 | update: fix height and text color | Anish Dangol
+a24088d 2025-08-06 | added: dashboard redirection | Anish Dangol
+6c4f04a 2025-08-06 | update: otp redirection to password | Anish Dangol
+716627e 2025-08-06 | update: addded redux for state | Anish Dangol
+ba0fddd 2025-08-06 | update: added rhf to register page | Anish Dangol
+62ed12e 2025-08-06 | fixed: hydration error | Anish Dangol
+6aeeeb8 2025-08-06 | update: removed gradient from bg | Anish Dangol
+fc0e229 2025-08-06 | add: gradient behind image | Anish Dangol
+0d98d70 2025-08-06 | added: verify page | Anish Dangol
+547fa30 2025-08-06 | update: fixed dot container layout shift | Anish Dangol
+590d6a4 2025-08-06 | update: fixed dot container layout shift | Anish Dangol
+cd2ef4a 2025-08-06 | update: added rememeber me component in login | Anish Dangol
+5f2bd4b 2025-08-06 | update: login page text fix | Anish Dangol
+ed3d1ce 2025-08-06 | update: login page | Anish Dangol
+c5e2f50 2025-08-06 | update: register page | Anish Dangol
+04817f0 2025-08-06 | add: auth navbar | Anish Dangol
+79304a5 2025-08-06 | Dockerized | Hari Chaudhary
+3443c31 2025-08-06 | Dockerized | Hari Chaudhary
+98bdd4b 2025-08-06 | fix: ts error | Anish Dangol
+4b90c1a 2025-08-06 | fix: type error | Anish Dangol
+2b95519 2025-08-06 | fix: lint errors | Anish Dangol
+89d787c 2025-08-05 | added: auth input components | Anish Dangol
+0832aee 2025-08-05 | update: create input container for auth | Anish Dangol
+a8f01fb 2025-08-05 | update: added animation in promo section | Anish Dangol
+e2b9662 2025-08-05 | update: added animation to feature section | Anish Dangol
+e0f2744 2025-08-05 | update: reduced navbar size | Anish Dangol
+569e0d2 2025-08-05 | update: changed secondary button to subtle purple | Anish Dangol
+2bfc6d6 2025-08-05 | update: removed excessive animation of button | Anish Dangol
+0048277 2025-08-05 | update: blurred background color edges | Anish Dangol
+29149d1 2025-08-05 | fixed: hydration error | Anish Dangol
+47ef4c7 2025-08-05 | update: made footer links more visible | Anish Dangol
+0cd59a3 2025-08-05 | update: added slider animation in carousel | Anish Dangol
+d4448f5 2025-08-05 | update: animation in hero banner | Anish Dangol
+f8d1e06 2025-08-05 | fixed: carousel | Anish Dangol
+e276a29 2025-08-05 | fixed: carousel | Anish Dangol
+4399abe 2025-08-05 | fixed: button border raidus | Anish Dangol
+791bb19 2025-08-05 | update: added butterfly to hero and cta section | Anish Dangol
+225e906 2025-08-05 | update made bento reponsive | Anish Dangol
+789124f 2025-08-05 | update: cta button responsive | Anish Dangol
+11b7617 2025-08-05 | update: specialist section responsive | Anish Dangol
+4839c41 2025-08-05 | added: footer section | Anish Dangol
+2353336 2025-08-05 | cta section | Anish Dangol
+4e84bf5 2025-08-05 | added: faq section | Anish Dangol
+51ef9d7 2025-08-04 | added: faq section | Anish Dangol
+add50ca 2025-08-04 | added promo banner | Anish Dangol
+f04ea4e 2025-08-04 | testimonials not finished | Anish Dangol
+f308916 2025-08-04 | added: specialist section | Anish Dangol
+ac12197 2025-08-04 | added: promo section | Anish Dangol
+e11faa1 2025-08-04 | added: features section | Anish Dangol
+1be5196 2025-08-04 | add: hero banner design | Anish Dangol
+67c96b0 2025-08-04 | Initial commit | Inflancer Technology

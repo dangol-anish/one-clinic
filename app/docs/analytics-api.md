@@ -4,17 +4,17 @@
 
 This endpoint provides the frequency of orders for lab tests, procedures, and products over the months for a specific clinic.
 
-*   **URL:** `/api/analytics/orders-frequency/:clinicId`
-*   **Method:** `GET`
-*   **Auth required:** Yes
+- **URL:** `/api/analytics/orders-frequency/:clinicId`
+- **Method:** `GET`
+- **Auth required:** Yes
 
 ### URL Parameters
 
-*   `clinicId` (required): The ID of the clinic.
+- `clinicId` (required): The ID of the clinic.
 
 ### Headers
 
-*   `Authorization`: `Bearer <your_auth_token>`
+- `Authorization`: `Bearer <your_auth_token>`
 
 ### Example Request
 

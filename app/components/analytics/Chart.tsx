@@ -10,11 +10,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import styled from "@emotion/styled";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode } from "react";
 import { TbCalendarClock } from "react-icons/tb";
-import { getAnalytics } from "@/app/services/analyticsService";
-import { useAuthToken } from "@/app/hooks/useAuthToken";
-import { transformAnalyticsData } from "@/app/utils/transformAnalyticsData";
 
 export interface ChartData {
   month: string;
@@ -157,49 +154,17 @@ const TooltipDot = styled.span<StyledProps>`
   display: inline-block;
 `;
 
-const AppointmentsChart: React.FC = () => {
-  const [data, setData] = useState<ChartData[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const token = useAuthToken();
+interface AppointmentsChartProps {
+  data: ChartData[];
+  loading: boolean;
+  error: string | null;
+}
 
-  useEffect(() => {
-    const fetchData = async () => {
-      if (token === undefined) {
-        return; // Token is not yet loaded
-      }
-      if (!token) {
-        setLoading(false);
-        setError("Authentication token not found.");
-        return;
-      }
-
-      try {
-        // TODO: Replace with the actual clinic ID
-        const clinicId = "1";
-        const response = await getAnalytics(clinicId, token);
-        console.log("Analytics data from backend:", response);
-        if (response && response.data) {
-          const transformedData = transformAnalyticsData(
-            response.data.labTests,
-            response.data.procedures,
-            response.data.products
-          );
-          setData(transformedData);
-        } else {
-          setError("Failed to fetch analytics data.");
-        }
-      } catch (err) {
-        setError("An error occurred while fetching data.");
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [token]);
-
+const AppointmentsChart: React.FC<AppointmentsChartProps> = ({
+  data,
+  loading,
+  error,
+}) => {
   const customTooltip = ({
     active,
     payload,

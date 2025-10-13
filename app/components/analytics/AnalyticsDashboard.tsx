@@ -7,7 +7,7 @@ import DoctorThree from "@/public/dashboard/admin/doctor-list/DoctorThree.svg";
 import DoctorFour from "@/public/dashboard/admin/doctor-list/DoctorFour.svg";
 import DoctorBanner from "@/public/dashboard/admin/doctor-banner/DoctorBanner.svg";
 import Image, { StaticImageData } from "next/image";
-
+import Patient from "@/public/dashboard/admin/analytics/Patient.svg";
 import ServiceOne from "@/public/dashboard/admin/service/ServiceOne.svg";
 import ServiceTwo from "@/public/dashboard/admin/service/ServiceTwo.svg";
 import ServiceThree from "@/public/dashboard/admin/service/ServiceThree.svg";
@@ -20,6 +20,12 @@ import AppointmentsChart from "./Chart";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/store/store";
 import { getTransactionSummary } from "@/app/services/billingService";
+import { getAnalytics } from "@/app/services/analyticsService";
+import { useAuthToken } from "@/app/hooks/useAuthToken";
+import { transformAnalyticsData } from "@/app/utils/transformAnalyticsData";
+import { ChartData } from "./Chart";
+import LabTest from "@/public/dashboard/admin/analytics/LabTest.svg";
+import Product from "@/public/dashboard/admin/analytics/Product.svg";
 
 const Wrapper = styled.div`
   display: flex;
@@ -158,10 +164,18 @@ const BoxRowOne = styled.div`
 `;
 const BoxRowTwo = styled.div`
   font-weight: 600;
+  display: flex;
+  justify-content: space-between;
 `;
 const BoxRowThree = styled.div`
   display: flex;
   justify-content: end;
+`;
+const Earnings = styled.div`
+  border: 1px solid green;
+  padding: 2px 8px;
+  border-radius: 12px;
+  color: green;
 `;
 
 const SeeMoreText = styled.div`
@@ -206,126 +220,6 @@ const ListContainer = styled.div`
   border-radius: 8px;
   padding: 8px 0; // only top and bottom padding
 `;
-
-const doctors = [
-  {
-    name: "Dr. Omar Bergson",
-    designation: "Cardiologist",
-    img: DoctorOne,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Wilson Dias",
-    designation: "Dermatologist",
-    img: DoctorTwo,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Simon Crowell",
-    designation: "General Paediatrician",
-    img: DoctorThree,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Cameron Williamson",
-    designation: "Neurologist",
-    img: DoctorFour,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Omar Bergson",
-    designation: "Cardiologist",
-    img: DoctorOne,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Wilson Dias",
-    designation: "Dermatologist",
-    img: DoctorTwo,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Simon Crowell",
-    designation: "General Paediatrician",
-    img: DoctorThree,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Cameron Williamson",
-    designation: "Neurologist",
-    img: DoctorFour,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Omar Bergson",
-    designation: "Cardiologist",
-    img: DoctorOne,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Wilson Dias",
-    designation: "Dermatologist",
-    img: DoctorTwo,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Simon Crowell",
-    designation: "General Paediatrician",
-    img: DoctorThree,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Cameron Williamson",
-    designation: "Neurologist",
-    img: DoctorFour,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Omar Bergson",
-    designation: "Cardiologist",
-    img: DoctorOne,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Wilson Dias",
-    designation: "Dermatologist",
-    img: DoctorTwo,
-    availability: "Available",
-  },
-  {
-    name: "Dr. Simon Crowell",
-    designation: "General Paediatrician",
-    img: DoctorThree,
-    availability: "Unavailable",
-  },
-  {
-    name: "Dr. Cameron Williamson",
-    designation: "Neurologist",
-    img: DoctorFour,
-    availability: "Unavailable",
-  },
-];
-
-const servicesList = [
-  {
-    icon: ServiceOne,
-    number: 10,
-    serviceName: "Total Appointment",
-    href: "",
-  },
-  {
-    icon: ServiceTwo,
-    number: 10,
-    serviceName: "Total Doctors",
-    href: "#",
-  },
-  {
-    icon: ServiceThree,
-    number: 10,
-    serviceName: "Total Patients",
-    href: "#",
-  },
-];
 
 const DoctorItem = styled.div`
   display: flex;
@@ -515,10 +409,7 @@ const SearchButton = styled.button`
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
-  height: 45px
-  &:hover {
-    opacity: 0.9;
-  }
+  height: 45px;
 `;
 
 const SearchIconWrapper = styled.div`
@@ -669,109 +560,225 @@ const AnalysisDashboard = () => {
     "Today" | "Weekly" | "Monthly"
   >("Today");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const token = useAuthToken();
 
-  const clinicId = useSelector(
-    (state: RootState) => state.clinic.clinic?.data.id
-  );
-  const [transactionSummaryData, setTransactionSummaryData] =
-    useState<any>(null);
-  const [mappedTransactions, setMappedTransactions] = useState<Transaction[]>(
-    []
-  );
+  const [chartData, setChartData] = useState<ChartData[]>([]);
+  const [chartLoading, setChartLoading] = useState(true);
+  const [chartError, setChartError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchTransactionSummary = async () => {
-      if (clinicId) {
-        try {
-          const response = await getTransactionSummary(clinicId.toString());
-          console.log("Transaction Summary Data:", response);
-          setTransactionSummaryData(response.data);
-
-          // Map the fetched data to the Transaction interface
-          if (response.data && Array.isArray(response.data.data)) {
-            const transformedTransactions: Transaction[] =
-              response.data.data.map((t: any, index: number) => {
-                const transactionDate = new Date(t.transactionDate);
-                const date = transactionDate.toLocaleDateString("en-US", {
-                  weekday: "short",
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                });
-                const time = transactionDate.toLocaleTimeString("en-US", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  hour12: true,
-                });
-
-                const items = t.serviceType
-                  .split(", ")
-                  .map((service: string) => ({
-                    name: service, // Using serviceType as name for now
-                    qty: 1, // Default quantity
-                    price:
-                      parseFloat(t.totalPrice) /
-                      t.serviceType.split(", ").length, // Distribute price evenly
-                    tag: service.toUpperCase() as
-                      | "Product"
-                      | "Procedure"
-                      | "LabTest", // Assuming serviceType can be mapped to tag
-                  }));
-
-                return {
-                  id: index, // Using index as id for now
-                  transactionId: t.transactionId,
-                  customerPhoto: CustomerPhoto, // Placeholder
-                  customer: t.patientName,
-                  date: date,
-                  time: time,
-                  totalCharge: parseFloat(t.totalPrice),
-                  discountAmount: 0, // Not provided by backend
-                  collectionCharge: 0, // Not provided by backend
-                  items: items,
-                };
-              });
-            setMappedTransactions(transformedTransactions);
-          }
-        } catch (error) {
-          console.error("Error fetching transaction summary:", error);
+  const [totalPatients, setTotalPatients] = useState<number>(0);
+  const [totalDoctors, setTotalDoctors] = useState<number>(0);
+    const [totalEarnings, setTotalEarnings] = useState<number>(0);
+  
+    const [labTestEarnings, setLabTestEarnings] = useState<number>(0);
+    const [procedureEarnings, setProcedureEarnings] = useState<number>(0);
+    const [productEarnings, setProductEarnings] = useState<number>(0);
+  
+    const [labTestRevenueChange, setLabTestRevenueChange] = useState<number | null>(null);
+    const [procedureRevenueChange, setProcedureRevenueChange] = useState<number | null>(null);
+    const [productRevenueChange, setProductRevenueChange] = useState<number | null>(null);
+  
+    const clinicId = useSelector(
+      (state: RootState) => state.clinic.clinic?.data.id
+    );
+    const [transactionSummaryData, setTransactionSummaryData] =
+      useState<any>(null);
+    const [mappedTransactions, setMappedTransactions] = useState<Transaction[]>(
+      []
+    );
+  
+    useEffect(() => {
+      const fetchAnalyticsData = async () => {
+        if (token === undefined) {
+          return; // Token is not yet loaded
         }
-      }
+        if (!token) {
+          setChartLoading(false);
+          setChartError("Authentication token not found.");
+          return;
+        }
+  
+        try {
+          // TODO: Replace with the actual clinic ID
+          const clinicId = "1";
+          const response = await getAnalytics(clinicId, token);
+          console.log("Analytics data from backend:", response);
+          if (response && response.data) {
+            const transformedData = transformAnalyticsData(
+              response.data.labTests,
+              response.data.procedures,
+              response.data.products
+            );
+            setChartData(transformedData);
+            setTotalPatients(response.data.totalPatients);
+            setTotalDoctors(response.data.totalDoctors);
+            setTotalEarnings(parseFloat(response.data.totalEarnings));
+            setLabTestEarnings(parseFloat(response.data.labTestEarnings));
+            setProcedureEarnings(parseFloat(response.data.procedureEarnings));
+            setProductEarnings(parseFloat(response.data.productEarnings));
+            setLabTestRevenueChange(response.data.labTestRevenueChange);
+            setProcedureRevenueChange(response.data.procedureRevenueChange);
+            setProductRevenueChange(response.data.productRevenueChange);
+          } else {
+            setChartError("Failed to fetch analytics data.");
+          }
+        }
+        catch (err) {
+          setChartError("An error occurred while fetching data.");
+          console.error(err);
+        }
+        finally {
+          setChartLoading(false);
+        }
+      };
+  
+      fetchAnalyticsData();
+    }, [token]);
+  
+    useEffect(() => {
+      const fetchTransactionSummary = async () => {
+        if (clinicId) {
+          try {
+            const response = await getTransactionSummary(clinicId.toString());
+            console.log("Transaction Summary Data:", response);
+            setTransactionSummaryData(response.data);
+  
+            // Map the fetched data to the Transaction interface
+            if (response.data && Array.isArray(response.data.data)) {
+              const transformedTransactions: Transaction[] =
+                response.data.data.map((t: any, index: number) => {
+                  const transactionDate = new Date(t.transactionDate);
+                  const date = transactionDate.toLocaleDateString("en-US", {
+                    weekday: "short",
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  });
+                  const time = transactionDate.toLocaleTimeString("en-US", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true,
+                  });
+  
+                  const items = t.serviceType
+                    .split(", ")
+                    .map((service: string) => ({
+                      name: service, // Using serviceType as name for now
+                      qty: 1, // Default quantity
+                      price:
+                        parseFloat(t.totalPrice) /
+                        t.serviceType.split(", ").length, // Distribute price evenly
+                      tag: service.toUpperCase() as
+                        | "Product"
+                        | "Procedure"
+                        | "LabTest", // Assuming serviceType can be mapped to tag
+                    }));
+  
+                  return {
+                    id: index, // Using index as id for now
+                    transactionId: t.transactionId,
+                    customerPhoto: CustomerPhoto, // Placeholder
+                    customer: t.patientName,
+                    date: date,
+                    time: time,
+                    totalCharge: parseFloat(t.totalPrice),
+                    discountAmount: 0, // Not provided by backend
+                    collectionCharge: 0, // Not provided by backend
+                    items: items,
+                  };
+                });
+              setMappedTransactions(transformedTransactions);
+            }
+          }
+          catch (error) {
+            console.error("Error fetching transaction summary:", error);
+          }
+        }
+      };
+  
+      fetchTransactionSummary();
+    }, [clinicId]);
+  
+    const servicesList = [
+      {
+        icon: Patient,
+        number: totalPatients,
+        serviceName: "Total Patient",
+        href: "",
+      },
+      {
+        icon: ServiceTwo,
+        number: totalDoctors,
+        serviceName: "Total Doctors",
+        href: "#",
+      },
+      {
+        icon: ServiceThree,
+        number: totalEarnings,
+        serviceName: "Total Earnings",
+        href: "#",
+      },
+    ];
+  
+    const earningList = [
+      {
+        icon: ServiceOne,
+        number: procedureEarnings,
+        serviceName: "Procedures",
+        href: "",
+        change: procedureRevenueChange,
+      },
+      {
+        icon: LabTest,
+        number: labTestEarnings,
+        serviceName: "Lab Tests",
+        href: "#",
+        change: labTestRevenueChange,
+      },
+      {
+        icon: Product,
+        number: productEarnings,
+        serviceName: "Products",
+        href: "#",
+        change: productRevenueChange,
+      },
+    ];
+  
+    const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+      setSearchQuery(event.target.value);
     };
-
-    fetchTransactionSummary();
-  }, [clinicId]);
-
-  const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(event.target.value);
-  };
-
-  const filteredTransactions = mappedTransactions.filter((transaction) =>
-    transaction.transactionId.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    transaction.customer.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    transaction.items.some(item => item.name.toLowerCase().includes(searchQuery.toLowerCase()))
-  );
-
-  return (
-    <Wrapper>
-      <TopRow>
-        <GreetingText>
-          <GreetingTextHeading>Good Morning!</GreetingTextHeading>
-          <GreetingTextDescription>
-            Good luck for an Eventful Day Ahead
-          </GreetingTextDescription>
-        </GreetingText>
-        <AddAppointmentButton>
-          <AiOutlinePlus size={20} />
-          New Appointment
-        </AddAppointmentButton>
-      </TopRow>
+  
+    const filteredTransactions = mappedTransactions.filter(
+      (transaction) =>
+        transaction.transactionId
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase()) ||
+        transaction.customer.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        transaction.items.some((item) =>
+          item.name.toLowerCase().includes(searchQuery.toLowerCase())
+        )
+    );
+  
+    return (
+      <Wrapper>
+        <TopRow>
+          <GreetingText>
+            <GreetingTextHeading>Good Morning!</GreetingTextHeading>
+            <GreetingTextDescription>
+              Good luck for an Eventful Day Ahead
+            </GreetingTextDescription>
+          </GreetingText>
+          <AddAppointmentButton>
+            <AiOutlinePlus size={20} />
+            New Appointment
+          </AddAppointmentButton>
+        </TopRow>
 
       <BottomRow>
         <LeftSection>
           <BoxSection>
             {servicesList.map((service, index) => (
-              <Box>
+              <Box key={index}>
                 <BoxWrapper>
                   <BoxRowOne>
                     <IconWrapper>
@@ -779,7 +786,7 @@ const AnalysisDashboard = () => {
                         src={service.icon}
                         height={24}
                         width={24}
-                        alt="Doctor Banner"
+                        alt={service.serviceName}
                       />
                     </IconWrapper>
 
@@ -795,7 +802,7 @@ const AnalysisDashboard = () => {
           </BoxSection>
           <TopRow>
             <GreetingText>
-              <SmallHeading>Total Earning</SmallHeading>
+              <SmallHeading>Total Earnings</SmallHeading>
             </GreetingText>
             <ButtonContainer>
               {["Today", "Weekly", "Monthly"].map((time) => (
@@ -810,8 +817,8 @@ const AnalysisDashboard = () => {
             </ButtonContainer>
           </TopRow>
           <BoxSection>
-            {servicesList.map((service, index) => (
-              <Box>
+            {earningList.map((service, index) => (
+              <Box key={index}>
                 <BoxWrapper>
                   <BoxRowOne>
                     <IconWrapper>
@@ -819,13 +826,36 @@ const AnalysisDashboard = () => {
                         src={service.icon}
                         height={24}
                         width={24}
-                        alt="Doctor Banner"
+                        alt={service.serviceName}
                       />
                     </IconWrapper>
 
-                    <AvailabilityText>{service.number}</AvailabilityText>
+                    <AvailabilityText>Rs. {service.number}</AvailabilityText>
                   </BoxRowOne>
-                  <BoxRowTwo>{service.serviceName}</BoxRowTwo>
+                  <BoxRowTwo>
+                    {service.serviceName}
+
+                    <Earnings
+                      style={{
+                        color:
+                          service.change > 0
+                            ? "green"
+                            : service.change < 0
+                            ? "red"
+                            : "gray",
+                        borderColor:
+                          service.change > 0
+                            ? "green"
+                            : service.change < 0
+                            ? "red"
+                            : "gray",
+                      }}
+                    >
+                      {service.change !== null && service.change !== 0
+                        ? `${service.change > 0 ? "+" : ""}${service.change}%`
+                        : "0%"}
+                    </Earnings>
+                  </BoxRowTwo>
                 </BoxWrapper>
                 <BoxRowThree>
                   <SeeMoreText>See More</SeeMoreText>
@@ -835,7 +865,11 @@ const AnalysisDashboard = () => {
           </BoxSection>
 
           <BannerSection>
-            <AppointmentsChart />
+            <AppointmentsChart
+              data={chartData}
+              loading={chartLoading}
+              error={chartError}
+            />
           </BannerSection>
         </LeftSection>
         <RightSection>
