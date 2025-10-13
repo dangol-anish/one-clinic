@@ -5,29 +5,39 @@ import { setClinicDetails } from "./clinicSlice";
 interface LoginState {
   token?: string;
   status?: "idle" | "loading" | "succeeded" | "failed";
-  error?: string;
+  error?: string | null;
 }
 
 const initialState: LoginState = {
   token: undefined,
   status: "idle",
-  error: undefined,
+  error: null,
 };
 
 export const submitLogin = createAsyncThunk(
   "login/submit",
   async (payload: LoginPayload, { dispatch, rejectWithValue }) => {
     try {
-      const userData = await loginUser(payload); // now returns data.data
-      dispatch(
-        setClinicDetails({
-          clinicName: userData.clinicName,
-          phoneNumber: userData.phoneNumber,
-        })
-      );
-      return userData;
+      const response = await loginUser(payload);
+      console.log("Raw response from loginUser service:", response);
+
+      if (response.data.success) {
+        dispatch(
+          setClinicDetails({
+            clinicName: response.data.data.clinicName,
+            phoneNumber: response.data.data.phoneNumber,
+          })
+        );
+        return response.data.data;
+      } else {
+        return rejectWithValue(response.message || "Login failed");
+      }
     } catch (err: any) {
-      return rejectWithValue(err.message);
+      const errorMsg =
+        err.response?.data?.data?.message ||
+        err.response?.data?.message ||
+        err.message;
+      return rejectWithValue(errorMsg || "Login failed");
     }
   }
 );
@@ -42,7 +52,7 @@ const loginSlice = createSlice({
     builder
       .addCase(submitLogin.pending, (state) => {
         state.status = "loading";
-        state.error = undefined;
+        state.error = null;
       })
       .addCase(submitLogin.fulfilled, (state, action: PayloadAction<any>) => {
         state.status = "succeeded";

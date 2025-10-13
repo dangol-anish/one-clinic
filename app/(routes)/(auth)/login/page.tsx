@@ -146,31 +146,45 @@ const LoginPage: React.FC = () => {
     defaultValues: { phoneNumber: "", passwordHash: "" },
   });
 
+  const onInvalid = (errors: any) => {
+    Object.values(errors).forEach((err: any) => {
+      if (err.message) {
+        toast.error(err.message);
+      }
+    });
+  };
+
   const onSubmit = async (data: {
     phoneNumber: string;
     passwordHash: string;
   }) => {
     try {
-      await dispatch(
+      const resultAction = await dispatch(
         submitLogin({
           ...data,
           host: window.location.hostname,
           userAgent: navigator.userAgent,
           deviceToken: undefined,
         })
-      ).unwrap();
+      );
 
-      // ✅ REMEMBER ME LOGIC
-      if (rememberMe) {
-        localStorage.setItem("rememberedPhone", data.phoneNumber);
+      if (submitLogin.fulfilled.match(resultAction)) {
+        console.log("Success payload:", resultAction.payload);
+        if (rememberMe) {
+          localStorage.setItem("rememberedPhone", data.phoneNumber);
+        } else {
+          localStorage.removeItem("rememberedPhone");
+        }
+
+        toast.success("Login successful!");
+        router.push("/dashboard/admin/home");
       } else {
-        localStorage.removeItem("rememberedPhone");
+        const errorMessage =
+          (resultAction.payload as string) || "Login failed. Please try again.";
+        toast.error(errorMessage);
       }
-
-      toast.success("Login successful!");
-      router.push("/dashboard/admin/home"); // or your protected page
     } catch (err: any) {
-      toast.error(err || "Login failed");
+      toast.error("An unexpected error occurred during login.");
     }
   };
 
@@ -209,7 +223,7 @@ const LoginPage: React.FC = () => {
                   Login to your{" "}
                   <AuthHeaderHighlight>One Clinic</AuthHeaderHighlight> Account
                 </AuthHeader>
-                <StyledForm onSubmit={handleSubmit(onSubmit)}>
+                <StyledForm onSubmit={handleSubmit(onSubmit, onInvalid)}>
                   <AuthBody>
                     <AuthInputText>Mobile Number</AuthInputText>
                     <Controller
