@@ -5,9 +5,8 @@ import DashboardStats from "@/app/components/dashboard/admin/DashboardStats";
 import AppointmentsAndOrders from "@/app/components/dashboard/admin/AppointmentsAndOrders";
 import PatientList from "@/app/components/dashboard/patient/PatientList";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchMyClinic } from "@/app/store/slices/clinicSlice";
-import { fetchPatients } from "@/app/store/slices/patientSlice";
 import { RootState } from "@/app/store/store";
+import { fetchAdminDashboardAllDetails, selectAdminDashboardData, selectDashboardStatus } from "@/app/store/slices/dashboardSlice";
 
 const Wrapper = styled.span`
   @media (min-width: 768px) {
@@ -38,25 +37,19 @@ const DashboardContent = styled.span`
   }
 `;
 
-const page = () => {
+const Page = () => {
   const dispatch = useDispatch();
-  const patients = useSelector((state: RootState) => state.patient.patients);
-  const patientStatus = useSelector((state: RootState) => state.patient.status);
-
   const clinic = useSelector((state: RootState) => state.clinic.clinic);
-  const clinicStatus = useSelector((state: RootState) => state.clinic.status);
+  const adminDashboardData = useSelector(selectAdminDashboardData);
+  const dashboardStatus = useSelector(selectDashboardStatus);
 
   useEffect(() => {
-    if (clinicStatus === "idle") {
-      dispatch(fetchMyClinic() as any);
+    if (clinic?.data?.id && dashboardStatus === "idle") {
+      dispatch(fetchAdminDashboardAllDetails(String(clinic.data.id)) as any);
     }
-  }, [clinicStatus, dispatch]);
+  }, [clinic?.data?.id, dashboardStatus, dispatch]);
 
-  useEffect(() => {
-    if (clinicStatus === "succeeded" && patientStatus === "idle") {
-      dispatch(fetchPatients() as any);
-    }
-  }, [clinicStatus, patientStatus, dispatch]);
+  const patients = adminDashboardData?.patientsList || [];
 
   return (
     <>
@@ -66,7 +59,7 @@ const page = () => {
           <AppointmentsAndOrders />
           <PatientList
             patients={patients}
-            patientStatus={patientStatus ?? "idle"}
+            patientStatus={dashboardStatus}
           />
         </DashboardContent>
       </Container>
@@ -74,4 +67,6 @@ const page = () => {
   );
 };
 
-export default page;
+export default Page;
+
+

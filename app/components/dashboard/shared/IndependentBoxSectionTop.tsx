@@ -2,15 +2,12 @@ import React from "react";
 import styled from "@emotion/styled";
 import Image from "next/image";
 import { useSelector } from "react-redux";
-import { RootState } from "@/app/store/store";
+import { selectAdminDashboardData } from "@/app/store/slices/dashboardSlice";
 
 // Keep the EXACT original imports
 import ServiceOne from "@/public/dashboard/admin/service/ServiceOne.svg";
 import ServiceTwo from "@/public/dashboard/admin/service/ServiceTwo.svg";
 import ServiceThree from "@/public/dashboard/admin/service/ServiceThree.svg";
-import ServiceFour from "@/public/dashboard/admin/service/ServiceFour.svg";
-import ServiceFive from "@/public/dashboard/admin/service/ServiceFive.svg";
-import ServiceSix from "@/public/dashboard/admin/service/ServiceSix.svg";
 
 interface BoxSectionProps {
   width?: string;
@@ -80,45 +77,31 @@ const AvailabilityText = styled.div`
   font-weight: 400;
 `;
 
-export interface DashboardStats {
-  appointments: number;
-  medicalTeam: number;
-  patients: number;
-  services: number;
-  activeConsultations: number;
-  activeLabTests: number;
-}
-
-export interface DashboardState {
-  data: DashboardStats | null;
-}
-
 // Independent BoxSection component with single row layout
 const IndependentBoxSectionTop: React.FC<BoxSectionProps> = ({
   width,
   className,
 }) => {
-  const { data: dashboardData } = useSelector(
-    (state: RootState) => state.dashboard
-  );
+  const adminDashboardData = useSelector(selectAdminDashboardData);
+  const dashboardStats = adminDashboardData?.dashboardStats;
 
   // Only show first 3 services (top row only)
   const servicesList = [
     {
       icon: ServiceOne,
-      number: dashboardData?.data?.appointments ?? 0,
+      number: dashboardStats?.appointments ?? 0,
       serviceName: "Total Appointment",
       href: "",
     },
     {
       icon: ServiceTwo,
-      number: dashboardData?.data?.medicalTeam ?? 0,
+      number: dashboardStats?.medicalTeam ?? 0,
       serviceName: "Total Doctors",
       href: "#",
     },
     {
       icon: ServiceThree,
-      number: dashboardData?.data?.patients ?? 0,
+      number: dashboardStats?.patients ?? 0,
       serviceName: "Total Patients",
       href: "#",
     },

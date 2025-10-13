@@ -1,34 +1,20 @@
-import React, { useEffect } from "react";
+import React from "react";
 import styled from "@emotion/styled";
 import { AiOutlinePlus } from "react-icons/ai";
-import DoctorOne from "@/public/dashboard/admin/doctor-list/DoctorOne.svg";
-import DoctorTwo from "@/public/dashboard/admin/doctor-list/DoctorTwo.svg";
-import DoctorThree from "@/public/dashboard/admin/doctor-list/DoctorThree.svg";
-import DoctorFour from "@/public/dashboard/admin/doctor-list/DoctorFour.svg";
-import DoctorBanner from "@/public/dashboard/admin/doctor-banner/DoctorBanner.svg";
 import Image from "next/image";
 import { useSelector } from "react-redux";
 import { RootState } from "@/app/store/store";
-import { useAppDispatch } from "@/app/hooks/useAppDispatch"; // New import
 import {
-  fetchMedicalTeamStatus,
-  selectMedicalTeamStatus,
+  selectAdminDashboardData,
   selectDashboardStatus,
-  fetchMedicalTeamDetails, // New import
-  selectMedicalTeamDetails, // New import
 } from "@/app/store/slices/dashboardSlice";
-import { getSafeBase64ImageSrc } from "@/app/utils/imageUtils"; // New import
+import { getSafeBase64ImageSrc } from "@/app/utils/imageUtils";
 
-import ServiceOne from "@/public/dashboard/admin/service/ServiceOne.svg";
-import ServiceTwo from "@/public/dashboard/admin/service/ServiceTwo.svg";
-import ServiceThree from "@/public/dashboard/admin/service/ServiceThree.svg";
-import ServiceFour from "@/public/dashboard/admin/service/ServiceFour.svg";
-import ServiceFive from "@/public/dashboard/admin/service/ServiceFive.svg";
-import ServiceSix from "@/public/dashboard/admin/service/ServiceSix.svg";
 import IndependentBoxSection from "../shared/IndependentBoxSection";
 
 import DefaultPerson from "@/public/dashboard/admin/photo/Photo.svg";
 import { capitalizeFirst } from "@/app/utils/capitalizeFirst";
+import DoctorBanner from "@/public/dashboard/admin/doctor-banner/DoctorBanner.svg";
 
 const Wrapper = styled.div`
   display: flex;
@@ -113,60 +99,6 @@ const ScheduleSection = styled.div`
   gap: 0.5em;
 `;
 
-const BoxSection = styled.div`
-  display: grid;
-  grid-template-rows: repeat(2, 1fr); // 2 rows
-  grid-auto-flow: column; // fill columns automatically
-  gap: 1em;
-  height: 300px; // fixed height
-`;
-
-const Box = styled.div`
-  border: 1px solid var(--stroke);
-  border-radius: 12px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-`;
-
-const IconWrapper = styled.div`
-  border: 1px solid black;
-  border-radius: 8px;
-  padding: 2px;
-`;
-
-const BoxWrapper = styled.div`
-  display: flex;
-
-  flex-direction: column;
-  gap: 0.2em;
-`;
-const BoxRowOne = styled.div`
-  display: flex;
-  justify-content: space-between;
-`;
-const BoxRowTwo = styled.div`
-  font-weight: 600;
-`;
-const BoxRowThree = styled.div`
-  display: flex;
-  justify-content: end;
-`;
-
-const SeeMoreText = styled.div`
-  border: 1px solid var(--color-primary);
-  color: var(--color-primary);
-  padding: 4px;
-  border-radius: 12px;
-
-  &:hover {
-    border: 1px solid var(--color-primary);
-    color: var(--color-white);
-    background: var(--color-primary);
-  }
-`;
-
 const HeadingSmall = styled.div`
   font-size: 16px;
   font-weight: 600;
@@ -206,47 +138,6 @@ const ListContainer = styled.div`
   -ms-overflow-style: none; /* IE and Edge */
   scrollbar-width: none; /* Firefox */
 `;
-
-// Removed static doctors array
-
-const servicesList = [
-  {
-    icon: ServiceOne,
-    number: 10,
-    serviceName: "Total Appointment",
-    href: "",
-  },
-  {
-    icon: ServiceTwo,
-    number: 10,
-    serviceName: "Total Doctors",
-    href: "#",
-  },
-  {
-    icon: ServiceThree,
-    number: 10,
-    serviceName: "Total Patients",
-    href: "#",
-  },
-  {
-    icon: ServiceFour,
-    number: 10,
-    serviceName: "Total Services",
-    href: "#",
-  },
-  {
-    icon: ServiceFive,
-    number: 10,
-    serviceName: "Active Consultation",
-    href: "#",
-  },
-  {
-    icon: ServiceSix,
-    number: 10,
-    serviceName: "Active Lab Test",
-    href: "#",
-  },
-];
 
 const DoctorItem = styled.div`
   display: flex;
@@ -301,16 +192,16 @@ const DoctorAvailability = styled.div<{ status: string }>`
   font-size: 14px;
   font-weight: 500;
   color: ${({ status }) =>
-    status === "available" // Changed to lowercase
+    status === "available"
       ? "green"
-      : status === "unavailable" // Changed to lowercase
+      : status === "unavailable"
       ? "red"
       : "orange"};
   border: 1px solid
     ${({ status }) =>
-      status === "available" // Changed to lowercase
+      status === "available"
         ? "green"
-        : status === "unavailable" // Changed to lowercase
+        : status === "unavailable"
         ? "red"
         : "orange"};
   border-radius: 16px;
@@ -322,9 +213,9 @@ const AvailabilityDot = styled.span<{ status: string }>`
   height: 8px;
   border-radius: 50%;
   background-color: ${({ status }) =>
-    status === "available" // Changed to lowercase
+    status === "available"
       ? "green"
-      : status === "unavailable" // Changed to lowercase
+      : status === "unavailable"
       ? "red"
       : "orange"};
 `;
@@ -380,30 +271,11 @@ const BannerButton = styled.div`
 `;
 
 const DashboardStats = () => {
-  const dispatch = useAppDispatch();
-  const clinicId = useSelector(
-    (state: RootState) => state.clinic.clinic?.data?.id || null
-  );
-  const medicalTeamStatus = useSelector(selectMedicalTeamStatus);
-  const medicalTeamDetails = useSelector(selectMedicalTeamDetails); // New selector
+  const adminDashboardData = useSelector(selectAdminDashboardData);
   const dashboardStatus = useSelector(selectDashboardStatus);
 
-  useEffect(() => {
-    if (clinicId) {
-      dispatch(fetchMedicalTeamStatus(String(clinicId)));
-      dispatch(fetchMedicalTeamDetails(String(clinicId))); // Dispatch new thunk
-    }
-  }, [dispatch, clinicId]);
-
-  useEffect(() => {
-    if (dashboardStatus === "succeeded" && medicalTeamStatus) {
-    }
-  }, [dashboardStatus, medicalTeamStatus]);
-
-  useEffect(() => {
-    if (dashboardStatus === "succeeded" && medicalTeamDetails) {
-    }
-  }, [dashboardStatus, medicalTeamDetails]);
+  const medicalTeamStatus = adminDashboardData?.medicalTeamStatus;
+  const medicalTeamDetails = adminDashboardData?.medicalTeamDetails || [];
 
   return (
     <Wrapper>
@@ -421,30 +293,6 @@ const DashboardStats = () => {
       </TopRow>
       <BottomRow>
         <LeftSection>
-          {/* <BoxSection>
-            {servicesList.map((service, index) => (
-              <Box>
-                <BoxWrapper>
-                  <BoxRowOne>
-                    <IconWrapper>
-                      <Image
-                        src={service.icon}
-                        height={24}
-                        width={24}
-                        alt="Doctor Banner"
-                      />
-                    </IconWrapper>
-
-                    <AvailabilityText>{service.number}</AvailabilityText>
-                  </BoxRowOne>
-                  <BoxRowTwo>{service.serviceName}</BoxRowTwo>
-                </BoxWrapper>
-                <BoxRowThree>
-                  <SeeMoreText>See More</SeeMoreText>
-                </BoxRowThree>
-              </Box>
-            ))}
-          </BoxSection> */}
           <IndependentBoxSection width="100%" />
 
           <BannerSection>
@@ -523,9 +371,9 @@ const DashboardStats = () => {
                           </DoctorDesignation>
                         </DoctorDetails>
                       </DoctorInfo>
-                      <DoctorAvailability status={doctor.status}>
-                        <AvailabilityDot status={doctor.status} />
-                        {capitalizeFirst(doctor.status)}
+                      <DoctorAvailability status={doctor.status.toLowerCase()}>
+                        <AvailabilityDot status={doctor.status.toLowerCase()} />
+                        {capitalizeFirst(doctor.status.toLowerCase())}
                       </DoctorAvailability>
                     </DoctorItem>
                   ))}

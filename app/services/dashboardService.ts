@@ -1,4 +1,5 @@
 import axios from "axios";
+import { AdminDashboardData } from "@/app/store/slices/dashboardSlice";
 
 // Define a basic interface for the dashboard data.
 // The actual structure may be more complex.
@@ -16,19 +17,24 @@ export interface ApiResponse<T> {
 
 // Helper function to get headers
 const getHeaders = () => {
+  const token =
+    localStorage.getItem("token") || sessionStorage.getItem("token");
   return {
     "Content-Type": "application/json",
     "Api-Key": process.env.NEXT_PUBLIC_API_KEY || "",
+    Authorization: `Bearer ${token}`,
   };
 };
 
-// API Function to fetch dashboard data
-export const getDashboardData = async (
+
+
+// New API Function to fetch all admin dashboard details from the consolidated endpoint
+export const getAdminDashboardAllDetails = async (
   clinicId: string
-): Promise<ApiResponse<DashboardData>> => {
+): Promise<ApiResponse<AdminDashboardData>> => {
   try {
     const response = await axios.get(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard/${clinicId}`,
+      `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard/${clinicId}/all-details`,
       { headers: getHeaders() }
     );
     return response.data;
@@ -36,71 +42,7 @@ export const getDashboardData = async (
     throw new Error(
       err.response?.data?.message ||
         err.message ||
-        "Failed to fetch dashboard data"
-    );
-  }
-};
-
-export const getNextUpcomingAppointment = async (clinicId: string) => {
-  try {
-    const response = await axios.get(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard/${clinicId}/next-appointment`,
-      { headers: getHeaders() }
-    );
-    return response.data;
-  } catch (err: any) {
-    throw new Error(
-      err.response?.data?.message ||
-        err.message ||
-        "Failed to fetch next upcoming appointment"
-    );
-  }
-};
-
-export const getMedicalTeamStatus = async (clinicId: string) => {
-  try {
-    const response = await axios.get(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard/${clinicId}/medical-team-status`,
-      { headers: getHeaders() }
-    );
-    return response.data;
-  } catch (err: any) {
-    throw new Error(
-      err.response?.data?.message ||
-        err.message ||
-        "Failed to fetch medical team status"
-    );
-  }
-};
-
-export const getMedicalTeamDetails = async (clinicId: string) => {
-  try {
-    const response = await axios.get(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard/${clinicId}/medical-team-details`,
-      { headers: getHeaders() }
-    );
-    return response.data;
-  } catch (err: any) {
-    throw new Error(
-      err.response?.data?.message ||
-        err.message ||
-        "Failed to fetch medical team details"
-    );
-  }
-};
-
-export const getAppointmentsDetails = async (clinicId: string) => {
-  try {
-    const response = await axios.get(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/dashboard/${clinicId}/appointments-details`,
-      { headers: getHeaders() }
-    );
-    return response.data;
-  } catch (err: any) {
-    throw new Error(
-      err.response?.data?.message ||
-        err.message ||
-        "Failed to fetch appointments details"
+        "Failed to fetch all admin dashboard details"
     );
   }
 };

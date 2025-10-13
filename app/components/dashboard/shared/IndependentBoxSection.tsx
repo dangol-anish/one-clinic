@@ -2,7 +2,7 @@ import React from "react";
 import styled from "@emotion/styled";
 import Image from "next/image";
 import { useSelector } from "react-redux";
-import { RootState } from "@/app/store/store";
+import { selectAdminDashboardData } from "@/app/store/slices/dashboardSlice";
 
 // Keep the EXACT original imports
 import ServiceOne from "@/public/dashboard/admin/service/ServiceOne.svg";
@@ -80,62 +80,48 @@ const AvailabilityText = styled.div`
   font-weight: 400;
 `;
 
-export interface DashboardStats {
-  appointments: number;
-  medicalTeam: number;
-  patients: number;
-  services: number;
-  activeConsultations: number;
-  activeLabTests: number;
-}
-
-export interface DashboardState {
-  data: DashboardStats | null;
-}
-
 // Independent BoxSection component with EXACT original design
 const IndependentBoxSection: React.FC<BoxSectionProps> = ({
   width,
   className,
 }) => {
-  const { data: dashboardData } = useSelector(
-    (state: RootState) => state.dashboard
-  );
+  const adminDashboardData = useSelector(selectAdminDashboardData);
+  const dashboardStats = adminDashboardData?.dashboardStats;
 
   const servicesList = [
     {
       icon: ServiceOne,
-      number: dashboardData?.data?.appointments ?? 0,
+      number: dashboardStats?.appointments ?? 0,
       serviceName: "Total Appointment",
       href: "",
     },
     {
       icon: ServiceTwo,
-      number: dashboardData?.data?.medicalTeam ?? 0,
+      number: dashboardStats?.medicalTeam ?? 0,
       serviceName: "Total Doctors",
       href: "#",
     },
     {
       icon: ServiceThree,
-      number: dashboardData?.data?.patients ?? 0,
+      number: dashboardStats?.patients ?? 0,
       serviceName: "Total Patients",
       href: "#",
     },
     {
       icon: ServiceFour,
-      number: dashboardData?.data?.services ?? 0,
+      number: dashboardStats?.services ?? 0,
       serviceName: "Total Services",
       href: "#",
     },
     {
       icon: ServiceFive,
-      number: dashboardData?.data?.activeConsultations ?? 0,
+      number: dashboardStats?.activeConsultations ?? 0,
       serviceName: "Active Consultation",
       href: "#",
     },
     {
       icon: ServiceSix,
-      number: dashboardData?.data?.labTests ?? 0,
+      number: dashboardStats?.labTests ?? 0,
       serviceName: "Active Lab Test",
       href: "#",
     },

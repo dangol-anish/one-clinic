@@ -8,13 +8,12 @@ import {
 } from "react-icons/ai";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import {
-  fetchNextUpcomingAppointment,
-  selectNextUpcomingAppointment,
+  selectAdminDashboardData,
   selectDashboardStatus,
 } from "@/app/store/slices/dashboardSlice";
-import { AppDispatch, RootState } from "@/app/store/store";
+import { RootState } from "@/app/store/store";
 import AddAppointmentSearchModal from "./AddAppointmentSearchModal";
 import AddAppointmentModal from "./AddAppointmentModal";
 import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal";
@@ -444,23 +443,13 @@ const AddPatientButton = styled.div`
 
 const AppointmentDashboardStats = () => {
   const router = useRouter();
-  const dispatch = useDispatch<AppDispatch>();
   const [activeModal, setActiveModal] = useState<
     "search" | "addPatient" | "addAppointment" | null
   >(null);
-  const [selectedPatient, setSelectedPatient] = useState<any>(null);
 
-  const nextAppointment = useSelector(selectNextUpcomingAppointment);
+  const adminDashboardData = useSelector(selectAdminDashboardData);
   const status = useSelector(selectDashboardStatus);
-  const clinicId = useSelector(
-    (state: RootState) => state.clinic.clinic?.data?.id || null
-  );
-
-  useEffect(() => {
-    if (clinicId) {
-      dispatch(fetchNextUpcomingAppointment(String(clinicId)));
-    }
-  }, [dispatch, clinicId]);
+  const nextAppointment = adminDashboardData?.nextAppointment;
 
   useEffect(() => {
     if (nextAppointment) {
@@ -471,12 +460,6 @@ const AppointmentDashboardStats = () => {
   const handleSubmitPatient = (patientData: any) => {
     console.log("New Patient Data:", patientData);
     setActiveModal(null);
-  };
-
-  const handleContinue = () => {
-    if (selectedPatient) {
-      setActiveModal("addAppointment");
-    }
   };
 
   const renderAppointmentCard = () => {

@@ -9,7 +9,6 @@ import "react-toastify/dist/ReactToastify.css";
 import "./globals.css";
 import { useEffect } from "react";
 import { fetchMyClinic } from "./store/slices/clinicSlice";
-import { fetchDashboardData } from "./store/slices/dashboardSlice";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,11 +27,8 @@ const urbanist = Urbanist({
 
 function AppInitializer({ children }: { children: React.ReactNode }) {
   const dispatch = useDispatch<AppDispatch>();
-  const { clinic, status: clinicStatus } = useSelector(
+  const { status: clinicStatus } = useSelector(
     (state: RootState) => state.clinic
-  );
-  const { data: dashboardData, status: dashboardStatus } = useSelector(
-    (state: RootState) => state.dashboard
   );
 
   useEffect(() => {
@@ -40,22 +36,6 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
       dispatch(fetchMyClinic());
     }
   }, [dispatch, clinicStatus]);
-
-  useEffect(() => {
-    if (
-      clinicStatus === "succeeded" &&
-      clinic?.data?.id &&
-      dashboardStatus === "idle"
-    ) {
-      dispatch(fetchDashboardData(clinic.data.id.toString()));
-    }
-  }, [dispatch, clinicStatus, clinic, dashboardStatus]);
-
-  useEffect(() => {
-    if (dashboardStatus === "succeeded" && dashboardData) {
-      console.log("Dashboard Data:", dashboardData);
-    }
-  }, [dashboardData, dashboardStatus]);
 
   return <>{children}</>;
 }

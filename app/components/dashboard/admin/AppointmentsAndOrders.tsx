@@ -1,18 +1,15 @@
-import React, { useState, useRef, useEffect } from "react"; // Added useEffect
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import styled from "@emotion/styled";
-import { motion, AnimatePresence, PanInfo } from "framer-motion";
+import { motion } from "framer-motion";
 import PhotoIcon from "@/public/dashboard/admin/photo/Photo.svg";
 import Image from "next/image";
-import { CiCalendar } from "react-icons/ci";
-import { CiClock1 } from "react-icons/ci";
-import { useSelector } from "react-redux"; // New import
-import { RootState } from "@/app/store/store"; // New import
-import { useAppDispatch } from "@/app/hooks/useAppDispatch"; // New import
+import { CiCalendar, CiClock1 } from "react-icons/ci";
+import { useSelector } from "react-redux";
+import { RootState } from "@/app/store/store";
 import {
   AppointmentDetail,
-  fetchAppointmentsDetails, // New import
-  selectAppointmentsDetails, // New import
-  selectDashboardStatus, // New import
+  selectAdminDashboardData,
+  selectDashboardStatus,
 } from "@/app/store/slices/dashboardSlice";
 
 import { BsGenderMale, BsGenderFemale } from "react-icons/bs";
@@ -261,65 +258,20 @@ const Order = styled(motion.div)`
   flex-shrink: 0;
 `;
 
-const NavigationButton = styled(motion.button)`
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(255, 255, 255, 0.9);
-  border: none;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 2;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-
-  &:hover {
-    background: white;
-  }
-`;
-
-const PrevButton = styled(NavigationButton)`
-  left: 10px;
-`;
-
-const NextButton = styled(NavigationButton)`
-  right: 10px;
-`;
-
-const DotsContainer = styled.div`
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 16px;
-`;
-
-const Dot = styled.div<{ active: boolean }>`
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: ${(props) => (props.active ? "var(--color-primary)" : "#ccc")};
-  cursor: pointer;
-  transition: background 0.2s ease;
-`;
-
 const filters: string[] = ["All", "Today", "Tomorrow", "In 7 Days"];
 const badges: string[] = ["Procedure", "Product", "Lab Test"];
 
 const AppointmentsAndOrders: React.FC = () => {
-  const dispatch = useAppDispatch(); // New
-  const clinicId = useSelector(
-    (state: RootState) => state.clinic.clinic?.data?.id || null
-  ); // New
-  const appointmentsDetails = useSelector(selectAppointmentsDetails); // New
-  const dashboardStatus = useSelector(selectDashboardStatus); // New
+  const adminDashboardData = useSelector(selectAdminDashboardData);
+  const dashboardStatus = useSelector(selectDashboardStatus);
+  const appointmentsDetails = useMemo(
+    () => adminDashboardData?.appointmentsDetails || [],
+    [adminDashboardData]
+  );
 
   const [activeFilter, setActiveFilter] = useState<string>("All");
   const [activeBadge, setActiveBadge] = useState<string>("Procedure");
-  const [searchTerm, setSearchTerm] = useState<string>(""); // New state
+  const [searchTerm, setSearchTerm] = useState<string>("");
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [dateFilteredAppointments, setDateFilteredAppointments] = useState<
     AppointmentDetail[]
@@ -328,22 +280,13 @@ const AppointmentsAndOrders: React.FC = () => {
     useState<AppointmentDetail[]>([]);
   const [searchFilteredAppointments, setSearchFilteredAppointments] = useState<
     AppointmentDetail[]
-  >([]); // New state
+  >([]);
   const constraintsRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (clinicId) {
-      dispatch(fetchAppointmentsDetails(String(clinicId)));
-    }
-  }, [dispatch, clinicId]);
-
-  // Removed static patientDetail array
 
   const cardWidth = 270;
   const cardGap = 16;
   const totalCardWidth = cardWidth + cardGap;
 
-  // Calculate how many cards are visible at once
   const getVisibleCards = () => {
     if (constraintsRef.current) {
       const containerWidth = constraintsRef.current.offsetWidth;
@@ -358,33 +301,6 @@ const AppointmentsAndOrders: React.FC = () => {
     (searchFilteredAppointments?.length || 0) - visibleCards
   );
 
-  const nextSlide = () => {
-    setCurrentIndex((prev) => Math.min(prev + 1, maxIndex));
-  };
-
-  const prevSlide = () => {
-    setCurrentIndex((prev) => Math.max(prev - 1, 0));
-  };
-
-  const handleDragEnd = (event: any, info: PanInfo) => {
-    const threshold = 50;
-    if (info.offset.x > threshold) {
-      prevSlide();
-    } else if (info.offset.x < -threshold) {
-      nextSlide();
-    }
-  };
-
-  const goToSlide = (index: number) => {
-    setCurrentIndex(Math.min(index, maxIndex));
-  };
-
-  useEffect(() => {
-    if (dashboardStatus === "succeeded" && appointmentsDetails) {
-      console.log("Appointments Details:", appointmentsDetails); // Log new data
-    }
-  }, [dashboardStatus, appointmentsDetails]);
-
   useEffect(() => {
     if (!appointmentsDetails) {
       setDateFilteredAppointments([]);
@@ -392,7 +308,7 @@ const AppointmentsAndOrders: React.FC = () => {
     }
 
     const today = new Date();
-    today.setHours(0, 0, 0, 0); // Normalize to start of day
+    today.setHours(0, 0, 0, 0);
 
     const tomorrow = new Date(today);
     tomorrow.setDate(today.getDate() + 1);
@@ -402,7 +318,7 @@ const AppointmentsAndOrders: React.FC = () => {
 
     const filtered = appointmentsDetails.filter((appointment) => {
       const appointmentDate = new Date(appointment.appointmentDate);
-      appointmentDate.setHours(0, 0, 0, 0); // Normalize to start of day
+      appointmentDate.setHours(0, 0, 0, 0);
 
       switch (activeFilter) {
         case "All":
@@ -430,10 +346,9 @@ const AppointmentsAndOrders: React.FC = () => {
       if (activeBadge === "All") {
         return true;
       }
-      // Assuming appointment.serviceType matches the badge names (e.g., "Procedure", "Product", "Lab Test")
       return (
         appointment.serviceType === activeBadge.toUpperCase().replace(" ", "_")
-      ); // Convert badge to match serviceType enum format
+      );
     });
     setServiceFilteredAppointments(filtered);
   }, [dateFilteredAppointments, activeBadge]);
@@ -514,7 +429,6 @@ const AppointmentsAndOrders: React.FC = () => {
               right: 0,
             }}
             dragElastic={0.1}
-            onDragEnd={handleDragEnd}
             animate={{
               x: -currentIndex * totalCardWidth,
             }}
@@ -539,7 +453,7 @@ const AppointmentsAndOrders: React.FC = () => {
                 <Order key={index}>
                   <CardTopRow>
                     <Image
-                      src={PhotoIcon} // Using PhotoIcon as placeholder
+                      src={PhotoIcon}
                       height={40}
                       width={40}
                       alt="Patient"
