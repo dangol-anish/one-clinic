@@ -9,7 +9,7 @@ export interface RegistrationState {
 
   passwordHash?: string;
   status?: "idle" | "loading" | "succeeded" | "failed";
-  error?: string;
+  error?: string | null;
   phoneCode: string;
 }
 
@@ -19,6 +19,8 @@ const initialState: RegistrationState = {
   clinicName: "",
   passwordHash: undefined,
   phoneCode: "+977",
+  status: "idle",
+  error: null,
 };
 
 // Async thunk for submitting registration
@@ -27,9 +29,18 @@ export const submitRegistration = createAsyncThunk(
   async (registrationData: RegistrationState, { rejectWithValue }) => {
     try {
       const response = await registerUser(registrationData);
-      return response;
+      console.log("Thunk received from registerUser:", response);
+      if (response.success === true) {
+        return response.data;
+      } else {
+        return rejectWithValue(response.message || "An unknown error occurred");
+      }
     } catch (err: any) {
-      return rejectWithValue(err.message);
+      const errorMsg =
+        err.response?.data?.data?.message ||
+        err.response?.data?.message ||
+        err.message;
+      return rejectWithValue(errorMsg);
     }
   }
 );
@@ -62,7 +73,7 @@ const registrationSlice = createSlice({
     builder
       .addCase(submitRegistration.pending, (state) => {
         state.status = "loading";
-        state.error = undefined;
+        state.error = null;
       })
       .addCase(submitRegistration.fulfilled, (state) => {
         state.status = "succeeded";
@@ -77,3 +88,4 @@ const registrationSlice = createSlice({
 export const { setBasicInfo, setPassword, resetRegistration } =
   registrationSlice.actions;
 export default registrationSlice.reducer;
+

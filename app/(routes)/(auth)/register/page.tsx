@@ -196,6 +196,13 @@ const AuthInputHighlightTextSmall = styled.div`
   letter-spacing: 0.5px;
 `;
 
+const ErrorMessage = styled.div`
+  color: red;
+  font-size: 14px;
+  margin-bottom: 10px;
+  text-align: center;
+`;
+
 // Verify page specific blobs (inline component)
 const BackgroundContainer = styled.div`
   position: absolute;
@@ -385,15 +392,19 @@ const MultiStepRegisterPage: React.FC = () => {
 
     setIsSubmitting(true);
 
-    try {
-      await dispatch(submitRegistration(registrationData)).unwrap();
+    const resultAction = await dispatch(submitRegistration(registrationData));
+
+    if (submitRegistration.fulfilled.match(resultAction)) {
+      console.log("Success payload:", resultAction.payload);
       toast.success("Registration successful! 🎉");
       router.push("/login");
-    } catch (err: any) {
-      toast.error(err || "Registration failed. Please try again.");
-    } finally {
-      setIsSubmitting(false);
+    } else {
+      const errorMessage =
+        (resultAction.payload as string) || "Registration failed. Please try again.";
+      toast.error(errorMessage);
     }
+
+    setIsSubmitting(false);
   };
 
   const onBasicInfoError = (errors: any) => {
