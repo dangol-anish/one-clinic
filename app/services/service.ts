@@ -5,14 +5,30 @@ import {
   LabTestData,
 } from "@/app/store/slices/serviceSlice";
 
-const getAuthHeaders = () => {
-  const token =
-    localStorage.getItem("token") || sessionStorage.getItem("token");
+const getAuthHeaders = (token?: string) => {
+  const authToken = token || localStorage.getItem("token") || sessionStorage.getItem("token");
   return {
     "Content-Type": "application/json",
     "Api-Key": process.env.NEXT_PUBLIC_API_KEY || "",
-    Authorization: `Bearer ${token}`,
+    Authorization: `Bearer ${authToken}`,
   };
+};
+
+const axiosInstance = axios.create({
+  baseURL: process.env.NEXT_PUBLIC_BASE_URL,
+});
+
+export const apiService = {
+  get: async (url: string, token?: string) => {
+    try {
+      const response = await axiosInstance.get(url, { headers: getAuthHeaders(token) });
+      return response.data;
+    } catch (err: any) {
+      throw new Error(
+        err.response?.data?.message || err.message || `Failed to fetch ${url}`
+      );
+    }
+  },
 };
 
 // --- Products ---
@@ -322,5 +338,3 @@ export const getMedicalTeamByClinic = async (clinicId: string) => {
     );
   }
 };
-
-

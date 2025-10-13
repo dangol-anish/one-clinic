@@ -7,15 +7,16 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
 } from "recharts";
 import styled from "@emotion/styled";
-import { TooltipProps } from "recharts";
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { TbCalendarClock } from "react-icons/tb";
+import { getAnalytics } from "@/app/services/analyticsService";
+import { useAuthToken } from "@/app/hooks/useAuthToken";
+import { transformAnalyticsData } from "@/app/utils/transformAnalyticsData";
 
-interface ChartData {
+export interface ChartData {
   month: string;
   Procedures: number;
   Product: number;
@@ -38,24 +39,12 @@ interface StyledProps {
   color: string;
 }
 
-const data: ChartData[] = [
-  { month: "Jan", Procedures: 22, Product: 8, "Lab Test": 25 },
-  { month: "Feb", Procedures: 18, Product: 15, "Lab Test": 20 },
-  { month: "Mar", Procedures: 15, Product: 5, "Lab Test": 18 },
-  { month: "Apr", Procedures: 85, Product: 58, "Lab Test": 16 },
-  { month: "May", Procedures: 25, Product: 55, "Lab Test": 12 },
-  { month: "Jun", Procedures: 20, Product: 33, "Lab Test": 18 },
-  { month: "Jul", Procedures: 18, Product: 38, "Lab Test": 20 },
-  { month: "Aug", Procedures: 15, Product: 45, "Lab Test": 22 },
-];
-
 const ChartContainer = styled.div`
   width: 100%;
   height: 460px;
   background: #ffffff;
   padding: 24px;
   border-radius: 12px;
-
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
     sans-serif;
 `;
@@ -98,10 +87,7 @@ const ChartTitle = styled.h2`
   display: flex;
   align-items: center;
   gap: 8px;
-
   color: var(--Primary-Text, #342945);
-
-  /* Button */
   font-family: Urbanist;
   font-size: 16px;
   font-style: normal;
@@ -125,10 +111,8 @@ const StyledResponsiveContainer = styled(ResponsiveContainer)`
       font-size: 12px !important;
     }
   }
-
   .recharts-legend-wrapper {
     padding-top: 16px !important;
-
     .recharts-default-legend {
       .recharts-legend-item {
         font-size: 12px !important;
@@ -136,7 +120,6 @@ const StyledResponsiveContainer = styled(ResponsiveContainer)`
       }
     }
   }
-
   .recharts-cartesian-axis-tick {
     font-size: 12px !important;
     fill: #6b7280 !important;
@@ -175,15 +158,58 @@ const TooltipDot = styled.span<StyledProps>`
 `;
 
 const AppointmentsChart: React.FC = () => {
+  const [data, setData] = useState<ChartData[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const token = useAuthToken();
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (token === undefined) {
+        return; // Token is not yet loaded
+      }
+      if (!token) {
+        setLoading(false);
+        setError("Authentication token not found.");
+        return;
+      }
+
+      try {
+        // TODO: Replace with the actual clinic ID
+        const clinicId = "1";
+        const response = await getAnalytics(clinicId, token);
+        console.log("Analytics data from backend:", response);
+        if (response && response.data) {
+          const transformedData = transformAnalyticsData(
+            response.data.labTests,
+            response.data.procedures,
+            response.data.products
+          );
+          setData(transformedData);
+        } else {
+          setError("Failed to fetch analytics data.");
+        }
+      } catch (err) {
+        setError("An error occurred while fetching data.");
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [token]);
+
   const customTooltip = ({
     active,
     payload,
     label,
   }: CustomTooltipProps): ReactNode => {
     if (active && payload && payload.length) {
+      const year = new Date().getFullYear();
       return (
         <TooltipContainer>
-          <TooltipTitle>{`${label}, 2025`}</TooltipTitle>
+          <TooltipTitle>{`${label}, ${year}`}</TooltipTitle>
           {payload.map((entry: TooltipPayload, index: number) => (
             <TooltipItem key={index} color={entry.color}>
               <TooltipDot color={entry.color} />
@@ -195,6 +221,14 @@ const AppointmentsChart: React.FC = () => {
     }
     return null;
   };
+
+  if (loading) {
+    return <ChartContainer>Loading...</ChartContainer>;
+  }
+
+  if (error) {
+    return <ChartContainer>Error: {error}</ChartContainer>;
+  }
 
   return (
     <ChartContainer>
@@ -242,18 +276,15 @@ const AppointmentsChart: React.FC = () => {
             axisLine={false}
             tickLine={false}
             tick={{ fontSize: 12, fill: "#6b7280" }}
-            domain={[0, 100]}
           />
           <Tooltip content={customTooltip} />
-
-          {/* Sharp, straight lines with type="linear" */}
           <Line
             type="linear"
             dataKey="Procedures"
             stroke="#fbbf24"
             strokeWidth={2}
             connectNulls={false}
-            dot={false} // disables all dots
+            dot={false}
             activeDot={false}
           />
           <Line
@@ -262,7 +293,7 @@ const AppointmentsChart: React.FC = () => {
             stroke="#3b82f6"
             strokeWidth={2}
             connectNulls={false}
-            dot={false} // disables all dots
+            dot={false}
             activeDot={false}
           />
           <Line
@@ -271,7 +302,7 @@ const AppointmentsChart: React.FC = () => {
             stroke="#8b5cf6"
             strokeWidth={2}
             connectNulls={false}
-            dot={false} // disables all dots
+            dot={false}
             activeDot={false}
           />
         </LineChart>
