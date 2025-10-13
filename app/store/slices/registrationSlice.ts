@@ -29,9 +29,8 @@ export const submitRegistration = createAsyncThunk(
   async (registrationData: RegistrationState, { rejectWithValue }) => {
     try {
       const response = await registerUser(registrationData);
-      console.log("Thunk received from registerUser:", response);
-      if (response.success === true) {
-        return response.data;
+      if (response.data.success === true) {
+        return response.data.data;
       } else {
         return rejectWithValue(response.message || "An unknown error occurred");
       }
@@ -88,4 +87,3 @@ const registrationSlice = createSlice({
 export const { setBasicInfo, setPassword, resetRegistration } =
   registrationSlice.actions;
 export default registrationSlice.reducer;
-

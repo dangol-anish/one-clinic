@@ -395,8 +395,7 @@ const MultiStepRegisterPage: React.FC = () => {
     const resultAction = await dispatch(submitRegistration(registrationData));
 
     if (submitRegistration.fulfilled.match(resultAction)) {
-      console.log("Success payload:", resultAction.payload);
-      toast.success("Registration successful! 🎉");
+      toast.success("Registered Successfully!");
       router.push("/login");
     } else {
       const errorMessage =

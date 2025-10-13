@@ -25,6 +25,6 @@ export const registerUser = async (registrationData: RegistrationState) => {
       },
     }
   );
-  console.log("Raw Axios success response:", response);
+
   return response.data;
 };
