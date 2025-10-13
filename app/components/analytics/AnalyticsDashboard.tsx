@@ -595,8 +595,8 @@ const AnalysisDashboard = () => {
 
   useEffect(() => {
     const fetchAnalyticsData = async () => {
-      if (token === undefined) {
-        return; // Token is not yet loaded
+      if (token === undefined || !clinicId) {
+        return; // Token or clinicId is not yet loaded
       }
       if (!token) {
         setChartLoading(false);
@@ -605,9 +605,7 @@ const AnalysisDashboard = () => {
       }
 
       try {
-        // TODO: Replace with the actual clinic ID
-        const clinicId = "1";
-        const response = await getAnalytics(clinicId, token);
+        const response = await getAnalytics(String(clinicId), token);
         console.log("Analytics data from backend:", response);
         if (response && response.data) {
           const transformedData = transformAnalyticsData(
@@ -618,10 +616,12 @@ const AnalysisDashboard = () => {
           setChartData(transformedData);
           setTotalPatients(response.data.totalPatients);
           setTotalDoctors(response.data.totalDoctors);
-          setTotalEarnings(parseFloat(response.data.totalEarnings));
-          setLabTestEarnings(parseFloat(response.data.labTestEarnings));
-          setProcedureEarnings(parseFloat(response.data.procedureEarnings));
-          setProductEarnings(parseFloat(response.data.productEarnings));
+          setTotalEarnings(parseFloat(response.data.totalEarnings) || 0);
+          setLabTestEarnings(parseFloat(response.data.labTestEarnings) || 0);
+          setProcedureEarnings(
+            parseFloat(response.data.procedureEarnings) || 0
+          );
+          setProductEarnings(parseFloat(response.data.productEarnings) || 0);
           setLabTestRevenueChange(response.data.labTestRevenueChange);
           setProcedureRevenueChange(response.data.procedureRevenueChange);
           setProductRevenueChange(response.data.productRevenueChange);
@@ -637,7 +637,7 @@ const AnalysisDashboard = () => {
     };
 
     fetchAnalyticsData();
-  }, [token]);
+  }, [token, clinicId]);
 
   useEffect(() => {
     const fetchTransactionSummary = async () => {
