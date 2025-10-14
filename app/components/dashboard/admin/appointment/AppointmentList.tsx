@@ -20,7 +20,7 @@ import axios from "axios";
 import { RiArrowDropDownLine } from "react-icons/ri";
 import EmptyList from "@/public/dashboard/patient/EmptyList.svg";
 import Image from "next/image";
-import { getSafeBase64ImageSrc } from "@/app/utils/imageUtils";
+import { getAvatarSrc } from "@/app/utils/imageUtils";
 
 const APPOINTMENT_STATUSES = [
   "SCHEDULED",
@@ -259,7 +259,7 @@ const DoctorAvatar = ({
     >
       {doctorImage ? (
         <Image
-          src={getSafeBase64ImageSrc(doctorImage)}
+          src={getAvatarSrc(doctorImage)}
           alt="Doctor Avatar"
           width={32}
           height={32}

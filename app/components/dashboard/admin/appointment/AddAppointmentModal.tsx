@@ -251,13 +251,13 @@ const AppointmentFirstRow = styled.div`
 
 const TextArea = styled.textarea`
   width: 100%;
-  padding: 8px 10px;
+  padding: 2px 10px;
   border: 1px solid #e0e0e0;
   border-radius: 10px;
   font-size: 14px;
   outline: none;
   resize: vertical;
-  min-height: 80px;
+  min-height: 60px;
   &:focus {
     border-color: var(--color-primary);
   }
@@ -934,7 +934,11 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                           alt={service.name}
                           width={60}
                           height={60}
-                          style={{ objectFit: "cover", width: '100%', height: '100%' }}
+                          style={{
+                            objectFit: "cover",
+                            width: "100%",
+                            height: "100%",
+                          }}
                         />
                       </ImageWrapper>
                       <CategoryText>{service.name}</CategoryText>
@@ -963,11 +967,15 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                     >
                       <ImageWrapper>
                         <Image
-                          src={Doctor}
+                          src={getAvatarSrc(doctor.images)}
                           alt={doctor.fullName}
                           width={60}
                           height={60}
-                          style={{ objectFit: "cover" }}
+                          style={{
+                            objectFit: "cover",
+                            width: "100%",
+                            height: "100%",
+                          }}
                         />
                       </ImageWrapper>
                       <DoctorName>{doctor.fullName}</DoctorName>
@@ -1166,10 +1174,10 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                       </TimeSlotGrid>
                     </TimeContainer>
                   </DateAndTimeContainer>
-                  <div style={{ marginTop: "1em" }}>
+                  <div style={{ marginTop: "0.2em" }}>
                     <Label>Appointment Type</Label>
                     <ActiveTabSmall
-                      style={{ marginTop: "0.5em", marginBottom: 0 }}
+                      style={{ marginTop: "0.2em", marginBottom: 0 }}
                     >
                       <TabButtonSmall
                         type="button"
@@ -1194,10 +1202,10 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                       </TabButtonSmall>
                     </ActiveTabSmall>
                   </div>
-                  <div style={{ marginTop: "0.5em" }}>
+                  <div style={{ marginTop: "0.2em" }}>
                     <Label>Remarks</Label>
                     <TextArea
-                      style={{ marginTop: "0.5em" }}
+                      style={{ marginTop: "0.2em" }}
                       {...register("reason")}
                       placeholder="Enter any remarks here..."
                     />
