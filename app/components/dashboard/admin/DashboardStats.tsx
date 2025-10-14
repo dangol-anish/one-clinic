@@ -1,14 +1,24 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import styled from "@emotion/styled";
 import { AiOutlinePlus } from "react-icons/ai";
 import Image from "next/image";
-import { useSelector } from "react-redux";
-import { RootState } from "@/app/store/store";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState, AppDispatch } from "@/app/store/store";
 import {
   selectAdminDashboardData,
   selectDashboardStatus,
 } from "@/app/store/slices/dashboardSlice";
 import { getSafeBase64ImageSrc } from "@/app/utils/imageUtils";
+import AddAppointmentSearchModal from "../admin/appointment/AddAppointmentSearchModal";
+import AddAppointmentModal from "../admin/appointment/AddAppointmentModal";
+import AddPatientModal from "../patient/AddPatientModal";
+import {
+  fetchPatientsForAppointment,
+  setSelectedPatient as setReduxSelectedPatient,
+  setClinicId,
+  Patient as ReduxPatient,
+} from "@/app/store/slices/appointmentBookingSlice";
+import { toast } from "react-toastify";
 
 import IndependentBoxSection from "../shared/IndependentBoxSection";
 
@@ -271,11 +281,21 @@ const BannerButton = styled.div`
 `;
 
 const DashboardStats = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const [activeModal, setActiveModal] = useState<
+    "search" | "addPatient" | "addAppointment" | null
+  >(null);
+
   const adminDashboardData = useSelector(selectAdminDashboardData);
   const dashboardStatus = useSelector(selectDashboardStatus);
 
   const medicalTeamStatus = adminDashboardData?.medicalTeamStatus;
   const medicalTeamDetails = adminDashboardData?.medicalTeamDetails || [];
+
+  const handleSubmitPatient = (patientData: any) => {
+    console.log("New Patient Data:", patientData);
+    setActiveModal(null);
+  };
 
   return (
     <Wrapper>
@@ -286,7 +306,7 @@ const DashboardStats = () => {
             Good luck for an Eventful Day Ahead
           </GreetingTextDescription>
         </GreetingText>
-        <AddAppointmentButton>
+        <AddAppointmentButton onClick={() => setActiveModal("search")}>
           <AiOutlinePlus size={20} />
           New Appointment
         </AddAppointmentButton>
@@ -382,6 +402,33 @@ const DashboardStats = () => {
           </ScheduleSection>
         </RightSection>
       </BottomRow>
+
+      {activeModal === "search" && (
+        <div>
+          <div>
+            <AddAppointmentSearchModal
+              onClose={() => setActiveModal(null)}
+              onOpenAddPatient={() => setActiveModal("addPatient")}
+              onOpenAddAppointment={() => setActiveModal("addAppointment")}
+            />
+          </div>
+        </div>
+      )}
+      {activeModal === "addPatient" && (
+        <AddPatientModal
+          isOpen={true}
+          onClose={() => setActiveModal(null)}
+          onSubmit={handleSubmitPatient}
+        />
+      )}
+      {activeModal === "addAppointment" && (
+        <AddAppointmentModal
+          isOpen={true}
+          onClose={() => setActiveModal(null)}
+          patientId=""
+          patientName=""
+        />
+      )}
     </Wrapper>
   );
 };
