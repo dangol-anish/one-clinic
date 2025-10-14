@@ -626,6 +626,15 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
   const [step, setStep] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState<string>("");
 
+  useEffect(() => {
+    if (step === 1) {
+      console.log(
+        "--- DOCTOR LIST RECEIVED FROM BACKEND ---",
+        JSON.stringify(doctors, null, 2)
+      );
+    }
+  }, [doctors, step]);
+
   const { register, handleSubmit, watch, reset, setValue } =
     useForm<AppointmentForm>({
       defaultValues: {

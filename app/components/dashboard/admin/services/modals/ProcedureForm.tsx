@@ -18,7 +18,7 @@ import {
   selectDoctorsStatus,
 } from "@/app/store/slices/medicalStaffSlice";
 import DoctorPlaceholder from "@/public/dashboard/patient/patient-details/ProfileIcon.svg";
-import { base64ToDataUrl } from "@/app/utils/base64ToUrl";
+import { getAvatarSrc } from "@/app/utils/imageUtils";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "react-toastify";
@@ -959,11 +959,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
                     >
                       <DoctorImageWrapper>
                         <Image
-                          src={
-                            doctor.images && doctor.images[0]
-                              ? base64ToDataUrl(doctor.images[0])
-                              : DoctorPlaceholder
-                          }
+                          src={getAvatarSrc(doctor.images)}
                           alt={doctor.fullName}
                           width={60}
                           height={60}

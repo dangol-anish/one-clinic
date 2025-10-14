@@ -261,8 +261,6 @@ export const fetchDoctorsForProcedure = createAsyncThunk(
   ) => {
     try {
       const response = await getDoctorsByProcedure(clinicId, procedureId);
-
-      console.log("DoctorsData", response.data.data);
       return response.data.data;
     } catch (error: any) {
       return rejectWithValue(
