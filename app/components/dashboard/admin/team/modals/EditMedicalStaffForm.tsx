@@ -14,6 +14,7 @@ import {
 } from "@/app/form/medicalStaffValidators";
 import { MedicalStaffDto } from "@/app/store/slices/medicalStaffSlice";
 import { RootState } from "@/app/store/store";
+import { getAvatarSrc } from "@/app/utils/imageUtils"; // Import getAvatarSrc
 
 import { BasicInfoStep } from "./steps/BasicInfoStep";
 import { QualificationsStep } from "./steps/QualificationsStep";
@@ -203,43 +204,33 @@ const EditMedicalStaffForm: React.FC<EditMedicalStaffFormProps> = ({
     // Determine profile photo and documents
     let profilePhotoForForm: any = null;
     if (initialData?.images && initialData.images.length > 0) {
-      const base64Image = initialData.images[0];
-      const mimeType = base64Image.startsWith("/9j/")
-        ? "image/jpeg"
-        : "image/png";
-      const file = base64ToFile(base64Image, "profile.jpg", mimeType);
+      const imagePath = initialData.images[0];
+      const resolvedImageUrl = getAvatarSrc(imagePath); // Use getAvatarSrc to resolve the path
 
-      // Fixed structure to match validation schema
+      // If getAvatarSrc returns a valid URL, use it.
+      // We don't need to create a File object here for display purposes in preview.
+      // The PreviewMedicalStaff component's createImageUrl will handle the URL.
       profilePhotoForForm = {
-        name: file.name,
-        type: file.type,
-        size: file.size,
-        lastModified: file.lastModified,
-        base64: base64Image,
-        file: file,
+        name: "profile.jpg", // Placeholder name
+        type: "image/jpeg", // Placeholder type
+        size: 0, // Placeholder size
+        lastModified: Date.now(), // Placeholder
+        base64: resolvedImageUrl, // Store the resolved URL here
+        file: null, // No File object needed for display
       };
     }
 
     let documentFilesForForm: any[] = [];
     if (initialData?.documents && initialData.documents.length > 0) {
-      documentFilesForForm = initialData.documents.map((docBase64, index) => {
-        const mimeType = docBase64.startsWith("/9j/")
-          ? "image/jpeg"
-          : "image/png";
-        const file = base64ToFile(
-          docBase64,
-          `document-${index + 1}.jpg`,
-          mimeType
-        );
-
-        // Fixed structure to match validation schema
+      documentFilesForForm = initialData.documents.map((docPath, index) => {
+        const resolvedDocUrl = getAvatarSrc(docPath); // Use getAvatarSrc to resolve the path
         return {
-          name: file.name,
-          type: file.type,
-          size: file.size,
-          lastModified: file.lastModified,
-          base64: docBase64,
-          file: file,
+          name: `document-${index + 1}.jpg`, // Placeholder name
+          type: "image/jpeg", // Placeholder type
+          size: 0, // Placeholder size
+          lastModified: Date.now(), // Placeholder
+          base64: resolvedDocUrl, // Store the resolved URL here
+          file: null, // No File object needed for display
         };
       });
     }

@@ -260,7 +260,11 @@ export const BasicInfoStep: React.FC<Props> = ({
               {value?.base64 && (
                 <ProfileImagePreviewWrapper>
                   <PreviewImage
-                    src={`data:${value.type};base64,${value.base64}`}
+                    src={
+                      value.base64.startsWith("http")
+                        ? value.base64
+                        : `data:${value.type};base64,${value.base64}`
+                    }
                     alt="Profile Preview"
                   />
                   <RemoveImageButton
@@ -271,11 +275,13 @@ export const BasicInfoStep: React.FC<Props> = ({
                     }}
                   >
                     x
-                  </RemoveImageButton>                </ProfileImagePreviewWrapper>
+                  </RemoveImageButton>
+                </ProfileImagePreviewWrapper>
               )}
             </>
           )}
-        />      </FormGroup>
+        />
+      </FormGroup>
     </>
   );
 };

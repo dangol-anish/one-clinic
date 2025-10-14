@@ -239,7 +239,11 @@ export const QualificationsStep: React.FC<Props> = ({
                     >
                       {file.type.startsWith("image/") ? (
                         <PreviewImage
-                          src={`data:${file.type};base64,${file.base64}`}
+                          src={
+                            file.base64.startsWith("http")
+                              ? file.base64
+                              : `data:${file.type};base64,${file.base64}`
+                          }
                           alt={file.name}
                         />
                       ) : (

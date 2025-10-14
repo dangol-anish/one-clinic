@@ -6,12 +6,19 @@ import Image from "next/image";
 // Helper to create a URL from a file or base64 string
 const createImageUrl = (image: any): string => {
   if (!image) return "";
+  // If it's already a data URL string
   if (typeof image === "string" && image.startsWith("data:")) {
     return image;
   }
+  // If it's a File object
   if (image instanceof File) {
     return URL.createObjectURL(image);
   }
+  // If it's an object with a base64 property (from form data)
+  if (image && typeof image === 'object' && image.base64) {
+    return image.base64;
+  }
+  // If it's an object with fileData (from some other source)
   if (image.fileData) {
     return `data:${image.type};base64,${image.fileData}`;
   }

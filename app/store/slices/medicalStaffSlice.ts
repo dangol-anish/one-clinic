@@ -79,8 +79,6 @@ export const fetchDoctorsByClinic = createAsyncThunk(
     try {
       const response = await getMedicalStaff(clinicId.toString());
 
-      console.log("Raw API response:", response);
-
       // Normalize doctors array safely
       const doctorsArray = Array.isArray(response)
         ? response
@@ -373,8 +371,7 @@ export const selectDoctorById =
       (doctor) => String(doctor.id) === String(doctorId)
     );
 
-export const selectActiveDoctors = (state: {
-  medicalStaff: MedicalStaffState;
+export const selectActiveDoctors = (state: { medicalStaff: MedicalStaffState;
 }) => state.medicalStaff.doctors.filter((doctor) => doctor.isActive !== false);
 
 export const selectFormData = (state: { medicalStaff: MedicalStaffState }) =>
