@@ -98,7 +98,11 @@ export const getManagementTeamThunk = createAsyncThunk(
 export const updateManagementTeamThunk = createAsyncThunk(
   "managementTeam/updateManagementTeam",
   async (
-    { clinicId, memberId, payload }: { clinicId: string; memberId: string; payload: Partial<any> },
+    {
+      clinicId,
+      memberId,
+      payload,
+    }: { clinicId: string; memberId: string; payload: Partial<any> },
     { rejectWithValue }
   ) => {
     try {
@@ -116,7 +120,10 @@ export const updateManagementTeamThunk = createAsyncThunk(
 
 export const deleteManagementTeamThunk = createAsyncThunk(
   "managementTeam/deleteManagementTeam",
-  async ({ clinicId, memberId }: { clinicId: string; memberId: string }, { rejectWithValue }) => {
+  async (
+    { clinicId, memberId }: { clinicId: string; memberId: string },
+    { rejectWithValue }
+  ) => {
     try {
       const response = await deleteManagementTeam(clinicId, memberId);
       return response.data;
@@ -142,7 +149,9 @@ export const fetchManagementTeamMemberForEdit = createAsyncThunk(
       if (response) {
         return response;
       }
-      return rejectWithValue("Management team member data not found in response.");
+      return rejectWithValue(
+        "Management team member data not found in response."
+      );
     } catch (error: any) {
       return rejectWithValue(error.message);
     }
@@ -153,7 +162,10 @@ const managementTeamSlice = createSlice({
   name: "managementTeam",
   initialState,
   reducers: {
-    setEditMode: (state, action: PayloadAction<{ enable: boolean; id?: string }>) => {
+    setEditMode: (
+      state,
+      action: PayloadAction<{ enable: boolean; id?: string }>
+    ) => {
       state.editMode = action.payload.enable;
       state.currentManagementTeamId = action.payload.id || null;
       if (!action.payload.enable) {
@@ -259,5 +271,6 @@ const managementTeamSlice = createSlice({
   },
 });
 
-export const { setEditMode, resetForm, clearManagementTeamEditState } = managementTeamSlice.actions;
+export const { setEditMode, resetForm, clearManagementTeamEditState } =
+  managementTeamSlice.actions;
 export default managementTeamSlice.reducer;
