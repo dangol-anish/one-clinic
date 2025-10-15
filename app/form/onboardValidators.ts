@@ -37,11 +37,8 @@ export const profileSchema = z.object({
   clinicName: z
     .string()
     .min(2, "Clinic name must be at least 2 characters")
-    .max(100, "Clinic name must be at most 100 characters")
-    .regex(
-      /^[a-zA-Z0-9\s&.-]+$/,
-      "Clinic name can only contain letters, numbers, spaces, &, ., and -"
-    ),
+    .max(100, "Clinic name must be at most 100 characters"),
+
   clinicContact: z
     .string()
     .min(10, "Contact number must be at least 10 digits")

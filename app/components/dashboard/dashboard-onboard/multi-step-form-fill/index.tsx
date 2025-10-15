@@ -741,6 +741,7 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const clinicState = useSelector((state: RootState) => state.clinic);
+  console.log("clinicState.clinic.data:", clinicState.clinic?.data);
 
   const goBack = useCallback(() => {
     if (step > 1) {
@@ -971,7 +972,7 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
             </ImageContainer>
             <InformationText>
               <TitleTextCenter>
-                Hey Inflancer, Let's make your clinic digital!
+                Hey {clinicState.clinic?.data?.adminNameOfClinic || "Inflancer"}, Let's make your clinic digital!
               </TitleTextCenter>
               <InformationDescriptionText>
                 From{" "}
