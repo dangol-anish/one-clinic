@@ -90,7 +90,16 @@ const ModalContainer = styled.div`
   border-radius: 20px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
   position: relative;
-  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  max-height: 99vh;
+  overflow-y: auto;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera*/
+  }
 `;
 
 const ModalWrapper = styled.div`

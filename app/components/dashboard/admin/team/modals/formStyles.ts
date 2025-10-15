@@ -245,7 +245,7 @@ export const UploadBox = styled.label`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
+  width: 250px;
   height: 150px;
   cursor: pointer;
   flex-direction: column;
