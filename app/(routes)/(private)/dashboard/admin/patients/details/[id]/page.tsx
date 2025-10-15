@@ -24,6 +24,8 @@ import CalendarMock from "@/public/calendar/CalendarMock.svg";
 import AppointmentEmpty from "@/public/dashboard/patient/EmptyAppointments.svg";
 import { GENDER_OPTIONS, BLOOD_GROUP_OPTIONS } from "@/app/utils/constants";
 import { DeleteConfirmModal } from "@/app/components/dashboard/patient/DeleteConfirmModal";
+import AddAppointmentSearchModal from "@/app/components/dashboard/admin/appointment/AddAppointmentSearchModal";
+import AddAppointmentModal from "@/app/components/dashboard/admin/appointment/AddAppointmentModal";
 
 const Container = styled.span`
   @media (min-width: 768px) {
@@ -574,6 +576,8 @@ export default function PatientDetails() {
   const [isEditing, setIsEditing] = useState(false);
   const [activeFilter, setActiveFilter] = useState<string>("Consultations");
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [showAddAppointmentSearchModal, setShowAddAppointmentSearchModal] = useState(false);
+  const [showAddAppointmentModal, setShowAddAppointmentModal] = useState(false);
 
   const { register, handleSubmit, reset, setValue } =
     useForm<PatientFormInputs>();
@@ -669,6 +673,24 @@ export default function PatientDetails() {
   const handleDeleteClick = () => {
     setIsDeleteModalOpen(true);
   };
+
+  const handleOpenAddAppointmentSearchModal = () => {
+    setShowAddAppointmentSearchModal(true);
+  };
+
+  const handleCloseAddAppointmentSearchModal = () => {
+    setShowAddAppointmentSearchModal(false);
+  };
+
+  const handleOpenAddAppointmentModal = () => {
+    setShowAddAppointmentModal(true);
+    setShowAddAppointmentSearchModal(false); // Close search modal when opening add appointment modal
+  };
+
+  const handleCloseAddAppointmentModal = () => {
+    setShowAddAppointmentModal(false);
+  };
+
   useEffect(() => {
     if (id) {
       dispatch(fetchPatientById(id as string) as any);
@@ -912,7 +934,7 @@ export default function PatientDetails() {
       <RightContainer>
         <TopRow>
           <HeadingText>Appointment History</HeadingText>
-          <PrimaryButton>Create Appointment</PrimaryButton>
+          <PrimaryButton onClick={handleOpenAddAppointmentSearchModal}>Create Appointment</PrimaryButton>
         </TopRow>
         <FilterRow>
           <FiltersContainer>
@@ -990,6 +1012,25 @@ export default function PatientDetails() {
         onConfirm={handleDelete}
         patientName={selectedPatient?.fullName || "this patient"}
       />
+
+      {showAddAppointmentSearchModal && (
+        <AddAppointmentSearchModal
+          onClose={handleCloseAddAppointmentSearchModal}
+          onOpenAddPatient={() => { /* Not directly adding patient from here */ }}
+          onOpenAddAppointment={handleOpenAddAppointmentModal}
+          selectedPatientProp={selectedPatient} // Pass the current patient as selected
+          onPatientSelect={() => {}} // No need to select patient again
+        />
+      )}
+
+      {showAddAppointmentModal && selectedPatient && (
+        <AddAppointmentModal
+          isOpen={showAddAppointmentModal}
+          onClose={handleCloseAddAppointmentModal}
+          patientId={String(selectedPatient.id)}
+          patientName={selectedPatient.fullName}
+        />
+      )}
     </Container>
   );
 }

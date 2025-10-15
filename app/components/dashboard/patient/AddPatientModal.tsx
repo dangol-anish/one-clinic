@@ -60,9 +60,8 @@ const ModalContainer = styled.div`
 
   max-width: 520px;
   min-width: 40%;
-
   min-height: 20vh;
-  max-height: 100vh;
+  max-height: 90vh;
   overflow-y: auto;
   position: relative;
   padding: 16px;
@@ -127,6 +126,13 @@ const ModalBody = styled.div`
   width: 100%;
 
   padding-bottom: 0;
+  overflow-y: auto;
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+
+  &::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera*/
+  }
 `;
 
 const CustomModalBody = styled.div`
@@ -136,6 +142,7 @@ const CustomModalBody = styled.div`
   margin-top: 12px;
   width: 100%;
   min-height: 300px;
+
   max-height: 300px;
   background: white;
 `;
@@ -323,7 +330,7 @@ const PinInputContainer = styled.div`
   display: flex;
   gap: 12px;
   justify-content: left;
-  m
+  margin-bottom: 1em;
 `;
 
 const PinInput = styled.input`

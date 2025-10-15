@@ -137,10 +137,12 @@ export const submitPatient = createAsyncThunk(
       const { selectedPatient, status, error, patients, ...dataToSend } =
         patientData as PatientState;
 
-      console.log(selectedPatient);
+      console.log("Patient data sent to backend:", dataToSend);
       const response = await addPatient(dataToSend);
+      console.log("Backend response for patient creation:", response);
       return response;
     } catch (err: any) {
+      console.error("Error during patient creation:", err);
       return rejectWithValue(err.message);
     }
   }
@@ -172,6 +174,7 @@ const patientSlice = createSlice({
       .addCase(submitPatient.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload as string;
+        toast.error(`Patient creation failed: ${action.payload}`);
       })
       .addCase(fetchPatients.pending, (state) => {
         state.status = "loading";
