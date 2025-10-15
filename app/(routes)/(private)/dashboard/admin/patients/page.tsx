@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import styled from "@emotion/styled";
 import AdminNavbar from "@/app/components/dashboard/admin/AdminNavbar";
 import DashboardStats from "@/app/components/dashboard/admin/DashboardStats";
@@ -51,6 +51,12 @@ const page = () => {
   const clinic = useSelector((state: RootState) => state.clinic.clinic);
   const clinicStatus = useSelector((state: RootState) => state.clinic.status);
 
+  const [refreshPatients, setRefreshPatients] = useState(0);
+
+  const handlePatientAdded = () => {
+    setRefreshPatients((prev) => prev + 1);
+  };
+
   useEffect(() => {
     if (clinicStatus === "idle") {
       dispatch(fetchMyClinic() as any);
@@ -58,16 +64,19 @@ const page = () => {
   }, [clinicStatus, dispatch]);
 
   useEffect(() => {
-    if (clinicStatus === "succeeded" && clinic?.data?.id && patientStatus === "idle") {
+    if (clinicStatus === "succeeded" && clinic?.data?.id) {
       dispatch(fetchPatients() as any);
     }
-  }, [clinicStatus, clinic?.data?.id, patientStatus, dispatch]);
+  }, [clinicStatus, clinic?.data?.id, dispatch, refreshPatients]);
 
   return (
     <>
       <Container>
         <DashboardContent>
-          <PatientDashboardStats totalPatients={patients.length} />
+          <PatientDashboardStats
+            totalPatients={patients.length}
+            onPatientAdded={handlePatientAdded}
+          />
 
           <PatientList patients={patients} patientStatus={patientStatus} />
         </DashboardContent>

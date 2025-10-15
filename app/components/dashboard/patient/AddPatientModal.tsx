@@ -36,6 +36,7 @@ interface AddPatientModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit?: (patientData: PatientFormData) => void;
+  onPatientAdded?: () => void;
 }
 
 const ModalOverlay = styled.div<{ isOpen: boolean }>`
@@ -848,6 +849,9 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
       };
       dispatch(submitPatient(patientDataWithClinic));
       setCurrentStep(4);
+      if (onPatientAdded) {
+        onPatientAdded();
+      }
     } else {
       console.error("Validation errors:", result.error.errors);
       result.error.errors.forEach((err) => {

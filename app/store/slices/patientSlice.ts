@@ -131,7 +131,7 @@ export const deletePatient = createAsyncThunk(
 // Async thunk for submitting patient data
 export const submitPatient = createAsyncThunk(
   "patient/submit",
-  async (patientData: PatientFormData, { rejectWithValue }) => {
+  async (patientData: PatientFormData, { dispatch, rejectWithValue }) => {
     try {
       // Destructure to exclude selectedPatient, status, error, and patients array
       const { selectedPatient, status, error, patients, ...dataToSend } =
@@ -140,6 +140,7 @@ export const submitPatient = createAsyncThunk(
       console.log("Patient data sent to backend:", dataToSend);
       const response = await addPatient(dataToSend);
       console.log("Backend response for patient creation:", response);
+      dispatch(fetchPatients()); // Dispatch fetchPatients to refresh the list
       return response;
     } catch (err: any) {
       console.error("Error during patient creation:", err);

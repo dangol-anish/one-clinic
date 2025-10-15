@@ -24,6 +24,7 @@ import IndependentBoxSection from "../shared/IndependentBoxSection";
 
 interface PatientDashboardStatsProps {
   totalPatients: number;
+  onPatientAdded?: () => void;
 }
 
 const Wrapper = styled.div`
@@ -512,6 +513,7 @@ const AddPatientButton = styled.div`
 
 const PatientDashboardStats = ({
   totalPatients,
+  onPatientAdded,
 }: PatientDashboardStatsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -562,6 +564,7 @@ const PatientDashboardStats = ({
                 isOpen={isModalOpen}
                 onClose={handleCloseModal}
                 onSubmit={handleSubmitPatient}
+                onPatientAdded={onPatientAdded}
               />
 
               <AddAppointmentModal
