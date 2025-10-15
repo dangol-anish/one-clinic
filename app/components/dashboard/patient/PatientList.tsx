@@ -4,7 +4,7 @@ import { AiOutlineSearch } from "react-icons/ai";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import EmptyList from "@/public/dashboard/patient/EmptyList.svg";
-import { getSafeBase64ImageSrc } from "@/app/utils/imageUtils";
+import { getAvatarSrc } from "@/app/utils/imageUtils";
 
 import { useDispatch } from "react-redux";
 import {
@@ -248,19 +248,6 @@ const GenderIcon = styled.span`
 const DOB = styled.div`
   font-size: 12px;
   color: #7e7e7e;
-`;
-
-const DoctorAvatar = styled.div<{ bgColor: string }>`
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: ${(props) => props.bgColor};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-weight: 500;
-  font-size: 12px;
 `;
 
 const DoctorName = styled.div`
@@ -515,19 +502,37 @@ const PatientList = ({ patients, patientStatus }: PatientListProps) => {
                   <TableData>
                     {patient.nextAppointment?.doctor ? (
                       <PatientInfo>
-                        <DoctorAvatar
-                          bgColor={getAvatarColor(index + 1)}
+                        <div
                           style={{
-                            backgroundImage: `url(${getSafeBase64ImageSrc(
-                              patient.nextAppointment.doctor.image
-                            )})`,
-                            backgroundSize: "cover",
-                            backgroundPosition: "center",
+                            width: "32px",
+                            height: "32px",
+                            borderRadius: "50%",
+                            background: getAvatarColor(index + 1),
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            color: "white",
+                            fontWeight: 500,
+                            fontSize: "12px",
+                            overflow: "hidden",
                           }}
                         >
-                          {!patient.nextAppointment.doctor.image &&
-                            getInitials(patient.nextAppointment.doctor.name)}
-                        </DoctorAvatar>
+                          {patient.nextAppointment.doctor.image ? (
+                            <Image
+                              src={getAvatarSrc(patient.nextAppointment.doctor.image)}
+                              alt="Doctor Avatar"
+                              width={32}
+                              height={32}
+                              style={{ objectFit: "cover", width: "100%", height: "100%" }}
+                              onError={(e) => {
+                                const target = e.target as HTMLImageElement;
+                                target.src = EmptyList.src; // Fallback image
+                              }}
+                            />
+                          ) : (
+                            getInitials(patient.nextAppointment.doctor.name)
+                          )}
+                        </div>
                         <PatientDetails>
                           <DoctorName>
                             {patient.nextAppointment.doctor.name}
