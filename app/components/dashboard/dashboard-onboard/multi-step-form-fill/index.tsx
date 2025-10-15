@@ -972,7 +972,8 @@ const MultiStepFormSteps: React.FC<MultiStepFormStepsProps> = ({
             </ImageContainer>
             <InformationText>
               <TitleTextCenter>
-                Hey {clinicState.clinic?.data?.adminNameOfClinic || "Inflancer"}, Let's make your clinic digital!
+                Hey {clinicState.clinicName || "Inflancer"}, Let's make your
+                clinic digital!
               </TitleTextCenter>
               <InformationDescriptionText>
                 From{" "}
