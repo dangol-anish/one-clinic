@@ -21,6 +21,7 @@ import BellIcon from "@/public/dashboard/admin/Bell.svg";
 import HospitalIcon from "@/public/dashboard/admin/Hospital.svg";
 
 import AccountSettings from "../../dashboard/admin/AccountSettings";
+import BankDetailsModal from "../../dashboard/admin/BankDetailsModal";
 import { truncateText } from "@/app/utils/truncateText";
 
 // ---------------- Styled Components ----------------
@@ -144,6 +145,7 @@ const navItems = [
 const DashboardNavbar = () => {
   const pathname = usePathname();
   const [showSettings, setShowSettings] = useState(false);
+  const [showBankDetails, setShowBankDetails] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const { clinic } = useSelector((state: RootState) => state.clinic);
@@ -169,6 +171,15 @@ const DashboardNavbar = () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
+
+  const handleOpenBankDetails = () => {
+    setShowSettings(false); // Close AccountSettings modal
+    setShowBankDetails(true); // Open BankDetails modal
+  };
+
+  const handleCloseBankDetails = () => {
+    setShowBankDetails(false);
+  };
 
   return (
     <Wrapper>
@@ -221,11 +232,19 @@ const DashboardNavbar = () => {
 
           {showSettings && (
             <DropdownWrapper>
-              <AccountSettings />
+              <AccountSettings
+                onCloseAccountSettings={() => setShowSettings(false)}
+                onOpenBankDetails={handleOpenBankDetails}
+              />
             </DropdownWrapper>
           )}
         </div>
       </MenuArea>
+
+      <BankDetailsModal
+        isOpen={showBankDetails}
+        onClose={handleCloseBankDetails}
+      />
     </Wrapper>
   );
 };

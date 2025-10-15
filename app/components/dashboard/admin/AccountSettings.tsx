@@ -202,7 +202,15 @@ const Logout = styled.div`
   transition: 0.2s ease;
 `;
 
-const AccountSettings: React.FC = () => {
+interface AccountSettingsProps {
+  onCloseAccountSettings: () => void;
+  onOpenBankDetails: () => void;
+}
+
+const AccountSettings: React.FC<AccountSettingsProps> = ({
+  onCloseAccountSettings,
+  onOpenBankDetails,
+}) => {
   const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
 
@@ -310,7 +318,11 @@ const AccountSettings: React.FC = () => {
       <PaymentCard>
         <SeparatorA>
           <Text>Payment Method</Text>
-          <PaymentButton>
+          <PaymentButton onClick={() => {
+            console.log("Link your Account button clicked!");
+            onCloseAccountSettings();
+            onOpenBankDetails();
+          }}>
             <FaCreditCard /> &nbsp; Link your Account
           </PaymentButton>
         </SeparatorA>
