@@ -10,6 +10,7 @@ import {
   fetchMedicalStaffForEdit,
   setEditMode,
   resetForm,
+  fetchDoctorsByClinic,
 } from "@/app/store/slices/medicalStaffSlice";
 import {
   onboardMedicalStaff,
@@ -19,6 +20,7 @@ import {
   onboardManagementTeam,
   updateManagementTeam,
 } from "@/app/services/managementTeamService";
+import { getManagementTeamThunk } from "@/app/store/slices/managementTeamSlice";
 import { mapMedicalStaffFormDataToDto } from "@/app/utils/mapMedicalStaffFormDataToDto";
 import { MedicalStaffFormData } from "@/app/form/medicalStaffValidators";
 import TrashIcon from "@/public/dashboard/services/modal/Trash.svg";
@@ -370,6 +372,10 @@ const StaffModal: React.FC<StaffModalProps> = ({
             ? "Medical staff updated successfully!"
             : "Medical staff onboarded successfully!"
         );
+        // Refresh medical staff list so TeamList updates immediately
+        try {
+          await dispatch(fetchDoctorsByClinic(clinicId));
+        } catch (_) {}
         setShowMedicalStaffPreview(false);
         setFormData({});
         setCurrentStep(0);
@@ -458,6 +464,10 @@ const StaffModal: React.FC<StaffModalProps> = ({
             ? "Management team member updated successfully!"
             : "Management team member onboarded successfully!"
         );
+        // Refresh management team list so TeamList updates immediately
+        try {
+          await dispatch(getManagementTeamThunk(clinicId.toString()));
+        } catch (_) {}
         setShowManagementTeamPreview(false);
         setFormData({});
         setCurrentStep(0);
