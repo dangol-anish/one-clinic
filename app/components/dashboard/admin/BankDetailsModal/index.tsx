@@ -13,10 +13,13 @@ interface BankDetailsModalProps {
 
 const BankDetailsSchema = z.object({
   bankName: z.string().min(1, "Bank Name is required"),
-  bankAccountNumber: z.string().min(1, "Bank Account Number is required"),
+  bankAccountNumber: z
+    .string()
+    .min(1, "Bank Account Number is required")
+    .regex(/^[0-9]+$/, "Bank Account Number must contain only numbers"),
   bankHolderName: z.string().min(1, "Bank Holder Name is required"),
   branchAddress: z.string().min(1, "Branch Address is required"),
-  qrImage: z.any().optional(),
+  qrImage: z.instanceof(File, { message: "QR Image is required" }),
 });
 
 type BankDetailsFormData = z.infer<typeof BankDetailsSchema>;
@@ -30,53 +33,51 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
     handleSubmit,
     formState: { errors },
     control,
+    reset,
   } = useForm<BankDetailsFormData>({
     resolver: zodResolver(BankDetailsSchema),
   });
 
-  const [qrImagePreview, setQrImagePreview] = useState<string | null>(null);
+  const handleClose = () => {
+    reset(); // Reset the form
+    onClose(); // Call the original onClose prop
+  };
 
   const handleQrImageChange = async (
     file: File | null,
     onChange: (value: any) => void
   ) => {
-    if (!file) {
-      onChange(null);
-      setQrImagePreview(null);
-      return;
-    }
-
-    try {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64String = reader.result as string;
-        setQrImagePreview(base64String);
-        onChange(file);
-      };
-      reader.readAsDataURL(file);
-    } catch (error) {
-      console.error("Error converting file to base64:", error);
-      onChange(null);
-      setQrImagePreview(null);
-    }
+    onChange(file);
   };
 
   const onSubmit = (data: BankDetailsFormData) => {
     console.log("Bank Details Submitted:", data);
     toast.success("Bank details saved successfully!");
-    onClose();
+    handleClose(); // Call handleClose instead of onClose
+  };
+
+  const onError = (errors: any) => {
+    console.error("Form validation errors:", errors);
+    Object.values(errors).forEach((error: any) => {
+      if (error.message) {
+        toast.error(error.message); // Display toast for each error
+      }
+    });
   };
 
   if (!isOpen) return null;
 
   return (
-    <S.ModalOverlay onClick={onClose}>
+    <S.ModalOverlay onClick={handleClose}>
       <S.ModalContent onClick={(e) => e.stopPropagation()}>
         <S.ModalInner>
-          <S.Form onSubmit={handleSubmit(onSubmit)}>
+          <S.Form
+            id="bankDetailsForm"
+            onSubmit={handleSubmit(onSubmit, onError)}
+          >
             <S.ModalHeader>
               <S.ModalTitle>Add Bank Details</S.ModalTitle>
-              <S.CloseButton onClick={onClose}>&times;</S.CloseButton>
+              <S.CloseButton onClick={handleClose}>&times;</S.CloseButton>
             </S.ModalHeader>
             <S.FormGroup>
               <S.Label htmlFor="bankName">Bank Name</S.Label>
@@ -85,23 +86,16 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                 {...register("bankName")}
                 placeholder="Bank name"
               />
-              {errors.bankName && (
-                <S.ErrorMessage>{errors.bankName.message}</S.ErrorMessage>
-              )}
             </S.FormGroup>
 
             <S.FormGroup>
               <S.Label htmlFor="bankAccountNumber">Bank Account Number</S.Label>
               <S.Input
                 id="bankAccountNumber"
+                type="number"
                 {...register("bankAccountNumber")}
                 placeholder="098765434567897"
               />
-              {errors.bankAccountNumber && (
-                <S.ErrorMessage>
-                  {errors.bankAccountNumber.message}
-                </S.ErrorMessage>
-              )}
             </S.FormGroup>
 
             <S.FormGroup>
@@ -111,9 +105,6 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                 {...register("bankHolderName")}
                 placeholder="Lasta Maharjan"
               />
-              {errors.bankHolderName && (
-                <S.ErrorMessage>{errors.bankHolderName.message}</S.ErrorMessage>
-              )}
             </S.FormGroup>
 
             <S.FormGroup>
@@ -123,9 +114,6 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                 {...register("branchAddress")}
                 placeholder="Sundhara, Kathmandu"
               />
-              {errors.branchAddress && (
-                <S.ErrorMessage>{errors.branchAddress.message}</S.ErrorMessage>
-              )}
             </S.FormGroup>
 
             <S.FormGroup>
@@ -165,48 +153,20 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                         style={{ display: "none" }}
                       />
                     </S.UploadBox>
-                    {qrImagePreview && (
-                      <S.ProfileImagePreviewWrapper>
-                        <S.PreviewImage
-                          src={qrImagePreview}
-                          alt="QR Code Preview"
-                          width={230}
-                          height={150}
-                        />
-                        <S.RemoveImageButton
-                          type="button"
-                          onClick={() => {
-                            onChange(null);
-                            setQrImagePreview(null);
-                            const input = document.getElementById(
-                              "qr-image-upload"
-                            ) as HTMLInputElement;
-                            if (input) {
-                              input.value = "";
-                            }
-                          }}
-                        >
-                          x
-                        </S.RemoveImageButton>
-                      </S.ProfileImagePreviewWrapper>
-                    )}
+                    {value && <S.SuccessText>QR Image Uploaded!</S.SuccessText>}
                   </>
                 )}
               />
-              {errors.qrImage && (
-                <S.ErrorMessage>
-                  {typeof errors.qrImage.message === "string" &&
-                    errors.qrImage.message}
-                </S.ErrorMessage>
-              )}
             </S.FormGroup>
           </S.Form>
           <S.ButtonGroup>
             <S.CancelButton type="button" onClick={onClose}>
               Cancel
             </S.CancelButton>
-            <S.SaveButton type="submit">Save</S.SaveButton>
-          </S.ButtonGroup>
+            <S.SaveButton type="submit" form="bankDetailsForm">
+              Save
+            </S.SaveButton>
+          </S.ButtonGroup>{" "}
         </S.ModalInner>
       </S.ModalContent>
     </S.ModalOverlay>

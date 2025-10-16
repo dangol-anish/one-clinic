@@ -87,6 +87,18 @@ export const Input = styled.input`
     border-color: var(--color-primary);
     outline: none;
   }
+
+  /* Chrome, Safari, Edge, Opera */
+  &::-webkit-outer-spin-button,
+  &::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Firefox */
+  &[type="number"] {
+    -moz-appearance: textfield;
+  }
 `;
 
 export const ErrorMessage = styled.p`
@@ -206,4 +218,11 @@ export const RemoveImageButton = styled.button`
   &:hover {
     background: rgba(0, 0, 0, 0.7);
   }
+`;
+
+export const SuccessText = styled.p`
+  color: green;
+  font-size: 14px;
+  margin-top: 4px;
+  text-align: center;
 `;
