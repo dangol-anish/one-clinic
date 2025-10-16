@@ -21,6 +21,7 @@ import QRLogo from "@/public/dashboard/appointment/category/QR.svg";
 import SuccessIcon from "@/public/dashboard/appointment/category/Success.svg";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, AppDispatch } from "@/app/store/store";
+import { fetchAppointmentsByClinic } from "@/app/store/slices/appointmentSlice";
 import {
   fetchServicesForAppointment,
   fetchDoctorsForProcedure,
@@ -793,6 +794,9 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
             bookLabTestAppointment(labTestAppointmentData)
           ).unwrap();
           toast.success("Lab test appointment booked successfully!");
+          if (clinicId) {
+            dispatch(fetchAppointmentsByClinic(String(clinicId)));
+          }
           setStep((s) => s + 1);
         } catch (error: any) {
           toast.error(error || "Failed to book lab test appointment.");
@@ -817,6 +821,9 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
           try {
             await dispatch(bookAppointment(transformedData)).unwrap();
             toast.success("Appointment booked successfully!");
+            if (clinicId) {
+              dispatch(fetchAppointmentsByClinic(String(clinicId)));
+            }
             setStep((s) => s + 1);
           } catch (error: any) {
             toast.error(error || "Failed to book appointment.");

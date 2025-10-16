@@ -48,8 +48,13 @@ const appointmentSlice = createSlice({
       })
       .addCase(fetchAppointmentsByClinic.fulfilled, (state, action) => {
         state.status = "succeeded";
-        if (Array.isArray(action.payload.data)) {
-          state.appointments = action.payload.data;
+        // The service returns an array directly (response.data.data)
+        // but be defensive in case of future changes
+        const payload = action.payload as any;
+        if (Array.isArray(payload)) {
+          state.appointments = payload;
+        } else if (Array.isArray(payload?.data)) {
+          state.appointments = payload.data;
         } else {
           state.appointments = [];
         }
