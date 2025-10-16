@@ -5,10 +5,12 @@ import { z } from "zod";
 import { toast } from "react-toastify";
 import * as S from "./BankDetailsModal.styles";
 import { IoIosAdd } from "react-icons/io";
+import { fileToBase64 } from "@/app/utils/fileUtils";
 
 interface BankDetailsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSubmit: (data: BankDetailsFormData) => void;
 }
 
 const BankDetailsSchema = z.object({
@@ -19,7 +21,10 @@ const BankDetailsSchema = z.object({
     .regex(/^[0-9]+$/, "Bank Account Number must contain only numbers"),
   bankHolderName: z.string().min(1, "Bank Holder Name is required"),
   branchAddress: z.string().min(1, "Branch Address is required"),
-  qrImage: z.instanceof(File, { message: "QR Image is required" }),
+  qrImage: z
+    .any()
+    .refine((val) => val instanceof File, "QR Image is required")
+    .refine((val) => val && val.size > 0, "QR Image is required"),
 });
 
 type BankDetailsFormData = z.infer<typeof BankDetailsSchema>;
@@ -27,6 +32,7 @@ type BankDetailsFormData = z.infer<typeof BankDetailsSchema>;
 const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
   isOpen,
   onClose,
+  onSubmit: parentOnSubmit,
 }) => {
   const {
     register,
@@ -50,10 +56,17 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
     onChange(file);
   };
 
-  const onSubmit = (data: BankDetailsFormData) => {
-    console.log("Bank Details Submitted:", data);
-    toast.success("Bank details saved successfully!");
-    handleClose(); // Call handleClose instead of onClose
+  const onSubmit = async (data: BankDetailsFormData) => {
+    let qrImageBase64: string | undefined;
+    if (data.qrImage) {
+      qrImageBase64 = await fileToBase64(data.qrImage);
+    }
+
+    // Call the onSubmit prop from the parent component and await its completion
+    await parentOnSubmit({ ...data, qrImage: qrImageBase64 });
+    // The success toast is handled by the parent's onSubmit (handleSaveBankDetails)
+    // Only close the modal and reset the form here.
+    handleClose();
   };
 
   const onError = (errors: any) => {

@@ -23,6 +23,9 @@ import HospitalIcon from "@/public/dashboard/admin/Hospital.svg";
 import AccountSettings from "../../dashboard/admin/AccountSettings";
 import BankDetailsModal from "../../dashboard/admin/BankDetailsModal";
 import { truncateText } from "@/app/utils/truncateText";
+import { createBankAccount } from "@/app/services/bankAccountService";
+import { toast } from "react-toastify";
+import { BankDetailsFormData } from "@/app/components/dashboard/admin/BankDetailsModal";
 
 // ---------------- Styled Components ----------------
 const Wrapper = styled.nav`
@@ -181,6 +184,32 @@ const DashboardNavbar = () => {
     setShowBankDetails(false);
   };
 
+  const handleSaveBankDetails = async (formData: BankDetailsFormData) => {
+    if (!clinic?.data?.id) {
+      toast.error("Clinic ID not found. Cannot save bank details.");
+      return;
+    }
+
+    try {
+      const payload = {
+        bankName: formData.bankName,
+        accountNumber: formData.bankAccountNumber,
+        holderName: formData.bankHolderName,
+        branchAddress: formData.branchAddress,
+        clinicId: clinic.data.id,
+        qrImage: formData.qrImage, // This is already base64 from BankDetailsModal
+      };
+
+      await createBankAccount(payload);
+      toast.success("Bank details saved successfully!");
+      handleCloseBankDetails(); // Close modal and reset form
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.data?.message || error.response?.data?.message || error.message || "Failed to save bank details.";
+      console.error("Failed to save bank details:", errorMessage, error);
+      toast.error(errorMessage);
+    }
+  };
+
   return (
     <Wrapper>
       <MainText>
@@ -244,6 +273,7 @@ const DashboardNavbar = () => {
       <BankDetailsModal
         isOpen={showBankDetails}
         onClose={handleCloseBankDetails}
+        onSubmit={handleSaveBankDetails}
       />
     </Wrapper>
   );
