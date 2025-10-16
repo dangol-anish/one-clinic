@@ -8,7 +8,7 @@ import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
-import { addLabTest, editLabTest } from "@/app/store/slices/serviceSlice";
+import { addLabTest, editLabTest, fetchMarketplaceItems } from "@/app/store/slices/serviceSlice";
 import { useForm } from "react-hook-form";
 import { AiOutlineCheck, AiOutlinePlus, AiOutlineSearch } from "react-icons/ai";
 import { IoIosAdd } from "react-icons/io";
@@ -1002,6 +1002,9 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
     } else {
       await dispatch(addLabTest(payload) as any);
     }
+    if (clinicId) {
+      dispatch(fetchMarketplaceItems(String(clinicId)));
+    }
     onSubmit?.(payload);
   };
 
@@ -1649,11 +1652,11 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
             if (!isValid || hasArrayErrors) {
               isValid = false;
               console.log("Validation errors:", errors);
-              for (const key in errors) {
-                if (errors[key]?.message) {
-                  toast.error(errors[key].message);
+              Object.values(errors).forEach((err: any) => {
+                if (err?.message) {
+                  toast.error(err.message);
                 }
-              }
+              });
             }
 
             if (isValid) {

@@ -6,7 +6,7 @@ import { IoIosAdd } from "react-icons/io";
 import Image from "next/image";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
-import { addProduct, editProduct } from "@/app/store/slices/serviceSlice";
+import { addProduct, editProduct, fetchMarketplaceItems } from "@/app/store/slices/serviceSlice";
 import { base64ToDataUrl } from "@/app/utils/base64ToUrl";
 import ProcedureFive from "@/public/dashboard/services/form/ProcedureFive.svg";
 import ProcedureFour from "@/public/dashboard/services/form/ProcedureFour.svg";
@@ -759,6 +759,9 @@ const ProductForm: React.FC<ProductFormProps> = ({
       await dispatch(editProduct({ clinicId, id: productId, data: payload }));
     } else {
       await dispatch(addProduct(payload));
+    }
+    if (clinicId) {
+      dispatch(fetchMarketplaceItems(String(clinicId)));
     }
     onClose();
   };

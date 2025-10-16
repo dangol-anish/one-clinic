@@ -11,7 +11,7 @@ import { AiOutlineCheck, AiOutlinePlus, AiOutlineSearch } from "react-icons/ai";
 import { IoIosAdd } from "react-icons/io";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
-import { addProcedure, editProcedure } from "@/app/store/slices/serviceSlice";
+import { addProcedure, editProcedure, fetchMarketplaceItems } from "@/app/store/slices/serviceSlice";
 import {
   fetchDoctorsByClinic,
   selectDoctors,
@@ -809,6 +809,9 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
       } else {
         await dispatch(addProcedure(payload)).unwrap();
         toast.success("Procedure added successfully!");
+      }
+      if (clinicId) {
+        dispatch(fetchMarketplaceItems(String(clinicId)));
       }
       onClose();
     } catch (err: any) {
