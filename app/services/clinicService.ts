@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getAvatarSrc } from "../utils/imageUtils";
 
 // Types matching your backend exactly
 export interface ClinicOnboardingPayload {
@@ -168,6 +169,24 @@ export const getAllClinics = async () => {
   } catch (err: any) {
     throw new Error(
       err.response?.data?.message || err.message || "Failed to fetch clinics"
+    );
+  }
+};
+
+export const getClinicQrCode = async (clinicId: string): Promise<string> => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/bank-accounts/clinic/${clinicId}/qr`,
+      { headers: getAuthHeaders() }
+    );
+    console.log("QR Code API Response Data:", response.data); // Log raw response from backend
+    const qrImagePath = response.data.data.data.qrImage;
+    const fullUrl = getAvatarSrc(qrImagePath);
+    console.log("Constructed QR Code URL:", fullUrl);
+    return fullUrl;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message || err.message || "Failed to fetch QR code"
     );
   }
 };

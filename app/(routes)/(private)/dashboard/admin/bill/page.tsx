@@ -325,7 +325,7 @@ const Page = () => {
             servicesData.data &&
             Array.isArray(servicesData.data.data)
           ) {
-          const processedServices = servicesData.data.data.map(
+            const processedServices = servicesData.data.data.map(
               (service: any) => ({
                 ...service,
                 displayImage:
@@ -333,7 +333,8 @@ const Page = () => {
                     ? RecordImagePurple
                     : getAvatarSrc(service.image),
               })
-            );            setServices(processedServices);
+            );
+            setServices(processedServices);
           } else {
             console.error(
               "Fetched data is not in the expected format:",
@@ -625,9 +626,7 @@ const Page = () => {
             <S.Card
               key={`${item.id}-${item.name}`}
               selected={
-                !!selected.find(
-                  (s) => s.id === item.id && s.name === item.name
-                )
+                !!selected.find((s) => s.id === item.id && s.name === item.name)
               }
               onClick={() => toggleSelect(item)}
             >
@@ -907,12 +906,7 @@ const Page = () => {
           onPatientSelect={handlePatientSelect}
         />
       )}
-      {isQRModalOpen && (
-        <QRModal
-          qrSrc="/path-to-your-qr-code.png"
-          onClose={() => setPaymentType("cash")}
-        />
-      )}
+{isQRModalOpen && <QRModal onClose={() => setIsQRModalOpen(false)} />}
       {isRecentModalOpen && (
         <RecentTransactionModal
           transactions={transactionSummaryData}

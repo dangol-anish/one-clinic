@@ -39,6 +39,7 @@ import { toast } from "react-toastify";
 import { transformAppointmentDataForAPI } from "@/app/utils/transformAppointmentData";
 import { base64ToDataUrl } from "@/app/utils/base64ToUrl";
 import { getAvatarSrc } from "@/app/utils/imageUtils";
+import { getClinicQrCode } from "@/app/services/clinicService";
 
 interface AddAppointmentModalProps {
   isOpen: boolean;
@@ -625,6 +626,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
   const [activeTab, setActiveTab] = useState<ServiceType>(ServiceType.LAB_TEST);
   const [step, setStep] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState<string>("");
+  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (step === 1) {
@@ -647,6 +649,28 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
         appointmentType: "New",
       },
     });
+
+  useEffect(() => {
+    const fetchQrCode = async () => {
+      if (paymentMethod === "Online" && clinicId) {
+        try {
+          console.log(`Fetching QR code for clinic ID: ${clinicId}`);
+          const url = await getClinicQrCode(String(clinicId));
+          console.log("--- QR Code URL Received ---");
+          console.log(url);
+          console.log("-----------------------------");
+          setQrCodeUrl(url);
+        } catch (error) {
+          console.error("Error fetching QR code:", error);
+          toast.error(
+            "Could not load the clinic's QR code for online payment."
+          );
+        }
+      }
+    };
+
+    fetchQrCode();
+  }, [paymentMethod, clinicId]);
 
   useEffect(() => {
     if (isOpen && clinicId) {
@@ -1362,12 +1386,16 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                         justifyContent: "center",
                       }}
                     >
-                      <Image
-                        src={QRLogo}
-                        alt="QR Code"
-                        width={180}
-                        height={180}
-                      />
+                      {qrCodeUrl ? (
+                        <Image
+                          src={qrCodeUrl}
+                          alt="QR Code"
+                          width={180}
+                          height={180}
+                        />
+                      ) : (
+                        <p>Loading QR Code...</p>
+                      )}
                     </div>
                   )}
                 </RightContainer>

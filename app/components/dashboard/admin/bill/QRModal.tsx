@@ -1,10 +1,12 @@
 "use client";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import styled from "@emotion/styled";
 import { IoClose } from "react-icons/io5";
-
-import QRImagePicture from "@/public/dashboard/admin/bill/QRImage.svg";
 import Image from "next/image";
+import { useSelector } from "react-redux";
+import { RootState } from "@/app/store/store";
+import { getClinicQrCode } from "@/app/services/clinicService";
+import { toast } from "react-toastify";
 
 const Overlay = styled.div`
   position: fixed;
@@ -61,14 +63,14 @@ const HeaderText = styled.div`
 
 const DescriptionText = styled.div`
   color: var(--Sec-text, #8b8b8b);
-
-  /* 16 med */
+  text-align: center;
   font-family: Urbanist;
   font-size: 16px;
   font-style: normal;
   font-weight: 500;
   line-height: 140%; /* 22.4px */
 `;
+
 const Highlight = styled.div`
   color: var(--Highlight, #f59080);
   font-family: Urbanist;
@@ -78,17 +80,31 @@ const Highlight = styled.div`
   line-height: 140%; /* 50.4px */
 `;
 
-const QRImage = styled.img`
-  width: 200px;
-  height: 200px;
-`;
-
 interface QRModalProps {
   onClose: () => void;
-  qrSrc: string;
 }
 
-const QRModal: React.FC<QRModalProps> = ({ onClose, qrSrc }) => {
+const QRModal: React.FC<QRModalProps> = ({ onClose }) => {
+  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
+  const clinic = useSelector((state: RootState) => state.clinic.clinic);
+  const clinicId = clinic?.data?.id;
+
+  useEffect(() => {
+    const fetchQrCode = async () => {
+      if (clinicId) {
+        try {
+          const url = await getClinicQrCode(String(clinicId));
+          setQrCodeUrl(url);
+        } catch (error) {
+          console.error("Error fetching QR code:", error);
+          toast.error("Could not load the clinic's QR code.");
+        }
+      }
+    };
+
+    fetchQrCode();
+  }, [clinicId]);
+
   return (
     <Overlay>
       <ModalContainer>
@@ -102,7 +118,28 @@ const QRModal: React.FC<QRModalProps> = ({ onClose, qrSrc }) => {
           Show this QR code to the patient to fill in their information on their
           own device.
         </DescriptionText>
-        <Image src={QRImagePicture} height={300} width={300} alt="QR Code" />
+        <div
+          style={{
+            marginTop: "16px",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            width: "220px",
+            height: "220px",
+            position: "relative",
+          }}
+        >
+          {qrCodeUrl ? (
+            <Image
+              src={qrCodeUrl}
+              alt="QR Code"
+              layout="fill"
+              objectFit="contain"
+            />
+          ) : (
+            <p>Loading QR Code...</p>
+          )}
+        </div>
       </ModalContainer>
     </Overlay>
   );

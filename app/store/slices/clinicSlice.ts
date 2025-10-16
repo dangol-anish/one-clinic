@@ -8,6 +8,7 @@ import {
   ClinicUpdatePayload,
   ClinicData,
   ApiResponse,
+  getClinicQrCode,
 } from "@/app/services/clinicService";
 
 interface ClinicState {
@@ -17,6 +18,7 @@ interface ClinicState {
   error?: string;
   clinicName?: string;
   phoneNumber?: string;
+  qrCodeImage?: string;
 }
 
 const initialState: ClinicState = {
@@ -26,6 +28,7 @@ const initialState: ClinicState = {
   error: undefined,
   clinicName: undefined,
   phoneNumber: undefined,
+  qrCodeImage: undefined,
 };
 
 // Async thunks
@@ -72,6 +75,18 @@ export const fetchAllClinics = createAsyncThunk(
     try {
       const clinicsData = await getAllClinics();
       return clinicsData;
+    } catch (err: any) {
+      return rejectWithValue(err.message);
+    }
+  }
+);
+
+export const fetchClinicQrCode = createAsyncThunk(
+  "clinic/fetchQrCode",
+  async (clinicId: string, { rejectWithValue }) => {
+    try {
+      const qrCodeData = await getClinicQrCode(clinicId);
+      return qrCodeData;
     } catch (err: any) {
       return rejectWithValue(err.message);
     }
@@ -169,6 +184,27 @@ const clinicSlice = createSlice({
         (state, action: PayloadAction<any>) => {
           state.status = "failed";
           state.error = action.payload;
+        }
+      )
+      // Fetch Clinic QR Code
+      .addCase(fetchClinicQrCode.pending, (state) => {
+        state.status = "loading";
+        state.error = undefined;
+      })
+      .addCase(
+        fetchClinicQrCode.fulfilled,
+        (state, action: PayloadAction<string>) => {
+          state.status = "succeeded";
+          state.qrCodeImage = action.payload;
+          console.log("fetchClinicQrCode.fulfilled: QR Code Data:", action.payload); // Log raw response
+        }
+      )
+      .addCase(
+        fetchClinicQrCode.rejected,
+        (state, action: PayloadAction<any>) => {
+          state.status = "failed";
+          state.error = action.payload;
+          console.error("fetchClinicQrCode.rejected: Error payload:", action.payload); // DEBUG
         }
       );
   },
