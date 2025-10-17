@@ -8,7 +8,7 @@ import {
   selectAdminDashboardData,
   selectDashboardStatus,
 } from "@/app/store/slices/dashboardSlice";
-import { getSafeBase64ImageSrc } from "@/app/utils/imageUtils";
+import { getAvatarSrc } from "@/app/utils/imageUtils";
 import AddAppointmentSearchModal from "../admin/appointment/AddAppointmentSearchModal";
 import AddAppointmentModal from "../admin/appointment/AddAppointmentModal";
 import AddPatientModal from "../patient/AddPatientModal";
@@ -172,10 +172,14 @@ const DoctorInfo = styled.div`
   gap: 12px;
 `;
 
-const DoctorImage = styled.img`
+const DoctorImageContainer = styled.div`
   width: 48px;
   height: 48px;
   border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;
 
 const DoctorDetails = styled.div`
@@ -377,13 +381,15 @@ const DashboardStats = () => {
                   medicalTeamDetails.map((doctor, index) => (
                     <DoctorItem key={index}>
                       <DoctorInfo>
-                        <DoctorImage
-                          src={getSafeBase64ImageSrc(
-                            doctor.image,
-                            DefaultPerson.src
-                          )}
-                          alt={doctor.name}
-                        />
+                        <DoctorImageContainer>
+                          <Image
+                            src={getAvatarSrc(doctor.image)}
+                            alt={doctor.name}
+                            width={48}
+                            height={48}
+                            style={{ objectFit: "cover", width: "100%", height: "100%" }}
+                          />
+                        </DoctorImageContainer>
                         <DoctorDetails>
                           <DoctorName>{doctor.name}</DoctorName>
                           <DoctorDesignation>

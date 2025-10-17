@@ -19,6 +19,7 @@ import AddAppointmentModal from "./AddAppointmentModal";
 import AddPatientModal from "@/app/components/dashboard/patient/AddPatientModal";
 import IndependentBoxSectionTop from "../../shared/IndependentBoxSectionTop";
 import AppointmentBanner from "@/public/dashboard/appointment/Banner.svg";
+import { getAvatarSrc } from "@/app/utils/imageUtils";
 import { base64ToDataUrl } from "@/app/utils/base64ToUrl";
 
 const Wrapper = styled.div`
@@ -524,11 +525,7 @@ const AppointmentDashboardStats = () => {
           <AppointmentLeft>
             <DoctorImageWrapper>
               <Image
-                src={
-                  doctor.image && doctor.image.length > 0
-                    ? base64ToDataUrl(doctor.image[0])
-                    : "/dashboard/appointment/profile/Doctor.svg"
-                }
+                src={getAvatarSrc(doctor.image)}
                 height={50}
                 width={50}
                 alt="Doctor Image"

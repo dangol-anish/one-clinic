@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import styled from "@emotion/styled";
 import AdminNavbar from "@/app/components/dashboard/admin/AdminNavbar";
 import DashboardStats from "@/app/components/dashboard/admin/DashboardStats";
@@ -10,6 +10,9 @@ import PatientDashboardStats from "@/app/components/dashboard/patient/PatientDas
 import PatientList from "@/app/components/dashboard/patient/PatientList";
 import AppointmentDashboardStats from "@/app/components/dashboard/admin/appointment/AppointmentDashboardStats";
 import AppointmentList from "@/app/components/dashboard/admin/appointment/AppointmentList";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "@/app/store/store";
+import { fetchAdminDashboardAllDetails, selectDashboardStatus } from "@/app/store/slices/dashboardSlice";
 
 const Wrapper = styled.span`
   @media (min-width: 768px) {
@@ -41,6 +44,16 @@ const DashboardContent = styled.span`
 `;
 
 const page = () => {
+  const dispatch = useDispatch();
+  const clinic = useSelector((state: RootState) => state.clinic.clinic);
+  const dashboardStatus = useSelector(selectDashboardStatus);
+
+  useEffect(() => {
+    if (clinic?.data?.id && dashboardStatus === "idle") {
+      dispatch(fetchAdminDashboardAllDetails(String(clinic.data.id)) as any);
+    }
+  }, [clinic?.data?.id, dashboardStatus, dispatch]);
+
   return (
     <>
       <Container>
