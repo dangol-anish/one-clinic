@@ -46,6 +46,11 @@ export const getAvatarSrc = (image: string | string[] | undefined): string => {
     return firstImage;
   }
 
+  // Added: Check for "N/A" or similar placeholder indicating no valid image
+  if (firstImage.toLowerCase() === "n/a" || firstImage.toLowerCase() === "na") {
+    return (TableImage as any).src || TableImage;
+  }
+
   // Case 2: Raw base64 string (without "data:" prefix) - from original
   // This check needs to be before the relative path check, as a base64 string might not start with '/'
   if (!firstImage.startsWith("/") && firstImage.length > 100) {
