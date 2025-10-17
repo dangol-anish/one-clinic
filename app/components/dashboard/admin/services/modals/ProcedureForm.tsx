@@ -487,27 +487,22 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
   } = useForm<ProcedureFormData>({
     resolver: zodResolver(procedureSchema),
     defaultValues: {
-      ...{
-        procedureName: "",
-        description: "",
-        department: [],
-        serviceStatus: true,
-        preConsultation: false,
-        procedureCost: 0,
-        estimatedDuration: "",
-        downtime: 0,
-        painLevel: "",
-        doctors: [],
-        images: [],
-        whatWeOffer: [],
-        suppliesUsed: [],
-        preProcedure: [],
-        postProcedure: [],
-        guidelines: [],
-      },
-      ...(initialData || {}),
-      // Ensure boolean fields are never undefined
+      procedureName: initialData?.procedureName || "",
+      description: initialData?.description || "",
+      department: initialData?.department || [],
+      serviceStatus: initialData?.serviceStatus ?? true,
       preConsultation: initialData?.preConsultation ?? false,
+      procedureCost: initialData?.procedureCost || 0,
+      estimatedDuration: initialData?.estimatedDuration || "",
+      downtime: initialData?.downtime || 0,
+      painLevel: initialData?.painLevel || "",
+      doctors: initialData?.doctors || [],
+      images: initialData?.images || [],
+      whatWeOffer: initialData?.whatWeOffer || [],
+      suppliesUsed: initialData?.suppliesUsed || [],
+      preProcedure: initialData?.preProcedure || [],
+      postProcedure: initialData?.postProcedure || [],
+      guidelines: initialData?.guidelines || [],
     },
   });
 
@@ -532,7 +527,18 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
 
   useEffect(() => {
     if (initialData) {
-      reset(initialData);
+      const cleanedInitialData = {
+        ...initialData,
+        department: initialData.department || [],
+        doctors: initialData.doctors || [],
+        images: initialData.images || [],
+        whatWeOffer: initialData.whatWeOffer || [],
+        suppliesUsed: initialData.suppliesUsed || [],
+        preProcedure: initialData.preProcedure || [],
+        postProcedure: initialData.postProcedure || [],
+        guidelines: initialData.guidelines || [],
+      };
+      reset(cleanedInitialData);
     }
   }, [initialData, reset]);
 
@@ -554,13 +560,19 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
       case 2:
         schema = procedureStep3Schema;
         break;
+      case 3:
+        schema = procedureStep4Schema;
+        break;
       default:
         return;
     }
 
-    const result = schema.safeParse(getValues());
+    const currentFormData = getValues();
+    console.log("Form data for validation:", currentFormData); // Add this line
+    const result = schema.safeParse(currentFormData);
 
     if (!result.success) {
+      console.log("Validation errors:", result.error.issues); // Add this line
       result.error.issues.forEach((err) => {
         toast.error(err.message);
       });
@@ -780,7 +792,16 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
       return;
     }
 
-    const result = procedureSchema.safeParse(data);
+    // Explicitly convert potentially problematic fields to string before Zod validation
+    const dataToValidate = {
+      ...data,
+      downtime: typeof data.downtime === 'number' ? String(data.downtime) : data.downtime,
+      procedureCost: typeof data.procedureCost === 'number' ? String(data.procedureCost) : data.procedureCost,
+      // Add other fields here if they are suspected of being numbers when Zod expects strings
+    };
+    console.log("Data being submitted to Zod (after explicit string conversion):", dataToValidate);
+    const result = procedureSchema.safeParse(dataToValidate);
+    console.log("Final submission validation result:", result); // Add this line
 
     if (!result.success) {
       result.error.issues.forEach((err) => {
@@ -1001,9 +1022,15 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
               <FormGroup>
                 <Label>Procedure Cost</Label>
                 <FormField
-                  type="number"
-                  {...register("procedureCost", { valueAsNumber: true })}
+                  type="text"
+                  {...register("procedureCost")}
                   placeholder="Enter cost"
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    const filteredValue = value.replace(/[^0-9.]/g, '');
+                    const finalValue = filteredValue.split('.').slice(0, 2).join('.');
+                    setValue("procedureCost", finalValue);
+                  }}
                 />
               </FormGroup>
               <FormGroup>
@@ -1053,8 +1080,8 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
               <FormGroup>
                 <Label>Downtime (days)</Label>
                 <FormField
-                  type="number"
-                  {...register("downtime", { valueAsNumber: true })}
+                  type="text"
+                  {...register("downtime")}
                   placeholder="e.g. 7"
                 />
               </FormGroup>
@@ -1187,9 +1214,26 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
         <Button
           type="button"
           variant="primary"
-          onClick={() =>
-            isLastStep ? handleSubmit(handleFinalSubmit)() : handleNext()
-          }
+          onClick={() => {
+            if (isLastStep) {
+              handleSubmit(handleFinalSubmit, (errors) => {
+                console.log("handleSubmit errors (full object):", errors); // Log the full errors object
+                Object.values(errors).forEach((error) => {
+                  if (error && error.message) {
+                    toast.error(error.message);
+                  } else if (error && error.type === 'custom' && error.message) { // Handle custom Zod errors if they are structured differently
+                    toast.error(error.message);
+                  } else {
+                    // Fallback for unexpected error structures
+                    console.error("Unhandled error structure:", error);
+                    toast.error("Validation error: " + (error ? JSON.stringify(error) : "Unknown error"));
+                  }
+                });
+              })();
+            } else {
+              handleNext();
+            }
+          }}
         >
           {isLastStep
             ? status === "loading"
