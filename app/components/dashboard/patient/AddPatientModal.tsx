@@ -819,12 +819,25 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
   ];
 
   const onSave = async () => {
-    // First trigger form validation
-    const isFormValid = await trigger();
+    // Only validate step 1 fields (exclude familyMembers)
+    const step1Fields = [
+      "fullName",
+      "mobileNumber",
+      "email",
+      "gender",
+      "age",
+      "remarks",
+      "bloodGroup",
+      "healthProblems",
+      "accountPin",
+    ];
+
+    const isFormValid = await trigger(step1Fields);
 
     if (!isFormValid) {
-      // Show specific field errors
-      Object.entries(errors).forEach(([field, error]) => {
+      // Show specific field errors for step 1 only
+      step1Fields.forEach((field) => {
+        const error = errors[field as keyof PatientFormData];
         if (error?.message) {
           toast.error(`${field}: ${error.message}`);
         }
@@ -848,6 +861,7 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
         clinicId: clinicId,
       };
       dispatch(submitPatient(patientDataWithClinic));
+      toast.success("Patient added successfully!");
       setCurrentStep(4);
       if (onPatientAdded) {
         onPatientAdded();
@@ -859,12 +873,71 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
       });
     }
   };
+  // const onSave = async () => {
+  //   // First trigger form validation
+  //   const isFormValid = await trigger();
+
+  //   if (!isFormValid) {
+  //     // Show specific field errors
+  //     Object.entries(errors).forEach(([field, error]) => {
+  //       if (error?.message) {
+  //         toast.error(`${field}: ${error.message}`);
+  //       }
+  //     });
+  //     return;
+  //   }
+
+  //   const formData = getValues();
+
+  //   // Clean up email field - convert empty string to undefined for optional field
+  //   const cleanedData = {
+  //     ...formData,
+  //     email: formData.email === "" ? undefined : formData.email,
+  //   };
+
+  //   const result = PatientFormSchema.safeParse(cleanedData);
+
+  //   if (result.success) {
+  //     const patientDataWithClinic = {
+  //       ...result.data,
+  //       clinicId: clinicId,
+  //     };
+  //     dispatch(submitPatient(patientDataWithClinic));
+  //     toast.success("Patient added successfully!");
+  //     setCurrentStep(4);
+  //     if (onPatientAdded) {
+  //       onPatientAdded();
+  //     }
+  //   } else {
+  //     console.error("Validation errors:", result.error.errors);
+  //     result.error.errors.forEach((err) => {
+  //       toast.error(`${err.path.join(".")}: ${err.message}`);
+  //     });
+  //   }
+  // };
   const handleNext = async () => {
     if (currentStep === 1) {
-      const result = PatientFormSchema.safeParse(getValues());
-      if (!result.success) {
-        result.error.errors.forEach((err) => {
-          toast.error(err.message);
+      const fieldsToValidate: (keyof PatientFormData)[] = [
+        "fullName",
+        "mobileNumber",
+        "email",
+        "gender",
+        "age",
+        "remarks",
+        "bloodGroup",
+        "healthProblems",
+        "accountPin",
+      ];
+      const isStep1Valid = await trigger(fieldsToValidate);
+
+      if (!isStep1Valid) {
+        Object.entries(errors).forEach(([field, error]) => {
+          if (
+            error?.message &&
+            fieldsToValidate.includes(field as keyof PatientFormData)
+          ) {
+            toast.error(`${field}: ${error.message}`);
+          }
         });
         return;
       }
@@ -1113,6 +1186,13 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                             <InputWithFlag
                               placeholder="Mobile Number"
                               {...field}
+                              maxLength={10}
+                              inputMode="numeric"
+                              pattern="[0-9]*"
+                              onChange={(e) => {
+                                const value = e.target.value.replace(/\D/g, "");
+                                field.onChange(value.slice(0, 10));
+                              }}
                             />
                           )}
                         />
@@ -1158,9 +1238,10 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                             placeholder="Age"
                             type="number"
                             {...field}
-                            onChange={(e) =>
-                              field.onChange(Number(e.target.value))
-                            }
+                            onChange={(e) => {
+                              const value = Number(e.target.value);
+                              field.onChange(value > 120 ? 120 : value);
+                            }}
                           />
                         )}
                       />
@@ -1180,7 +1261,7 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                   </FormRowThree>
 
                   <FormRowFour>
-                    <Label>BloodGroup</Label>
+                    <Label>Blood Group</Label>
                     <BloodGroupContainer>
                       {bloodGroups.map((group) => (
                         <BloodGroupOption
@@ -1405,13 +1486,17 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                           </FlagIcon>
                           <InputWithFlag
                             placeholder="Mobile Number"
+                            maxLength={10}
                             value={currentFamilyMember.mobileNumber}
-                            onChange={(e) =>
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            onChange={(e) => {
+                              const value = e.target.value.replace(/\D/g, ""); // Remove non-digits
                               setCurrentFamilyMember({
                                 ...currentFamilyMember,
-                                mobileNumber: e.target.value,
-                              })
-                            }
+                                mobileNumber: value.slice(0, 10),
+                              });
+                            }}
                           />
                         </InputWithFlagWrapper>
                       </Label>
@@ -1461,13 +1546,14 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                           placeholder="Age"
                           type="number"
                           value={currentFamilyMember.age}
-                          onChange={(e) =>
+                          onChange={(e) => {
+                            const value = Number(e.target.value);
                             setCurrentFamilyMember({
                               ...currentFamilyMember,
-                              age: Number(e.target.value),
-                            })
-                          }
-                        />
+                              age: value > 120 ? 120 : value,
+                            });
+                          }}
+                        />{" "}
                       </Label>
                     </FormRowTwo>
                     <FormRowThree>

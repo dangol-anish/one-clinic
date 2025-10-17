@@ -7,8 +7,12 @@ export const FamilyMemberSchema = z.object({
   gender: z.string().min(1, "Gender is required"),
   age: z.number().min(1, "Age is required").int("Age must be an integer"),
   bloodGroup: z.string().min(1, "Blood group is required"),
-  healthProblems: z.array(z.string()).optional(), // Optional as it can be empty
-  remarks: z.string().optional(),
+  healthProblems: z.array(z.string()).optional().refine((val) => !val || val.length > 0, {
+    message: "Health problems cannot be an empty array if provided",
+  }), // Optional as it can be empty
+  remarks: z.string().optional().refine((val) => !val || val.trim().length > 0, {
+    message: "Remarks cannot be empty if provided",
+  }),
 });
 
 export const PatientFormSchema = z.object({
