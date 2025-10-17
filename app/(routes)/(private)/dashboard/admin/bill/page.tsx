@@ -872,6 +872,20 @@ const Page = () => {
                         type="number"
                         placeholder={isPercentage ? "0%" : "0.00"}
                         {...field}
+                        max={isPercentage ? 100 : subtotal}
+                        min={0}
+                        onChange={(e) => {
+                          const value = parseFloat(e.target.value) || 0;
+                          if (isPercentage && value > 100) {
+                            field.onChange(100);
+                          } else if (!isPercentage && value > subtotal) {
+                            field.onChange(subtotal);
+                          } else if (value < 0) {
+                            field.onChange(0);
+                          } else {
+                            field.onChange(value);
+                          }
+                        }}
                       />
                     )}
                   />
@@ -906,7 +920,7 @@ const Page = () => {
           onPatientSelect={handlePatientSelect}
         />
       )}
-{isQRModalOpen && <QRModal onClose={() => setIsQRModalOpen(false)} />}
+      {isQRModalOpen && <QRModal onClose={() => setIsQRModalOpen(false)} />}
       {isRecentModalOpen && (
         <RecentTransactionModal
           transactions={transactionSummaryData}

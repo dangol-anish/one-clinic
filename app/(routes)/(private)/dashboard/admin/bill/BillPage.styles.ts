@@ -502,6 +502,17 @@ export const DiscountInput = styled.input`
   background: white;
   color: var(--color-primary);
   box-sizing: border-box;
+  padding-right: 60px;
+
+  /* Remove the spinner arrows from number input */
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* For Firefox */
+  -moz-appearance: textfield;
 `;
 
 export const DiscountToggleButton = styled.button`
