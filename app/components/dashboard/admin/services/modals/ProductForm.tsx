@@ -749,21 +749,29 @@ const ProductForm: React.FC<ProductFormProps> = ({
     console.log("Payload to send:", payload);
     console.log("Payload JSON stringified:", JSON.stringify(payload, null, 2));
 
-    if (isEditing && productId) {
-      console.log(
-        "[ProductForm] Editing Product ID:",
-        productId,
-        "Clinic ID:",
-        clinicId
-      );
-      await dispatch(editProduct({ clinicId, id: productId, data: payload }));
-    } else {
-      await dispatch(addProduct(payload));
+    try {
+      if (isEditing && productId) {
+        console.log(
+          "[ProductForm] Editing Product ID:",
+          productId,
+          "Clinic ID:",
+          clinicId
+        );
+        await dispatch(editProduct({ clinicId, id: productId, data: payload })).unwrap();
+        toast.success("Product updated successfully!");
+      } else {
+        await dispatch(addProduct(payload)).unwrap();
+        toast.success("Product added successfully!");
+      }
+      if (clinicId) {
+        dispatch(fetchMarketplaceItems(String(clinicId)));
+      }
+      setTimeout(() => {
+        onClose();
+      }, 500); // Add a small delay before closing the modal
+    } catch (err: any) {
+      toast.error(err.message || "An error occurred during submission.");
     }
-    if (clinicId) {
-      dispatch(fetchMarketplaceItems(String(clinicId)));
-    }
-    onClose();
   };
 
   const handlePreviewClick = () => {
@@ -939,23 +947,34 @@ const ProductForm: React.FC<ProductFormProps> = ({
               <FormGroup>
                 <Label>Product Cost</Label>
                 <FormField
-                  type="number"
+                  type="text"
                   {...register("cost", {
                     required: "Product Cost is required",
-                    valueAsNumber: true,
+                    valueAsNumber: true, // Keep valueAsNumber to convert to number for validation
                   })}
                   placeholder="Enter cost"
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    const filteredValue = value.replace(/[^0-9.]/g, ''); // Allow digits and a single decimal point
+                    const finalValue = filteredValue.split('.').slice(0, 2).join('.'); // Ensure only one decimal point
+                    setValue("cost", finalValue);
+                  }}
                 />
               </FormGroup>
               <FormGroup>
                 <Label>Available Stock</Label>
                 <FormField
-                  type="number"
+                  type="text"
                   {...register("availableStock", {
                     required: "Available Stock is required",
                     valueAsNumber: true,
                   })}
                   placeholder="Enter stock quantity"
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    const filteredValue = value.replace(/[^0-9]/g, ''); // Only allow digits for stock
+                    setValue("availableStock", filteredValue);
+                  }}
                 />
               </FormGroup>
             </FormRow>
@@ -970,7 +989,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
               <FormGroup>
                 <Label>VAT Amount</Label>
                 <FormField
-                  type="number"
+                  type="text"
                   {...register("vat", {
                     required: "VAT Amount is required",
                     valueAsNumber: true,
@@ -980,6 +999,12 @@ const ProductForm: React.FC<ProductFormProps> = ({
                     },
                   })}
                   placeholder="Enter VAT amount"
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    const filteredValue = value.replace(/[^0-9.]/g, ''); // Allow digits and a single decimal point
+                    const finalValue = filteredValue.split('.').slice(0, 2).join('.'); // Ensure only one decimal point
+                    setValue("vat", finalValue);
+                  }}
                 />
               </FormGroup>
             </FormRow>
