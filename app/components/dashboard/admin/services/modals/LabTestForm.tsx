@@ -980,7 +980,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
       availability: selectedLocation,
       vat: Number(data.vat) || 0,
       vatIncluded: vatIncludedToggle,
-      clinicId: Number(clinicId),
+      clinicId: String(clinicId), // Ensure clinicId is string for payload
       images: (watch("images") || []) as string[],
       features: ((watch("features") || []) as string[]).length
         ? ((watch("features") || []) as string[])
@@ -991,21 +991,30 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
       guidelines: selectedGuidelines.map((g) => ({ category: g })),
     } as const;
 
-    if (isEditing && labTestId) {
-      await dispatch(
-        editLabTest({
-          clinicId: String(clinicId),
-          id: labTestId,
-          data: payload as any,
-        })
-      );
-    } else {
-      await dispatch(addLabTest(payload) as any);
+    try {
+      if (isEditing && labTestId) {
+        await dispatch(
+          editLabTest({
+            clinicId: String(clinicId),
+            id: labTestId,
+            data: payload as any,
+          })
+        ).unwrap();
+        toast.success("Lab Test updated successfully!");
+      } else {
+        await dispatch(addLabTest(payload) as any).unwrap();
+        toast.success("Lab Test added successfully!");
+      }
+      if (clinicId) {
+        dispatch(fetchMarketplaceItems(String(clinicId)));
+      }
+      // Add a small delay before calling onSubmit to allow toast to be visible
+      setTimeout(() => {
+        onSubmit?.(payload);
+      }, 500);
+    } catch (err: any) {
+      toast.error(err.message || "An error occurred during submission.");
     }
-    if (clinicId) {
-      dispatch(fetchMarketplaceItems(String(clinicId)));
-    }
-    onSubmit?.(payload);
   };
 
   const isLastStep = currentStep === steps.length - 1;
@@ -1342,22 +1351,34 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                 <SearchInputWrapper>
                   <FormField
                     id={`step${currentStep}`}
-                    type="number"
+                    type="text"
                     {...register("testCost", {
                       required: "Test Cost is required",
                       valueAsNumber: true,
                     })}
                     placeholder={`Enter test cost`}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      const filteredValue = value.replace(/[^0-9.]/g, ''); // Allow digits and a single decimal point
+                      const finalValue = filteredValue.split('.').slice(0, 2).join('.'); // Ensure only one decimal point
+                      setValue("testCost", finalValue);
+                    }}
                   />
                 </SearchInputWrapper>
                 <MiddleWrapper>
                   <FormField
                     placeholder="e.g., 4 Hr"
-                    type="number"
+                    type="text"
                     {...register("resultEstimate", {
                       required: "Result Estimate is required",
                       valueAsNumber: true,
                     })}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      const filteredValue = value.replace(/[^0-9.]/g, ''); // Allow digits and a single decimal point
+                      const finalValue = filteredValue.split('.').slice(0, 2).join('.'); // Ensure only one decimal point
+                      setValue("resultEstimate", finalValue);
+                    }}
                   />
                 </MiddleWrapper>
                 <ToggleSpaceWrapper>
@@ -1396,7 +1417,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
 
                 <MiddleWrapper>
                   <FormField
-                    type="number"
+                    type="text"
                     placeholder="12%"
                     {...register("vat", {
                       required: "VAT is required",
@@ -1406,6 +1427,12 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                         message: "VAT amount cannot exceed 100%",
                       },
                     })}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      const filteredValue = value.replace(/[^0-9.]/g, ''); // Allow digits and a single decimal point
+                      const finalValue = filteredValue.split('.').slice(0, 2).join('.'); // Ensure only one decimal point
+                      setValue("vat", finalValue);
+                    }}
                   />
                 </MiddleWrapper>
                 <ToggleSpaceWrapper>
