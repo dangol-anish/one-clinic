@@ -15,6 +15,7 @@ import ProcedureThree from "@/public/dashboard/services/form/ProcedureThree.svg"
 import ProcedureTwo from "@/public/dashboard/services/form/ProcedureTwo.svg";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { getAvatarSrc } from "@/app/utils/imageUtils";
 
 // Helper to convert file to base64
 const toBase64 = (file: File): Promise<string> =>
@@ -901,7 +902,7 @@ const ProductForm: React.FC<ProductFormProps> = ({
                     }}
                   >
                     <Image
-                      src={image}
+                      src={getAvatarSrc(image)}
                       alt={`preview ${index}`}
                       fill
                       style={{ borderRadius: "8px", objectFit: "cover" }}

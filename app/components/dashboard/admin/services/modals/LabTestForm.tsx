@@ -19,6 +19,7 @@ import HealthFour from "@/public/dashboard/patient/patient-details/HealthFour.sv
 import ProfileIcon from "@/public/dashboard/patient/patient-details/ProfileIcon.svg";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { getAvatarSrc } from "@/app/utils/imageUtils";
 
 interface LabTestFormProps {
   currentStep: number;
@@ -1291,7 +1292,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                     }}
                   >
                     <Image
-                      src={image}
+                      src={getAvatarSrc(image)}
                       alt={`preview ${index}`}
                       fill
                       style={{ borderRadius: "8px", objectFit: "cover" }}

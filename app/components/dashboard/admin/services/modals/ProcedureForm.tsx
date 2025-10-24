@@ -527,6 +527,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
 
   useEffect(() => {
     if (initialData) {
+      console.log("ProcedureForm initialData:", initialData);
       const cleanedInitialData = {
         ...initialData,
         department: initialData.department || [],
@@ -585,6 +586,7 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
   const selectedDoctors = watch("doctors") || [];
   const selectedGuidelines = watch("guidelines") || [];
   const uploadedImages = watch("images") || [];
+  console.log("uploadedImages:", uploadedImages);
   const selectedWhatWeOffer = watch("whatWeOffer") || [];
   const selectedSuppliesUsed = watch("suppliesUsed") || [];
   const selectedPreProcedure = watch("preProcedure") || [];
@@ -942,20 +944,23 @@ const ProcedureForm: React.FC<ProcedureFormProps> = ({
                 />
               </UploadBox>
               <ImagePreviewContainer>
-                {uploadedImages.map((image, index) => (
-                  <ImagePreviewWrapper key={index}>
-                    <Image
-                      src={image}
-                      alt={`preview ${index}`}
-                      layout="fill"
-                      objectFit="cover"
-                      style={{ borderRadius: "8px" }}
-                    />
-                    <RemoveImageButton onClick={() => handleRemoveImage(index)}>
-                      &times;
-                    </RemoveImageButton>
-                  </ImagePreviewWrapper>
-                ))}
+                {uploadedImages.map((image, index) => {
+                  const imageSrc = getAvatarSrc(image);
+                  console.log(`Image ${index} src:`, imageSrc);
+                  return (
+                                      <ImagePreviewWrapper key={index}>
+                                        <Image
+                                          src={getAvatarSrc(typeof image === 'object' && image.imageUrl ? image.imageUrl : image)}
+                                          alt={`preview ${index}`}
+                                          layout="fill"
+                                          objectFit="cover"
+                                          style={{ borderRadius: "8px" }}
+                                        />
+                                        <RemoveImageButton onClick={() => handleRemoveImage(index)}>
+                                          &times;
+                                        </RemoveImageButton>
+                                      </ImagePreviewWrapper>                  );
+                })}
               </ImagePreviewContainer>
             </FormGroup>
             <FormGroup>

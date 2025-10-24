@@ -481,6 +481,7 @@ const ServiceList = () => {
 
   const handleEditClick = (item: any) => {
     if (item.type === "Procedure") {
+      console.log("Editing procedure:", item);
       const formData = convertToProcedureFormData(item);
       setProcedureToEdit({
         ...item,
@@ -489,6 +490,7 @@ const ServiceList = () => {
       setShowEditModal(true);
     } else if (item.type === "Product") {
       const formData = convertToProductFormData(item);
+      console.log("Product to edit data for modal:", { id: String(item.originalItem?.id ?? item.id), formData });
       setProductToEdit({
         id: String(item.originalItem?.id ?? item.id),
         formData,
@@ -530,12 +532,12 @@ const ServiceList = () => {
       department: original.department || [],
       serviceStatus: original.serviceStatus ?? true,
       preConsultation: original.preConsultation ?? false,
-      procedureCost: Number(original.procedureCost) || 0,
+      procedureCost: String(original.procedureCost || 0),
       estimatedDuration: original.estimatedDuration || "",
-      downtime: original.downtime || 0,
+      downtime: String(original.downtime || 0),
       painLevel: original.painLevel || "",
       doctors: original.doctors?.map((d: any) => d.doctorId) || [],
-      images: [],
+      images: original.images?.map((img: any) => img.imageUrl) || [],
       whatWeOffer: original.offers?.map((o: any) => o.offer) || [],
       suppliesUsed: original.supplies?.map((s: any) => s.supply) || [],
       preProcedure: original.preSteps?.map((p: any) => p.step) || [],
@@ -563,7 +565,7 @@ const ServiceList = () => {
       unitType: original.unitType || "",
       vat: Number(original.vat) || 0,
       vatIncluded: original.vatIncluded ?? false,
-      images: [],
+      images: original.images?.map((img: any) => img.imageUrl) || [],
       features: (featuresArr as any[])
         .map((f: any) => (typeof f === "string" ? f : f?.feature || f?.offer))
         .filter(Boolean),
@@ -617,7 +619,7 @@ const ServiceList = () => {
       availability: original.availability === "Clinic" ? "Clinic" : "Home",
       vat: Number(original.vat) || 0,
       vatIncluded: original.vatIncluded ?? false,
-      images: [],
+      images: original.images?.map((img: any) => img.imageUrl) || [],
       features: (featuresArr as any[])
         .map((f: any) => (typeof f === "string" ? f : f?.feature || f?.offer))
         .filter(Boolean),
