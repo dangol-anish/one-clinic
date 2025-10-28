@@ -576,7 +576,8 @@ export default function PatientDetails() {
   const [isEditing, setIsEditing] = useState(false);
   const [activeFilter, setActiveFilter] = useState<string>("Consultations");
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [showAddAppointmentSearchModal, setShowAddAppointmentSearchModal] = useState(false);
+  const [showAddAppointmentSearchModal, setShowAddAppointmentSearchModal] =
+    useState(false);
   const [showAddAppointmentModal, setShowAddAppointmentModal] = useState(false);
 
   const { register, handleSubmit, reset, setValue } =
@@ -865,7 +866,7 @@ export default function PatientDetails() {
                 />
               )}
             </Label>
-            <HealthProblemRow>
+            {/* <HealthProblemRow>
               <HealthProblemTitle>Health Problems</HealthProblemTitle>
               <HealthProblemRowInner>
                 {availableHealthProblems.map((problem) => {
@@ -892,7 +893,7 @@ export default function PatientDetails() {
                   );
                 })}
               </HealthProblemRowInner>
-            </HealthProblemRow>
+            </HealthProblemRow> */}
           </FormRowFour>
         </Form>
 
@@ -934,7 +935,9 @@ export default function PatientDetails() {
       <RightContainer>
         <TopRow>
           <HeadingText>Appointment History</HeadingText>
-          <PrimaryButton onClick={handleOpenAddAppointmentSearchModal}>Create Appointment</PrimaryButton>
+          <PrimaryButton onClick={handleOpenAddAppointmentSearchModal}>
+            Create Appointment
+          </PrimaryButton>
         </TopRow>
         <FilterRow>
           <FiltersContainer>
@@ -1016,7 +1019,9 @@ export default function PatientDetails() {
       {showAddAppointmentSearchModal && (
         <AddAppointmentSearchModal
           onClose={handleCloseAddAppointmentSearchModal}
-          onOpenAddPatient={() => { /* Not directly adding patient from here */ }}
+          onOpenAddPatient={() => {
+            /* Not directly adding patient from here */
+          }}
           onOpenAddAppointment={handleOpenAddAppointmentModal}
           selectedPatientProp={selectedPatient} // Pass the current patient as selected
           onPatientSelect={() => {}} // No need to select patient again

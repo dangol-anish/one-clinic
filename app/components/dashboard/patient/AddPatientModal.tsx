@@ -26,11 +26,21 @@ import { useForm, Controller, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "react-toastify";
 import {
+  addHealthProblem,
+  getHealthProblems,
+} from "@/app/services/healthProblemService";
+import {
   PatientFormSchema,
   FamilyMemberSchema,
   PatientFormData,
   FamilyMember,
 } from "@/app/form/patientValidators";
+
+interface HealthProblem {
+  id: number;
+  label: string;
+  img: string | null;
+}
 
 interface AddPatientModalProps {
   isOpen: boolean;
@@ -616,6 +626,29 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const [allDiseases, setAllDiseases] = useState<HealthProblem[]>([]);
+
+  useEffect(() => {
+    if (isOpen) {
+      const fetchHealthProblems = async () => {
+        const problems = await getHealthProblems();
+        setAllDiseases(problems);
+      };
+      fetchHealthProblems();
+    }
+  }, [isOpen]);
+
+  const handleAddNewSymptom = async () => {
+    if (searchTerm) {
+      const addedSymptom = await addHealthProblem(searchTerm);
+      if (addedSymptom) {
+        setAllDiseases((prev) => [...prev, addedSymptom]);
+        setSearchTerm("");
+        setSearchActive(false);
+      }
+    }
+  };
+
   const dispatch = useDispatch<AppDispatch>();
 
   const clinic = useSelector((state: RootState) => state.clinic.clinic);
@@ -1050,7 +1083,7 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                   >
                     Couldn't Find your Symptom ?
                   </div>
-                  <AddSymptomButton>
+                  <AddSymptomButton onClick={handleAddNewSymptom}>
                     <AiOutlinePlus size={18} />
                     Add New Symptom
                   </AddSymptomButton>
@@ -1086,7 +1119,7 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                           }}
                         >
                           <Image
-                            src={problem.img}
+                            src={problem.img || NoneIcon}
                             alt="Image"
                             width={28}
                             height={28}
@@ -1407,7 +1440,10 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
                             style={{ cursor: "pointer" }}
                             onClick={() => {
                               setEditingFamilyIndex(idx);
-                              setCurrentFamilyMember(member);
+                              setCurrentFamilyMember({
+                                ...member,
+                                healthProblems: [...member.healthProblems],
+                              });
                               setCurrentStep(2);
                             }}
                           >
