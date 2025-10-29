@@ -52,7 +52,6 @@ export default function Home() {
       <HomeCallNow />
       <CTASection />
       <FooterSection />
-
       <MobileBottomBar />
     </MainLayout>
   );
