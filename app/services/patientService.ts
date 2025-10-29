@@ -20,8 +20,12 @@ export const addPatient = async (patientData: PatientFormData) => {
       { headers: getAuthHeaders() }
     );
 
+    if (response.data && response.data.success === false) {
+      throw new Error(response.data.message || "Failed to add patient due to backend logic.");
+    }
     return response.data;
   } catch (err: any) {
+    console.log("Backend error response data:", err.response?.data);
     throw new Error(
       err.response?.data?.message || err.message || "Failed to add patient"
     );

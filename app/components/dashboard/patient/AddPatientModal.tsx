@@ -1,40 +1,39 @@
-import React, { useEffect, useState } from "react";
-import styled from "@emotion/styled";
 import {
-  AiOutlinePlus,
-  AiOutlineClose,
-  AiOutlineSearch,
-  AiOutlineCheck,
-} from "react-icons/ai";
-import NepalFlag from "@/public/dashboard/NepalFlag.svg";
-import Image from "next/image";
-import AddIcon from "@/public/dashboard/patient/patient-form/AddIcon.svg";
-import NoneIcon from "@/public/dashboard/patient/patient-form/NoneIcon.svg";
-import FeverIcon from "@/public/dashboard/patient/patient-form/FeverIcon.svg";
-import DigestionIcon from "@/public/dashboard/patient/patient-form/DigestionIcon.svg";
-import SkinIcon from "@/public/dashboard/patient/patient-form/SkinIcon.svg";
-import FamilyIcon from "@/public/dashboard/patient/patient-form/FamilyIcon.svg";
-import ProfileIcon from "@/public/dashboard/patient/patient-form/Profile.svg";
-import Separator from "../../home-page/testimonial-container/separator/Separator";
-import NotFound from "@/public/dashboard/admin/search/NotFound.svg";
-import Success from "@/public/dashboard/patient/success/FormSuccess.svg";
-import AddAppointmentModal from "../admin/appointment/AddAppointmentModal";
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@/app/store/store";
-import { submitPatient } from "@/app/store/slices/patientSlice";
-import { useForm, Controller, useFieldArray } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "react-toastify";
+  FamilyMember,
+  FamilyMemberSchema,
+  PatientFormData,
+  PatientFormSchema,
+} from "@/app/form/patientValidators";
 import {
   addHealthProblem,
   getHealthProblems,
 } from "@/app/services/healthProblemService";
+import { submitPatient } from "@/app/store/slices/patientSlice";
+import { AppDispatch, RootState } from "@/app/store/store";
+import NotFound from "@/public/dashboard/admin/search/NotFound.svg";
+import NepalFlag from "@/public/dashboard/NepalFlag.svg";
+import AddIcon from "@/public/dashboard/patient/patient-form/AddIcon.svg";
+import DigestionIcon from "@/public/dashboard/patient/patient-form/DigestionIcon.svg";
+import FamilyIcon from "@/public/dashboard/patient/patient-form/FamilyIcon.svg";
+import FeverIcon from "@/public/dashboard/patient/patient-form/FeverIcon.svg";
+import NoneIcon from "@/public/dashboard/patient/patient-form/NoneIcon.svg";
+import ProfileIcon from "@/public/dashboard/patient/patient-form/Profile.svg";
+import SkinIcon from "@/public/dashboard/patient/patient-form/SkinIcon.svg";
+import Success from "@/public/dashboard/patient/success/FormSuccess.svg";
+import styled from "@emotion/styled";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Image from "next/image";
+import React, { useEffect, useState } from "react";
+import { Controller, useFieldArray, useForm } from "react-hook-form";
 import {
-  PatientFormSchema,
-  FamilyMemberSchema,
-  PatientFormData,
-  FamilyMember,
-} from "@/app/form/patientValidators";
+  AiOutlineCheck,
+  AiOutlineClose,
+  AiOutlinePlus,
+  AiOutlineSearch,
+} from "react-icons/ai";
+import { useDispatch, useSelector } from "react-redux";
+import { toast } from "react-toastify";
+import AddAppointmentModal from "../admin/appointment/AddAppointmentModal";
 
 interface HealthProblem {
   id: number;
@@ -625,6 +624,7 @@ const allDiseases = [
 const AddPatientModal: React.FC<AddPatientModalProps> = ({
   isOpen,
   onClose,
+  onPatientAdded,
 }) => {
   const [allDiseases, setAllDiseases] = useState<HealthProblem[]>([]);
 
@@ -893,11 +893,15 @@ const AddPatientModal: React.FC<AddPatientModalProps> = ({
         ...result.data,
         clinicId: clinicId,
       };
-      dispatch(submitPatient(patientDataWithClinic));
-      toast.success("Patient added successfully!");
-      setCurrentStep(4);
-      if (onPatientAdded) {
-        onPatientAdded();
+      try {
+        await dispatch(submitPatient(patientDataWithClinic)).unwrap();
+        toast.success("Patient added successfully!");
+        setCurrentStep(4);
+        if (onPatientAdded) {
+          onPatientAdded();
+        }
+      } catch (error: any) {
+        toast.error("Failed to add patient. Duplicate mobile number or email.");
       }
     } else {
       console.error("Validation errors:", result.error.errors);
