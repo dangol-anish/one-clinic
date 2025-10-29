@@ -68,7 +68,7 @@ const Avatars = styled.div`
 `;
 
 const AvatarWrapper = styled.div`
-  &:not(:first-child) {
+  &:not(:first-of-type) {
     margin-left: -8px;
   }
 `;

@@ -9,24 +9,15 @@ const MainLayout = dynamic(
   }
 );
 
-import FooterSection from "../../../components/home-page/footer-section/FooterSection";
-import { MobileBottomBar } from "@/app/components/shared/sticky-bottom-bar/MobileBottomBar";
-import HomeCallNow from "@/app/components/home/home-call-now/HomeCallNow";
-import AboutUsFeatureSection from "@/app/components/about-us/features-section/FeaturesSection";
-import AboutUsFAQSection from "@/app/components/about-us/faq-section/AboutUsFAQSection";
 import AboutUsCTASection from "@/app/components/about-us/cta-section/AboutUsCTASection";
-import ServicesHeroContainer from "@/app/components/services/hero-section/ServicesHeroContainer";
-import ServiceHealthSection from "@/app/components/services/health-section/ServicesHealthSection";
-import ServiceConsultingSection from "@/app/components/services/consulting-section/ServiceConsultingSection";
-import ServiceEffectProduct from "@/app/components/services/effective-product/ServiceEffectProduct";
-import LaboratoryService from "@/app/components/services/laboratory-service/LaboratoryService";
-import { PromoBannerSection } from "@/app/components/shared";
+import ClinicHeadline from "@/app/components/gallery/clinic-headline/ClinicHeadline";
 import ClinicGrid from "@/app/components/gallery/clinic/ClinicGrid";
+import GalleryHeroContainer from "@/app/components/gallery/hero/GalleryHeroContainer";
 import TeamGrid from "@/app/components/gallery/team/TeamGrid";
 import VideoCarousel from "@/app/components/gallery/video-carousel/VideoCarousel";
-import ClinicHeadline from "@/app/components/gallery/clinic-headline/ClinicHeadline";
-import GalleryHeroSection from "@/app/components/gallery/hero/GalleryHeroContainer";
-import GalleryHeroContainer from "@/app/components/gallery/hero/GalleryHeroContainer";
+import HomeCallNow from "@/app/components/home/home-call-now/HomeCallNow";
+import { MobileBottomBar } from "@/app/components/shared/sticky-bottom-bar/MobileBottomBar";
+import FooterSection from "../../../components/home-page/footer-section/FooterSection";
 
 export default function Home() {
   type HeadlinePart = {
