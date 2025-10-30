@@ -1109,6 +1109,8 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                 });
               };
 
+
+
               return (
                 <FormGroup>
                   <DateAndTimeContainer style={{ display: "flex", gap: "8px" }}>

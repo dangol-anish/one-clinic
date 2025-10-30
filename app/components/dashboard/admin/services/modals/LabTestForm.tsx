@@ -52,6 +52,7 @@ type LabTestFormData = {
   preProcedure: string[];
   postProcedure: string[];
   afterCare?: string;
+  timeSlots: string[];
 };
 
 const steps = [
@@ -593,6 +594,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
         parameters: [],
         preProcedure: [],
         postProcedure: [],
+        timeSlots: [],
       },
     });
 
@@ -629,6 +631,7 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
   const [selectedLocation, setSelectedLocation] = useState<"Home" | "Clinic">(
     "Home"
   );
+  const [timeSlotInput, setTimeSlotInput] = useState("");
 
   // State to store all form data
   const [formData, setFormData] = useState<any>({});
@@ -668,6 +671,9 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
       }
       if (initialData.postProcedure) {
         setValue("postProcedure", initialData.postProcedure);
+      }
+      if (initialData.timeSlots) {
+        setValue("timeSlots", initialData.timeSlots);
       }
     }
   }, [initialData, reset, setValue]);
@@ -867,80 +873,81 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
     );
   };
 
-  const handleNextStep = (data: any) => {
-    const stepData = {
-      ...data,
-      department: selectedCategories,
-      testStatus: serviceToggle,
-      guidelines: selectedGuidelines,
-      prescription: prescriptionToggle,
-      vatIncluded: vatIncludedToggle,
-      availability: selectedLocation,
-      sampleType: (watch("sampleType") || []) as string[],
-      features: (watch("features") || []) as string[],
-      parameters: (watch("parameters") || []) as string[],
-      healthProblems: selectedHealthProblems,
+      const handleNextStep = (data: any) => {
+      const stepData = {
+        ...data,
+        department: selectedCategories,
+        testStatus: serviceToggle,
+        guidelines: selectedGuidelines,
+        prescription: prescriptionToggle,
+        vatIncluded: vatIncludedToggle,
+        availability: selectedLocation,
+        sampleType: (watch("sampleType") || []) as string[],
+        features: (watch("features") || []) as string[],
+        parameters: (watch("parameters") || []) as string[],
+        healthProblems: selectedHealthProblems,
+        timeSlots: (watch("timeSlots") || []) as string[],
+      };
+  
+      const healthProblems = [
+        { id: "fever", label: "Fever", icon: HealthOne },
+        { id: "digestion", label: "Digestion", icon: HealthTwo },
+        { id: "skin", label: "Skin", icon: HealthThree },
+        { id: "jointPain", label: "Joint Pain", icon: HealthFour },
+      ];
+  
+      // Store the current step data
+      setFormData((prev: any) => ({ ...prev, ...stepData }));
+  
+      onNext(stepData);
     };
-
-    const healthProblems = [
-      { id: "fever", label: "Fever", icon: HealthOne },
-      { id: "digestion", label: "Digestion", icon: HealthTwo },
-      { id: "skin", label: "Skin", icon: HealthThree },
-      { id: "jointPain", label: "Joint Pain", icon: HealthFour },
-    ];
-
-    // Store the current step data
-    setFormData((prev: any) => ({ ...prev, ...stepData }));
-
-    onNext(stepData);
-  };
-
-  const handleFinalSubmit = (data: any) => {
-    console.log("handleFinalSubmit called!", data); // used for preview
-
-    // Use the chip-added arrays directly from form state
-    const preProcedure = ((watch("preProcedure") || []) as string[]).slice();
-    const postProcedure = ((watch("postProcedure") || []) as string[]).slice();
-
-    // Optionally map features from multi-line After Care textarea
-    const featuresFromAfterCare = (
-      data.afterCare
-        ? (data.afterCare as string)
-            .split("\n")
-            .map((s: string) => s.trim())
-            .filter(Boolean)
-        : []
-    ) as string[];
-
-    const finalData: LabTestFormData = {
-      ...(formData as LabTestFormData),
-      ...(data as LabTestFormData),
-      department: selectedCategories,
-      testStatus: serviceToggle,
-      guidelines: selectedGuidelines,
-      prescription: prescriptionToggle,
-      vatIncluded: vatIncludedToggle,
-      availability: selectedLocation,
-      preProcedure,
-      postProcedure,
-      images: watch("images") || [],
-      sampleType: (watch("sampleType") || []) as any,
-      features: ((watch("features") || []) as string[]).length
-        ? ((watch("features") || []) as any)
-        : (featuresFromAfterCare as any),
-      parameters: (watch("parameters") || []) as any,
-      healthProblems: selectedHealthProblems,
+  
+    const handleFinalSubmit = (data: any) => {
+      console.log("handleFinalSubmit called!", data); // used for preview
+  
+      // Use the chip-added arrays directly from form state
+      const preProcedure = ((watch("preProcedure") || []) as string[]).slice();
+      const postProcedure = ((watch("postProcedure") || []) as string[]).slice();
+  
+      // Optionally map features from multi-line After Care textarea
+      const featuresFromAfterCare = (
+        data.afterCare
+          ? (data.afterCare as string)
+              .split("\n")
+              .map((s: string) => s.trim())
+              .filter(Boolean)
+          : []
+      ) as string[];
+  
+      const finalData: LabTestFormData = {
+        ...(formData as LabTestFormData),
+        ...(data as LabTestFormData),
+        department: selectedCategories,
+        testStatus: serviceToggle,
+        guidelines: selectedGuidelines,
+        prescription: prescriptionToggle,
+        vatIncluded: vatIncludedToggle,
+        availability: selectedLocation,
+        preProcedure,
+        postProcedure,
+        images: watch("images") || [],
+        sampleType: (watch("sampleType") || []) as any,
+        features: ((watch("features") || []) as string[]).length
+          ? ((watch("features") || []) as any)
+          : (featuresFromAfterCare as any),
+        parameters: (watch("parameters") || []) as any,
+        healthProblems: selectedHealthProblems,
+        timeSlots: (watch("timeSlots") || []) as any,
+      };
+  
+      console.log("Final data:", finalData); // Debug log
+  
+      // Store the final form data
+      setFormData(finalData);
+  
+      // Call the parent to show preview (this will close the main modal)
+      onShowLabTestPreview(finalData);
     };
-
-    console.log("Final data:", finalData); // Debug log
-
-    // Store the final form data
-    setFormData(finalData);
-
-    // Call the parent to show preview (this will close the main modal)
-    onShowLabTestPreview(finalData);
-  };
-
   const handleDirectSubmit = async (data: any) => {
     if (!clinicId) {
       alert("Clinic ID is not available. Cannot submit.");
@@ -1457,6 +1464,41 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
                 placeholder="Describe post-procedure care instructions"
               />
             </FormGroup>
+
+            <FormGroup>
+              <Label>Time Slots</Label>
+              <SearchInputWrapperFull>
+                <SearchIcon size={16} />
+                <SearchInput
+                  placeholder="Add time slot (e.g., 9:00 AM - 10:00 AM)"
+                  value={timeSlotInput}
+                  onChange={(e) => setTimeSlotInput(e.target.value)}
+                  onKeyDown={handleTimeSlotKeyDown}
+                />
+                <PlusIcon size={18} onClick={handleAddTimeSlot} />
+              </SearchInputWrapperFull>
+              <BadgeContainer>
+                {(watch("timeSlots") || []).map((slot: string) => (
+                  <Badge key={slot}>
+                    {slot}
+                    <button
+                      type="button"
+                      onClick={() => removeTimeSlot(slot)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "var(--color-primary)",
+                        marginLeft: "5px",
+                        cursor: "pointer",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      &times;
+                    </button>
+                  </Badge>
+                ))}
+              </BadgeContainer>
+            </FormGroup>
           </FormContent>
         )}
 
@@ -1646,6 +1688,12 @@ const LabTestForm: React.FC<LabTestFormProps> = ({
               }
             } else if (currentStep === 1) {
               fieldsToValidate = ["testCost", "resultEstimate", "vat", "afterCare"];
+              if ((watch("timeSlots") || []).length === 0) {
+                setError("timeSlots", { type: "required", message: "At least one time slot is required" });
+                hasArrayErrors = true;
+              } else {
+                if (errors.timeSlots) clearErrors("timeSlots");
+              }
               // No array fields to validate directly in step 1 that are not already handled by register
             } else if (currentStep === 2) {
               fieldsToValidate = []; // No direct input fields to trigger for step 2, handled by array checks
