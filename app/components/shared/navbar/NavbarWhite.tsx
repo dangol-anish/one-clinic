@@ -6,6 +6,10 @@ import styled from "@emotion/styled";
 import { motion } from "framer-motion";
 
 import { IoChevronDown } from "react-icons/io5";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState, AppDispatch } from "@/app/store/store";
+import { resetPatientAuth } from "@/app/store/slices/patientAuthSlice";
+import LoginModal from "../login-modal/LoginModal";
 // import { shouldForwardProp } from "@emotion/react";
 
 const NavContainer = styled(motion.nav)`
@@ -232,8 +236,45 @@ const BookButtonOutline = styled(motion.button)`
   }
 `;
 
+const UserAvatarCircle = styled(motion.div)`
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: white;
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transform: translateY(-1px);
+  }
+`;
+
 export default function NavbarWhite() {
   const [isServicesOpen, setIsServicesOpen] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
+
+  const dispatch = useDispatch<AppDispatch>();
+  const { token: patientToken, patient } = useSelector((state: RootState) => state.patientAuth);
+
+  const handleLoginClick = () => {
+    setShowLoginModal(true);
+  };
+
+  const handleCloseLoginModal = () => {
+    setShowLoginModal(false);
+  };
+
+  const handleLogout = () => {
+    dispatch(resetPatientAuth());
+    // Optional: toast.info("Logged out successfully!");
+  };
 
   return (
     <NavContainer
@@ -302,9 +343,18 @@ export default function NavbarWhite() {
 
         <ButtonContainer>
           <BookButton>Book Appointment</BookButton>
-          <BookButtonOutline>Login</BookButtonOutline>
+          {patientToken ? (
+            // Render patient initials circle
+            <UserAvatarCircle onClick={handleLogout}>
+              {patient?.fullName ? patient.fullName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'NA'}
+            </UserAvatarCircle>
+          ) : (
+            // Render Login button
+            <BookButtonOutline onClick={handleLoginClick}>Login</BookButtonOutline>
+          )}
         </ButtonContainer>
       </RightSection>
+      <LoginModal isOpen={showLoginModal} onClose={handleCloseLoginModal} />
     </NavContainer>
   );
 }

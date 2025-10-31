@@ -30,3 +30,33 @@ export const authenticatePatient = async (payload: PatientAuthPayload) => {
     throw new Error("An unexpected error occurred. Please try again.");
   }
 };
+
+const getAuthHeaders = () => {
+  const token =
+    localStorage.getItem("token") || sessionStorage.getItem("token");
+  return {
+    "Content-Type": "application/json",
+    "Api-Key": process.env.NEXT_PUBLIC_API_KEY || "",
+    Authorization: `Bearer ${token}`,
+  };
+};
+
+export const getPatientAccountDetails = async (patientId: string) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/patients/${patientId}/account`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    if (axios.isAxiosError(err)) {
+      throw new Error(
+        err.response?.data?.message ||
+          JSON.stringify(err.response?.data) ||
+          err.message ||
+          "Failed to fetch patient account details. Please try again."
+      );
+    }
+    throw new Error("An unexpected error occurred. Please try again.");
+  }
+};

@@ -2,11 +2,14 @@
 
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import styled from "@emotion/styled";
 import { motion } from "framer-motion";
 import Navbar from "../navbar/Navbar";
 import { AnimationProvider } from "../animation-context/AnimationContext";
+import { useDispatch } from "react-redux";
+import { AppDispatch } from "@/app/store/store";
+import { checkAuthStatus } from "@/app/store/slices/patientAuthSlice";
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -77,6 +80,12 @@ const pageVariants = {
 };
 
 export default function MainLayout({ children }: MainLayoutProps) {
+  const dispatch = useDispatch<AppDispatch>();
+
+  useEffect(() => {
+    dispatch(checkAuthStatus());
+  }, [dispatch]);
+
   return (
     <AnimationProvider>
       <LayoutContainer

@@ -20,8 +20,10 @@ import {
   PinInputField,
 } from "./LoginModal.styles";
 import { IoIosArrowDown } from "react-icons/io";
-import { authenticatePatient } from "@/app/services/patientAuthService";
 import { toast } from "react-toastify";
+import { useDispatch } from "react-redux";
+import { patientLogin } from "@/app/store/slices/patientAuthSlice";
+import { AppDispatch } from "@/app/store/store";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -34,6 +36,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
   const [mobileNumber, setMobileNumber] = useState<string>("");
   const [pin, setPin] = useState<string[]>(["", "", "", ""]);
   const pinInputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const dispatch = useDispatch<AppDispatch>();
 
   const handlePinChange = (index: number, value: string) => {
     const newPin = [...pin];
@@ -62,13 +65,14 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       accountPin: fullPin,
     };
 
-    console.log("Attempting login with:", JSON.stringify(loginData, null, 2));
+    console.log("Attempting patient login with:", JSON.stringify(loginData, null, 2));
 
     try {
-      const response = await authenticatePatient(loginData);
-      console.log("Backend Response:", JSON.stringify(response, null, 2));
+      await dispatch(patientLogin(loginData)).unwrap();
+      onClose();
+      toast.success("Login successful!");
     } catch (error: any) {
-      toast.error(error.message);
+      toast.error(error.message || "Login failed. Please check your credentials.");
     }
   };
 

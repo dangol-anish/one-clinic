@@ -14,6 +14,7 @@ import appointmentReducer from "./slices/appointmentSlice";
 import appointmentDetailsReducer from "./slices/appointmentDetailsSlice";
 import calendarReducer from "./slices/calendarSlice";
 import managementTeamReducer from "./slices/managementTeamSlice";
+import patientAuthReducer from "./slices/patientAuthSlice";
 
 export const store = configureStore({
   reducer: {
@@ -32,6 +33,7 @@ export const store = configureStore({
     appointmentDetails: appointmentDetailsReducer,
     calendar: calendarReducer,
     managementTeam: managementTeamReducer,
+    patientAuth: patientAuthReducer,
   },
 });
 
