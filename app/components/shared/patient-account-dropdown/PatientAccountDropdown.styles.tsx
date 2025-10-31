@@ -9,7 +9,7 @@ export const DropdownContainer = styled.div`
   background-color: white;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 100;
+  z-index: 9999;
   min-width: 400px;
 `;
 
@@ -29,11 +29,6 @@ export const ProfileSection = styled.div`
   border-bottom: 1px solid var(--stroke);
   margin-bottom: 1em;
   padding-bottom: 0.4em;
-`;
-
-export const ProfileIcon = styled(BiClinic)`
-  font-size: 42px;
-  color: #6c63ff;
 `;
 
 export const ProfileText = styled.div`

@@ -15,6 +15,8 @@ import PatientAccountDropdown from "../patient-account-dropdown/PatientAccountDr
 
 const NavContainer = styled(motion.nav)`
   display: none; /* Hide by default */
+  position: relative;
+  z-index: 50;
 
   @media (min-width: 768px) {
     display: flex; /* Show only on medium+ screens */
@@ -117,6 +119,7 @@ const RightSection = styled(motion.div)`
   display: flex;
   align-items: center;
   gap: 1.5rem;
+  position: relative;
 `;
 
 const ContactInfo = styled(motion.div)`
