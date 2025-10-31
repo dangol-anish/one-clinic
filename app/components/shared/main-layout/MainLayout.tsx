@@ -24,7 +24,7 @@ const LayoutContainer = styled(motion.div)`
 
   position: relative;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow: hidden;
 
   &::before {
     content: "";
