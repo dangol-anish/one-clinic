@@ -20,6 +20,8 @@ import {
   PinInputField,
 } from "./LoginModal.styles";
 import { IoIosArrowDown } from "react-icons/io";
+import { authenticatePatient } from "@/app/services/patientAuthService";
+import { toast } from "react-toastify";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -53,14 +55,21 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const fullPin = pin.join("");
     const loginData = {
       mobileNumber: mobileNumber,
       accountPin: fullPin,
     };
-    console.log(JSON.stringify(loginData, null, 2));
-    // Here you would typically dispatch an action to log in
+
+    console.log("Attempting login with:", JSON.stringify(loginData, null, 2));
+
+    try {
+      const response = await authenticatePatient(loginData);
+      console.log("Backend Response:", JSON.stringify(response, null, 2));
+    } catch (error: any) {
+      toast.error(error.message);
+    }
   };
 
   return ReactDOM.createPortal(
