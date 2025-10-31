@@ -270,10 +270,6 @@ export default function NavbarWhite() {
     status: authStatus,
   } = useSelector((state: RootState) => state.patientAuth);
 
-  console.log("NavbarWhite Render - patientToken:", patientToken);
-  console.log("NavbarWhite Render - patient:", patient);
-  console.log("NavbarWhite Render - authStatus:", authStatus);
-
   const handleLoginClick = () => {
     setShowLoginModal(true);
   };
