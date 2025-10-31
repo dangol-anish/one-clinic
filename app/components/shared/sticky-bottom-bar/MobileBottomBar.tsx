@@ -1,17 +1,16 @@
 /** @jsxImportSource @emotion/react */
 
-import styled from '@emotion/styled';
-import {  motion } from 'framer-motion';
+import styled from "@emotion/styled";
+import { motion } from "framer-motion";
 
-import Image from 'next/image';
+import Image from "next/image";
 
 // Import your SVGs
-import AccountIcon from '../../../../public/home-page/account.svg';
-import DoctorIcon from '../../../../public/home-page/doctors.svg';
-import ServiceIcon from '../../../../public/home-page/services.svg';
+import AccountIcon from "../../../../public/home-page/account.svg";
+import DoctorIcon from "../../../../public/home-page/doctors.svg";
+import ServiceIcon from "../../../../public/home-page/services.svg";
 import HomeIcon from "../../../../public/home-page/home.svg";
 import AddIcon from "../../../../public/home-page/add.svg";
-
 
 const BottomBarWrapper = styled.div`
   position: fixed;
@@ -31,11 +30,9 @@ const BottomBarWrapper = styled.div`
   }
 `;
 
-
 const LinksContainer = styled.div`
   display: flex;
   gap: 2em;
-
 `;
 
 const LinkItem = styled.a`
@@ -47,7 +44,6 @@ const LinkItem = styled.a`
   flex-direction: column;
   align-items: center;
   gap: 0.25rem;
- 
 
   &:hover {
     color: var(--primary-color);
@@ -57,23 +53,23 @@ const LinkItem = styled.a`
 const CenterButton = styled(motion.button)`
   position: absolute;
   top: -1.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  
+  left: 40%;
+
   color: white;
   border: none;
-  border-radius: 9999px;  
+  border-radius: 9999px;
   padding: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
-background: var(--violet-linear);
+  background: var(--violet-linear);
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
 
   cursor: pointer;
 `;
 
 const buttonVariants = {
+  initial: { x: "-50%" }, // Add initial state for centering
   tap: { scale: 0.9 },
   hover: { scale: 1.1 },
 };
@@ -82,14 +78,14 @@ export const MobileBottomBar: React.FC = () => {
   return (
     <BottomBarWrapper>
       <LinksContainer>
-        <LinkItem href="#"  style={{ color: "var(--primary-color)" }} >
- <Image 
-  src={HomeIcon} 
-  alt="Home" 
-  width={24} 
-  height={24} 
-  style={{ color: "var(--primary-color)" }} 
-/>
+        <LinkItem href="#" style={{ color: "var(--primary-color)" }}>
+          <Image
+            src={HomeIcon}
+            alt="Home"
+            width={24}
+            height={24}
+            style={{ color: "var(--primary-color)" }}
+          />
           Home
         </LinkItem>
         <LinkItem href="#">
@@ -99,6 +95,7 @@ export const MobileBottomBar: React.FC = () => {
       </LinksContainer>
 
       <CenterButton
+        initial="initial" // Add this
         whileTap="tap"
         whileHover="hover"
         variants={buttonVariants}
