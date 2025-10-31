@@ -210,6 +210,28 @@ const dropdownVariants = {
   },
 };
 
+const ButtonContainer = styled.span`
+  display: flex;
+  gap: 0.5em;
+`;
+
+const BookButtonOutline = styled(motion.button)`
+  color: var(--color-primary);
+  border-radius: 20px;
+  padding: 10px 16px;
+  font-weight: var(--font-body-weight);
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid var(--color-primary);
+
+  &:hover {
+    color: white;
+    background: var(--color-primary);
+    border: 1px solid var(--color-primary);
+  }
+`;
+
 export default function NavbarWhite() {
   const [isServicesOpen, setIsServicesOpen] = useState(false);
 
@@ -278,7 +300,10 @@ export default function NavbarWhite() {
           <PhoneNumber>+977 9876543212</PhoneNumber>
         </ContactInfo>
 
-        <BookButton>Book Appointment</BookButton>
+        <ButtonContainer>
+          <BookButton>Book Appointment</BookButton>
+          <BookButtonOutline>Login</BookButtonOutline>
+        </ButtonContainer>
       </RightSection>
     </NavContainer>
   );

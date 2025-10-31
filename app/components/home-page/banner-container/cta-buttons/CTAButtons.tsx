@@ -26,12 +26,10 @@ const ButtonContainer = styled(motion.div)`
   @media (min-width: 1024px) {
     flex-direction: row;
     justify-content: flex-start;
-       width: 80%;
-       gap: 1em;
-
+    width: 80%;
+    gap: 1em;
   }
 `;
-
 
 const PrimaryButton = styled(motion.button)`
   width: 100%;
@@ -52,7 +50,6 @@ const PrimaryButton = styled(motion.button)`
     box-shadow: 0 10px 25px var(--nav-bg);
   }
 `;
-
 
 const OutlineButton = styled(motion.button)`
   width: 100%;
@@ -96,7 +93,7 @@ const OutlineButton = styled(motion.button)`
   /* Extra small mobile */
   @media (max-width: 320px) {
     padding: 0.5rem 0.75rem;
-     font-size: var(--font-button-size);
+    font-size: var(--font-button-size);
     min-height: 36px;
     border-radius: 16px;
   }
@@ -123,9 +120,8 @@ export default function CTAButtons({ className = "" }: CTAButtonsProps) {
       initial="hidden"
       animate="visible"
     >
-           <OutlineButton>Book Consultation Now</OutlineButton>
+      <OutlineButton>Book Consultation Now</OutlineButton>
       <PrimaryButton>Contact Us</PrimaryButton>
- 
     </ButtonContainer>
   );
 }
