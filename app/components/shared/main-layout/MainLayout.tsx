@@ -24,6 +24,7 @@ const LayoutContainer = styled(motion.div)`
 
   position: relative;
   min-height: 100vh;
+  overflow-x: hidden;
 
   &::before {
     content: "";
@@ -56,6 +57,11 @@ const LayoutContainer = styled(motion.div)`
     background-size: 100px 100px, 150px 150px, 200px 200px, 120px 120px;
     pointer-events: none;
   }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
 `;
 
 const pageVariants = {
@@ -73,11 +79,6 @@ const pageVariants = {
   },
 };
 
-const ContentWrapper = styled.div`
-  position: relative;
-  z-index: 1;
-`;
-
 export default function MainLayout({ children }: MainLayoutProps) {
   const dispatch = useDispatch<AppDispatch>();
 
@@ -93,10 +94,8 @@ export default function MainLayout({ children }: MainLayoutProps) {
         animate="animate"
         exit="exit"
       >
-        <div style={{ position: "relative", zIndex: 2 }}>
-          <Navbar />
-        </div>
-        <ContentWrapper>{children}</ContentWrapper>
+        <Navbar />
+        {children}
       </LayoutContainer>
     </AnimationProvider>
   );

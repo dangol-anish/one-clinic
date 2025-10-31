@@ -389,11 +389,13 @@ export default function NavbarWhite() {
                       .slice(0, 2)
                   : "NA"}
               </UserAvatarCircle>
-              <PatientAccountDropdown
-                isOpen={showAccountDropdown}
-                onClose={() => setShowAccountDropdown(false)}
-                onLogout={handleLogout}
-              />
+              {showAccountDropdown && (
+                <PatientAccountDropdown
+                  isOpen={showAccountDropdown}
+                  onClose={() => setShowAccountDropdown(false)}
+                  onLogout={handleLogout}
+                />
+              )}
             </>
           ) : (
             // Render Login button

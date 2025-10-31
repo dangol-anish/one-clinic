@@ -382,11 +382,13 @@ export default function Navbar() {
               <UserAvatarCircle onClick={toggleAccountDropdown}>
                 {patient?.fullName ? patient.fullName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'NA'}
               </UserAvatarCircle>
-              <PatientAccountDropdown
-                isOpen={showAccountDropdown}
-                onClose={() => setShowAccountDropdown(false)}
-                onLogout={handleLogout}
-              />
+              {showAccountDropdown && (
+                <PatientAccountDropdown
+                  isOpen={showAccountDropdown}
+                  onClose={() => setShowAccountDropdown(false)}
+                  onLogout={handleLogout}
+                />
+              )}
             </>
           ) : (
             // Render Login button
