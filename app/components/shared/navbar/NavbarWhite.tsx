@@ -397,6 +397,7 @@ export default function NavbarWhite() {
                   isOpen={showAccountDropdown}
                   onClose={() => setShowAccountDropdown(false)}
                   onLogout={handleLogout}
+                  patientData={patient}
                 />
               )}
             </>

@@ -31,21 +31,31 @@ import Wallet from "@/public/dashboard/admin/account-settings/Wallet.svg";
 import Settings from "@/public/dashboard/admin/account-settings/Settings.svg";
 import AboutUs from "@/public/dashboard/admin/account-settings/AboutClinic.svg";
 import LogoutIcon from "@/public/dashboard/admin/account-settings/Logout.svg";
-import { FaCreditCard } from "react-icons/fa";
+import { FaCreditCard, FaMale, FaFemale } from "react-icons/fa";
 import { DropdownContainer } from "./PatientAccountDropdown.styles";
+import { IoIosFemale, IoIosMale } from "react-icons/io";
+import PatientProfile from "@/public/dashboard/patient/patient-dropdown/PatientProfile.svg";
 
 interface PatientAccountDropdownProps {
   isOpen: boolean;
   onClose: () => void;
   onLogout: () => void;
+  patientData: {
+    fullName: string;
+    mobileNumber: string;
+    age: number;
+    gender: string;
+    bloodGroup: string | null;
+  } | null;
 }
 
 const PatientAccountDropdown: React.FC<PatientAccountDropdownProps> = ({
   isOpen,
   onClose,
   onLogout,
+  patientData,
 }) => {
-  if (!isOpen) return null;
+  if (!isOpen || !patientData) return null;
 
   return (
     <DropdownContainer>
@@ -53,7 +63,7 @@ const PatientAccountDropdown: React.FC<PatientAccountDropdownProps> = ({
         <ProfileSection>
           <ProfileImage>
             <Image
-              src={ProfileImageIcon}
+              src={PatientProfile}
               height={60}
               width={60}
               alt="Profile"
@@ -63,20 +73,33 @@ const PatientAccountDropdown: React.FC<PatientAccountDropdownProps> = ({
 
           <ProfileText>
             <ClinicName>
-              John Doe
+              {patientData.fullName}
               <Image src={Check} height={20} width={20} alt="Verified" />
             </ClinicName>
             <ClinicBadges>
               <div className="flex items-center gap-1">
+                <div>{patientData.age ? patientData.age : "N/A"}</div>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.2em",
+                  }}
+                >
+                  {patientData.gender === "male" ? (
+                    <IoIosMale style={{ color: "blue" }} />
+                  ) : patientData.gender === "female" ? (
+                    <IoIosFemale style={{ color: "pink" }} />
+                  ) : null}
+                </div>
                 <ClinicBadge>
-                  <Image src={Heart} height={24} width={24} alt="Heart" />
-                  Patient
+                  {patientData.bloodGroup ? patientData.bloodGroup : "N/A"}
                 </ClinicBadge>
               </div>
             </ClinicBadges>
             <ClinicLocation>
               <Image src={Location} height={14} width={14} alt="Location" />
-              Kathmandu, Nepal
+              {patientData.mobileNumber}
             </ClinicLocation>
           </ProfileText>
         </ProfileSection>

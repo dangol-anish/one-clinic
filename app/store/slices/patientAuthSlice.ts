@@ -29,8 +29,25 @@ export const patientLogin = createAsyncThunk(
   async (payload: PatientAuthPayload, { rejectWithValue }) => {
     try {
       const response = await authenticatePatient(payload);
-      // The API response structure is { data: { success: boolean, data: { token: string, patient: object } }, message: string }
       if (response.data.success) {
+        const { token, patient } = response.data.data;
+
+        try {
+          const accountDetailsResponse = await getPatientAccountDetails(
+            patient.id,
+            token
+          );
+          console.log(
+            "Patient account details from GET /patients/:id/account:",
+            accountDetailsResponse.data.data
+          );
+        } catch (e) {
+          console.error(
+            "Could not fetch patient account details after login:",
+            e
+          );
+        }
+
         return response.data.data; // This will contain { token, patient }
       } else {
         return rejectWithValue(response.data.message || "Login failed");

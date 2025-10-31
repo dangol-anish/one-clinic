@@ -31,21 +31,24 @@ export const authenticatePatient = async (payload: PatientAuthPayload) => {
   }
 };
 
-const getAuthHeaders = () => {
-  const token =
-    localStorage.getItem("token") || sessionStorage.getItem("token");
+const getAuthHeaders = (token?: string) => {
+  const authToken =
+    token || localStorage.getItem("token") || sessionStorage.getItem("token");
   return {
     "Content-Type": "application/json",
     "Api-Key": process.env.NEXT_PUBLIC_API_KEY || "",
-    Authorization: `Bearer ${token}`,
+    Authorization: `Bearer ${authToken}`,
   };
 };
 
-export const getPatientAccountDetails = async (patientId: string) => {
+export const getPatientAccountDetails = async (
+  patientId: string,
+  token?: string
+) => {
   try {
     const response = await axios.get(
       `${process.env.NEXT_PUBLIC_BASE_URL}/patients/${patientId}/account`,
-      { headers: getAuthHeaders() }
+      { headers: getAuthHeaders(token) }
     );
     return response.data;
   } catch (err: any) {

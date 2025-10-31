@@ -390,6 +390,7 @@ export default function Navbar() {
                   isOpen={showAccountDropdown}
                   onClose={() => setShowAccountDropdown(false)}
                   onLogout={handleLogout}
+                  patientData={patient}
                 />
               )}
             </>
