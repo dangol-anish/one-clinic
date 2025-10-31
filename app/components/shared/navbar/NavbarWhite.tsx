@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import styled from "@emotion/styled";
 import { motion } from "framer-motion";
@@ -10,6 +10,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState, AppDispatch } from "@/app/store/store";
 import { resetPatientAuth } from "@/app/store/slices/patientAuthSlice";
 import LoginModal from "../login-modal/LoginModal";
+import PatientAccountDropdown from "../patient-account-dropdown/PatientAccountDropdown";
 // import { shouldForwardProp } from "@emotion/react";
 
 const NavContainer = styled(motion.nav)`
@@ -259,9 +260,19 @@ const UserAvatarCircle = styled(motion.div)`
 export default function NavbarWhite() {
   const [isServicesOpen, setIsServicesOpen] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const [showAccountDropdown, setShowAccountDropdown] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const dispatch = useDispatch<AppDispatch>();
-  const { token: patientToken, patient } = useSelector((state: RootState) => state.patientAuth);
+  const {
+    token: patientToken,
+    patient,
+    status: authStatus,
+  } = useSelector((state: RootState) => state.patientAuth);
+
+  console.log("NavbarWhite Render - patientToken:", patientToken);
+  console.log("NavbarWhite Render - patient:", patient);
+  console.log("NavbarWhite Render - authStatus:", authStatus);
 
   const handleLoginClick = () => {
     setShowLoginModal(true);
@@ -273,8 +284,29 @@ export default function NavbarWhite() {
 
   const handleLogout = () => {
     dispatch(resetPatientAuth());
+    setShowAccountDropdown(false); // Close dropdown on logout
     // Optional: toast.info("Logged out successfully!");
   };
+
+  const toggleAccountDropdown = () => {
+    setShowAccountDropdown((prev) => !prev);
+  };
+
+  const handleClickOutside = (event: MouseEvent) => {
+    if (
+      dropdownRef.current &&
+      !dropdownRef.current.contains(event.target as Node)
+    ) {
+      setShowAccountDropdown(false);
+    }
+  };
+
+  useEffect(() => {
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   return (
     <NavContainer
@@ -335,22 +367,43 @@ export default function NavbarWhite() {
         initial="hidden"
         animate="visible"
         transition={{ duration: 0.6, delay: 0.3 }}
+        ref={dropdownRef} // Attach ref to RightSection for outside click detection
       >
         <ContactInfo>
           <CallText>Call Now</CallText>
-          <PhoneNumber>+977 9876543212</PhoneNumber>
+          <PhoneNumber>
+            {patient?.mobileNumber || " +977 9876543212"}
+          </PhoneNumber>
         </ContactInfo>
 
         <ButtonContainer>
           <BookButton>Book Appointment</BookButton>
-          {patientToken ? (
-            // Render patient initials circle
-            <UserAvatarCircle onClick={handleLogout}>
-              {patient?.fullName ? patient.fullName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) : 'NA'}
-            </UserAvatarCircle>
+          {authStatus === "loading" ? (
+            <span>Loading...</span> // Or a spinner component
+          ) : patientToken ? (
+            // Render patient initials circle and dropdown
+            <>
+              <UserAvatarCircle onClick={toggleAccountDropdown}>
+                {patient?.fullName
+                  ? patient.fullName
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")
+                      .toUpperCase()
+                      .slice(0, 2)
+                  : "NA"}
+              </UserAvatarCircle>
+              <PatientAccountDropdown
+                isOpen={showAccountDropdown}
+                onClose={() => setShowAccountDropdown(false)}
+                onLogout={handleLogout}
+              />
+            </>
           ) : (
             // Render Login button
-            <BookButtonOutline onClick={handleLoginClick}>Login</BookButtonOutline>
+            <BookButtonOutline onClick={handleLoginClick}>
+              Login
+            </BookButtonOutline>
           )}
         </ButtonContainer>
       </RightSection>
