@@ -6,6 +6,7 @@ import styled from "@emotion/styled";
 import { motion } from "framer-motion";
 
 import { IoChevronDown } from "react-icons/io5";
+import LoginModal from "../login-modal/LoginModal";
 // import { shouldForwardProp } from "@emotion/react";
 
 const NavContainer = styled(motion.nav)`
@@ -234,6 +235,15 @@ const ButtonContainer = styled.span`
 
 export default function Navbar() {
   const [isServicesOpen, setIsServicesOpen] = useState(false);
+  const [showLoginModal, setShowLoginModal] = useState(false);
+
+  const handleLoginClick = () => {
+    setShowLoginModal(true);
+  };
+
+  const handleCloseLoginModal = () => {
+    setShowLoginModal(false);
+  };
 
   return (
     <NavContainer
@@ -301,9 +311,10 @@ export default function Navbar() {
         </ContactInfo>
         <ButtonContainer>
           <BookButton>Book Appointment</BookButton>
-          <BookButtonOutline>Login</BookButtonOutline>
+          <BookButtonOutline onClick={handleLoginClick}>Login</BookButtonOutline>
         </ButtonContainer>
       </RightSection>
+      <LoginModal isOpen={showLoginModal} onClose={handleCloseLoginModal} />
     </NavContainer>
   );
 }
