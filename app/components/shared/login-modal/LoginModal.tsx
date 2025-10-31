@@ -29,6 +29,7 @@ interface LoginModalProps {
 const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
+  const [mobileNumber, setMobileNumber] = useState<string>("");
   const [pin, setPin] = useState<string[]>(["", "", "", ""]);
   const pinInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -52,6 +53,16 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
     }
   };
 
+  const handleSubmit = () => {
+    const fullPin = pin.join("");
+    const loginData = {
+      mobileNumber: mobileNumber,
+      accountPin: fullPin,
+    };
+    console.log(JSON.stringify(loginData, null, 2));
+    // Here you would typically dispatch an action to log in
+  };
+
   return ReactDOM.createPortal(
     <ModalOverlay onClick={onClose}>
       <ModalContent onClick={(e) => e.stopPropagation()}>
@@ -69,7 +80,15 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
               <PhoneNumberInput
                 id="mobileNumber"
                 type="tel"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 placeholder="Enter your mobile number"
+                value={mobileNumber}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  const numericValue = value.replace(/[^0-9]/g, ""); // Allow only numbers
+                  setMobileNumber(numericValue.slice(0, 10)); // Limit to 10 digits
+                }}
               />
             </PhoneInputContainer>
 
@@ -91,7 +110,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
             </PinInputContainer>
           </LoginForm>
         </ModalInnerContent>
-        <LoginButton>Login</LoginButton>
+        <LoginButton onClick={handleSubmit}>Login</LoginButton>
       </ModalContent>
     </ModalOverlay>,
     document.body
