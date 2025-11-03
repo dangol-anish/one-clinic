@@ -36,6 +36,11 @@ import { DropdownContainer } from "./PatientAccountDropdown.styles";
 import { IoIosFemale, IoIosMale } from "react-icons/io";
 import PatientProfile from "@/public/dashboard/patient/patient-dropdown/PatientProfile.svg";
 
+import PatientDashboardIcon from "@/public/dashboard/patient/patient-dropdown/PatientDashboardIcon.svg";
+import PatientAppointmentIcon from "@/public/dashboard/patient/patient-dropdown/PatientAppointmentIcon.svg";
+import PatientServiceIcon from "@/public/dashboard/patient/patient-dropdown/PatientServiceIcon.svg";
+import PatientTransactionIcon from "@/public/dashboard/patient/patient-dropdown/PatientTransaction.svg";
+
 interface PatientAccountDropdownProps {
   isOpen: boolean;
   onClose: () => void;
@@ -77,7 +82,7 @@ const PatientAccountDropdown: React.FC<PatientAccountDropdownProps> = ({
               <Image src={Check} height={20} width={20} alt="Verified" />
             </ClinicName>
             <ClinicBadges>
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-2">
                 <div>{patientData.age ? patientData.age : "N/A"}</div>
                 <div
                   style={{
@@ -106,25 +111,40 @@ const PatientAccountDropdown: React.FC<PatientAccountDropdownProps> = ({
 
         <CardGrid>
           <Card>
-            <Image src={Dashboard} height={20} width={20} alt="Dashboard" />
+            <Image
+              src={PatientDashboardIcon}
+              height={20}
+              width={20}
+              alt="Dashboard"
+            />
             &nbsp; Dashboard
           </Card>
           <Card>
-            <Image src={Patients} height={20} width={20} alt="Appointments" />
+            <Image
+              src={PatientAppointmentIcon}
+              height={20}
+              width={20}
+              alt="Appointments"
+            />
             &nbsp; Appointments
           </Card>
           <Card>
             <Image
-              src={Calendar}
+              src={PatientServiceIcon}
               height={20}
               width={20}
-              alt="Medical Records"
+              alt="Service Requests"
             />
-            &nbsp; Medical Records
+            &nbsp; Service Requests
           </Card>
           <Card>
-            <Image src={Services} height={20} width={20} alt="Prescriptions" />
-            &nbsp; Prescriptions
+            <Image
+              src={PatientTransactionIcon}
+              height={20}
+              width={20}
+              alt="Transactions"
+            />
+            &nbsp; Transactions
           </Card>
         </CardGrid>
 
