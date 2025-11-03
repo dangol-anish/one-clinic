@@ -368,8 +368,7 @@ const NewPatientForm: React.FC<AddPatientModalProps> = ({
       if (onSubmit) {
         onSubmit(result.data);
       }
-      toast.success("Patient data is valid!");
-      setCurrentStep(4);
+      onClose();
     } else {
       console.error("Validation errors:", result.error.issues);
       result.error.issues.forEach((err) => {
