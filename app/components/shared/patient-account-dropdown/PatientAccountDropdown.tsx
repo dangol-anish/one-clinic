@@ -31,7 +31,7 @@ import Wallet from "@/public/dashboard/admin/account-settings/Wallet.svg";
 import Settings from "@/public/dashboard/admin/account-settings/Settings.svg";
 import AboutUs from "@/public/dashboard/admin/account-settings/AboutClinic.svg";
 import LogoutIcon from "@/public/dashboard/admin/account-settings/Logout.svg";
-import { FaCreditCard, FaMale, FaFemale } from "react-icons/fa";
+import { FaCreditCard, FaMale, FaFemale, FaPhoneAlt } from "react-icons/fa";
 import { DropdownContainer } from "./PatientAccountDropdown.styles";
 import { IoIosFemale, IoIosMale } from "react-icons/io";
 import PatientProfile from "@/public/dashboard/patient/patient-dropdown/PatientProfile.svg";
@@ -103,7 +103,7 @@ const PatientAccountDropdown: React.FC<PatientAccountDropdownProps> = ({
               </div>
             </ClinicBadges>
             <ClinicLocation>
-              <Image src={Location} height={14} width={14} alt="Location" />
+              <FaPhoneAlt />
               {patientData.mobileNumber}
             </ClinicLocation>
           </ProfileText>
