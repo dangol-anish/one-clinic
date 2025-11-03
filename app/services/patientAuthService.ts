@@ -20,12 +20,7 @@ export const authenticatePatient = async (payload: PatientAuthPayload) => {
     return response.data;
   } catch (err: any) {
     if (axios.isAxiosError(err)) {
-      throw new Error(
-        err.response?.data?.message ||
-          JSON.stringify(err.response?.data) ||
-          err.message ||
-          "Failed to authenticate patient. Please try again."
-      );
+      throw err.response?.data;
     }
     throw new Error("An unexpected error occurred. Please try again.");
   }

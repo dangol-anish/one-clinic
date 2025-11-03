@@ -24,6 +24,7 @@ import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
 import { patientLogin } from "@/app/store/slices/patientAuthSlice";
 import { AppDispatch } from "@/app/store/store";
+import NewPatientForm from "@/app/components/dashboard/patient/login/NewPatient";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -31,12 +32,13 @@ interface LoginModalProps {
 }
 
 const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
-  if (!isOpen) return null;
-
+  const [isNewPatientModalOpen, setIsNewPatientModalOpen] = useState(false);
   const [mobileNumber, setMobileNumber] = useState<string>("");
   const [pin, setPin] = useState<string[]>(["", "", "", ""]);
   const pinInputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const dispatch = useDispatch<AppDispatch>();
+
+  if (!isOpen && !isNewPatientModalOpen) return null;
 
   const handlePinChange = (index: number, value: string) => {
     const newPin = [...pin];
@@ -71,62 +73,80 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       await dispatch(patientLogin(loginData)).unwrap();
       onClose();
       toast.success("Login successful!");
-    } catch (error: any) {
-      toast.error(error.message || "Login failed. Please check your credentials.");
+    } catch (err: any) {
+      if (err && err.flag === 'No User') {
+        onClose(); // Close the current login modal
+        setIsNewPatientModalOpen(true);
+      } else {
+        toast.error(err.message || "Login failed. Please check your credentials.");
+      }
     }
   };
 
-  return ReactDOM.createPortal(
-    <ModalOverlay onClick={onClose}>
-      <ModalContent onClick={(e) => e.stopPropagation()}>
-        <CloseButton onClick={onClose}>&times;</CloseButton>
-        <ModalInnerContent>
-          <CompanyLogo>One Clinic.</CompanyLogo>
-          <CompanySubText>Please login to continue</CompanySubText>
-          <LoginForm>
-            <Label htmlFor="mobileNumber">Mobile Number</Label>
-            <PhoneInputContainer>
-              <CountryCodeContainer>
-                <FlagPlaceholder>🇳🇵</FlagPlaceholder>{" "}
-                <IoIosArrowDown style={{ alignSelf: "center" }} />
-              </CountryCodeContainer>
-              <PhoneNumberInput
-                id="mobileNumber"
-                type="tel"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                placeholder="Enter your mobile number"
-                value={mobileNumber}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  const numericValue = value.replace(/[^0-9]/g, ""); // Allow only numbers
-                  setMobileNumber(numericValue.slice(0, 10)); // Limit to 10 digits
-                }}
-              />
-            </PhoneInputContainer>
+  return (
+    <>
+      {isOpen &&
+        ReactDOM.createPortal(
+          <ModalOverlay onClick={onClose}>
+            <ModalContent onClick={(e) => e.stopPropagation()}>
+              <CloseButton onClick={onClose}>&times;</CloseButton>
+              <ModalInnerContent>
+                <CompanyLogo>One Clinic.</CompanyLogo>
+                <CompanySubText>Please login to continue</CompanySubText>
+                <LoginForm>
+                  <Label htmlFor="mobileNumber">Mobile Number</Label>
+                  <PhoneInputContainer>
+                    <CountryCodeContainer>
+                      <FlagPlaceholder>🇳🇵</FlagPlaceholder>{" "}
+                      <IoIosArrowDown style={{ alignSelf: "center" }} />
+                    </CountryCodeContainer>
+                    <PhoneNumberInput
+                      id="mobileNumber"
+                      type="tel"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      placeholder="Enter your mobile number"
+                      value={mobileNumber}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        const numericValue = value.replace(/[^0-9]/g, ""); // Allow only numbers
+                        setMobileNumber(numericValue.slice(0, 10)); // Limit to 10 digits
+                      }}
+                    />
+                  </PhoneInputContainer>
 
-            <Label htmlFor="accountPin">Account Pin</Label>
-            <PinInputContainer>
-              {pin.map((digit, index) => (
-                <PinInputField
-                  key={index}
-                  type="text"
-                  maxLength={1}
-                  value={digit}
-                  onChange={(e) => handlePinChange(index, e.target.value)}
-                  onKeyDown={(e) => handlePinKeyDown(index, e)}
-                  ref={(el) => {
-                    pinInputRefs.current[index] = el;
-                  }}
-                />
-              ))}
-            </PinInputContainer>
-          </LoginForm>
-        </ModalInnerContent>
-        <LoginButton onClick={handleSubmit}>Login</LoginButton>
-      </ModalContent>
-    </ModalOverlay>,
-    document.body
+                  <Label htmlFor="accountPin">Account Pin</Label>
+                  <PinInputContainer>
+                    {pin.map((digit, index) => (
+                      <PinInputField
+                        key={index}
+                        type="text"
+                        maxLength={1}
+                        value={digit}
+                        onChange={(e) => handlePinChange(index, e.target.value)}
+                        onKeyDown={(e) => handlePinKeyDown(index, e)}
+                        ref={(el) => {
+                          pinInputRefs.current[index] = el;
+                        }}
+                      />
+                    ))}
+                  </PinInputContainer>
+                </LoginForm>
+              </ModalInnerContent>
+              <LoginButton onClick={handleSubmit}>Login</LoginButton>
+            </ModalContent>
+          </ModalOverlay>,
+          document.body
+        )}
+      <NewPatientForm
+        isOpen={isNewPatientModalOpen}
+        onClose={() => setIsNewPatientModalOpen(false)}
+        onSubmit={(data) => {
+          console.log("New patient data:", data);
+          setIsNewPatientModalOpen(false);
+        }}
+      />
+    </>
   );
 };
 

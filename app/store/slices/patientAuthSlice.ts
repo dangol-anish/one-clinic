@@ -1,5 +1,9 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import { authenticatePatient, PatientAuthPayload, getPatientAccountDetails } from "@/app/services/patientAuthService";
+import {
+  authenticatePatient,
+  PatientAuthPayload,
+  getPatientAccountDetails,
+} from "@/app/services/patientAuthService";
 import { jwtDecode } from "jwt-decode"; // Assuming jwt-decode is installed
 
 interface Patient {
@@ -50,11 +54,12 @@ export const patientLogin = createAsyncThunk(
 
         return response.data.data; // This will contain { token, patient }
       } else {
+        console.error("Login failed: Raw response data:", response.data);
         return rejectWithValue(response.data.message || "Login failed");
       }
     } catch (err: any) {
-      const errorMsg = err.message || "Login failed";
-      return rejectWithValue(errorMsg);
+      console.error("Login failed with raw error object:", err);
+      return rejectWithValue(err);
     }
   }
 );
@@ -62,30 +67,43 @@ export const patientLogin = createAsyncThunk(
 export const checkAuthStatus = createAsyncThunk(
   "patientAuth/checkAuthStatus",
   async (_, { dispatch, rejectWithValue }) => {
-    const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+    const token =
+      localStorage.getItem("token") || sessionStorage.getItem("token");
 
     if (!token) {
       return rejectWithValue("No token found");
     }
 
     try {
-      const decodedToken: { id: string; role: string; [key: string]: any } = jwtDecode(token);
+      const decodedToken: { id: string; role: string; [key: string]: any } =
+        jwtDecode(token);
       const patientId = decodedToken.id;
 
       // Attempt to fetch patient profile to validate token and get fresh data
       const response = await getPatientAccountDetails(patientId);
-      console.log("checkAuthStatus: getPatientAccountDetails response:", response);
+      console.log(
+        "checkAuthStatus: getPatientAccountDetails response:",
+        response
+      );
       if (response.data.success && response.data.data) {
         dispatch(setPatientToken(token)); // Re-set token in state
         dispatch(setPatientData(response.data.data)); // Set patient data in state
         return { token, patient: response.data.data };
       } else {
-        console.error("checkAuthStatus: Profile fetch failed or token invalid:", response.data.message);
+        console.error(
+          "checkAuthStatus: Profile fetch failed or token invalid:",
+          response.data.message
+        );
         dispatch(resetPatientAuth()); // Clear invalid session
-        return rejectWithValue(response.data.message || "Token invalid or profile fetch failed");
+        return rejectWithValue(
+          response.data.message || "Token invalid or profile fetch failed"
+        );
       }
     } catch (err: any) {
-      console.error("checkAuthStatus: Error during token verification or profile fetch:", err);
+      console.error(
+        "checkAuthStatus: Error during token verification or profile fetch:",
+        err
+      );
       dispatch(resetPatientAuth()); // Clear invalid session
       const errorMsg = err.message || "Failed to verify token";
       return rejectWithValue(errorMsg);
@@ -98,7 +116,9 @@ const patientAuthSlice = createSlice({
   initialState,
   reducers: {
     resetPatientAuth: (state) => {
-      console.log("resetPatientAuth: Clearing patient authentication state and storage.");
+      console.log(
+        "resetPatientAuth: Clearing patient authentication state and storage."
+      );
       Object.assign(state, initialState);
       localStorage.removeItem("token");
       sessionStorage.removeItem("token");
@@ -118,16 +138,27 @@ const patientAuthSlice = createSlice({
         state.status = "loading";
         state.error = null;
       })
-      .addCase(patientLogin.fulfilled, (state, action: PayloadAction<{ token: string; patient: Patient }>) => {
-        console.log("patientLogin.fulfilled: Payload token received:", action.payload.token);
-        state.status = "succeeded";
-        state.token = action.payload.token;
-        state.patient = action.payload.patient;
-        console.log("patientLogin.fulfilled: Attempting to set token in localStorage/sessionStorage...");
-        localStorage.setItem("token", action.payload.token);
-        sessionStorage.setItem("token", action.payload.token);
-        console.log("patientLogin.fulfilled: Token set. localStorage value:", localStorage.getItem("token"));
-      })
+      .addCase(
+        patientLogin.fulfilled,
+        (state, action: PayloadAction<{ token: string; patient: Patient }>) => {
+          console.log(
+            "patientLogin.fulfilled: Payload token received:",
+            action.payload.token
+          );
+          state.status = "succeeded";
+          state.token = action.payload.token;
+          state.patient = action.payload.patient;
+          console.log(
+            "patientLogin.fulfilled: Attempting to set token in localStorage/sessionStorage..."
+          );
+          localStorage.setItem("token", action.payload.token);
+          sessionStorage.setItem("token", action.payload.token);
+          console.log(
+            "patientLogin.fulfilled: Token set. localStorage value:",
+            localStorage.getItem("token")
+          );
+        }
+      )
       .addCase(patientLogin.rejected, (state, action: PayloadAction<any>) => {
         state.status = "failed";
         state.error = action.payload;
@@ -140,21 +171,28 @@ const patientAuthSlice = createSlice({
         state.status = "loading";
         state.error = null;
       })
-      .addCase(checkAuthStatus.fulfilled, (state, action: PayloadAction<{ token: string; patient: Patient }>) => {
-        state.status = "succeeded";
-        state.token = action.payload.token;
-        state.patient = action.payload.patient;
-      })
-      .addCase(checkAuthStatus.rejected, (state, action: PayloadAction<any>) => {
-        state.status = "failed";
-        state.error = action.payload;
-        state.token = null;
-        state.patient = null;
-        localStorage.removeItem("token");
-        sessionStorage.removeItem("token");
-      });
+      .addCase(
+        checkAuthStatus.fulfilled,
+        (state, action: PayloadAction<{ token: string; patient: Patient }>) => {
+          state.status = "succeeded";
+          state.token = action.payload.token;
+          state.patient = action.payload.patient;
+        }
+      )
+      .addCase(
+        checkAuthStatus.rejected,
+        (state, action: PayloadAction<any>) => {
+          state.status = "failed";
+          state.error = action.payload;
+          state.token = null;
+          state.patient = null;
+          localStorage.removeItem("token");
+          sessionStorage.removeItem("token");
+        }
+      );
   },
 });
 
-export const { resetPatientAuth, setPatientToken, setPatientData } = patientAuthSlice.actions;
+export const { resetPatientAuth, setPatientToken, setPatientData } =
+  patientAuthSlice.actions;
 export default patientAuthSlice.reducer;
