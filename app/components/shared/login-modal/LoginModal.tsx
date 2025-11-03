@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import ReactDOM from "react-dom";
 import {
   ModalOverlay,
@@ -40,6 +40,13 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
   const [mobileNumber, setMobileNumber] = useState<string>("");
   const [pin, setPin] = useState<string[]>(["", "", "", ""]);
   const pinInputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setMobileNumber("");
+      setPin(["", "", "", ""]);
+    }
+  }, [isOpen]);
   const dispatch = useDispatch<AppDispatch>();
 
   if (!isOpen && !isNewPatientModalOpen) return null;
