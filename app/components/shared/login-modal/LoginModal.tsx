@@ -81,6 +81,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       toast.success("Login successful!");
     } catch (err: any) {
       if (err && err.flag === "No User") {
+        toast.info("User does not exist. Please add a new patient.");
         setInitialPatientData(loginData);
         onClose(); // Close the current login modal
         setIsNewPatientModalOpen(true);
@@ -152,7 +153,9 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
         onClose={() => setIsNewPatientModalOpen(false)}
         initialData={initialPatientData}
         onSubmit={(data) => {
-          console.log("New patient data:", data);
+          const clinicId = Number(process.env.NEXT_PUBLIC_CLINIC_ID);
+          const newData = { ...data, clinicId };
+          console.log("New patient data:", newData);
           setIsNewPatientModalOpen(false);
         }}
       />
