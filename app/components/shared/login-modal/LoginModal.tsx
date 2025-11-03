@@ -25,6 +25,7 @@ import { useDispatch } from "react-redux";
 import { patientLogin } from "@/app/store/slices/patientAuthSlice";
 import { AppDispatch } from "@/app/store/store";
 import NewPatientForm from "@/app/components/dashboard/patient/login/NewPatient";
+import { addPatient } from "@/app/services/patientService";
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -152,11 +153,17 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
         isOpen={isNewPatientModalOpen}
         onClose={() => setIsNewPatientModalOpen(false)}
         initialData={initialPatientData}
-        onSubmit={(data) => {
+        onSubmit={async (data) => {
           const clinicId = Number(process.env.NEXT_PUBLIC_CLINIC_ID);
           const newData = { ...data, clinicId };
           console.log("New patient data:", newData);
-          setIsNewPatientModalOpen(false);
+          try {
+            await addPatient(newData);
+            toast.success("Patient added successfully!");
+            setIsNewPatientModalOpen(false);
+          } catch (error: any) {
+            toast.error(error.message || "Failed to add patient");
+          }
         }}
       />
     </>
