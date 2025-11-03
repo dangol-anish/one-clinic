@@ -92,6 +92,10 @@ interface AddPatientModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit?: (patientData: PatientFormData) => void;
+  initialData?: {
+    mobileNumber: string;
+    accountPin: string;
+  };
 }
 
 const allDiseases: HealthProblem[] = [
@@ -111,6 +115,7 @@ const NewPatientForm: React.FC<AddPatientModalProps> = ({
   isOpen,
   onClose,
   onSubmit,
+  initialData,
 }) => {
   const [allDiseasesState, setAllDiseases] =
     useState<HealthProblem[]>(allDiseases);
@@ -141,14 +146,14 @@ const NewPatientForm: React.FC<AddPatientModalProps> = ({
     resolver: zodResolver(PatientFormSchema),
     defaultValues: {
       fullName: "",
-      mobileNumber: "",
+      mobileNumber: initialData?.mobileNumber || "",
       email: "", // Keep as empty string for optional email
       gender: "",
       age: 1, // Changed from 0 to 1 to meet min requirement
       remarks: "",
       bloodGroup: "",
       healthProblems: [],
-      accountPin: "",
+      accountPin: initialData?.accountPin || "",
       familyMembers: [],
     },
   });
@@ -216,9 +221,20 @@ const NewPatientForm: React.FC<AddPatientModalProps> = ({
         remarks: "",
       });
       setSavedMessage("");
-      reset(); // Reset react-hook-form state
+      reset({
+        fullName: "",
+        mobileNumber: initialData?.mobileNumber || "",
+        email: "",
+        gender: "",
+        age: 1,
+        remarks: "",
+        bloodGroup: "",
+        healthProblems: [],
+        accountPin: initialData?.accountPin || "",
+        familyMembers: [],
+      }); // Reset react-hook-form state
     }
-  }, [isOpen, reset]);
+  }, [isOpen, reset, initialData]);
 
   const handleAddHealthProblem = () => {
     setCurrentStep(3); // Go to custom health problem step

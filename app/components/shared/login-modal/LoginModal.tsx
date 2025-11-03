@@ -33,6 +33,9 @@ interface LoginModalProps {
 
 const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
   const [isNewPatientModalOpen, setIsNewPatientModalOpen] = useState(false);
+  const [initialPatientData, setInitialPatientData] = useState<
+    { mobileNumber: string; accountPin: string } | undefined
+  >();
   const [mobileNumber, setMobileNumber] = useState<string>("");
   const [pin, setPin] = useState<string[]>(["", "", "", ""]);
   const pinInputRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -67,18 +70,24 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       accountPin: fullPin,
     };
 
-    console.log("Attempting patient login with:", JSON.stringify(loginData, null, 2));
+    console.log(
+      "Attempting patient login with:",
+      JSON.stringify(loginData, null, 2)
+    );
 
     try {
       await dispatch(patientLogin(loginData)).unwrap();
       onClose();
       toast.success("Login successful!");
     } catch (err: any) {
-      if (err && err.flag === 'No User') {
+      if (err && err.flag === "No User") {
+        setInitialPatientData(loginData);
         onClose(); // Close the current login modal
         setIsNewPatientModalOpen(true);
       } else {
-        toast.error(err.message || "Login failed. Please check your credentials.");
+        toast.error(
+          err.message || "Login failed. Please check your credentials."
+        );
       }
     }
   };
@@ -141,6 +150,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       <NewPatientForm
         isOpen={isNewPatientModalOpen}
         onClose={() => setIsNewPatientModalOpen(false)}
+        initialData={initialPatientData}
         onSubmit={(data) => {
           console.log("New patient data:", data);
           setIsNewPatientModalOpen(false);
