@@ -164,6 +164,13 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
     (state: RootState) => state.patientAuth
   );
 
+  const [activeTab, setActiveTab] = useState<ServiceType>(ServiceType.LAB_TEST);
+  const [step, setStep] = useState(0);
+  const [paymentMethod, setPaymentMethod] = useState<string>("");
+  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isWaitingForLogin, setIsWaitingForLogin] = useState(false);
+
   console.log("AddAppointmentModal RENDER, auth patient:", patient);
   console.log(
     "AddAppointmentModal RENDER, booking selectedPatient:",
@@ -173,12 +180,6 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
   const clinicId = process.env.NEXT_PUBLIC_CLINIC_ID
     ? parseInt(process.env.NEXT_PUBLIC_CLINIC_ID, 10)
     : null;
-
-  const [activeTab, setActiveTab] = useState<ServiceType>(ServiceType.LAB_TEST);
-  const [step, setStep] = useState(0);
-  const [paymentMethod, setPaymentMethod] = useState<string>("");
-  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
   const { register, handleSubmit, watch, reset, setValue } =
     useForm<AppointmentForm>({
@@ -253,13 +254,14 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
   }, [isOpen, reset]);
 
   useEffect(() => {
-    if (patient && isLoginModalOpen) {
+    // This effect runs when a patient logs in while the booking process was waiting.
+    if (patient && isWaitingForLogin) {
       console.log("Login success useEffect, patient:", patient);
       dispatch(setSelectedPatient(patient));
-      setIsLoginModalOpen(false);
+      setIsWaitingForLogin(false); // Reset the flag
       handleNext();
     }
-  }, [patient, isLoginModalOpen, dispatch]);
+  }, [patient, isWaitingForLogin, dispatch]);
 
   const formatForAPI = useCallback((text: string) => {
     return text.toUpperCase().replace(/[-\s]/g, "_");
@@ -317,6 +319,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
 
       // Check if patient is logged in
       if (!token || !patient) {
+        setIsWaitingForLogin(true);
         setIsLoginModalOpen(true);
         return;
       }
