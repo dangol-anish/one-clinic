@@ -85,8 +85,8 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
 
     try {
       await dispatch(patientLogin(loginData)).unwrap();
-      onClose();
       toast.success("Login successful!");
+      onClose();
     } catch (err: any) {
       if (err && err.flag === "No User") {
         toast.info("User does not exist. Please add a new patient.");
@@ -166,10 +166,17 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
           console.log("New patient data:", newData);
           try {
             await addPatient(newData);
-            toast.success("Patient added successfully!");
+            toast.success("Patient added successfully! Logging you in...");
             setIsNewPatientModalOpen(false);
+
+            // Automatically log in the new patient
+            if (initialPatientData) {
+              await dispatch(patientLogin(initialPatientData)).unwrap();
+              toast.success("Login successful!");
+              onClose();
+            }
           } catch (error: any) {
-            toast.error(error.message || "Failed to add patient");
+            toast.error(error.message || "Failed to add or log in patient");
           }
         }}
       />

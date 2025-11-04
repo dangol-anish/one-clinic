@@ -33,11 +33,13 @@ import {
   bookAppointment,
   fetchLabTimeSlots,
   bookLabTestAppointment,
+  setSelectedPatient,
 } from "@/app/store/slices/appointmentBookingSlice";
 import { toast } from "react-toastify";
 import { transformAppointmentDataForAPI } from "@/app/utils/transformAppointmentData";
 import { getAvatarSrc } from "@/app/utils/imageUtils";
 import { getClinicQrCode } from "@/app/services/clinicService";
+import LoginModal from "@/app/components/shared/login-modal/LoginModal";
 import {
   DatePickerWrapper,
   ModalOverlay,
@@ -158,6 +160,15 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
     appointmentType,
     reason,
   } = useSelector((state: RootState) => state.appointmentBooking);
+  const { token, patient } = useSelector(
+    (state: RootState) => state.patientAuth
+  );
+
+  console.log("AddAppointmentModal RENDER, auth patient:", patient);
+  console.log(
+    "AddAppointmentModal RENDER, booking selectedPatient:",
+    selectedPatient
+  );
 
   const clinicId = process.env.NEXT_PUBLIC_CLINIC_ID
     ? parseInt(process.env.NEXT_PUBLIC_CLINIC_ID, 10)
@@ -167,6 +178,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
   const [step, setStep] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState<string>("");
   const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
   const { register, handleSubmit, watch, reset, setValue } =
     useForm<AppointmentForm>({
@@ -240,6 +252,15 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
     }
   }, [isOpen, reset]);
 
+  useEffect(() => {
+    if (patient && isLoginModalOpen) {
+      console.log("Login success useEffect, patient:", patient);
+      dispatch(setSelectedPatient(patient));
+      setIsLoginModalOpen(false);
+      handleNext();
+    }
+  }, [patient, isLoginModalOpen, dispatch]);
+
   const formatForAPI = useCallback((text: string) => {
     return text.toUpperCase().replace(/[-\s]/g, "_");
   }, []);
@@ -286,18 +307,26 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
   );
 
   const handleNext = async () => {
+    console.log("handleNext called, selectedPatient:", selectedPatient);
     // Step 0: Select Service
     if (step === 0) {
       if (!selectedService) {
         toast.error("Please select a service to continue.");
         return;
       }
+
+      // Check if patient is logged in
+      if (!token || !patient) {
+        setIsLoginModalOpen(true);
+        return;
+      }
+
       if (selectedService.serviceType === ServiceType.LAB_TEST) {
         setStep(2); // Skip doctor selection
         return;
       }
       if (selectedService.serviceType === ServiceType.PRODUCT) {
-        setStep(3); // Skip doctor and time selection
+        setStep(3); // Skip doctor and time selection;
         return;
       }
       setStep((s) => s + 1);
@@ -974,6 +1003,10 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
             )}
           </ButtonRow>
         </form>
+        <LoginModal
+          isOpen={isLoginModalOpen}
+          onClose={() => setIsLoginModalOpen(false)}
+        />
       </ModalContainer>
     </ModalOverlay>
   );
