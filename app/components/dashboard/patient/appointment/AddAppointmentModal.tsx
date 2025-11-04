@@ -132,7 +132,7 @@ interface AppointmentForm {
   patientId: string;
   date: string;
   time: string;
-  timeSlotId: number;
+  timeSlotId: string;
   doctor: string;
   reason: string;
   appointmentType: "New" | "Follow-up" | "Emergency";
@@ -144,6 +144,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
   patientId = "",
   patientName = "",
 }) => {
+  console.log("!!!! ADD APPOINTMENT MODAL RENDERED !!!!");
   const dispatch = useDispatch<AppDispatch>();
   const {
     selectedPatient,
@@ -176,6 +177,8 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
     "AddAppointmentModal RENDER, booking selectedPatient:",
     selectedPatient
   );
+  console.log("Available Time Slots:", availableTimeSlots);
+  console.log("Lab Time Slots:", labTimeSlots);
 
   const clinicId = process.env.NEXT_PUBLIC_CLINIC_ID
     ? parseInt(process.env.NEXT_PUBLIC_CLINIC_ID, 10)
@@ -238,6 +241,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
 
   // Fetch time slots when doctor is selected
   useEffect(() => {
+    console.log("useEffect for selectedDoctor, value:", selectedDoctor);
     if (selectedDoctor) {
       dispatch(fetchAvailableTimeSlots(selectedDoctor.id));
     }
@@ -253,8 +257,15 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
     }
   }, [isOpen, reset]);
 
+  // Set selectedPatient from patientAuth if already logged in when modal opens
   useEffect(() => {
-    // This effect runs when a patient logs in while the booking process was waiting.
+    if (isOpen && patient) {
+      dispatch(setSelectedPatient(patient));
+    }
+  }, [isOpen, patient, dispatch]);
+
+  // This effect runs when a patient logs in while the booking process was waiting.
+  useEffect(() => {
     if (patient && isWaitingForLogin) {
       console.log("Login success useEffect, patient:", patient);
       dispatch(setSelectedPatient(patient));
@@ -377,12 +388,18 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
 
       try {
         if (selectedService?.serviceType === ServiceType.LAB_TEST) {
+          const labTestTimeSlotId = parseInt(formValues.timeSlotId.split('-').pop() || '', 10);
+          if (isNaN(labTestTimeSlotId)) {
+            toast.error("Invalid time slot selected.");
+            return;
+          }
+
           const labTestAppointmentData = {
             patientId: selectedPatient.id,
             serviceId: selectedService.id,
             serviceType: ServiceType.LAB_TEST,
             appointmentDate: formValues.date,
-            timeSlotId: formValues.timeSlotId,
+            timeSlotId: labTestTimeSlotId, // Use the parsed numeric ID
             appointmentType: formatForAPI(formValues.appointmentType),
             paymentMethod: formatForAPI(paymentMethod),
             remarks: formValues.reason,
@@ -404,6 +421,9 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
             paymentMethod,
             availableTimeSlots,
           };
+
+          console.log("!!!! FINAL APPOINTMENT DATA BEFORE TRANSFORMATION !!!!", finalAppointmentData);
+          console.log("!!!! SELECTED SERVICE (PROCEDURE DATA) !!!!", selectedService);
 
           const transformedData =
             transformAppointmentDataForAPI(finalAppointmentData);
@@ -483,15 +503,16 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
           "hh:mm a"
         )} - ${format(new Date(`2000-01-01T${timeSlot.endTime}`), "hh:mm a")}`;
 
-        const isSelected = formValues.timeSlotId === timeSlot.scheduleId;
+        const uniqueSlotId = `${timeSlot.date}-${timeSlot.startTime}-${timeSlot.endTime}-${timeSlot.scheduleId}`;
+        const isSelected = formValues.timeSlotId === uniqueSlotId;
 
         return (
           <CategoryBoxSmall
-            key={timeSlot.scheduleId}
+            key={uniqueSlotId}
             selected={isSelected}
             onClick={() => {
               setValue("time", displayTime);
-              setValue("timeSlotId", timeSlot.scheduleId);
+              setValue("timeSlotId", uniqueSlotId);
             }}
             style={{
               cursor: "pointer",
@@ -709,15 +730,16 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
                   <TimeSlotGrid>
                     {selectedService?.serviceType === ServiceType.LAB_TEST
                       ? labTimeSlots.map((timeSlot: any) => {
+                          const uniqueLabSlotId = `${timeSlot.slotName}-${timeSlot.id}`;
                           const isSelected =
-                            formValues.timeSlotId === timeSlot.id;
+                            formValues.timeSlotId === uniqueLabSlotId;
                           return (
                             <CategoryBoxSmall
-                              key={timeSlot.id}
+                              key={uniqueLabSlotId}
                               selected={isSelected}
                               onClick={() => {
                                 setValue("time", timeSlot.slotName);
-                                setValue("timeSlotId", timeSlot.id);
+                                setValue("timeSlotId", uniqueLabSlotId);
                               }}
                               style={{
                                 cursor: "pointer",

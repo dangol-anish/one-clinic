@@ -35,16 +35,18 @@ export const patientLogin = createAsyncThunk(
       const response = await authenticatePatient(payload);
       if (response.data.success) {
         const { token, patient } = response.data.data;
+        let fullPatientData = { ...patient };
 
         try {
           const accountDetailsResponse = await getPatientAccountDetails(
-            patient.id,
+            patient.id, // Assuming patient.id is available here, if not, this will still fail
             token
           );
           console.log(
             "Patient account details from GET /patients/:id/account:",
             accountDetailsResponse.data.data
           );
+          fullPatientData = { ...fullPatientData, ...accountDetailsResponse.data.data };
         } catch (e) {
           console.error(
             "Could not fetch patient account details after login:",
@@ -52,7 +54,7 @@ export const patientLogin = createAsyncThunk(
           );
         }
 
-        return response.data.data; // This will contain { token, patient }
+        return { token, patient: fullPatientData }; // Return the merged patient data
       } else {
         console.error("Login failed: Raw response data:", response.data);
         return rejectWithValue(response.data.message || "Login failed");
@@ -86,9 +88,10 @@ export const checkAuthStatus = createAsyncThunk(
         response
       );
       if (response.data.success && response.data.data) {
+        const patientDataWithId = { ...response.data.data, id: patientId };
         dispatch(setPatientToken(token)); // Re-set token in state
-        dispatch(setPatientData(response.data.data)); // Set patient data in state
-        return { token, patient: response.data.data };
+        dispatch(setPatientData(patientDataWithId)); // Set patient data in state
+        return { token, patient: patientDataWithId };
       } else {
         console.error(
           "checkAuthStatus: Profile fetch failed or token invalid:",
