@@ -210,6 +210,8 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
     if (isOpen && activeTab === ServiceType.LAB_TEST) {
       dispatch(fetchLabTimeSlots());
     }
+    // Clear selected service when activeTab changes
+    dispatch(setSelectedService(null));
   }, [isOpen, clinicId, dispatch, activeTab]);
 
   // Fetch doctors when procedure is selected
@@ -449,13 +451,16 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
           "hh:mm a"
         )} - ${format(new Date(`2000-01-01T${timeSlot.endTime}`), "hh:mm a")}`;
 
-        const isSelected = formValues.time === displayTime;
+        const isSelected = formValues.timeSlotId === timeSlot.scheduleId;
 
         return (
           <CategoryBoxSmall
             key={timeSlot.scheduleId}
             selected={isSelected}
-            onClick={() => setValue("time", displayTime)}
+            onClick={() => {
+              setValue("time", displayTime);
+              setValue("timeSlotId", timeSlot.scheduleId);
+            }}
             style={{
               cursor: "pointer",
               textAlign: "center",

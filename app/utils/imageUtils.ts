@@ -10,7 +10,6 @@ import TableImage from "@/public/dashboard/admin/team/TableImage.svg";
  * @returns A valid image src string (data URI, full URL, or placeholder path).
  */
 export const getAvatarSrc = (image: string | string[] | undefined): string => {
-  console.log("getAvatarSrc image:", image);
   // Handle initial null/undefined image input
   if (!image) {
     return (TableImage as any).src || TableImage;
