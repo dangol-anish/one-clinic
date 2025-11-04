@@ -61,8 +61,25 @@ const DesktopLink = styled.li<{ active?: boolean }>`
 `;
 
 const HomeNavButtonWrapper = styled.div`
+  display: flex;
+  gap: 1em;
   @media (max-width: 768px) {
     display: none;
+  }
+`;
+
+const BookAppointmentButton = styled.button`
+  background: var(--color-primary);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 500;
+
+  &:hover {
+    opacity: 0.9;
   }
 `;
 
@@ -157,6 +174,13 @@ const ApplyButton = styled(Link)`
   font-weight: 500;
 `;
 
+const MobileButtonContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  margin: 1rem;
+`;
+
 // ====== Animations ======
 
 const navVariants: Variants = {
@@ -183,11 +207,13 @@ const handleScroll = (
   }
 };
 
-
+interface HomeNavbarProps {
+  onBookAppointmentClick: () => void;
+}
 
 // ====== Component ======
 
-const HomeNavbar: React.FC = () => {
+const HomeNavbar: React.FC<HomeNavbarProps> = ({ onBookAppointmentClick }) => {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -211,6 +237,9 @@ const HomeNavbar: React.FC = () => {
 
         {/* Desktop Get Started button */}
         <HomeNavButtonWrapper>
+          <BookAppointmentButton onClick={onBookAppointmentClick}>
+            Book Appointment
+          </BookAppointmentButton>
           <HomeNavButton>
             <Link href="/register">Get Started</Link>
           </HomeNavButton>
@@ -256,7 +285,12 @@ const HomeNavbar: React.FC = () => {
 
             </MobileUpContainer>
 
-            <ApplyButton href="/register">Get Started</ApplyButton>
+            <MobileButtonContainer>
+              <BookAppointmentButton onClick={onBookAppointmentClick}>
+                Book Appointment
+              </BookAppointmentButton>
+              <ApplyButton href="/register">Get Started</ApplyButton>
+            </MobileButtonContainer>
           </MobileNavItems>
         )}
       </AnimatePresence>
@@ -265,3 +299,4 @@ const HomeNavbar: React.FC = () => {
 };
 
 export default HomeNavbar;
+

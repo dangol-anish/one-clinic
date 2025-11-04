@@ -13,6 +13,7 @@ import { checkAuthStatus } from "@/app/store/slices/patientAuthSlice";
 
 interface MainLayoutProps {
   children: React.ReactNode;
+  onBookAppointmentClick: () => void;
 }
 
 const LayoutContainer = styled(motion.div)`
@@ -79,7 +80,7 @@ const pageVariants = {
   },
 };
 
-export default function MainLayout({ children }: MainLayoutProps) {
+export default function MainLayout({ children, onBookAppointmentClick }: MainLayoutProps) {
   const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
@@ -94,7 +95,7 @@ export default function MainLayout({ children }: MainLayoutProps) {
         animate="animate"
         exit="exit"
       >
-        <Navbar />
+        <Navbar onBookAppointmentClick={onBookAppointmentClick} />
         {children}
       </LayoutContainer>
     </AnimationProvider>

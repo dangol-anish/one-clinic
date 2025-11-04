@@ -42,7 +42,7 @@ const page = () => {
         <HomeFAQ />
       </section>
       <section id="contact">
-        <HomeForm />
+        <AddAppointmentForm />
       </section>
       <HomeFooter />
     </LandingHome>

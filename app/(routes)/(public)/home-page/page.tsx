@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useState } from "react";
 
 const MainLayout = dynamic(
   () => import("../../../components/shared/main-layout/MainLayout"),
@@ -23,8 +24,11 @@ import FooterSection from "../../../components/home-page/footer-section/FooterSe
 import AppSection from "../../../components/home-page/app-container/app-section/AppSection";
 import { MobileBottomBar } from "@/app/components/shared/sticky-bottom-bar/MobileBottomBar";
 import HomeCallNow from "@/app/components/home/home-call-now/HomeCallNow";
+import AddAppointmentModal from "@/app/components/dashboard/admin/appointment/AddAppointmentModal";
 
 export default function Home() {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
   type HeadlinePart = {
     text: string;
     color: "softPeach" | "primaryDark";
@@ -40,7 +44,7 @@ export default function Home() {
     "Lorem ipsum dolor sit amet consectetur. Platea sed in velit pellentesque sodales sodales semper. Tempor donec mattis at varius aliquam quis tortor.";
 
   return (
-    <MainLayout>
+    <MainLayout onBookAppointmentClick={() => setIsModalOpen(true)}>
       <HeroContainer />
       <FeatureSection headlineParts={headlineParts} description={description} />
       <PromoSection />
@@ -50,6 +54,7 @@ export default function Home() {
       <FAQSection />
       <AppSection />
       <HomeCallNow />
+      {isModalOpen && <AddAppointmentModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />}
       <CTASection />
       <FooterSection />
       <MobileBottomBar />

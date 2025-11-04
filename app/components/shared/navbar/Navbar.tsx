@@ -260,7 +260,11 @@ const UserAvatarCircle = styled(motion.div)`
   }
 `;
 
-export default function Navbar() {
+interface NavbarProps {
+  onBookAppointmentClick: () => void;
+}
+
+export default function Navbar({ onBookAppointmentClick }: NavbarProps) {
   const [isServicesOpen, setIsServicesOpen] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
@@ -376,7 +380,7 @@ export default function Navbar() {
           </PhoneNumber>
         </ContactInfo>
         <ButtonContainer>
-          <BookButton>Book Appointment</BookButton>
+          <BookButton onClick={onBookAppointmentClick}>Book Appointment</BookButton>
           {authStatus === "loading" ? (
             <span>Loading...</span> // Or a spinner component
           ) : patientToken ? (
