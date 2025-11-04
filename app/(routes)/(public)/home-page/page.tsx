@@ -24,7 +24,7 @@ import FooterSection from "../../../components/home-page/footer-section/FooterSe
 import AppSection from "../../../components/home-page/app-container/app-section/AppSection";
 import { MobileBottomBar } from "@/app/components/shared/sticky-bottom-bar/MobileBottomBar";
 import HomeCallNow from "@/app/components/home/home-call-now/HomeCallNow";
-import AddAppointmentModal from "@/app/components/dashboard/admin/appointment/AddAppointmentModal";
+import AddAppointmentModal from "../../../components/dashboard/patient/appointment/AddAppointmentModal";
 
 export default function Home() {
   const [isModalOpen, setIsModalOpen] = useState(false);
