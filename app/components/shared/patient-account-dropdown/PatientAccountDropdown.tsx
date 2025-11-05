@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import {
   Container,
   ProfileSection,
@@ -110,42 +111,50 @@ const PatientAccountDropdown: React.FC<PatientAccountDropdownProps> = ({
         </ProfileSection>
 
         <CardGrid>
-          <Card>
-            <Image
-              src={PatientDashboardIcon}
-              height={20}
-              width={20}
-              alt="Dashboard"
-            />
-            &nbsp; Dashboard
-          </Card>
-          <Card>
-            <Image
-              src={PatientAppointmentIcon}
-              height={20}
-              width={20}
-              alt="Appointments"
-            />
-            &nbsp; Appointments
-          </Card>
-          <Card>
-            <Image
-              src={PatientServiceIcon}
-              height={20}
-              width={20}
-              alt="Service Requests"
-            />
-            &nbsp; Service Requests
-          </Card>
-          <Card>
-            <Image
-              src={PatientTransactionIcon}
-              height={20}
-              width={20}
-              alt="Transactions"
-            />
-            &nbsp; Transactions
-          </Card>
+          <Link href="/patient/dashboard">
+            <Card>
+              <Image
+                src={PatientDashboardIcon}
+                height={20}
+                width={20}
+                alt="Dashboard"
+              />
+              &nbsp; Dashboard
+            </Card>
+          </Link>
+          <Link href="/patient/appointments">
+            <Card>
+              <Image
+                src={PatientAppointmentIcon}
+                height={20}
+                width={20}
+                alt="Appointments"
+              />
+              &nbsp; Appointments
+            </Card>
+          </Link>
+          <Link href="/patient/service-requests">
+            <Card>
+              <Image
+                src={PatientServiceIcon}
+                height={20}
+                width={20}
+                alt="Service Requests"
+              />
+              &nbsp; Service Requests
+            </Card>
+          </Link>
+          <Link href="/patient/transactions">
+            <Card>
+              <Image
+                src={PatientTransactionIcon}
+                height={20}
+                width={20}
+                alt="Transactions"
+              />
+              &nbsp; Transactions
+            </Card>
+          </Link>
         </CardGrid>
 
         <PaymentCard>
