@@ -111,7 +111,7 @@ const PatientAccountDropdown: React.FC<PatientAccountDropdownProps> = ({
         </ProfileSection>
 
         <CardGrid>
-          <Link href="/patient/dashboard">
+          <Link href="dashboard/patients/dashboard">
             <Card>
               <Image
                 src={PatientDashboardIcon}
@@ -122,7 +122,7 @@ const PatientAccountDropdown: React.FC<PatientAccountDropdownProps> = ({
               &nbsp; Dashboard
             </Card>
           </Link>
-          <Link href="/patient/appointments">
+          <Link href="dashboard/patients/appointments">
             <Card>
               <Image
                 src={PatientAppointmentIcon}
@@ -133,7 +133,7 @@ const PatientAccountDropdown: React.FC<PatientAccountDropdownProps> = ({
               &nbsp; Appointments
             </Card>
           </Link>
-          <Link href="/patient/service-requests">
+          <Link href="dashboard/patients/service-requests">
             <Card>
               <Image
                 src={PatientServiceIcon}
@@ -144,7 +144,7 @@ const PatientAccountDropdown: React.FC<PatientAccountDropdownProps> = ({
               &nbsp; Service Requests
             </Card>
           </Link>
-          <Link href="/patient/transactions">
+          <Link href="dashboard/patients/transactions">
             <Card>
               <Image
                 src={PatientTransactionIcon}
