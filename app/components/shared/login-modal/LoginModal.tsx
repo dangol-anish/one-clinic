@@ -24,19 +24,21 @@ import { toast } from "react-toastify";
 import { useDispatch } from "react-redux";
 import { patientLogin } from "@/app/store/slices/patientAuthSlice";
 import { AppDispatch } from "@/app/store/store";
-import NewPatientForm from "@/app/components/dashboard/patient/login/NewPatient";
-import { addPatient } from "@/app/services/patientService";
 
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onRegisterRequired: (data: {
+    mobileNumber: string;
+    accountPin: string;
+  }) => void;
 }
 
-const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
-  const [isNewPatientModalOpen, setIsNewPatientModalOpen] = useState(false);
-  const [initialPatientData, setInitialPatientData] = useState<
-    { mobileNumber: string; accountPin: string } | undefined
-  >();
+const LoginModal: React.FC<LoginModalProps> = ({
+  isOpen,
+  onClose,
+  onRegisterRequired,
+}) => {
   const [mobileNumber, setMobileNumber] = useState<string>("");
   const [pin, setPin] = useState<string[]>(["", "", "", ""]);
   const pinInputRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -49,7 +51,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
   }, [isOpen]);
   const dispatch = useDispatch<AppDispatch>();
 
-  if (!isOpen && !isNewPatientModalOpen) return null;
+  if (!isOpen) return null;
 
   const handlePinChange = (index: number, value: string) => {
     const newPin = [...pin];
@@ -90,9 +92,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
     } catch (err: any) {
       if (err && err.flag === "No User") {
         toast.info("User does not exist. Please add a new patient.");
-        setInitialPatientData(loginData);
-        onClose(); // Close the current login modal
-        setIsNewPatientModalOpen(true);
+        onRegisterRequired(loginData);
       } else {
         toast.error(
           err.message || "Login failed. Please check your credentials."
@@ -101,86 +101,57 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
     }
   };
 
-  return (
-    <>
-      {isOpen &&
-        ReactDOM.createPortal(
-          <ModalOverlay onClick={onClose}>
-            <ModalContent onClick={(e) => e.stopPropagation()}>
-              <CloseButton onClick={onClose}>&times;</CloseButton>
-              <ModalInnerContent>
-                <CompanyLogo>One Clinic.</CompanyLogo>
-                <CompanySubText>Please login to continue</CompanySubText>
-                <LoginForm>
-                  <Label htmlFor="mobileNumber">Mobile Number</Label>
-                  <PhoneInputContainer>
-                    <CountryCodeContainer>
-                      <FlagPlaceholder>🇳🇵</FlagPlaceholder>{" "}
-                      <IoIosArrowDown style={{ alignSelf: "center" }} />
-                    </CountryCodeContainer>
-                    <PhoneNumberInput
-                      id="mobileNumber"
-                      type="tel"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      placeholder="Enter your mobile number"
-                      value={mobileNumber}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        const numericValue = value.replace(/[^0-9]/g, ""); // Allow only numbers
-                        setMobileNumber(numericValue.slice(0, 10)); // Limit to 10 digits
-                      }}
-                    />
-                  </PhoneInputContainer>
+  return ReactDOM.createPortal(
+    <ModalOverlay onClick={onClose}>
+      <ModalContent onClick={(e) => e.stopPropagation()}>
+        <CloseButton onClick={onClose}>&times;</CloseButton>
+        <ModalInnerContent>
+          <CompanyLogo>One Clinic.</CompanyLogo>
+          <CompanySubText>Please login to continue</CompanySubText>
+          <LoginForm>
+            <Label htmlFor="mobileNumber">Mobile Number</Label>
+            <PhoneInputContainer>
+              <CountryCodeContainer>
+                <FlagPlaceholder>🇳🇵</FlagPlaceholder>{" "}
+                <IoIosArrowDown style={{ alignSelf: "center" }} />
+              </CountryCodeContainer>
+              <PhoneNumberInput
+                id="mobileNumber"
+                type="tel"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                placeholder="Enter your mobile number"
+                value={mobileNumber}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  const numericValue = value.replace(/[^0-9]/g, ""); // Allow only numbers
+                  setMobileNumber(numericValue.slice(0, 10)); // Limit to 10 digits
+                }}
+              />
+            </PhoneInputContainer>
 
-                  <Label htmlFor="accountPin">Account Pin</Label>
-                  <PinInputContainer>
-                    {pin.map((digit, index) => (
-                      <PinInputField
-                        key={index}
-                        type="text"
-                        maxLength={1}
-                        value={digit}
-                        onChange={(e) => handlePinChange(index, e.target.value)}
-                        onKeyDown={(e) => handlePinKeyDown(index, e)}
-                        ref={(el) => {
-                          pinInputRefs.current[index] = el;
-                        }}
-                      />
-                    ))}
-                  </PinInputContainer>
-                </LoginForm>
-              </ModalInnerContent>
-              <LoginButton onClick={handleSubmit}>Login</LoginButton>
-            </ModalContent>
-          </ModalOverlay>,
-          document.body
-        )}
-      <NewPatientForm
-        isOpen={isNewPatientModalOpen}
-        onClose={() => setIsNewPatientModalOpen(false)}
-        initialData={initialPatientData}
-        onSubmit={async (data) => {
-          const clinicId = Number(process.env.NEXT_PUBLIC_CLINIC_ID);
-          const newData = { ...data, clinicId };
-          console.log("New patient data:", newData);
-          try {
-            await addPatient(newData);
-            toast.success("Patient added successfully! Logging you in...");
-            setIsNewPatientModalOpen(false);
-
-            // Automatically log in the new patient
-            if (initialPatientData) {
-              await dispatch(patientLogin(initialPatientData)).unwrap();
-              toast.success("Login successful!");
-              onClose();
-            }
-          } catch (error: any) {
-            toast.error(error.message || "Failed to add or log in patient");
-          }
-        }}
-      />
-    </>
+            <Label htmlFor="accountPin">Account Pin</Label>
+            <PinInputContainer>
+              {pin.map((digit, index) => (
+                <PinInputField
+                  key={index}
+                  type="text"
+                  maxLength={1}
+                  value={digit}
+                  onChange={(e) => handlePinChange(index, e.target.value)}
+                  onKeyDown={(e) => handlePinKeyDown(index, e)}
+                  ref={(el) => {
+                    pinInputRefs.current[index] = el;
+                  }}
+                />
+              ))}
+            </PinInputContainer>
+          </LoginForm>
+        </ModalInnerContent>
+        <LoginButton onClick={handleSubmit}>Login</LoginButton>
+      </ModalContent>
+    </ModalOverlay>,
+    document.body
   );
 };
 

@@ -39,7 +39,6 @@ import { toast } from "react-toastify";
 import { transformAppointmentDataForAPI } from "@/app/utils/transformAppointmentData";
 import { getAvatarSrc } from "@/app/utils/imageUtils";
 import { getClinicQrCode } from "@/app/services/clinicService";
-import LoginModal from "@/app/components/shared/login-modal/LoginModal";
 import {
   DatePickerWrapper,
   ModalOverlay,
@@ -113,6 +112,7 @@ import {
 interface AddAppointmentModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onLoginRequired: () => void;
   patientId?: string;
   patientName?: string;
 }
@@ -141,6 +141,7 @@ interface AppointmentForm {
 const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
   isOpen,
   onClose,
+  onLoginRequired,
   patientId = "",
   patientName = "",
 }) => {
@@ -169,8 +170,6 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
   const [step, setStep] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState<string>("");
   const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-  const [isWaitingForLogin, setIsWaitingForLogin] = useState(false);
 
   console.log("AddAppointmentModal RENDER, auth patient:", patient);
   console.log(
@@ -264,16 +263,6 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
     }
   }, [isOpen, patient, dispatch]);
 
-  // This effect runs when a patient logs in while the booking process was waiting.
-  useEffect(() => {
-    if (patient && isWaitingForLogin) {
-      console.log("Login success useEffect, patient:", patient);
-      dispatch(setSelectedPatient(patient));
-      setIsWaitingForLogin(false); // Reset the flag
-      handleNext();
-    }
-  }, [patient, isWaitingForLogin, dispatch]);
-
   const formatForAPI = useCallback((text: string) => {
     return text.toUpperCase().replace(/[-\s]/g, "_");
   }, []);
@@ -330,8 +319,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
 
       // Check if patient is logged in
       if (!token || !patient) {
-        setIsWaitingForLogin(true);
-        setIsLoginModalOpen(true);
+        onLoginRequired();
         return;
       }
 
@@ -1028,10 +1016,7 @@ const AddAppointmentModal: React.FC<AddAppointmentModalProps> = ({
             )}
           </ButtonRow>
         </form>
-        <LoginModal
-          isOpen={isLoginModalOpen}
-          onClose={() => setIsLoginModalOpen(false)}
-        />
+
       </ModalContainer>
     </ModalOverlay>
   );
