@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useRef, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import styled from "@emotion/styled";
 import { motion } from "framer-motion";
 import Image from "next/image";
@@ -7,7 +7,9 @@ import { CiCalendar, CiClock1 } from "react-icons/ci";
 import { AiOutlineSearch } from "react-icons/ai";
 import AppointmentNotFound from "@/public/dashboard/admin/appointments/AppointmentNotFound.svg";
 import { getAvatarSrc } from "@/app/utils/imageUtils";
+import { FaHourglass } from "react-icons/fa";
 
+//<--------------------------------STYLED COMPONENTS-------------------------------->
 const SearchBarContainer = styled.div`
   display: flex;
   align-items: center;
@@ -16,10 +18,6 @@ const SearchBarContainer = styled.div`
   width: 100%;
   max-width: 400px;
 `;
-
-interface ActionButtonProps {
-  color: string;
-}
 
 const SearchInput = styled.input`
   flex: 1;
@@ -63,58 +61,6 @@ const TopRow = styled.div`
   justify-content: space-between;
   align-items: center;
 `;
-
-const CardTopRow = styled.div`
-  display: flex;
-  gap: 0.5em;
-`;
-
-const CardMiddleRow = styled.div`
-  font-size: 16px;
-  color: var(--color-highlight);
-`;
-
-const CardBottomRow = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.2em;
-  background: var(--color-secondary);
-  padding: 2px;
-  border-radius: 8px;
-  color: var(--color-primary);
-`;
-
-const TextContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-`;
-
-const NameText = styled.div`
-  font-size: 16px;
-  font-weight: 500;
-`;
-
-const BottomContainer = styled.div`
-  display: flex;
-  font-size: 14px;
-  justify-content: space-between;
-`;
-
-const SpecialityText = styled.div`
-    font-size: 14px;
-    color: var(--text-secondary);
-`;
-
-const StatusText = styled.div<{ status: string }>`
-  color: ${(props) => (props.status === "Confirmed" ? "#22c55e" : "#ef4444")};
-  background: ${(props) => (props.status === "Confirmed" ? "#e9fff1" : "#fee2e2")};
-  padding: 4px 16px;
-  border-radius: 12px;
-`;
-
-const TextBottom = styled.div``;
 
 const FilterRow = styled.div`
   display: flex;
@@ -187,14 +133,12 @@ const CarouselContainer = styled.div`
   overflow-x: auto; /* Enable horizontal scrolling */
   width: 100%;
 
-  /* Hide scrollbar for Chrome, Safari and Opera */
   &::-webkit-scrollbar {
     display: none;
   }
 
-  /* Hide scrollbar for IE, Edge and Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
-  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 `;
 
 const CarouselTrack = styled(motion.div)`
@@ -202,38 +146,117 @@ const CarouselTrack = styled(motion.div)`
   gap: 16px;
 `;
 
-const Order = styled(motion.div)`
-  min-height: 186.5px;
-  max-height: 186.5px;
-  min-width: 270px;
-  width: 270px;
+//<--------------------------------NEW STYLED COMPONENTS-------------------------------->
+
+const CardWrapper = styled(motion.div)`
+  min-width: 280px;
+  width: 280px;
   background: white;
   border-radius: 12px;
   padding: 16px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 8px;
   flex-shrink: 0;
 `;
+
+const CardTop = styled.div`
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+`;
+
+const ImageContainer = styled.div`
+  width: 60px;
+  height: 60px;
+  min-width: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+`;
+
+const ServiceImage = styled(Image)`
+  object-fit: cover;
+`;
+
+const ServiceInfo = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+`;
+
+const ServiceName = styled.div`
+    font-size: 18px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+`;
+
+const Duration = styled.span`
+    font-size: 14px;
+    color: #e57373;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+`;
+
+const PaymentStatus = styled.div<{ status: string }>`
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 20px;
+  width: fit-content;
+  color: ${(props) => (props.status === "PAID" ? "#2e7d32" : "#c62828")};
+  background-color: ${(props) => (props.status === "PAID" ? "#e8f5e9" : "#ffebee")};
+`;
+
+const DoctorName = styled.div`
+    font-size: 14px;
+    color: #e57373;
+`;
+
+const DateTimeWrapper = styled.div`
+    background-color: #fff3e0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--color-primary);
+`;
+
+const DateTimeItem = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 6px;
+`;
+
+
+//<--------------------------------COMPONENT-------------------------------->
 
 const filters: string[] = ["All", "Today", "Tomorrow", "In 7 Days"];
 
 interface Appointment {
   id: string;
   doctor: string;
-  speciality: string;
   service: string;
   date: string;
+  originalDate: string;
   time: string;
-  status: string;
   doctorImage: string;
+  duration: string;
+  paymentStatus: string;
 }
 
 interface PatientAppointmentsAndOrdersProps {
   appointments: Appointment[];
 }
 
-const PatientAppointmentsAndOrders: React.FC<PatientAppointmentsAndOrdersProps> = ({ appointments }) => {
+const PatientAppointmentsAndOrders: React.FC<
+  PatientAppointmentsAndOrdersProps
+> = ({ appointments }) => {
   const [activeFilter, setActiveFilter] = useState<string>("All");
   const [searchTerm, setSearchTerm] = useState<string>("");
 
@@ -248,42 +271,40 @@ const PatientAppointmentsAndOrders: React.FC<PatientAppointmentsAndOrdersProps> 
     sevenDaysLater.setDate(today.getDate() + 7);
 
     let dateFiltered = appointments.filter((appointment) => {
-        const appointmentDate = new Date(appointment.date);
-        appointmentDate.setHours(0, 0, 0, 0);
+      const appointmentDate = new Date(appointment.originalDate);
+      appointmentDate.setHours(0, 0, 0, 0);
 
-        switch (activeFilter) {
-            case "All":
-                return true;
-            case "Today":
-                return appointmentDate.getTime() === today.getTime();
-            case "Tomorrow":
-                return appointmentDate.getTime() === tomorrow.getTime();
-            case "In 7 Days":
-                return appointmentDate >= today && appointmentDate <= sevenDaysLater;
-            default:
-                return true;
-        }
+      switch (activeFilter) {
+        case "All":
+          return true;
+        case "Today":
+          return appointmentDate.getTime() === today.getTime();
+        case "Tomorrow":
+          return appointmentDate.getTime() === tomorrow.getTime();
+        case "In 7 Days":
+          return appointmentDate >= today && appointmentDate <= sevenDaysLater;
+        default:
+          return true;
+      }
     });
 
     if (searchTerm) {
-        return dateFiltered.filter(appointment => 
-            appointment.doctor.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            appointment.service.toLowerCase().includes(searchTerm.toLowerCase())
-        );
+      return dateFiltered.filter(
+        (appointment) =>
+          appointment.doctor.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          appointment.service.toLowerCase().includes(searchTerm.toLowerCase())
+      );
     }
 
     return dateFiltered;
-}, [appointments, activeFilter, searchTerm]);
-
+  }, [appointments, activeFilter, searchTerm]);
 
   return (
     <Wrapper>
       <TopRow>
         <Separator>
           <HeadingText>Your Appointments & Orders</HeadingText>
-          <AppointmentNumber>
-            {filteredAppointments.length}
-          </AppointmentNumber>
+          <AppointmentNumber>{filteredAppointments.length}</AppointmentNumber>
         </Separator>
         <LinkButton>View All</LinkButton>
       </TopRow>
@@ -316,50 +337,53 @@ const PatientAppointmentsAndOrders: React.FC<PatientAppointmentsAndOrdersProps> 
       <OrderRow>
         <CarouselContainer>
           <CarouselTrack
-             drag="x"
-             dragConstraints={{ left: -500, right: 0 }} // Adjust as needed
+            drag="x"
+            dragConstraints={{ left: -500, right: 0 }}
           >
             {filteredAppointments.length === 0 ? (
-                <Image
-                  src={AppointmentNotFound}
-                  alt="No Appointments Found"
-                  style={{ width: "20%", height: "auto", margin: "auto" }}
-                />
-              ) : (
+              <Image
+                src={AppointmentNotFound}
+                alt="No Appointments Found"
+                style={{ width: "20%", height: "auto", margin: "auto" }}
+              />
+            ) : (
               filteredAppointments.map((appointment, index) => (
-                <Order key={index}>
-                  <CardTopRow>
-                    <Image
-                      src={getAvatarSrc(appointment.doctorImage)}
-                      height={40}
-                      width={40}
-                      alt={appointment.doctor}
-                    />
-                    <TextContainer>
-                      <NameText>{appointment.doctor}</NameText>
-                      <BottomContainer>
-                        <SpecialityText>{appointment.speciality}</SpecialityText>
-                        <StatusText
-                          status={appointment.status}
-                        >
-                          {appointment.status}
-                        </StatusText>
-                      </BottomContainer>
-                    </TextContainer>
-                  </CardTopRow>
-                  <CardMiddleRow>{appointment.service}</CardMiddleRow>
-                  <CardBottomRow>
-                    <CiCalendar />
-                    <TextBottom>
-                      {appointment.date}
-                    </TextBottom>
-                    <CiClock1 />
-                    <TextBottom>
-                      {appointment.time}
-                    </TextBottom>
-                  </CardBottomRow>
-                </Order>
-              )))} 
+                <CardWrapper key={index}>
+                    <CardTop>
+                        <ImageContainer>
+                            <ServiceImage
+                                src={getAvatarSrc(appointment.doctorImage)}
+                                alt={appointment.service}
+                                layout="fill"
+                            />
+                        </ImageContainer>
+                        <ServiceInfo>
+                            <ServiceName>
+                                {appointment.service}
+                                <Duration>
+                                    <FaHourglass size={12} />
+                                    {appointment.duration}
+                                </Duration>
+                            </ServiceName>
+                            <PaymentStatus status={appointment.paymentStatus}>
+                                {appointment.paymentStatus}
+                            </PaymentStatus>
+                        </ServiceInfo>
+                    </CardTop>
+                    <DoctorName>To: {appointment.doctor}</DoctorName>
+                    <DateTimeWrapper>
+                        <DateTimeItem>
+                            <CiCalendar />
+                            <span>{appointment.date}</span>
+                        </DateTimeItem>
+                        <DateTimeItem>
+                            <CiClock1 />
+                            <span>{appointment.time}</span>
+                        </DateTimeItem>
+                    </DateTimeWrapper>
+                </CardWrapper>
+              ))
+            )}
           </CarouselTrack>
         </CarouselContainer>
       </OrderRow>

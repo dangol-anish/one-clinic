@@ -36,6 +36,7 @@ const DashboardContent = styled.div`
     display: flex;
     flex-direction: column;
     gap: 1em;
+    margin-bottom: 2em;
   }
 `;
 
@@ -55,7 +56,7 @@ const Page = () => {
       const fetchData = async () => {
         try {
           const data = await getPatientDashboardData(patient.id);
-          console.log("Patient dashboard data:", data);
+          console.log("RAW BACKEND RESPONSE:", JSON.stringify(data, null, 2));
           setDashboardData(data.data.data);
         } catch (error) {
           console.error("Failed to fetch patient dashboard data:", error);
@@ -69,16 +70,31 @@ const Page = () => {
     // Handle booking appointment logic
   };
 
-  const transformedAppointments = dashboardData?.appointmentHistory?.map((appt: any) => ({
-    id: appt.id,
-    doctor: appt.doctor?.name || "N/A",
-    speciality: appt.doctor?.designation || "N/A",
-    service: appt.name,
-    date: appt.date,
-    time: appt.time,
-    status: appt.status,
-    doctorImage: appt.doctor?.image || "/dashboard/admin/photo/Photo.svg",
-  }));
+  const transformedAppointments = dashboardData?.appointmentHistory?.map(
+    (appt: any) => {
+      const appointmentDate = new Date(appt.date);
+      const formattedDate = appointmentDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
+      const durationInMinutes = appt.duration;
+      const hours = Math.floor(durationInMinutes / 60);
+      const minutes = durationInMinutes % 60;
+      const formattedDuration = `${hours > 0 ? `${hours}h` : ''} ${minutes > 0 ? `${minutes}m` : ''}`.trim();
+
+      return {
+        id: appt.id,
+        doctor: appt.doctor?.name || "N/A",
+        speciality: appt.doctor?.designation || "N/A",
+        service: appt.name,
+        date: formattedDate,
+        originalDate: appt.date,
+        time: appt.time,
+        status: appt.status,
+        doctorImage: appt.doctor?.image || appt.image || "/dashboard/admin/photo/Photo.svg",
+        duration: formattedDuration,
+        paymentStatus: appt.paymentStatus,
+      };
+    }
+  );
 
   return (
     <PrivateRoute>
@@ -86,16 +102,18 @@ const Page = () => {
         <Navbar onBookAppointmentClick={handleBookAppointmentClick} />
         <Container>
           <DashboardContent>
-            <PatientDashboardStats 
-              stats={dashboardData} 
-              nextAppointment={dashboardData?.nextAppointment} 
-              patientName={patient?.fullName} 
+            <PatientDashboardStats
+              stats={dashboardData}
+              nextAppointment={dashboardData?.nextAppointment}
+              patientName={patient?.fullName}
             />
-            <PatientAppointmentsAndOrders appointments={transformedAppointments || []} />
-            <PatientAppointmentsList
+            <PatientAppointmentsAndOrders
+              appointments={transformedAppointments || []}
+            />
+            {/* <PatientAppointmentsList
               appointments={transformedAppointments || []}
               appointmentStatus={dashboardData ? "succeeded" : "loading"}
-            />
+            /> */}
           </DashboardContent>
         </Container>
       </Wrapper>
