@@ -6,6 +6,7 @@ import Image from "next/image";
 import { CiCalendar, CiClock1 } from "react-icons/ci";
 import { AiOutlineSearch } from "react-icons/ai";
 import AppointmentNotFound from "@/public/dashboard/admin/appointments/AppointmentNotFound.svg";
+import { getAvatarSrc } from "@/app/utils/imageUtils";
 
 const SearchBarContainer = styled.div`
   display: flex;
@@ -15,6 +16,10 @@ const SearchBarContainer = styled.div`
   width: 100%;
   max-width: 400px;
 `;
+
+interface ActionButtonProps {
+  color: string;
+}
 
 const SearchInput = styled.input`
   flex: 1;
@@ -213,40 +218,22 @@ const Order = styled(motion.div)`
 
 const filters: string[] = ["All", "Today", "Tomorrow", "In 7 Days"];
 
-const PatientAppointmentsAndOrders: React.FC = () => {
-  const appointments = [
-    {
-      id: "1",
-      doctor: "Dr. John Doe",
-      speciality: "Cardiologist",
-      service: "Heart Checkup",
-      date: "2025-11-10",
-      time: "10:00 AM",
-      status: "Confirmed",
-      doctorImage: "/dashboard/admin/photo/Photo.svg"
-    },
-    {
-      id: "2",
-      doctor: "Dr. Jane Smith",
-      speciality: "Dermatologist",
-      service: "Skin Consultation",
-      date: "2025-11-12",
-      time: "11:30 AM",
-      status: "Pending",
-      doctorImage: "/dashboard/admin/photo/Photo.svg"
-    },
-    {
-      id: "3",
-      doctor: "Dr. Alex Johnson",
-      speciality: "Pediatrician",
-      service: "Child Vaccination",
-      date: "2025-11-15",
-      time: "01:00 PM",
-      status: "Confirmed",
-      doctorImage: "/dashboard/admin/photo/Photo.svg"
-    },
-  ];
+interface Appointment {
+  id: string;
+  doctor: string;
+  speciality: string;
+  service: string;
+  date: string;
+  time: string;
+  status: string;
+  doctorImage: string;
+}
 
+interface PatientAppointmentsAndOrdersProps {
+  appointments: Appointment[];
+}
+
+const PatientAppointmentsAndOrders: React.FC<PatientAppointmentsAndOrdersProps> = ({ appointments }) => {
   const [activeFilter, setActiveFilter] = useState<string>("All");
   const [searchTerm, setSearchTerm] = useState<string>("");
 
@@ -343,7 +330,7 @@ const PatientAppointmentsAndOrders: React.FC = () => {
                 <Order key={index}>
                   <CardTopRow>
                     <Image
-                      src={appointment.doctorImage}
+                      src={getAvatarSrc(appointment.doctorImage)}
                       height={40}
                       width={40}
                       alt={appointment.doctor}

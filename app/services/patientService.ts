@@ -115,3 +115,19 @@ export const deletePatient = async (id: string) => {
     );
   }
 };
+
+export const getPatientDashboardData = async (patientId: string) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/patients/${patientId}/summary`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        `Failed to fetch patient dashboard data for patient with ID ${patientId}`
+    );
+  }
+};

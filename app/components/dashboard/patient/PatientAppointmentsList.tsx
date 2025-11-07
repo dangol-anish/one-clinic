@@ -37,7 +37,7 @@ const SearchInput = styled.input`
   background: transparent;
 `;
 
-const SearchButton = styled.button`
+const SearchButton = styled.div`
   background: var(--color-primary);
   color: white;
   border: none;

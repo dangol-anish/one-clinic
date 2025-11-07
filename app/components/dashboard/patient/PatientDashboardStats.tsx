@@ -4,6 +4,15 @@ import styled from "@emotion/styled";
 import { AiOutlinePlus } from "react-icons/ai";
 import Image from "next/image";
 import DoctorBanner from "@/public/dashboard/admin/doctor-banner/DoctorBanner.svg";
+import { getAvatarSrc } from "@/app/utils/imageUtils";
+
+import TotalAppointmentIcon from "@/public/dashboard/patient/dashboard/TotalAppointments.svg";
+import LabTest from "@/public/dashboard/patient/dashboard/LabTest.svg";
+import TotalPayment from "@/public/dashboard/patient/dashboard/TotalPayment.svg";
+import TotalProducts from "@/public/dashboard/patient/dashboard/TotalProducts.svg";
+import TotalServices from "@/public/dashboard/patient/dashboard/TotalServices.svg";
+import HourGlass from "@/public/dashboard/patient/dashboard/GlassHouse.svg";
+import { FaCalendar, FaClock } from "react-icons/fa";
 
 const Wrapper = styled.div`
   display: flex;
@@ -88,7 +97,7 @@ const ScheduleSection = styled.div`
 `;
 
 const HeadingSmall = styled.div`
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
   padding-bottom: 0.1em;
   font-style: normal;
@@ -122,12 +131,48 @@ const DoctorImageContainer = styled.div`
 const DoctorDetails = styled.div`
   display: flex;
   flex-direction: column;
+
+  width: 80%;
+`;
+
+const HistoryRow = styled.div`
+  display: flex;
+
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5em;
+`;
+
+const HistoryRowLeft = styled.div`
+  background: #feedde;
+  display: flex;
+  gap: 0.5em;
+  padding: 4px 8px;
+  border-radius: 8px;
 `;
 
 const DoctorName = styled.div`
   font-size: 16px;
   font-weight: 400;
   color: var(--text-primary);
+  display: flex;
+  align-items: center;
+`;
+
+const DoctorStatus = styled.div`
+  border: 1px solid var(--stroke);
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+`;
+
+const Duration = styled.div`
+  color: #f59080;
+  font-size: 14px;
+  font-weight: 400;
+  margin-left: 8px;
+  display: flex;
+  gap: 0.1em;
 `;
 
 const DoctorDesignation = styled.div`
@@ -141,6 +186,26 @@ const AppointmentDetails = styled.div`
   justify-content: space-between;
   font-size: 14px;
   color: var(--text-secondary);
+`;
+
+const DateText = styled.div`
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+`;
+
+const DateTextNew = styled.div`
+  color: black;
+`;
+
+const DateTextNewTwo = styled.div`
+  background: #e9fff1;
+  color: #22c55e;
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 8px;
 `;
 
 const BannerImage = styled.img`
@@ -170,7 +235,7 @@ const BannerButton = styled.div`
   border-radius: 16px;
   color: white;
   font-weight: 600;
-  width: 50%;
+  width: 38%;
 `;
 
 const StatsContainer = styled.div`
@@ -196,6 +261,18 @@ const StatBox = styled.div`
   gap: 0.5em;
 `;
 
+const StatRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+`;
+
+const StatLogo = styled.div`
+  padding: 0.2em;
+  border: 1px solid black;
+  border-radius: 4px;
+`;
+
 const StatTitle = styled.div`
   font-size: 16px;
   font-weight: 600;
@@ -203,17 +280,47 @@ const StatTitle = styled.div`
 `;
 
 const StatValue = styled.div`
-  font-size: 24px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text-primary);
 `;
 
-const PatientDashboardStats = () => {
+interface PatientDashboardStatsProps {
+  stats: any;
+  nextAppointment: any;
+  patientName: string;
+}
+
+const PatientDashboardStats = ({
+  stats,
+  nextAppointment,
+  patientName,
+}: PatientDashboardStatsProps) => {
+  const getUpcomingAppointmentsCount = () => {
+    if (!stats || !stats.appointmentHistory) return 0;
+    const today = new Date();
+    return stats.appointmentHistory.filter(
+      (appt: any) => new Date(appt.date) >= today
+    ).length;
+  };
+
+  const getPastAppointmentsCount = () => {
+    if (!stats || !stats.appointmentHistory) return 0;
+    const today = new Date();
+    return stats.appointmentHistory.filter(
+      (appt: any) => new Date(appt.date) < today
+    ).length;
+  };
+
+  console.log(nextAppointment);
+
   return (
     <Wrapper>
       <TopRow>
         <GreetingText>
-          <GreetingTextHeading>Good Morning, Anish!</GreetingTextHeading>
+          <GreetingTextHeading>
+            Good Morning, {patientName || "Patient"}!
+          </GreetingTextHeading>
           <GreetingTextDescription>
             Here's what's happening with your health today.
           </GreetingTextDescription>
@@ -228,30 +335,65 @@ const PatientDashboardStats = () => {
           <StatsContainer>
             <StatsRow>
               <StatBox>
-                <StatTitle>Upcoming Appointments</StatTitle>
-                <StatValue>3</StatValue>
+                <StatRow>
+                  <StatLogo>
+                    <Image src={TotalAppointmentIcon} alt="" />
+                  </StatLogo>
+
+                  <StatValue>{stats?.totalAppointments || "N/A"}</StatValue>
+                </StatRow>
+                <StatTitle>Total Appointments</StatTitle>
               </StatBox>
               <StatBox>
-                <StatTitle>Past Appointments</StatTitle>
-                <StatValue>12</StatValue>
+                <StatRow>
+                  <StatLogo>
+                    <Image src={TotalServices} alt="" />
+                  </StatLogo>
+
+                  <StatValue>{stats?.totalServices || "N/A"}</StatValue>
+                </StatRow>
+                <StatTitle>Total Services</StatTitle>
               </StatBox>
               <StatBox>
-                <StatTitle>Total Spent</StatTitle>
-                <StatValue>$ 1,200</StatValue>
+                <StatRow>
+                  <StatLogo>
+                    <Image src={TotalAppointmentIcon} alt="" />
+                  </StatLogo>
+                  <StatValue>{stats?.totalProcedures || "N/A"}</StatValue>
+                </StatRow>
+                <StatTitle>Total Procedures</StatTitle>
               </StatBox>
             </StatsRow>
             <StatsRow>
+              {" "}
               <StatBox>
-                <StatTitle>Health Records</StatTitle>
-                <StatValue>5</StatValue>
+                <StatRow>
+                  <StatLogo>
+                    <Image src={LabTest} alt="" />
+                  </StatLogo>
+                  <StatValue>{stats?.totalLabTests || "N/A"}</StatValue>
+                </StatRow>
+                <StatTitle>Active Lab Test</StatTitle>
               </StatBox>
               <StatBox>
-                <StatTitle>Prescriptions</StatTitle>
-                <StatValue>2</StatValue>
-              </StatBox>
+                <StatRow>
+                  <StatLogo>
+                    <Image src={TotalProducts} alt="" />
+                  </StatLogo>
+                  <StatValue>{stats?.totalProducts || "N/A"}</StatValue>
+                </StatRow>
+                <StatTitle>Total Product Order</StatTitle>
+              </StatBox>{" "}
               <StatBox>
-                <StatTitle>Lab Results</StatTitle>
-                <StatValue>4</StatValue>
+                <StatRow>
+                  <StatLogo>
+                    <Image src={TotalPayment} alt="" />
+                  </StatLogo>
+                  <StatValue>
+                    {stats?.totalTransactionAmount || "N/A"}
+                  </StatValue>
+                </StatRow>
+                <StatTitle>Total Payments</StatTitle>
               </StatBox>
             </StatsRow>
           </StatsContainer>
@@ -276,29 +418,72 @@ const PatientDashboardStats = () => {
         </LeftSection>
         <RightSection>
           <ScheduleSection>
-            <HeadingSmall>Your Next Appointment</HeadingSmall>
+            <HeadingSmall>Appointment History</HeadingSmall>
             <NextAppointmentBox>
-              <DoctorInfo>
-                <DoctorImageContainer>
-                  <Image
-                    src={"/dashboard/admin/photo/Photo.svg"}
-                    alt={"Dr. John Doe"}
-                    width={48}
-                    height={48}
-                    style={{ objectFit: "cover", width: "100%", height: "100%" }}
-                  />
-                </DoctorImageContainer>
-                <DoctorDetails>
-                  <DoctorName>Dr. John Doe</DoctorName>
-                  <DoctorDesignation>
-                    Cardiologist
-                  </DoctorDesignation>
-                </DoctorDetails>
-              </DoctorInfo>
-              <AppointmentDetails>
-                <span>Date: Nov 10, 2025</span>
-                <span>Time: 10:00 AM</span>
-              </AppointmentDetails>
+              {nextAppointment ? (
+                <>
+                  <DoctorInfo>
+                    <DoctorImageContainer>
+                      <Image
+                        src={getAvatarSrc(nextAppointment.image)}
+                        alt={nextAppointment.doctor?.name || "Doctor"}
+                        width={48}
+                        height={48}
+                        style={{
+                          objectFit: "cover",
+                          width: "100%",
+                          height: "100%",
+                        }}
+                      />
+                    </DoctorImageContainer>
+                    <DoctorDetails>
+                      <HistoryRow>
+                        <DoctorName>
+                          {nextAppointment.name || "N/A"}{" "}
+                          <Duration>
+                            <Image
+                              src={HourGlass}
+                              alt={nextAppointment.doctor?.name || "Doctor"}
+                              width={12}
+                              height={12}
+                            />
+                            {nextAppointment.duration} hrs
+                          </Duration>
+                        </DoctorName>
+
+                        <DoctorStatus> {nextAppointment.status}</DoctorStatus>
+                      </HistoryRow>
+
+                      <DoctorDesignation>
+                        {nextAppointment.doctor?.name || "N/A"}
+                      </DoctorDesignation>
+                    </DoctorDetails>
+                  </DoctorInfo>
+                  <AppointmentDetails>
+                    <HistoryRowLeft>
+                      <DateText>
+                        <FaCalendar />
+                        {nextAppointment.date}
+                      </DateText>
+
+                      <DateText>
+                        {" "}
+                        <FaClock />
+                        {nextAppointment.time}
+                      </DateText>
+                    </HistoryRowLeft>
+
+                    <HistoryRow>
+                      <DateTextNew>Rs. {nextAppointment.amount}</DateTextNew>
+                      <DateTextNewTwo>
+                        {nextAppointment.paymentStatus}
+                      </DateTextNewTwo>
+                    </HistoryRow>
+                  </AppointmentDetails>
+                </>
+              ) : (
+                <div>No upcoming appointments</div>
+              )}
             </NextAppointmentBox>
           </ScheduleSection>
         </RightSection>
