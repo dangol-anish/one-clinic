@@ -12,6 +12,9 @@ import ServiceThree from "@/public/dashboard/admin/service/ServiceThree.svg";
 interface BoxSectionProps {
   width?: string;
   className?: string;
+  totalAppointments?: number | null;
+  activeAppointments?: number | null;
+  pendingAppointments?: number | null;
 }
 
 // Modified styled component for single row with equal width boxes
@@ -81,28 +84,38 @@ const AvailabilityText = styled.div`
 const IndependentBoxSectionTop: React.FC<BoxSectionProps> = ({
   width,
   className,
+  totalAppointments,
+  activeAppointments,
+  pendingAppointments,
 }) => {
   const adminDashboardData = useSelector(selectAdminDashboardData);
   const dashboardStats = adminDashboardData?.dashboardStats;
+
+  const total =
+    totalAppointments ?? ((dashboardStats as any)?.appointments as number | undefined) ?? 0;
+  const active =
+    activeAppointments ?? ((dashboardStats as any)?.medicalTeam as number | undefined) ?? 0;
+  const pending =
+    pendingAppointments ?? ((dashboardStats as any)?.patients as number | undefined) ?? 0;
 
   // Only show first 3 services (top row only)
   const servicesList = [
     {
       icon: ServiceOne,
-      number: dashboardStats?.appointments ?? 0,
+      number: total,
       serviceName: "Total Appointment",
       href: "",
     },
     {
       icon: ServiceTwo,
-      number: dashboardStats?.medicalTeam ?? 0,
-      serviceName: "Total Doctors",
+      number: active,
+      serviceName: "Active Appointments",
       href: "#",
     },
     {
       icon: ServiceThree,
-      number: dashboardStats?.patients ?? 0,
-      serviceName: "Total Patients",
+      number: pending,
+      serviceName: "Pending Appointments",
       href: "#",
     },
   ];

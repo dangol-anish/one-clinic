@@ -131,3 +131,19 @@ export const getPatientDashboardData = async (patientId: string) => {
     );
   }
 };
+
+export const getPatientManageAppointments = async (patientId: string) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/patients/${patientId}/manage-appointments`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        `Failed to fetch manage appointments for patient with ID ${patientId}`
+    );
+  }
+};
