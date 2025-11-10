@@ -4,12 +4,14 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
 import { getPatientManageAppointments } from "@/app/services/patientService";
+import { checkAuthStatus } from "@/app/store/slices/patientAuthSlice";
 import PatientAppointmentDashboardStats, {
   NextAppointment,
 } from "@/app/components/dashboard/patient/appointment/PatientAppointmentDashboardStats";
 import PatientAppointmentList from "@/app/components/dashboard/patient/appointment/PatientAppointmentList";
 import styled from "@emotion/styled";
 import Navbar from "@/app/components/shared/navbar/Navbar";
+import PatientPrivateRoute from "@/app/components/shared/private-route/PatientPrivateRoute";
 
 const PatientAppointmentsPage = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -47,6 +49,12 @@ const PatientAppointmentsPage = () => {
       gap: 1em;
     }
   `;
+
+  useEffect(() => {
+    if (!patient) {
+      dispatch(checkAuthStatus());
+    }
+  }, [dispatch, patient]);
 
   useEffect(() => {
     if (patient && patient.id) {
@@ -105,24 +113,26 @@ const PatientAppointmentsPage = () => {
     [];
 
   return (
-    <Wrapper>
-      <Navbar onBookAppointmentClick={() => console.log("Book Appointment clicked")} />
-      <Container>
-        <DashboardContent>
-          <PatientAppointmentDashboardStats
-            nextAppointment={nextAppointment}
-            totalAppointments={dashboardData?.totalAppointments ?? null}
-            activeAppointments={dashboardData?.activeAppointments ?? null}
-            pendingAppointments={dashboardData?.pendingAppointments ?? null}
-          />
-          <PatientAppointmentList
-            appointments={appointments || []}
-            status={status}
-            error={error}
-          />
-        </DashboardContent>
-      </Container>
-    </Wrapper>
+    <PatientPrivateRoute>
+      <Wrapper>
+        <Navbar onBookAppointmentClick={() => console.log("Book Appointment clicked")} />
+        <Container>
+          <DashboardContent>
+            <PatientAppointmentDashboardStats
+              nextAppointment={nextAppointment}
+              totalAppointments={dashboardData?.totalAppointments ?? null}
+              activeAppointments={dashboardData?.activeAppointments ?? null}
+              pendingAppointments={dashboardData?.pendingAppointments ?? null}
+            />
+            <PatientAppointmentList
+              appointments={appointments || []}
+              status={status}
+              error={error}
+            />
+          </DashboardContent>
+        </Container>
+      </Wrapper>
+    </PatientPrivateRoute>
   );
 };
 

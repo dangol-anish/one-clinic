@@ -8,7 +8,7 @@ import Navbar from "@/app/components/shared/navbar/Navbar";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/app/store/store";
 import { checkAuthStatus } from "@/app/store/slices/patientAuthSlice";
-import PrivateRoute from "@/app/components/shared/private-route/PrivateRoute";
+import PatientPrivateRoute from "@/app/components/shared/private-route/PatientPrivateRoute";
 import { getPatientDashboardData } from "@/app/services/patientService";
 
 const Wrapper = styled.div`
@@ -97,7 +97,7 @@ const Page = () => {
   );
 
   return (
-    <PrivateRoute>
+    <PatientPrivateRoute>
       <Wrapper>
         <Navbar onBookAppointmentClick={handleBookAppointmentClick} />
         <Container>
@@ -117,7 +117,7 @@ const Page = () => {
           </DashboardContent>
         </Container>
       </Wrapper>
-    </PrivateRoute>
+    </PatientPrivateRoute>
   );
 };
 

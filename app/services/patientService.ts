@@ -3,7 +3,8 @@ import axios from "axios";
 
 const getAuthHeaders = () => {
   const token =
-    localStorage.getItem("token") || sessionStorage.getItem("token");
+    localStorage.getItem("patientToken") ||
+    sessionStorage.getItem("patientToken");
   return {
     "Content-Type": "application/json",
     "Api-Key": process.env.NEXT_PUBLIC_API_KEY || "",

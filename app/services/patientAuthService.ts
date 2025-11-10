@@ -17,7 +17,7 @@ export const authenticatePatient = async (payload: PatientAuthPayload) => {
         },
       }
     );
-    return response.data;
+    return response;
   } catch (err: any) {
     if (axios.isAxiosError(err)) {
       throw err.response?.data;
@@ -28,7 +28,9 @@ export const authenticatePatient = async (payload: PatientAuthPayload) => {
 
 const getAuthHeaders = (token?: string) => {
   const authToken =
-    token || localStorage.getItem("token") || sessionStorage.getItem("token");
+    token ||
+    localStorage.getItem("patientToken") ||
+    sessionStorage.getItem("patientToken");
   return {
     "Content-Type": "application/json",
     "Api-Key": process.env.NEXT_PUBLIC_API_KEY || "",

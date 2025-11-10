@@ -130,6 +130,52 @@ const TableData = styled.td`
   padding-left: 1em;
 `;
 
+const StatusBadge = styled.span<{ $status?: string }>`
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid;
+  ${({ $status }) => {
+    const s = ($status || "").toUpperCase();
+    if (s === "SCHEDULED") {
+      return `
+        color: #1d4ed8;
+        background: #eff6ff;
+        border-color: #bfdbfe;
+      `;
+    }
+    if (s === "COMPLETED") {
+      return `
+        color: #166534;
+        background: #ecfdf5;
+        border-color: #bbf7d0;
+      `;
+    }
+    if (s === "CANCELLED") {
+      return `
+        color: #b91c1c;
+        background: #fef2f2;
+        border-color: #fecaca;
+      `;
+    }
+    if (s === "NO_SHOW" || s === "NO SHOW") {
+      return `
+        color: #92400e;
+        background: #fffbeb;
+        border-color: #fde68a;
+      `;
+    }
+    return `
+      color: #374151;
+      background: #f3f4f6;
+      border-color: #e5e7eb;
+    `;
+  }}
+`;
+
 type AppointmentRow = {
   id: string | number;
   doctorName: string | null;
@@ -283,9 +329,9 @@ const PatientAppointmentList: React.FC<Props> = ({
                     </span>
                   </TableData>
                   <TableData>
-                    <span style={{ fontSize: "14px", color: "#333" }}>
-                      {a.status || "N/A"}
-                    </span>
+                    <StatusBadge $status={a.status || undefined}>
+                      {formatStatusForDisplay(a.status || "N/A")}
+                    </StatusBadge>
                   </TableData>
                 </TableRow>
               ))

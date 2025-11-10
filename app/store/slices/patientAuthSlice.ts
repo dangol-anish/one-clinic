@@ -33,8 +33,14 @@ export const patientLogin = createAsyncThunk(
   async (payload: PatientAuthPayload, { rejectWithValue }) => {
     try {
       const response = await authenticatePatient(payload);
-      if (response.data.success) {
-        const { token, patient } = response.data.data;
+      // Backend shape: { message: "SUCCESS", data: { success: true, data: { token, patient, ... } } }
+      const envelope = (response as any)?.data;
+      const inner = envelope?.data;
+      const isSuccess = !!inner?.success;
+      const authData = inner?.data;
+
+      if (isSuccess && authData?.token && authData?.patient) {
+        const { token, patient } = authData;
         let fullPatientData = { ...patient };
 
         try {
@@ -56,8 +62,12 @@ export const patientLogin = createAsyncThunk(
 
         return { token, patient: fullPatientData }; // Return the merged patient data
       } else {
-        console.error("Login failed: Raw response data:", response.data);
-        return rejectWithValue(response.data.message || "Login failed");
+        console.error("Login failed: Raw response data:", (response as any)?.data);
+        const message =
+          inner?.message ||
+          envelope?.message ||
+          "Login failed";
+        return rejectWithValue(message);
       }
     } catch (err: any) {
       console.error("Login failed with raw error object:", err);
