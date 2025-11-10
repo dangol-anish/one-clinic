@@ -48,8 +48,11 @@ interface FilterProps {
 
 const Filter = styled.div<FilterProps>`
   border: ${(props) =>
-    props.active ? "1px solid var(--primary-color);" : "1px solid var(--stroke);"};
-  background: ${(props) => (props.active ? "var(--foundation)" : "transparent")};
+    props.active
+      ? "1px solid var(--primary-color);"
+      : "1px solid var(--stroke);"};
+  background: ${(props) =>
+    props.active ? "var(--foundation)" : "transparent"};
   padding: 4px 12px;
   color: var(--primary-color);
   border-radius: 12px;
@@ -142,9 +145,17 @@ interface Props {
   error?: string | null;
 }
 
-const PatientAppointmentList: React.FC<Props> = ({ appointments, status, error }) => {
+const PatientAppointmentList: React.FC<Props> = ({
+  appointments,
+  status,
+  error,
+}) => {
   React.useEffect(() => {
-    console.log("PatientAppointmentList props:", { appointments, status, error });
+    console.log("PatientAppointmentList props:", {
+      appointments,
+      status,
+      error,
+    });
   }, [appointments, status, error]);
 
   const filters = ["All", "SCHEDULED", "COMPLETED", "CANCELLED", "NO_SHOW"];
@@ -154,12 +165,18 @@ const PatientAppointmentList: React.FC<Props> = ({ appointments, status, error }
   const filtered = useMemo(() => {
     const base = Array.isArray(appointments) ? appointments : [];
     const byStatus =
-      activeFilter === "All" ? base : base.filter((a) => a.status === activeFilter);
+      activeFilter === "All"
+        ? base
+        : base.filter((a) => a.status === activeFilter);
     const bySearch = byStatus.filter(
       (a) =>
         String(a.id).toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (a.doctorName || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (a.appointmentType || "").toLowerCase().includes(searchQuery.toLowerCase())
+        (a.doctorName || "")
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase()) ||
+        (a.appointmentType || "")
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase())
     );
     console.log("PatientAppointmentList filtered results:", bySearch);
     return bySearch;
@@ -185,7 +202,11 @@ const PatientAppointmentList: React.FC<Props> = ({ appointments, status, error }
       <FilterRow>
         <FiltersContainer>
           {filters.map((f) => (
-            <Filter key={f} active={activeFilter === f} onClick={() => setActiveFilter(f)}>
+            <Filter
+              key={f}
+              active={activeFilter === f}
+              onClick={() => setActiveFilter(f)}
+            >
               {formatStatusForDisplay(f)}
             </Filter>
           ))}
@@ -216,13 +237,19 @@ const PatientAppointmentList: React.FC<Props> = ({ appointments, status, error }
           <tbody>
             {status === "loading" ? (
               <TableRow>
-                <TableData colSpan={5} style={{ textAlign: "center", padding: "20px" }}>
+                <TableData
+                  colSpan={5}
+                  style={{ textAlign: "center", padding: "20px" }}
+                >
                   Loading appointments...
                 </TableData>
               </TableRow>
             ) : status === "failed" ? (
               <TableRow>
-                <TableData colSpan={5} style={{ textAlign: "center", padding: "20px" }}>
+                <TableData
+                  colSpan={5}
+                  style={{ textAlign: "center", padding: "20px" }}
+                >
                   Error loading appointments: {error}
                 </TableData>
               </TableRow>
@@ -230,7 +257,13 @@ const PatientAppointmentList: React.FC<Props> = ({ appointments, status, error }
               filtered.map((a, i) => (
                 <TableRow key={String(a.id) + i}>
                   <TableData>
-                    <span style={{ fontSize: "14px", fontWeight: 500, color: "#333" }}>
+                    <span
+                      style={{
+                        fontSize: "14px",
+                        fontWeight: 500,
+                        color: "#333",
+                      }}
+                    >
                       {a.id}
                     </span>
                   </TableData>
@@ -258,7 +291,10 @@ const PatientAppointmentList: React.FC<Props> = ({ appointments, status, error }
               ))
             ) : (
               <TableRow>
-                <TableData colSpan={5} style={{ textAlign: "center", padding: "20px" }}>
+                <TableData
+                  colSpan={5}
+                  style={{ textAlign: "center", padding: "20px" }}
+                >
                   No appointments found.
                 </TableData>
               </TableRow>
@@ -271,5 +307,3 @@ const PatientAppointmentList: React.FC<Props> = ({ appointments, status, error }
 };
 
 export default PatientAppointmentList;
-
-

@@ -70,7 +70,8 @@ export const checkAuthStatus = createAsyncThunk(
   "patientAuth/checkAuthStatus",
   async (_, { dispatch, rejectWithValue }) => {
     const token =
-      localStorage.getItem("token") || sessionStorage.getItem("token");
+      localStorage.getItem("patientToken") ||
+      sessionStorage.getItem("patientToken");
 
     if (!token) {
       return rejectWithValue("No token found");
@@ -97,7 +98,7 @@ export const checkAuthStatus = createAsyncThunk(
           "checkAuthStatus: Profile fetch failed or token invalid:",
           response.data.message
         );
-        dispatch(resetPatientAuth()); // Clear invalid session
+        dispatch(resetPatientAuth()); // Clear invalid patient session
         return rejectWithValue(
           response.data.message || "Token invalid or profile fetch failed"
         );
@@ -107,7 +108,7 @@ export const checkAuthStatus = createAsyncThunk(
         "checkAuthStatus: Error during token verification or profile fetch:",
         err
       );
-      dispatch(resetPatientAuth()); // Clear invalid session
+      dispatch(resetPatientAuth()); // Clear invalid patient session
       const errorMsg = err.message || "Failed to verify token";
       return rejectWithValue(errorMsg);
     }
@@ -123,13 +124,13 @@ const patientAuthSlice = createSlice({
         "resetPatientAuth: Clearing patient authentication state and storage."
       );
       Object.assign(state, initialState);
-      localStorage.removeItem("token");
-      sessionStorage.removeItem("token");
+      localStorage.removeItem("patientToken");
+      sessionStorage.removeItem("patientToken");
     },
     setPatientToken: (state, action: PayloadAction<string>) => {
       state.token = action.payload;
-      localStorage.setItem("token", action.payload);
-      sessionStorage.setItem("token", action.payload);
+      localStorage.setItem("patientToken", action.payload);
+      sessionStorage.setItem("patientToken", action.payload);
     },
     setPatientData: (state, action: PayloadAction<Patient>) => {
       state.patient = action.payload;
@@ -154,11 +155,11 @@ const patientAuthSlice = createSlice({
           console.log(
             "patientLogin.fulfilled: Attempting to set token in localStorage/sessionStorage..."
           );
-          localStorage.setItem("token", action.payload.token);
-          sessionStorage.setItem("token", action.payload.token);
+          localStorage.setItem("patientToken", action.payload.token);
+          sessionStorage.setItem("patientToken", action.payload.token);
           console.log(
             "patientLogin.fulfilled: Token set. localStorage value:",
-            localStorage.getItem("token")
+            localStorage.getItem("patientToken")
           );
         }
       )
@@ -167,8 +168,8 @@ const patientAuthSlice = createSlice({
         state.error = action.payload;
         state.token = null;
         state.patient = null;
-        localStorage.removeItem("token");
-        sessionStorage.removeItem("token");
+        localStorage.removeItem("patientToken");
+        sessionStorage.removeItem("patientToken");
       })
       .addCase(checkAuthStatus.pending, (state) => {
         state.status = "loading";
@@ -189,8 +190,8 @@ const patientAuthSlice = createSlice({
           state.error = action.payload;
           state.token = null;
           state.patient = null;
-          localStorage.removeItem("token");
-          sessionStorage.removeItem("token");
+          localStorage.removeItem("patientToken");
+          sessionStorage.removeItem("patientToken");
         }
       );
   },
