@@ -144,6 +144,51 @@ const ServiceImageContainer = styled.div`
   justify-content: center;
 `;
 
+const getStatusStyles = (status: string) => {
+  switch (status.toUpperCase()) {
+    case "SCHEDULED":
+      return { color: "#1976d2", background: "#e8f2ff" };
+    case "CONFIRMED":
+      return { color: "#2d5a2d", background: "#e8f5e8" };
+    case "COMPLETED":
+      return { color: "#2d5a2d", background: "#e8f5e8" };
+    case "CANCELLED":
+      return { color: "#d32f2f", background: "#ffeaea" };
+    case "RESCHEDULED":
+      return { color: "#e65100", background: "#fff3e0" };
+    case "IN_PROGRESS":
+      return { color: "#e65100", background: "#fff3e0" };
+    case "PAYMENT_PENDING":
+      return { color: "#d32f2f", background: "#ffeaea" };
+    case "NO_SHOW":
+      return { color: "#7b1fa2", background: "#f3e8ff" };
+    case "FOLLOW_UP_REQUIRED":
+      return { color: "#1976d2", background: "#e8f2ff" };
+    case "TEST_IN_PROGRESS":
+      return { color: "#7b1fa2", background: "#f3e8ff" };
+    default:
+      return { color: "#666", background: "#f0f0f0" };
+  }
+};
+
+interface StatusBadgeProps {
+  status: string;
+}
+
+const StatusBadge = styled.span<StatusBadgeProps>`
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid;
+  background-color: ${({ status }) => getStatusStyles(status).background};
+  color: ${({ status }) => getStatusStyles(status).color};
+  border-color: ${({ status }) => getStatusStyles(status).color};
+  text-align: center;
+  display: inline-block;
+  text-transform: capitalize;
+`;
+
 type ServiceRequestRow = {
   serviceId: string | number;
   date: string | null;
@@ -277,7 +322,7 @@ const PatientServiceRequestList: React.FC<Props> = ({ serviceRequests, status, e
                   </TableData>
                   <TableData>
                     <span style={{ fontSize: "14px", color: "#333" }}>
-                      {a.serviceType || "N/A"}
+                      {a.serviceType ? formatStatusForDisplay(a.serviceType) : "N/A"}
                     </span>
                   </TableData>
                   <TableData>
@@ -291,9 +336,13 @@ const PatientServiceRequestList: React.FC<Props> = ({ serviceRequests, status, e
                     </span>
                   </TableData>
                   <TableData>
-                    <span style={{ fontSize: "14px", color: "#333" }}>
-                      {a.status || "N/A"}
-                    </span>
+                    {a.status ? (
+                      <StatusBadge status={a.status}>
+                        {a.status.replace(/_/g, " ").toLowerCase()}
+                      </StatusBadge>
+                    ) : (
+                      "N/A"
+                    )}
                   </TableData>
                   <TableData>
                     <span style={{ fontSize: "14px", color: "#333" }}>
