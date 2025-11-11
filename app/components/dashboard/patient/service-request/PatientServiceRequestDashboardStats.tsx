@@ -9,6 +9,7 @@ import {
 } from "react-icons/ai";
 import AppointmentBanner from "@/public/dashboard/appointment/Banner.svg";
 import { getAvatarSrc } from "@/app/utils/imageUtils";
+import ServiceRequestBox from "../../shared/ServiceRequestBox";
 
 const Wrapper = styled.div`
   display: flex;
@@ -275,6 +276,7 @@ const StatsContainer = styled.div`
   gap: 1em;
   width: 100%;
   margin-bottom: 1em;
+  background: red;
 `;
 
 const StatBox = styled.div`
@@ -453,7 +455,7 @@ const PatientServiceRequestDashboardStats: React.FC<Props> = ({
       <BottomRow>
         <LeftSection>
           <LeftPart>
-            <StatsContainer>
+            {/* <StatsContainer>
               <StatBox>
                 <StatRow>
                   <StatValue>{numberOfProcedures ?? "N/A"}</StatValue>
@@ -472,7 +474,10 @@ const PatientServiceRequestDashboardStats: React.FC<Props> = ({
                 </StatRow>
                 <StatTitle>Lab Tests</StatTitle>
               </StatBox>
-            </StatsContainer>
+            </StatsContainer> */}
+       
+            <ServiceRequestBox width="100%" />
+     
             <AppointmentSchedule>
               <AppointmentTitle>
                 Next Appointment
