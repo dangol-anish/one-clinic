@@ -12,9 +12,10 @@ import ServiceThree from "@/public/dashboard/admin/service/ServiceThree.svg";
 interface BoxSectionProps {
   width?: string;
   className?: string;
-  totalAppointments?: number | null;
-  activeAppointments?: number | null;
-  pendingAppointments?: number | null;
+  numberOfProcedures?: number | null;
+  numberOfProducts?: number | null;
+  numberOfLabTests?: number | null;
+ 
 }
 
 // Modified styled component for single row with equal width boxes
@@ -84,7 +85,9 @@ const AvailabilityText = styled.div`
 const ServiceRequestBox: React.FC<BoxSectionProps> = ({
   width,
   className,
-
+numberOfProcedures,
+numberOfProducts,
+numberOfLabTests,
 }) => {
   const adminDashboardData = useSelector(selectAdminDashboardData);
   const dashboardStats = adminDashboardData?.dashboardStats;
@@ -100,23 +103,25 @@ const ServiceRequestBox: React.FC<BoxSectionProps> = ({
   const servicesList = [
     {
       icon: ServiceOne,
-      number: 0,
-      serviceName: "Total Appointment",
+      number: numberOfProcedures ?? 0,
+      serviceName: "Total Procedures",
       href: "",
     },
     {
       icon: ServiceTwo,
-      number: 0,
-      serviceName: "Active Appointments",
+      number: numberOfProducts ?? 0,
+      serviceName: "Total Products",
       href: "#",
     },
     {
       icon: ServiceThree,
-      number: 0,
-      serviceName: "Pending Appointments",
+      number: numberOfLabTests ?? 0,
+      serviceName: "Total Lab Tests",
       href: "#",
     },
   ];
+
+  console.log("servicesList", servicesList);
 
   return (
     <BoxSection width={width} className={className}>
@@ -132,7 +137,7 @@ const ServiceRequestBox: React.FC<BoxSectionProps> = ({
                   alt="Service Icon"
                 />
               </IconWrapper>
-              <AvailabilityText>0</AvailabilityText>
+              <AvailabilityText>{service.number}</AvailabilityText>
             </BoxRowOne>
             <BoxRowTwo>{service.serviceName}</BoxRowTwo>
           </BoxWrapper>

@@ -337,7 +337,10 @@ interface Props {
   numberOfProducts?: number | null;
   numberOfLabTests?: number | null;
   onCreateAppointment?: () => void;
+  
 }
+
+
 
 const PatientServiceRequestDashboardStats: React.FC<Props> = ({
   nextAppointment,
@@ -354,6 +357,10 @@ const PatientServiceRequestDashboardStats: React.FC<Props> = ({
     if (typeof value === "string" && value.trim() === "") return fallback;
     return String(value);
   };
+
+  console.log("numberOfProcedures", numberOfProcedures);
+console.log("numberOfProducts", numberOfProducts);
+console.log("numberOfLabTests", numberOfLabTests);
 
   const renderAppointmentCard = () => {
     if (!nextAppointment) {
@@ -475,8 +482,10 @@ const PatientServiceRequestDashboardStats: React.FC<Props> = ({
                 <StatTitle>Lab Tests</StatTitle>
               </StatBox>
             </StatsContainer> */}
+
+
        
-            <ServiceRequestBox width="100%" />
+            <ServiceRequestBox width="100%" numberOfProcedures={numberOfProcedures} numberOfProducts={numberOfProducts} numberOfLabTests={numberOfLabTests} />
      
             <AppointmentSchedule>
               <AppointmentTitle>

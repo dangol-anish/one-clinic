@@ -61,7 +61,9 @@ const PatientServiceRequestsPage = () => {
         try {
           setStatus("loading");
           const response = await getPatientServiceRequest(patient.id);
-          const innerData = response?.data;
+
+          console.log("Patient Service Request Data:", response);
+          const innerData = response?.data?.data;
           setDashboardData(innerData ?? null);
           setStatus("succeeded");
         } catch (error) {
