@@ -2,6 +2,7 @@
 import React from "react";
 import styled from "@emotion/styled";
 import Image from "next/image";
+import { parseISO, differenceInDays, differenceInHours, differenceInMinutes } from "date-fns";
 import {
   AiOutlineCalendar,
   AiOutlineClockCircle,
@@ -116,6 +117,7 @@ const AppointmentCardDoctor = styled.div`
   padding: 0.5em;
   border-radius: 12px;
   background: var(--stroke);
+  min-width: 200px;
 `;
 
 const DoctorImageWrapper = styled.div`
@@ -358,9 +360,41 @@ const PatientServiceRequestDashboardStats: React.FC<Props> = ({
     return String(value);
   };
 
+  // Calculate time remaining
+  let timeRemaining = "";
+  if (nextAppointment && nextAppointment.date && nextAppointment.time) {
+    const [hours, minutes] = nextAppointment.time.split(/[:-]/).map(Number);
+    const [year, month, day] = nextAppointment.date.split('-').map(Number);
+    const appointmentDateTime = new Date(year, month - 1, day, hours, minutes);
+    const now = new Date();
+
+    const days = differenceInDays(appointmentDateTime, now);
+    const hoursRemaining = differenceInHours(appointmentDateTime, now) % 24;
+    const minutesRemaining = differenceInMinutes(appointmentDateTime, now) % 60;
+
+    if (days > 0) {
+      timeRemaining += `${days} day${days > 1 ? "s" : ""}`;
+    }
+    if (hoursRemaining > 0) {
+      timeRemaining += `${days > 0 ? ", " : ""}${hoursRemaining} hour${
+        hoursRemaining > 1 ? "s" : ""
+      }`;
+    }
+    if (minutesRemaining > 0) {
+      timeRemaining += `${
+        days > 0 || hoursRemaining > 0 ? ", " : ""
+      }${minutesRemaining} minute${minutesRemaining > 1 ? "s" : ""}`;
+    }
+    if (timeRemaining === "" && appointmentDateTime > now) {
+      timeRemaining = "less than a minute";
+    } else if (appointmentDateTime < now) {
+      timeRemaining = "ago";
+    }
+  }
+
   console.log("numberOfProcedures", numberOfProcedures);
-console.log("numberOfProducts", numberOfProducts);
-console.log("numberOfLabTests", numberOfLabTests);
+  console.log("numberOfProducts", numberOfProducts);
+  console.log("numberOfLabTests", numberOfLabTests);
 
   const renderAppointmentCard = () => {
     if (!nextAppointment) {
@@ -489,7 +523,7 @@ console.log("numberOfLabTests", numberOfLabTests);
      
             <AppointmentSchedule>
               <AppointmentTitle>
-                Next Appointment
+                Next appointment in: <HighlightText>{timeRemaining}</HighlightText>
               </AppointmentTitle>
               {renderAppointmentCard()}
             </AppointmentSchedule>
