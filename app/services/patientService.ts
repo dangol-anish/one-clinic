@@ -148,3 +148,19 @@ export const getPatientManageAppointments = async (patientId: string) => {
     );
   }
 };
+
+export const getPatientServiceRequest = async (patientId: string) => {
+  try {
+    const response = await axios.get(
+      `${process.env.NEXT_PUBLIC_BASE_URL}/patients/${patientId}/service-request`,
+      { headers: getAuthHeaders() }
+    );
+    return response.data;
+  } catch (err: any) {
+    throw new Error(
+      err.response?.data?.message ||
+        err.message ||
+        `Failed to fetch service request for patient with ID ${patientId}`
+    );
+  }
+};
