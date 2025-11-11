@@ -4,6 +4,7 @@ import styled from "@emotion/styled";
 import { AiOutlineSearch } from "react-icons/ai";
 import Image from "next/image";
 import EmptyList from "@/public/dashboard/patient/EmptyList.svg";
+import { getAvatarSrc } from "@/app/utils/imageUtils";
 
 const Wrapper = styled.div`
   @media (min-width: 768px) {
@@ -133,6 +134,16 @@ const TableData = styled.td`
   padding-left: 1em;
 `;
 
+const ServiceImageContainer = styled.div`
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`;
+
 type ServiceRequestRow = {
   serviceId: string | number;
   date: string | null;
@@ -211,23 +222,25 @@ const PatientServiceRequestList: React.FC<Props> = ({ serviceRequests, status, e
           <thead>
             <tr>
               <TableHeader>Service ID</TableHeader>
+              <TableHeader>Order Date</TableHeader>
               <TableHeader>Service Name</TableHeader>
-              <TableHeader>Doctor Assigned</TableHeader>
-              <TableHeader>Date</TableHeader>
+              <TableHeader>Service Type</TableHeader>
+              <TableHeader>Doctor</TableHeader>
               <TableHeader>Price</TableHeader>
               <TableHeader>Status</TableHeader>
+              <TableHeader>Remarks</TableHeader>
             </tr>
           </thead>
           <tbody>
             {status === "loading" ? (
               <TableRow>
-                <TableData colSpan={6} style={{ textAlign: "center", padding: "20px" }}>
+                <TableData colSpan={8} style={{ textAlign: "center", padding: "20px" }}>
                   Loading service requests...
                 </TableData>
               </TableRow>
             ) : status === "failed" ? (
               <TableRow>
-                <TableData colSpan={6} style={{ textAlign: "center", padding: "20px" }}>
+                <TableData colSpan={8} style={{ textAlign: "center", padding: "20px" }}>
                   Error loading service requests: {error}
                 </TableData>
               </TableRow>
@@ -241,17 +254,35 @@ const PatientServiceRequestList: React.FC<Props> = ({ serviceRequests, status, e
                   </TableData>
                   <TableData>
                     <span style={{ fontSize: "14px", color: "#333" }}>
-                      {a.serviceName || "N/A"}
+                      {a.date || "N/A"}
+                    </span>
+                  </TableData>
+                  <TableData>
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                      {a.image && (
+                        <ServiceImageContainer>
+                          <Image
+                            src={getAvatarSrc(a.image)}
+                            alt={a.serviceName || "Service Image"}
+                            width={24}
+                            height={24}
+                            style={{ objectFit: "cover", width: "100%", height: "100%" }}
+                          />
+                        </ServiceImageContainer>
+                      )}
+                      <span style={{ fontSize: "14px", color: "#333" }}>
+                        {a.serviceName || "N/A"}
+                      </span>
+                    </div>
+                  </TableData>
+                  <TableData>
+                    <span style={{ fontSize: "14px", color: "#333" }}>
+                      {a.serviceType || "N/A"}
                     </span>
                   </TableData>
                   <TableData>
                     <span style={{ fontSize: "14px", color: "#333" }}>
                       {a.doctorAssigned || "N/A"}
-                    </span>
-                  </TableData>
-                  <TableData>
-                    <span style={{ fontSize: "14px", color: "#333" }}>
-                      {a.date || "N/A"}
                     </span>
                   </TableData>
                   <TableData>
@@ -264,11 +295,16 @@ const PatientServiceRequestList: React.FC<Props> = ({ serviceRequests, status, e
                       {a.status || "N/A"}
                     </span>
                   </TableData>
+                  <TableData>
+                    <span style={{ fontSize: "14px", color: "#333" }}>
+                      {a.remarks || "N/A"}
+                    </span>
+                  </TableData>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableData colSpan={6} style={{ textAlign: "center", padding: "20px" }}>
+                <TableData colSpan={8} style={{ textAlign: "center", padding: "20px" }}>
                   No service requests found.
                 </TableData>
               </TableRow>
