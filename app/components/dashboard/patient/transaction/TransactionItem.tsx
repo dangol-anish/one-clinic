@@ -2,6 +2,7 @@ import React from "react";
 import styled from "@emotion/styled";
 import ServiceBadge from "./ServiceBadge";
 import Image from "next/image";
+import DownIcon from "@/public/dashboard/patient/transaction/Down.svg";
 
 const TransactionItemContainer = styled.div`
   padding: 0.5em;
@@ -25,7 +26,20 @@ const LeftPart = styled.div`
   gap: 1em;
   align-items: center;
 `;
-const AmountPaid = styled.div``;
+const AmountPaid = styled.div`
+  color: var(--Primary-Text, #342945);
+  text-align: right;
+
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  justify-content: center;
+`;
 const TopLeftContainer = styled.div`
   color: var(--Primary-Text, #342945);
 
@@ -80,7 +94,6 @@ const DateText = styled.div`
   font-weight: 400;
   line-height: 140%; /* 19.6px */
 `;
-const PaymentBadge = styled.div``;
 
 interface TransactionItemProps {
   transactionId: string;
@@ -130,7 +143,10 @@ const TransactionItem = ({
             <PriceContainer>{status}</PriceContainer>
           </TextContainer>
         </LeftPart>
-        <AmountPaid>Rs. {amountPaidForService}</AmountPaid>
+        <AmountPaid>
+          <Image src={DownIcon} alt="" />
+          Rs. {amountPaidForService}
+        </AmountPaid>
       </BottomRow>
     </TransactionItemContainer>
   );
