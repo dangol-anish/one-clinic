@@ -33,12 +33,11 @@ const TransactionListRow = styled.div``;
 const BottomContainer = () => {
   return (
     <InnerLayout>
-      {/* 3 rows */}
       <TitleRow>Transaction</TitleRow>
       <FilterRow>
         <SearchBar />
       </FilterRow>
-      <TransactionListRow>c</TransactionListRow>
+      <TransactionListRow></TransactionListRow>
     </InnerLayout>
   );
 };
