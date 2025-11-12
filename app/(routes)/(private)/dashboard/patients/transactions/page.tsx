@@ -9,7 +9,6 @@ const Layout = styled.div`
   display: flex;
   flex-direction: column;
 
-  background: black;
   min-height: 100vh;
 `;
 
@@ -17,7 +16,7 @@ const SubLayout = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: red;
+
   width: 100%;
   gap: 1em;
 `;

@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import styled from "@emotion/styled";
 import Image from "next/image";
 import BankIcon from "@/public/dashboard/patient/transaction/BankIcon.svg";
+import { Eye, EyeOff } from "lucide-react";
 
 const Container = styled.div`
   background: #fff0d2;
@@ -12,6 +13,7 @@ const Container = styled.div`
   align-items: center;
   padding: 1em;
   gap: 1em;
+  position: relative;
 `;
 
 const IconContainer = styled.div`
@@ -29,7 +31,7 @@ const BankName = styled.div`
 
   /* 14 semi medium */
   font-family: Urbanist;
-  font-size: 14px;
+  font-size: 16px;
   font-style: normal;
   font-weight: 600;
   line-height: 140%; /* 19.6px */
@@ -39,7 +41,7 @@ const AccountNumber = styled.div`
 
   /* Caption */
   font-family: Urbanist;
-  font-size: 12px;
+  font-size: 14px;
   font-style: normal;
   font-weight: 400;
   line-height: 140%; /* 16.8px */
@@ -49,10 +51,19 @@ const AccountName = styled.div`
 
   /* Caption */
   font-family: Urbanist;
-  font-size: 12px;
+  font-size: 14px;
   font-style: normal;
   font-weight: 400;
   line-height: 140%; /* 16.8px */
+`;
+
+const ToggleButton = styled.button`
+  position: absolute;
+  top: 1em;
+  right: 1em;
+  background: transparent;
+  border: none;
+  cursor: pointer;
 `;
 
 interface BankInfoContainerProps {
@@ -66,14 +77,25 @@ const BankInfoContainer = ({
   accountNumber,
   accountName,
 }: BankInfoContainerProps) => {
+  const [showAccountNumber, setShowAccountNumber] = useState(false);
+
+  const toggleShowAccountNumber = () => {
+    setShowAccountNumber(!showAccountNumber);
+  };
+
   return (
     <Container>
+      <ToggleButton onClick={toggleShowAccountNumber}>
+        {showAccountNumber ? <EyeOff size={20} /> : <Eye size={20} />}
+      </ToggleButton>
       <IconContainer>
         <Image src={BankIcon} alt="bank icon" height="50" width="50" />
       </IconContainer>
       <InfoContainer>
         <BankName>{bankName}</BankName>
-        <AccountNumber>{accountNumber}</AccountNumber>
+        <AccountNumber>
+          {showAccountNumber ? accountNumber : "**************"}
+        </AccountNumber>
         <AccountName>{accountName}</AccountName>
       </InfoContainer>
     </Container>
