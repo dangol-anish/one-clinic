@@ -5,6 +5,7 @@ import PaymentContainer from "./PaymentContainerLeft";
 import BankInfoContainer from "./BankInfoContainer";
 import PaymentContainerLeft from "./PaymentContainerLeft";
 import PaymentContainerRight from "./PaymentContainerRight";
+import BannerContainer from "./BannerContainer";
 
 const InnerLayout = styled.div`
   width: 90%;
@@ -31,7 +32,7 @@ const LeftContainerBottom = styled.div`
 `;
 
 const RightContainer = styled.div`
-  width: 30%;
+  width: 40%;
 `;
 
 const TopContainer = () => {
@@ -50,7 +51,9 @@ const TopContainer = () => {
           />
         </LeftContainerBottom>
       </LeftContainer>
-      <RightContainer>right</RightContainer>
+      <RightContainer>
+        <BannerContainer />
+      </RightContainer>
     </InnerLayout>
   );
 };
